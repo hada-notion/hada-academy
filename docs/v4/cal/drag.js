@@ -2,19 +2,21 @@
 //   dragOn(box, { find(id, 잡은 날) → 옮길 수 있는 일정 { from, to, s, e, tone, title } 또는 null, gap() 눈금 분, makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make({ day, s, e }, 점 { x, y }, 놓아줌), over() 끌기가 끝남(미뤄 둔 다시 그리기) }) → { busy(), again() 판을 다시 그린 뒤, destroy() }
 //   고른 빈 자리의 잔상은 추가 창이 닫히거나 저장될 때까지 남음(대표 261225) — 받은 쪽이 놓아줌()을 부를 때까지. 그사이 판을 다시 그리면 again() 이 다시 놓음
 //   따라다니는 복제는 없고 놓을 자리 하나만 보인다(대표 261210): 시간 칸 = 그 자리의 블록 · 날짜 칸 = 바탕. Esc · 창을 벗어남 = 옮기지 않음 · 5px 안에서 떼면 그냥 누름
-import { esc, css, style } from "../core/dom.js?v=f5f22d02";
-import { N } from "../values/values.js?v=f5f22d02";
-import { hourIn, hourPos } from "./draw.js?v=f5f22d02";
-import { clock } from "./logic.mjs?v=f5f22d02";
-import { moved, room } from "./drag.mjs?v=f5f22d02";
+import { esc, css, style } from "../core/dom.js?v=c1699757";
+import { N } from "../values/values.js?v=c1699757";
+import { hourIn, hourPos } from "./draw.js?v=c1699757";
+import { clock } from "./logic.mjs?v=c1699757";
+import { moved, room } from "./drag.mjs?v=c1699757";
 
 const dragCss = css`
 .cx-ev.gone{opacity:.4}
 .cx-ev>.cx-z{display:block;margin:0;position:absolute;z-index:var(--층-겹침)}
-.cx-k>.cx-z{left:0;right:0;height:var(--간격-6);cursor:ns-resize}
+.cx-k>.cx-z{left:0;right:0;height:var(--간격-6)}
+:root[data-mode="edit"] .cx-k>.cx-z{cursor:ns-resize}
 .cx-k>.cx-z[data-z="s"]{top:0}
 .cx-k>.cx-z[data-z="e"]{bottom:0}
-.cx-b>.cx-z{top:0;bottom:0;width:var(--간격-6);cursor:ew-resize}
+.cx-b>.cx-z{top:0;bottom:0;width:var(--간격-6)}
+:root[data-mode="edit"] .cx-b>.cx-z{cursor:ew-resize}
 .cx-b>.cx-z[data-z="s"]{left:0}
 .cx-b>.cx-z[data-z="e"]{right:0}
 .cx-k.cx-gh{z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}

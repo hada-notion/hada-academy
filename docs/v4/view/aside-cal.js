@@ -3,15 +3,22 @@
 //   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 바꾸기만 — 추가는 그 보기의 빈자리에서)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
-import { css, style } from "../core/dom.js?v=f5f22d02";
-import { docInput } from "../inputs/doc/draw.js?v=f5f22d02";
-import { subList } from "./sub-list.js?v=f5f22d02";
+import { css, style } from "../core/dom.js?v=c1699757";
+import { docInput } from "../inputs/doc/draw.js?v=c1699757";
+import { subList } from "./sub-list.js?v=c1699757";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
 .as-body.side>:not(.sc){display:none}
 .sc{height:100%;display:flex;flex-direction:column}
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
+.sc.one>.sc-i{padding:0}   /* 이어 놓은 부품들 = 한 목록 — 보조창 폭을 가득(출결 목록과 같게), 추가 단추는 맨 아래 하나(대표 261227) */
+.sc.one>.sc-i>div{display:flex;flex-direction:column}
+.sc.one>.sc-i>div>div,.sc.one [data-part]{display:contents}
+.sc.one .sl-h,.sc.one .sl-no{display:none}
+.sc.one .sl-r{padding-inline:var(--간격-틀);border-top:0}
+.sc.one .sl-r:hover,.sc.one .sl-r.on,.sc.one .sl-r:focus-within:has(:focus-visible){box-shadow:none}
+.sc.one .sl-add{order:9;margin-inline:calc(var(--간격-틀) - var(--간격-기본))}
 .sc.doc>.sc-t{padding:var(--간격-기본) var(--간격-틀);border-bottom:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6)}
 .sc.doc>.sc-i{cursor:text}
 .sc.pages :is(.pg,.pg-main){position:static}
@@ -36,7 +43,7 @@ const sideCss = css`
 .sc.pages .as{position:absolute;inset:0;z-index:var(--층-겹침);width:auto;border-left:0}
 `;
 export function asidePart(body, D, o) {
-  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const L = [].concat(D).map((d) => subList(el.firstChild.firstChild.appendChild(document.createElement("div")), d, o));   /* 부품 여럿 = 위에서 아래로 이어 놓음 */
+  style(sideCss); const el = document.createElement("div"); el.className = "sc" + (Array.isArray(D) && D.length > 1 ? " one" : ""); el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const L = [].concat(D).map((d) => subList(el.firstChild.firstChild.appendChild(document.createElement("div")), d, o));   /* 부품 여럿 = 위에서 아래로 이어 놓음 */
   return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: () => L.some((v) => v.editing && v.editing()), destroy() { L.forEach((v) => v.destroy()); el.remove(); } };
 }
 /* 본문 하나(공용 편집기) — 글만. 블록은 / 로 고르고 글자 꾸미기는 글자를 고르면 뜨는 막대(대표 261225). 멈추면 · 벗어나면 저장. o = { value(), save(글), ro 못 고치는 까닭, label } */

@@ -9,7 +9,7 @@ export function kindsOf(K, has) {
   const gate = (f, n) => Object.assign({}, f, { when: { and: [f.when || {}, { col: K.key, is: [n] }] } });
   return {
     fields: (base) => !any ? base : [{ key: K.key, name: K.name, input: "고르기", opts: [K.first].concat(Object.keys(OF)), start: { is: K.first }, need: true, ...(K.colors ? { colors: K.colors } : {}) /* 색 · 순서를 읽고 고칠 옵션 목록(값은 그대로) */ }]
-      .concat(base.map((f) => gate(f, K.first)), Object.entries(OF).flatMap(([n, Q]) => Q.fields.map((f) => gate(Object.assign({}, f, { key: n + SEP + f.key }), n)))),
+      .concat(base.map((f) => gate(f, K.first)), Object.entries(OF).flatMap(([n, Q]) => Q.fields.map((f) => gate(Object.assign({}, f, { key: n + SEP + f.key }, f.unitBy ? { unitBy: Object.assign({}, f.unitBy, { col: n + SEP + f.unitBy.col }) } : {} /* 단위를 주는 칸도 같은 구분의 칸 */), n)))),
     pick(v) {
       const n = v[K.key], Q = OF[n], pre = n + SEP;
       if (!Q) { const { [K.key]: a, ...rest } = v; return { v: rest }; }

@@ -4,10 +4,10 @@
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 고르기) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
 //   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=f5f22d02";
-import { askCss } from "../core/ask.js?v=f5f22d02";
-import { infoRows } from "./rows.js?v=f5f22d02";
-import { MODE } from "./mode.mjs?v=f5f22d02";
+import { css, style } from "../core/dom.js?v=c1699757";
+import { askCss } from "../core/ask.js?v=c1699757";
+import { infoRows } from "./rows.js?v=c1699757";
+import { MODE } from "./mode.mjs?v=c1699757";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
@@ -19,7 +19,7 @@ export const modesCss = css`
 `;
 export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */
-export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot));
+export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot)) || r.dotted === true;
 
 const HOLD = 500;   /* ms — 단추를 누른 것으로 볼 사이 */
 export function infoModes(box, o) {
@@ -36,8 +36,8 @@ export function infoModes(box, o) {
   inn.addEventListener("focusout", () => { if (seen != null) left = { k: seen, t: performance.now() }; }, true);
   function build(turn) {
     const held = turn && left && performance.now() - left.t < HOLD ? left.k : null, cur = info && info.cur() != null ? info.cur() : held, hot = !!turn && inn.contains(document.activeElement); if (info) info.destroy();
-    const groups = on ? o.groups : o.groups.map((g) => Object.assign({}, g, { rows: g.rows.map((r) => (r.ro || quick(r) ? (r.via ? Object.assign({}, r, { via: null }) /* 고치러 가는 길은 편집 모드에서만 */ : r) : Object.assign({}, r, { ro: READ, hush: true /* 눌러도 까닭 글을 내지 않음(대표 261227 "이런 메세지는 아예 안나와도") */, edit: null }))) }));
-    info = infoRows(inn, Object.assign({}, o, { groups, sub: on || !o.sub ? o.sub : (el, D, first) => o.sub(el, Object.assign({}, D, { lock: true }), first) /* 읽기 모드 = 정보에 딸린 목록(보호자 · 형제 …)은 보기만 — 추가 · 고치기 · 삭제는 편집 모드에서(대표 261227) */, value: (k) => (draft.has(k) ? draft.get(k) : o.value(k)),
+    const groups = on ? o.groups : o.groups.map((g) => Object.assign({}, g, { rows: g.rows.map((r) => (r.ro || quick(r) ? (r.via || r.tab ? Object.assign({}, r, { via: null, tab: null }) /* 고치러 가는 길은 편집 모드에서만 */ : r) : Object.assign({}, r, { ro: READ, hush: true /* 눌러도 까닭 글을 내지 않음(대표 261227 "이런 메세지는 아예 안나와도") */, edit: null }))) }));
+    info = infoRows(inn, Object.assign({}, o, { groups, sub: on || !o.sub ? o.sub : (el, D, first) => o.sub(el, D.draw ? D /* 칸 격자(진도 칸 · 루틴 체크) = 체크 칸이라 읽기 모드에서도 바로(예외 목록) */ : Object.assign({}, D, { lock: true }), first) /* 읽기 모드 = 정보에 딸린 목록(보호자 · 형제 …)은 보기만 — 추가 · 고치기 · 삭제는 편집 모드에서(대표 261227) */, value: (k) => (draft.has(k) ? draft.get(k) : o.value(k)),
       save: (k, v) => { if (!on) return o.save(k, v); if (same(v, o.value(k))) draft.delete(k); else draft.set(k, v); paint(); } }));
     if (cur != null) info.mark(cur); paint();
     if (cur != null && (hot || cur === held)) { const el = inn.querySelector(".if-r.on input,.if-r.on [tabindex]"); if (el) el.focus({ preventScroll: true }); }

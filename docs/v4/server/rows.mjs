@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=f5f22d02";
-import { cond, whereOf } from "../core/cond.mjs?v=f5f22d02";
-import { dayOf, pieces } from "../core/span.mjs?v=f5f22d02";
+import { EST } from "../paste/own.mjs?v=c1699757";
+import { cond, whereOf } from "../core/cond.mjs?v=c1699757";
+import { dayOf, pieces } from "../core/span.mjs?v=c1699757";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -110,14 +110,16 @@ export function serverRows(call, o) {
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
-    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
+    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].op ? true : o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
   }); });
 
   // ── 칸 고치기 ──
   const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, k = c.as && codec(c), to = c.to || (k ? k.to : (x) => ({ v: x })); return t === "" || t == null ? { v: (k && k.none) || null } : to(t); };
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
-    const c = o.cols[x.col], C = raw.get(x.row) || {}; if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
+    const c = o.cols[x.col], C = raw.get(x.row) || {};
+    if (c.op) { const z = toSrv(x.col, x.v); const q = z.why ? z : c.op(idOf(x.row), z.v, (k) => str(C[k])); return q.why != null ? { why: q.why, L: [] } : { L: [], ask: q }; }   /* 표의 칸이 아니라 서버 동작으로 저장하는 칸(menus/row-ops.mjs — 수강료의 수업 · 청구기간 · 확정) */
+    if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
     if (c.mark) { const z = c.mark(x.row, x.v); return z.why || !z.cell ? { why: z.why, L: [] } : { L: [{ cell: z.cell, src: z.cell.src, v: "true" }] }; }   /* 딸린 줄 가운데 하나를 켜는 칸 */
     const p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
@@ -143,6 +145,7 @@ export function serverRows(call, o) {
           const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
           for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
         }
+        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;
