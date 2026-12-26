@@ -87,7 +87,7 @@ const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 async function t(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row');
-  if ((await page.evaluate(() => F.MODE.on())) || (await page.locator('.bb [data-bb]').allInnerTexts()).join() !== '편집') { fail++; bad.push(name); console.log('  실패  ' + name + '\n        새로 들어왔는데 읽기 모드가 아님'); return; }
+  if ((await page.evaluate(() => F.MODE.on())) || (await page.locator('.bb [data-bb]').evaluateAll((L) => L.map((e) => e.firstChild.textContent))).join() !== '편집') { fail++; bad.push(name); console.log('  실패  ' + name + '\n        새로 들어왔는데 읽기 모드가 아님'); return; }
   owed.length = 0;
   try { await fn(); if (owed.length) throw new Error(owed.join(' / ')); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(process.env.ONLY ? e.stack : e.message).split('\n').slice(0, process.env.ONLY ? 4 : 1).join(' ')); }
 }
@@ -112,7 +112,7 @@ const drop = async (ri) => { await (await cell(ri, '이름')).click({ button: 'r
 const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).backgroundColor), ink = (l) => l.first().evaluate((e) => getComputedStyle(e).color);   /* ink = 아이콘의 선 색: 머리는 상자 안의 선, 줄은 선만이라 선 색이 같아야 함 */
 const NET = '연결에 문제가 있습니다';
 /* 편집 모드 한 곳(info/mode.mjs) — 하단 바의 단추: 읽기 모드 「편집」 · 편집 모드 「저장」(모아 둔 값이 없으면 「완료」) · 「취소」(값이 있을 때만). 표 · 보조창 · 개별 페이지가 같은 모드 */
-const mode = () => page.evaluate(() => F.MODE.on()), held = () => page.evaluate(() => F.MODE.count()), bar = () => page.locator('.bb [data-bb]').evaluateAll((L) => L.map((e) => e.textContent));
+const mode = () => page.evaluate(() => F.MODE.on()), held = () => page.evaluate(() => F.MODE.count()), bar = () => page.locator('.bb [data-bb]').evaluateAll((L) => L.map((e) => e.firstChild.textContent /* 단추 글(단축키 글자는 뺌) */));
 const typing = () => page.evaluate(() => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable) && !a.classList.contains('idle') && !a.readOnly; });   /* 지금 적을 수 있는 입력창이 열려 있는가(표가 자판을 받는 빈 입력창 .idle · 읽기만 하는 입력은 뺌) */
 const at = async (row, col) => { await page.evaluate(([row, col]) => { F.tbl.send({ type: 'pick', row, col }); F.tbl.focus(); }, [row, col]); await wait(); };   /* 칸을 고르고 표에 초점(하단 바를 누르면 고름 · 초점이 풀림) */
 const bb = async (k) => { await page.locator('.bb [data-bb="' + k + '"]').click(); await wait(); };
