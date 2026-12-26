@@ -35,12 +35,12 @@ export function infoModes(box, o) {
   ["focusin", "click", "keyup"].forEach((n) => inn.addEventListener(n, see, true));
   inn.addEventListener("focusout", () => { if (seen != null) left = { k: seen, t: performance.now() }; }, true);
   function build(turn) {
-    const held = turn && left && performance.now() - left.t < HOLD ? left.k : null, cur = info && info.cur() != null ? info.cur() : held; if (info) info.destroy();
+    const held = turn && left && performance.now() - left.t < HOLD ? left.k : null, cur = info && info.cur() != null ? info.cur() : held, hot = !!turn && inn.contains(document.activeElement); if (info) info.destroy();
     const groups = on ? o.groups : o.groups.map((g) => Object.assign({}, g, { rows: g.rows.map((r) => (r.ro || quick(r) ? (r.via ? Object.assign({}, r, { via: null }) /* 고치러 가는 길은 편집 모드에서만 */ : r) : Object.assign({}, r, { ro: READ, hush: true /* 눌러도 까닭 글을 내지 않음(대표 261227 "이런 메세지는 아예 안나와도") */, edit: null }))) }));
     info = infoRows(inn, Object.assign({}, o, { groups, sub: on || !o.sub ? o.sub : (el, D, first) => o.sub(el, Object.assign({}, D, { lock: true }), first) /* 읽기 모드 = 정보에 딸린 목록(보호자 · 형제 …)은 보기만 — 추가 · 고치기 · 삭제는 편집 모드에서(대표 261227) */, value: (k) => (draft.has(k) ? draft.get(k) : o.value(k)),
       save: (k, v) => { if (!on) return o.save(k, v); if (same(v, o.value(k))) draft.delete(k); else draft.set(k, v); paint(); } }));
     if (cur != null) info.mark(cur); paint();
-    if (held != null && cur === held) { const el = inn.querySelector(".if-r.on input,.if-r.on [tabindex]"); if (el) el.focus({ preventScroll: true }); }
+    if (cur != null && (hot || cur === held)) { const el = inn.querySelector(".if-r.on input,.if-r.on [tabindex]"); if (el) el.focus({ preventScroll: true }); }
   }
   const out = MODE.join({ count: () => draft.size, save: () => keep(), drop: () => { draft.clear(); } }), unwatch = MODE.watch(() => { if (!dead && MODE.on() !== on) { on = MODE.on(); if (!on) draft.clear(); build(true); } });
   async function keep() {

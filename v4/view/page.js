@@ -653,12 +653,19 @@ export function page(box, o, hk) {
 
   // ── 일: 고른 줄들을 한 번에 바꾸는 명세의 일(되돌리기 묶음 = { job, items, rows, n } 하나) ──
   /* 정보 줄의 단추: 일 하나 또는 그 줄에 맞는 일(list) — 물을 칸이 있으면 작은 창 */
+  /* 그 줄에 모아 둔 값(표의 stash · 정보 줄의 draft · 적는 중)이 있으면 서버에 일을 보내는 단추는 막고 알림 — 옛 값으로 일하지 않게(결정 모아-둔-값이-있으면-줄-단추는-막음). 저장을 누른 뒤 보내는 중이면 runJob 이 그 답을 기다림 */
+  function owes(i, rows) {
+    if (MODE.saving()) return false; const t = T[i], ids = rows.map(t.U.now), mine = (I, row) => !!I && I.editing() && ids.includes(t.U.now(row));
+    return (!!t.stash && [...t.stash.values()].some((h) => ids.includes(h.row))) || (!!t.edit && !!t.tbl && !!t.tbl.state().sel && ids.includes(t.U.now(t.tbl.state().sel.row))) || (i === P.tab && !!A && mine(A.info, t.arow)) || (!!t.info && t.info.editing());
+  }
+  const OWES = "먼저 저장해 주세요";
   function pressAct(i, A, row, el) {
-    const j = A.list ? A.list.find((x) => x.fits(row)) : A; if (!j) return;
+    const j = A.list ? A.list.find((x) => x.fits(row)) : A; if (!j) return; if (owes(i, [row])) return void hk.notice(OWES);
     return j.open ? j.open([row], { home: document.body, at: el, notice: hk.notice, run: (x) => runJob(i, x, [row]).then((r) => ({ ok: !!r })) }) : runJob(i, j, [row]);
   }
   function runJob(i, job, picked) {
     const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄"; if (dead) return Promise.resolve();
+    if (!job.turn && owes(i, picked)) { hk.notice(OWES); return Promise.resolve(); }
     if (t.asking) return job.turn ? new Promise((ok) => setTimeout(ok, TURN_MS)).then(() => runJob(i, job, picked)) : Promise.resolve();   /* turn = 버리지 않고 차례를 기다리는 일(이미 화면에 그린 것) */
     t.asking = true;
     const one = { job }, b = [one]; t.undo.push(b);   /* 자리를 먼저 잡음: 답을 기다리는 동안 고친 칸이 이보다 뒤에 놓이게 */
@@ -820,7 +827,7 @@ export function page(box, o, hk) {
   const isCal = (k) => DAYS4.includes(k), viewOf = (i, el, kind, rows, onSel) => (kind === TABLE ? tableOf : isCal(kind) ? calOf : kind === CROSS ? crossOf : kind === BOARD ? kanbanOf : KINDS[kind] ? boardOf : gridOf)(i, el, kind, rows, onSel);
   function tableOf(i, grid, kind, rows, onSel) {
     const t = T[i], L = listOf(i);
-    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", via: !!c.via, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps') });
+    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", via: !!c.via, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
   }
   /* 줄 보기가 쓰는 열 = 표의 열 + 머리에만 있는 글(수강 …). 제목이 따로 있으면 주인 열도 자리에 놓을 수 있음 */
   const slotCols = (i) => { const L = listOf(i); return T[i].cols.map((c) => Object.assign({}, c, { lead: c.lead === true, owner: c.lead === true && L.owner, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "" })).concat(L.loose); };
@@ -1035,7 +1042,7 @@ export function page(box, o, hk) {
     if (tab.wait) { t.st = "ok"; t.box.innerHTML = stateBox({ icon: tab.icon, title: SOON + "입니다" }); t.box.classList.add("soon"); return; }
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoModes(t.box.firstChild, { nar: !!o.nar, peer: hk.peer && ((c) => hk.peer(tab.info.row, c)), groups: tab.info.groups, sub: (el, D, first) => tab.info.sub(el, D, first, (to) => linkTo(i, tab.info.row, to), paneOf(i)), value: tab.info.value, est: tab.info.est, shows: tab.info.shows, mark: tab.info.mark, links: tab.info.links, go: (to) => linkTo(i, tab.info.row, to), bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, actNow: tab.info.actNow, notice: hk.notice, input: infoIn(tab.info.up, tab.info.make, tab.info.narrow), save: tab.info.save });
+    t.info = infoModes(t.box.firstChild, { nar: !!o.nar, peer: hk.peer && ((c) => hk.peer(tab.info.row, c)), groups: tab.info.groups, sub: (el, D, first) => tab.info.sub(el, D, first, (to) => linkTo(i, tab.info.row, to), paneOf(i)), value: tab.info.value, est: tab.info.est, shows: tab.info.shows, mark: tab.info.mark, links: tab.info.links, go: (to) => linkTo(i, tab.info.row, to), bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act && ((c, el) => (t.info && t.info.editing() && !MODE.saving() ? void hk.notice(OWES) : tab.info.act(c, el))) /* 개별 페이지의 정보 줄에 모아 둔 값이 있으면 줄 단추는 막음(owes 와 같은 규칙 — 일은 그 메뉴의 페이지가 보냄) */, actNow: tab.info.actNow, notice: hk.notice, input: infoIn(tab.info.up, tab.info.make, tab.info.narrow), save: tab.info.save });
     if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) { if (i !== P.tab && P.aside && !listOf(P.tab)) asideClose();

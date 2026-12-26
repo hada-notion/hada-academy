@@ -66,7 +66,7 @@ window.addEventListener("hashchange", () => set.show(here())); F.open();
 /* 하단 바의 편집 단추(app.js 와 같은 이음): 읽기 모드 [편집] · 편집 모드 [취소] · [저장](모아 둔 값이 없으면 [완료]) */
 document.head.appendChild(Object.assign(document.createElement("style"), { textContent: bottombarCss })); const bbPaint = () => { document.documentElement.dataset.mode = MODE.on() ? "edit" : "read"; document.getElementById("bb").innerHTML = bottombar([], { on: MODE.on(), n: MODE.count() }); }; F.MODE = MODE; bbPaint(); MODE.watch(bbPaint);
 document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/try') { r.writeHead(200, { 'content-type': MIME['.html'] }); r.end(HTML); return; }
@@ -97,7 +97,7 @@ const M = '[data-part="메뉴 페이지"] ', I = '[data-part="개별 페이지"]
 const wait = (ms = 150) => page.waitForTimeout(ms), key = (k) => page.keyboard.press(k);
 const cell = async (ri, col) => page.locator(M + '.tb-row[data-ri="' + ri + '"] [data-ci="' + (await page.evaluate((c) => F.tbl.state().order.indexOf(c), col)) + '"]');
 const text = async (ri, col) => (await cell(ri, col)).innerText();
-const type = async (ri, col, v) => { await (await cell(ri, col)).click(); await page.keyboard.type(v); await key('Enter'); };
+const type = async (ri, col, v) => { await page.evaluate(() => F.tbl.send({ type: 'away' }));   /* 하단 바를 눌러도 고른 칸이 남으므로 — 고른 칸을 다시 누르면 값 뒤에 이어 적는 입력창이 됨 */ await (await cell(ri, col)).click(); await page.keyboard.type(v); await key('Enter'); };
 const note = () => page.evaluate(() => { const e = document.querySelector('.toast'); return e ? e.textContent : '없음'; });
 const sent = (op) => page.evaluate((op) => F.sent.filter((q) => q.op === op), op), clear = () => page.evaluate(() => { F.sent.length = 0; });
 const A = M + '.as ', subs = (k) => page.locator(A + '[data-part="' + k + ' 리스트"] .sl-r').evaluateAll((L) => L.map((e) => [...e.querySelectorAll('.sl-1,.sl-2,.sl-c')].map((x) => x.textContent).join(' | ') + (e.classList.contains('on') ? ' *' : '')));
@@ -127,6 +127,14 @@ await t('고치기: 보낸 말(칸 자리 · 값 · 옛 값) · 정상이면 알
   eq((await sent('edits'))[0], { op: 'edits', items: [{ src: { t: 'students', id: 's1', c: 'name' }, value: '예시 새이름', expect: '예시 하나' }] }); eq((await sent('slice')).filter((q) => q.name === '학생목록').map((q) => q.eq), [{ '학생id': ['s1'] }]);
   await key('Control+z'); await wait(); eq(await db('s1', 'name'), '예시 하나'); eq(await text(0, '이름'), '예시 하나'); await key('Control+y'); await wait(); eq(await db('s1', 'name'), '예시 새이름');
   await clear(); await edit(); await type(0, '이름', '예시 버릴이름'); await wait(); eq([await text(0, '이름'), await held()], ['예시 버릴이름', 1]); await cancel(); eq([await text(0, '이름'), await db('s1', 'name'), (await sent('edits')).length, await held(), await bar()], ['예시 새이름', '예시 새이름', 0, 0, ['편집']], '「취소」 = 모아 둔 값을 버리고 서버 값으로 · 읽기 모드');
+});
+await t('표에서 칸을 고른 채 하단 바 「편집」 · 「저장」 · 「취소」 · 「완료」를 눌러도 고른 칸 그대로 — 바로 Enter · 글자로 고침', async () => {
+  const sel = () => page.evaluate(() => { const s = F.tbl.state().sel; return s ? [s.row, s.col] : null; }), open = async () => ((await typing()) ? 1 : 0);
+  await at('srv:s1', '이름'); const s0 = await sel(); eq(!!s0, true, '칸을 고름');
+  await page.locator('.bb [data-bb="edit"]').click(); await wait(300); eq(await sel(), s0, '편집 뒤'); await page.keyboard.press('Enter'); await wait(300); eq(await open(), 1, 'Enter = 입력창'); await page.keyboard.press('Escape'); await wait(200);
+  await page.locator('.bb [data-bb="save"]').click(); await wait(400); eq(await mode(), false); eq(await sel(), s0, '완료 뒤'); await page.keyboard.press('Enter'); await wait(300); eq(await open(), 0, '읽기 모드에서는 안 열림');
+  await page.locator('.bb [data-bb="edit"]').click(); await wait(300); await page.keyboard.type('가'); await wait(200); eq(await open(), 1, '글자 = 입력창'); await page.keyboard.press('Enter'); await wait(400); eq(await held(), 1);
+  await page.locator('.bb [data-bb="cancel"]').click(); await wait(400); eq(await mode(), false); eq(await held(), 0); eq(await sel(), s0, '취소 뒤');
 });
 await t('고르기 · 체크 · 추정 생년월일: 학교는 id 로 · 생년월일을 고치면 추정이 꺼지고 학년은 그대로 · 되돌리면 추정도 돌아옴', async () => {
   await at('srv:s1', '학교'); await page.locator(M + '.tbx').press('Enter'); await wait(250); await page.keyboard.type('하다중'); await wait(250); eq(await page.locator('.pk-pop').count(), 0, '읽기 모드에서는 Enter · 글자로 고르기 판이 안 열림'); await key('Enter'); await wait(); eq(await page.evaluate(() => F.spec.text('srv:s1', '학교')), ''); await edit(); await at('srv:s1', '학교'); await page.locator(M + '.tbx').press('Enter'); await wait(250); await page.keyboard.type('하다중'); await key('Enter'); await wait(); eq(await db('s1', 'school_id'), null, '저장 전에는 서버로 안 감'); eq(await page.evaluate(() => F.spec.text('srv:s1', '학교')), '하다중학교'); await save(); eq(await db('s1', 'school_id'), 'sc1'); eq(await page.evaluate(() => F.spec.text('srv:s1', '학교')), '하다중학교');
@@ -255,14 +263,14 @@ await t('⟳ 물음: 생년월일이 바뀌면 단추 셋(기본 = 학적만) ·
   await key('Control+z'); await wait(); eq(await state('s1'), was); await act2('학년'); await page.locator('.ak-b', { hasText: '생년월일도 바꾸기' }).click(); await wait(); eq((await sent('schoolSync')).at(-1).over, 'all'); eq((await state('s1')).slice(0, 2), ['2010-01-01', 'true']); eq(await line(I, '생년월일').locator('.if-est').innerText(), '2010(추정)'); await key('Control+z'); await wait(); eq(await state('s1'), was);
   await act2('생년월일'); eq(await btns(), ['취소', '맞추기']); eq(await li(), ['중학교 2025.03 ~ 2028.02 → 2026.03 ~ 2029.02']); await key('Enter'); await wait(); eq((await sent('schoolSync')).at(-1), { op: 'schoolSync', ids: ['s1'], by: 'birth', over: 'school' });
 });
-await t('⟳ 를 저장하자마자 누름: 적던 값은 「저장」에 모여 가고 그 저장 답이 온 뒤에 맞춤 · 저장이 거절되면 안 보냄 · 그 뒤 Ctrl+Z 도 차례로 · 다른 줄을 적던 중이어도', async () => {
+await t('⟳ 를 저장하자마자 누름: 적던 값은 「저장」에 모여 가고 그 저장 답이 온 뒤에 맞춤 · 저장이 거절되면 안 보냄 · 그 뒤 Ctrl+Z 도 차례로 · 다른 줄을 적던 중이어도 / 모아 둔 값이 있으면 ⟳ 는 막고 「먼저 저장해 주세요」', async () => {
   await item('s1'); await page.evaluate(() => { F.wait = 150; }); const ops = async () => (await page.evaluate(() => F.sent.map((q) => q.op))).filter((x) => x !== 'slice'), type2 = async (v) => { await edit(); await line(I, '생년월일').click(); await page.keyboard.type(v); }, keep = async () => { await key('Enter'); await page.locator('.bb [data-bb="save"]').click(); };   /* Enter 로 값을 모으고 「저장」 → 답을 안 기다리고 곧바로 ⟳ */
   await clear(); await type2('20120304'); await keep(); await act('생년월일').click(); await wait(60); await key('Control+z'); await wait(1400);
   eq(await ops(), ['edits', 'schoolSync', 'schoolSyncUndo']); eq((await state('s1')).slice(0, 3), ['2012-03-04', 'false', '2019']);
   await clear(); await edit(); await line(I, '주소').click(); await page.keyboard.type('예시 주소'); await keep(); await act('생년월일').click(); await wait(900); eq(await ops(), ['edits', 'schoolSync']); eq(await db('s1', 'address'), '예시 주소'); eq(await db('s1', 'grade_from'), '2018');
   await how({ edits: '안 됩니다' }); await clear(); await type2('20110304'); await keep(); await act('생년월일').click(); await wait(900); eq((await sent('schoolSync')).length, 0); eq(await note(), '안 됩니다'); await how(null);
   /* 편집 모드에서 저장 안 한 생년월일이 있는 채 ⟳: 옛 값으로 맞추면 안 됨(안 보내거나 · 적던 값을 먼저 저장) */
-  await clear(); await type2('20100304'); await act('생년월일').click(); await wait(900); const O = await ops(); /* 저장 안 한 값이 있는 채 ⟳: 막을지 · 먼저 저장할지는 로컬에서 정함(대표 261227, 넘김 뒤 172) — 정해지면 여기에 확인을 넣음. 지금은 옛 값으로 맞춤 */ void O; await page.evaluate(() => { F.wait = 0; });
+  await clear(); await type2('20100304'); await act('생년월일').click(); await wait(900); const O = await ops(); eq(O.includes('schoolSync'), false, '모아 둔 값이 있으면 ⟳ 는 일을 보내지 않음(' + O.join(' → ') + ')'); eq(await note(), '먼저 저장해 주세요'); await key('Enter'); await page.locator('.bb [data-bb="save"]').click(); await wait(700); await act('생년월일').click(); await wait(900); eq((await ops()).slice(-2), ['edits', 'schoolSync'], '저장한 뒤에는 맞춤'); await page.evaluate(() => { F.wait = 0; });
 });
 await t('⟳ 키보드: 고른 줄에서 Tab = 단추 · Enter = 누름 · Tab = 다음 줄 · Shift+Tab · Esc = 값으로 / 입력 중 Tab = 다음 줄', async () => {
   await item('s1'); const on = () => page.evaluate(() => { const e = document.activeElement, r = e.closest('.if-r'); return [e.className.split(' ')[0] === 'if-a', r ? r.querySelector('.if-l').textContent : e.tagName + '.' + e.className]; });
@@ -317,7 +325,7 @@ await t('필터가 걸린 채 [추가] = 그 값이 미리 들어감 · 이름�
   await set({ any: false, rules: [['문의경로', 'is', ['방문']], ['보류', 'on', '']] }); await wait(); await page.click(M + '[data-add]'); await wait(); const n = await page.evaluate(() => F.tbl.state().rows.length - 1); eq(await page.evaluate(() => F.set.left()), 0, '적기 전에는 저장 안 된 줄이 아님'); await shot('add-fit');
   await page.keyboard.type('예시 여섯'); await key('Enter'); await wait(500); eq((await sent('create'))[0].items[0].values.inquiry_source, '방문'); await asideX(); await wait(); eq(await text(n, '문의경로'), '방문');
   await page.click(M + '[data-pg="tool"][data-k="settings"]'); await page.click(M + '.ps-t[data-k="save"]'); await wait();
-  await (await cell(n, '문의경로')).click(); await key('Enter'); await wait(); eq(await page.locator('.pk-pop').count(), 0, '저장된 줄 = 읽기 모드에서는 고르기 판이 안 열림'); await edit(); await (await cell(n, '문의경로')).click(); await key('Enter'); await wait(); await page.locator('.pk-pop [data-mo="방문"]').click(); await wait(); await key('Control+a'); await page.keyboard.type('직접 방문'); await key('Enter'); await wait(300); await key('Escape'); await key('Escape'); await wait(); eq(await held(), 0, '옵션 이름은 바로 저장 — 모아 둔 칸 값 없음'); await save(); eq((await f())[0], ['문의경로', 'is', ['직접 방문']], '걸린 필터'); eq(await page.locator(M + '.ps-t[data-k="save"]').count(), 0, '저장 안 한 변경으로 보이지 않음');
+  await (await cell(n, '문의경로')).click(); await key('Enter'); await wait(); eq(await page.locator('.pk-pop').count(), 0, '저장된 줄 = 읽기 모드에서는 고르기 판이 안 열림'); await edit(); await key('Enter');   /* 고른 칸 그대로 */ await wait(); await page.locator('.pk-pop [data-mo="방문"]').click(); await wait(); await key('Control+a'); await page.keyboard.type('직접 방문'); await key('Enter'); await wait(300); await key('Escape'); await key('Escape'); await wait(); eq(await held(), 0, '옵션 이름은 바로 저장 — 모아 둔 칸 값 없음'); await save(); eq((await f())[0], ['문의경로', 'is', ['직접 방문']], '걸린 필터'); eq(await page.locator(M + '.ps-t[data-k="save"]').count(), 0, '저장 안 한 변경으로 보이지 않음');
   await page.evaluate(() => { F.OI('o8').name = '방문 상담'; Object.values(F.DB).forEach((d) => { if (d.inquiry_source === '직접 방문') d.inquiry_source = '방문 상담'; }); return F.open(); }); await wait(); eq((await f())[0], ['문의경로', 'is', ['방문 상담']], '다른 곳에서 바꾼 이름도 다시 열면 따라감'); eq(await page.evaluate(() => F.tbl.state().rows.length), 1);
 });
 await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 · 색 · 순서 · 새 값이 서버로 · 그 값을 쓰는 줄도 새 이름 · 거절이면 되돌림', async () => {
