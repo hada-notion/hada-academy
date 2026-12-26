@@ -11,10 +11,12 @@ import { moved, room } from "./drag.mjs";
 const dragCss = css`
 .cx-ev.gone{opacity:.4}
 .cx-ev>.cx-z{display:block;margin:0;position:absolute;z-index:var(--층-겹침)}
-.cx-k>.cx-z{left:0;right:0;height:var(--간격-6);cursor:ns-resize}
+.cx-k>.cx-z{left:0;right:0;height:var(--간격-6)}
+:root[data-mode="edit"] .cx-k>.cx-z{cursor:ns-resize}
 .cx-k>.cx-z[data-z="s"]{top:0}
 .cx-k>.cx-z[data-z="e"]{bottom:0}
-.cx-b>.cx-z{top:0;bottom:0;width:var(--간격-6);cursor:ew-resize}
+.cx-b>.cx-z{top:0;bottom:0;width:var(--간격-6)}
+:root[data-mode="edit"] .cx-b>.cx-z{cursor:ew-resize}
 .cx-b>.cx-z[data-z="s"]{left:0}
 .cx-b>.cx-z[data-z="e"]{right:0}
 .cx-k.cx-gh{z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}

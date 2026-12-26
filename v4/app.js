@@ -203,7 +203,8 @@ window.addEventListener("hada-branches", (e) => reBranch().then(() => { if (e.de
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.on || S.drawer)) { e.preventDefault(); S.aca = S.prof = S.on = false; S.drawer = false; return paint(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (!e.repeat && view && view.save) view.save(); return; }   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (e.repeat) return; if (MODE.on()) { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => MODE.save(), 0); } else if (view && view.save) view.save(); return; }   /* 편집 모드 = 모아 둔 값 저장(하단 바의 저장 · 완료와 같음, 대표 261227) */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !MODE.on() && document.querySelector('[data-bb="edit"]')) MODE.set(true); return; }   /* Ctrl+E = 편집 켜기 */   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
   if (!e.shiftKey && e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }   /* 브라우저의 뒤로 대신 — 상단 ← 와 같게 */
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;

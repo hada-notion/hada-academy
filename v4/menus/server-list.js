@@ -35,6 +35,7 @@ import { ask } from "../core/ask.js";
 import { manyNew, manyParts } from "./many-pick.js";
 import { STUDENTS, twins, said } from "./twins.mjs";
 import { partList } from "./part-list.js";
+import { inlineRows, withFolds } from "./folds.mjs";
 import { counts } from "./counts.mjs";
 import { condOf } from "../core/cond.mjs";
 import { frame, lookOf, turn } from "../cal/look.mjs";
@@ -79,6 +80,7 @@ export function serverList(m, own, SPEC, whose) {
   if (SPEC.lock) m = frozen(m, SPEC.lock); const SEAL = m.seal || "" /* 서버 구성의 shut(조건 잠금)과 다른 말 */, DEEP = SEAL ? Object.assign({}, SPEC, { lock: SEAL }) : SPEC;   /* SEAL = 보기만인 까닭 · DEEP = 그 줄의 탭들도 같이 잠금 */
   if (!BRANCH.isAll() && m.fields.some((f) => f.across)) m = Object.assign({}, m, { fields: m.fields.filter((f) => !f.across) });   /* across = 전체 관에서만 보이는 열(사용 관 — 대표 261226) */
   if (SPEC.branch && BRANCH.isAll()) m = Object.assign({}, m, { fields: m.fields.map((f) => (f.sub && !f.ro ? Object.assign({}, f, { ro: "아래 목록에서 적는 값입니다" }) : f)) });   /* 전체 관의 보조창: 관이 여럿일 수 있어 어느 관의 값인지 목록에서 골라 적음(sub) */
+  m = withFolds(m, SPEC.at);   /* 접는 칸 = 그 줄의 딸린 목록 */
   const ITEMS = optionLists(call), NAMED = new Set(), picks = {}, HERE = SPEC.branch || (() => (window.hadaMe.branches[BRANCH.cur()] || {}).id), H = { call, picks, branch: HERE }, wide = () => !SPEC.branch && BRANCH.isAll(), homeOf = (view) => HOME[view] || (SPEC.homeOf ? SPEC.homeOf(view) : ""), blocked = () => (SPEC.branch ? "" : noAdd());   /* HERE = 이 목록의 관(전체 관의 보조창은 그 줄의 관) */
   if (!SPEC.homeOf) SPEC = Object.assign({ homeOf: () => "" }, SPEC);
   /* NAMED = 옵션 이름이 바뀌면 부를 곳(걸린 필터 · 탭이 따라가게) */
@@ -156,7 +158,7 @@ export function serverList(m, own, SPEC, whose) {
   const goOf = H.goOf = (key, id, day) => (!key || !id || !SPEC.at(key) ? null : SPEC.at(key).self ? { key, row: null, tab: "", branch: id } : { key, row: "srv:" + id, tab: "", day });
   const STU = H.STU = serverRows(call, rows); H.mine = (row) => { const v = (k) => cellText(STU.cell(row, k)); return { c: HUE.of(m.view, v), mark: HUE.art(m.view, v) || m.icon }; };   /* 이 메뉴의 줄을 고를 값으로 쓸 때의 표지 */
   const X = own ? own(H) : {};
-  const dotted = (list, key) => { const o = option(key, list), f = m.fields.find((x) => x.key === key); return f.dot ? Object.assign(o, { opts: () => ITEMS.of(list).map((x) => Object.assign({ dot: true }, x)) }) : o; };
+  const dotted = (list, key) => { const o = option(key, list), f = m.fields.find((x) => x.key === key); return f.dot ? Object.assign(o, { dotted: true /* 옵션 목록에서 오는 상태 배지 — 읽기 모드에서도 바로 바꿈(info/modes.js quick, 대표 261227 진도의 진행 상태) */, opts: () => ITEMS.of(list).map((x) => Object.assign({ dot: true }, x)) }) : o; };
   /* 숫자를 세어 주는 열(nums): 누르면 그 메뉴를 같은 조건으로 · warn = 0 이 아니면 눈에 띄게 · 합은 서버가 센 것 */
   const NUMS = m.nums || [], numAt = (k) => NUMS.find((n) => n.key === k);
   const COLS = Object.assign(rows.cols, columns(m, { opts: dotted, lists: listsIn, had: (f) => had(f), linked: (f) => !!(f.link && f.at && SPEC.at(f.link)) || (OUT && f.key === headKey(m)) || !!(numAt(f.key) && SPEC.at(numAt(f.key).menu)), pick, more: Object.assign(Object.fromEntries(NUMS.map((n) => [n.key, { warn: !!n.warn }])), X.cols) }));
@@ -216,7 +218,10 @@ export function serverList(m, own, SPEC, whose) {
   /* 물을 창(form.js)의 재료 */
   const HF = { list: (key) => ITEMS.of(key), edit: (key) => ITEMS.edit(key, shut(LISTS[key]), (from, to) => { if (from !== to) NAMED.forEach((f) => f(null, from, to)); }), face, twin: H.twin, pickEdit: (view) => pickEdit(view), go: (key, id) => { if (SPEC.at(key)) location.hash = "#/" + key + "/srv:" + id; }, get me() { return me(); }, async rows(view, range) { const r = await call(Object.assign({ op: "slice", name: view }, range ? { range, month: range.from.slice(0, 7), branch: branch() } : {})).catch(() => null); if (!r || !r.ok) return null; if (!range) picks[view] = r.rows; await Promise.all(needsOf([view]).filter((v) => v !== view && !picks[v]).map((v) => slice(v).then((q) => { picks[v] = q && q.ok ? q.rows : []; }))); return r.rows.filter(mineOf(view)); } };
   const MX = { call, id: (row, k) => cellOf(row, k), sync: (row) => STU.sync([row]), branch, lists: all, face };   /* 칸 격자 부품들의 재료 */
-  const subs = Object.assign(talks ? { [TALK]: { key: TALK, draw: (host, o) => roomOf(host, o, true) } } : {}, Object.fromEntries(Object.entries(m.subs || {}).map(([k, P]) => [k, partList(k, P, { call, H: HF, branch, cell: (row, k) => cellOf(row, k), sync: (L) => STU.sync([].concat(L).filter((r, i) => !i || STU.rows().includes(r))), watch: (f) => STU.watch(f), face: (view, id) => { const x = all(view).find((q) => q.row === id); return linkMark({ icon: (x && HUE.art(view, (k) => at(x, k))) || SPEC.icon(homeOf(view)), tone: toneOf((x && hue(view, x)) || "회색") }); }, logo: (name) => linkMark({ icon: SPEC.icon("설정/학원정보"), tone: toneOf("파랑"), logo: name }) })])), cellParts(MX), manyParts(m.many, MX), X.subs); if (SEAL) Object.keys(subs).filter((k) => k !== TALK).forEach((k) => { subs[k] = Object.assign({}, subs[k], { lock: SEAL }); });   /* 댓글은 값이 아니라 말이라 어디서나 적음 */
+  /* 한 탭에 이어 놓는 부품들(구성 side 의 more) = 한 목록 — 줄마다 구분 표지(학습 · 과제 · 테스트), 추가 단추는 첫 부품 것 하나(대표 261227 "나누지 말고 배지만") */
+  const KIND_ART = { 학습: "book", 과제: "check", 테스트: "edit" }, kindMark = (k) => { const x = ITEMS.of("record_kind").find((q) => (q.v || q.t) === k); return linkMark({ icon: KIND_ART[k] || "edit", tone: toneOf((x && x.c) || "회색") }); };
+  (m.side || []).filter((x) => (x.more || []).length && m.subs && m.subs[x.part]).forEach((x) => { const P = m.subs[x.part], K = P.add && P.add.kinds; m.subs = Object.assign({}, m.subs, { [x.part]: Object.assign({}, P, { kindTag: K ? K.first : P.noun }) }, Object.fromEntries(x.more.filter((k) => m.subs[k]).map((k) => [k, Object.assign({}, m.subs[k], { kindTag: m.subs[k].noun, add: null, title: "", name: "" })]))); });
+  const subs = Object.assign(talks ? { [TALK]: { key: TALK, draw: (host, o) => roomOf(host, o, true) } } : {}, Object.fromEntries(Object.entries(m.subs || {}).map(([k, P]) => [k, partList(k, P, { call, H: HF, branch, kindMark, inline: (row, Q) => foldRows(row, Q), cell: (row, k) => cellOf(row, k), sync: (L) => STU.sync([].concat(L).filter((r, i) => !i || STU.rows().includes(r))), watch: (f) => STU.watch(f), face: (view, id) => { const x = all(view).find((q) => q.row === id); return linkMark({ icon: (x && HUE.art(view, (k) => at(x, k))) || SPEC.icon(homeOf(view)), tone: toneOf((x && hue(view, x)) || "회색") }); }, logo: (name) => linkMark({ icon: SPEC.icon("설정/학원정보"), tone: toneOf("파랑"), logo: name }) })])), cellParts(MX), manyParts(m.many, MX), X.subs); if (SEAL) Object.keys(subs).filter((k) => k !== TALK).forEach((k) => { subs[k] = Object.assign({}, subs[k], { lock: SEAL }); });   /* 댓글은 값이 아니라 말이라 어디서나 적음 */
   const jobs = actJobs(m.acts, { STU, call, H: HF, branch }).concat((!SEAL && X.jobs) || []);
   /* 추가할 때의 처음 값(make.start) · 다른 항목을 따라가는 값 · 겹침 알림(same) · 창구 말로 추가(op) */
   const MK = m.make || {}, need = m.need || [], follow = Object.fromEntries(Object.entries(MK.start || {}).filter(([k, x]) => x && x.of && COLS[k]).map(([k, x]) => [k, x.of]));
@@ -246,6 +251,8 @@ export function serverList(m, own, SPEC, whose) {
   const acts = Object.fromEntries(m.fields.filter((f) => !SEAL && f.part && COLS[f.key] && (X.acts || {})[f.part]).map((f) => [f.key, X.acts[f.part](f.key)]));
   jobs.filter((j) => j.at && COLS[j.at]).forEach((j) => { (acts[j.at] = acts[j.at] || { list: [] }).list.push(j); });   /* 항목 줄에 글자 단추로 보일 일(acts 의 at) — 그 줄에 맞는 것 하나 */
   const info = (place) => { const G = groups(m, place, subs); return Object.assign(G, { hide: G.hide.concat(JOIN.map((j) => j.key)), acts }); }, parts = WK ? [] : cuts(m).filter((t) => BRANCH.isAll() || !t.use || t.use.includes(HERE())) /* 지금 관에서 사용하지 않는 영역 · 과목의 탭은 뺌(설계 203 사용 관) */, FULL = (whose && SPEC.at(m.key)) || m, ofs = pages(FULL, SPEC.at).filter((p) => SPEC.all || !p.wait);
+  /* 줄에 실려 온 목록(접는 칸)을 다시 읽음: 그 주인의 줄들 → 없으면(청구 없는 지난달) 그 달 전체 */
+  const foldRows = async (row, P) => { const id = row.slice(4), find = (r) => r && r.ok && r.rows.find((q) => q.row === id), a = find(await call({ op: "slice", name: m.view, eq: { [P.inline.eq]: cellOf(row, P.inline.eq) } })) || find(await call({ op: "slice", name: m.view, branch: HERE(), month: id.slice(id.lastIndexOf("|") + 1) })); return a ? inlineRows(P, a[P.inline.rows]) : null; };
   const cellOf = (row, k) => cellText(STU.cell(row, k)), dayAt = (row) => (m.date ? dayOf(cellOf(row, m.date)) : "");
   /* 그 메뉴를 이 줄로 거른 채 엶(시즌 → 시간표): 한 주씩 넘기는 메뉴면 그 필터 칩에 */
   const sifted = (row) => { const G = m.go || {}, x = G.self && G.by && SPEC.at(G.menu), f = x && x.weekly && x.fields.find((q) => q.at === G.by); return f ? { key: x.key, row: null, tab: "", day: dayOf(cellOf(row, "시작")), five: { [f.key]: [words(row, m.title)] } } : null; };
@@ -264,6 +271,7 @@ export function serverList(m, own, SPEC, whose) {
   const headTwin = m.fields.find((f) => f.key === m.title && isStu(f)) || m.fields.find(isStu), titleNow = (row) => { const t = titleOf(row), id = t && headTwin && cellOf(row, headTwin.at), x = id && twinAt(headTwin.key).get(id), n = x && whoIs(id).name; return x && (t === n || t.startsWith(n + " · ")) ? n + " · " + x + t.slice(n.length) : t; };   /* 학생으로 시작하는 제목만(수강 = 학생 · 클래스) */
   const notesOf = (row, k) => { const f = m.fields.find((y) => y.key === k); if (isStu(f)) { const M = sayAt(k); if (!M.size) return null; const L = idsOf(cellOf(row, f.at)).filter((id) => M.has(id)).map((id) => [whoIs(id).name, M.get(id)]); return L.length ? Object.fromEntries(L) : null; } const c = f && f.with && STU.cell(row, f.with); if (!c) return null; const L = c.items || [], ids = idsOf(cellOf(row, k)); return Object.fromEntries(ids.map((id, i) => { const x = all(f.pick).find((q) => q.row === id); return [x ? at(x, "이름") : "", String((L[i] || {}).v || "")]; }).filter((x) => x[0] && x[1])); };
   function linksOf(row, k) {
+    if (k && typeof k === "object") { if (!SPEC.at(k.menu)) return []; return k.at || k.self ? (k.self ? (row.startsWith("srv:") ? [row.slice(4)] : []) : idsOf(cellOf(row, k.at) || "")).map((id) => goOf(k.menu, id, dayAt(row))).filter(Boolean).map((to) => into(row, to)) : [into(row, { key: k.menu, row: null, tab: "" })]; }   /* via { menu, at } = 그 값을 고치는 메뉴의 그 줄로(at 이 없으면 메뉴만) */
     const f = m.fields.find((x) => x.key === k); if (f && f.open) return !words(row, k) ? [] : [{ run: (notice) => openLink(call, Object.assign({ op: f.open.op, branch: branch() }, Object.fromEntries(Object.entries(f.open.args).map(([a, c]) => [a, cellOf(row, c)]))), notice) }];
     const p = f && f.link ? null : (m.path || []).find((x) => x.col === k), c = COLS[k]; if (p) return [node(row, p).go].filter(Boolean); if (OUT && f && !f.link && k === headKey(m)) return [goTo(row)].filter(Boolean);
     const n = numAt(k); if (n) return words(row, k) !== "" && SPEC.at(n.menu) ? [into(row, { key: n.menu, row: null, tab: "", only: n.when ? { label: n.name, when: n.when } : null })] : [];
@@ -281,7 +289,7 @@ export function serverList(m, own, SPEC, whose) {
     if (!(await ask({ title: Q.title, sub: [words(x.row, m.title), Q.note].filter(Boolean).join(" · "), ok: Q.ok }))) return { ok: false, why: "", lost: items.map((_, n) => n) };
     const r = await STU.save(items); if (r.ok) await STU.sync([x.row].concat(was)); return r;
   }
-  const headIs = m.fields.find((f) => f.key === headKey(m)), ownIs = headIs && headIs.link && SPEC.at(headIs.link);   /* 첫 열이 이어진 값(출결의 학생)이면 제목이어도 그 자료의 아이콘 — 대표 261225 */
+  const headIs = m.fields.find((f) => f.key === (m.iconBy || headKey(m))) /* iconBy = 줄 아이콘을 따올 이어진 칸(진도 = 교재) */, ownIs = headIs && headIs.link && SPEC.at(headIs.link);   /* 첫 열이 이어진 값(출결의 학생)이면 제목이어도 그 자료의 아이콘 — 대표 261225 */
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
   /* 일정 탭의 추가: 그 메뉴(상담 · 운영일정)의 추가 창을 이 주인의 것으로 */
   const dayAdds = (p, row) => p.adds.map(({ menu, by }) => { let s = null; return { key: menu.key, label: menu.name, icon: menu.icon, form: () => (s = s || serverList(menu, SPEC.own[menu.key], SPEC, { by, id: row.slice(4) })) }; });

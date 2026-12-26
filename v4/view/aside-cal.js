@@ -12,6 +12,13 @@ const sideCss = css`
 .as-body.side>:not(.sc){display:none}
 .sc{height:100%;display:flex;flex-direction:column}
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
+.sc.one>.sc-i{padding:0}   /* 이어 놓은 부품들 = 한 목록 — 보조창 폭을 가득(출결 목록과 같게), 추가 단추는 맨 아래 하나(대표 261227) */
+.sc.one>.sc-i>div{display:flex;flex-direction:column}
+.sc.one>.sc-i>div>div,.sc.one [data-part]{display:contents}
+.sc.one .sl-h,.sc.one .sl-no{display:none}
+.sc.one .sl-r{padding-inline:var(--간격-틀);border-top:0}
+.sc.one .sl-r:hover,.sc.one .sl-r.on,.sc.one .sl-r:focus-within:has(:focus-visible){box-shadow:none}
+.sc.one .sl-add{order:9;margin-inline:calc(var(--간격-틀) - var(--간격-기본))}
 .sc.doc>.sc-t{padding:var(--간격-기본) var(--간격-틀);border-bottom:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6)}
 .sc.doc>.sc-i{cursor:text}
 .sc.pages :is(.pg,.pg-main){position:static}
@@ -36,7 +43,7 @@ const sideCss = css`
 .sc.pages .as{position:absolute;inset:0;z-index:var(--층-겹침);width:auto;border-left:0}
 `;
 export function asidePart(body, D, o) {
-  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const L = [].concat(D).map((d) => subList(el.firstChild.firstChild.appendChild(document.createElement("div")), d, o));   /* 부품 여럿 = 위에서 아래로 이어 놓음 */
+  style(sideCss); const el = document.createElement("div"); el.className = "sc" + (Array.isArray(D) && D.length > 1 ? " one" : ""); el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const L = [].concat(D).map((d) => subList(el.firstChild.firstChild.appendChild(document.createElement("div")), d, o));   /* 부품 여럿 = 위에서 아래로 이어 놓음 */
   return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: () => L.some((v) => v.editing && v.editing()), destroy() { L.forEach((v) => v.destroy()); el.remove(); } };
 }
 /* 본문 하나(공용 편집기) — 글만. 블록은 / 로 고르고 글자 꾸미기는 글자를 고르면 뜨는 막대(대표 261225). 멈추면 · 벗어나면 저장. o = { value(), save(글), ro 못 고치는 까닭, label } */

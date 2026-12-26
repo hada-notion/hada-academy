@@ -27,7 +27,7 @@ export function partList(key, P, X) {
   /* 고르는 줄 = 이 줄의 주인의 것만(구성의 mine [열] — 앞의 열이 비면 다음 열) */
   const ownOnly = (L, row) => { const col = L.find((k) => X.cell(row, k)) || L[0]; return { col, is: [X.cell(row, col)] }; };
   function make(row) {
-    const id = row.slice(4); let S = [], D = [];   /* S = 서버 줄 [{ id, c { 열: 서버 칸 } }] · D = 화면의 값 [{ id, v { 열: 화면 글 } }] */
+    const id = P.own ? String(X.cell(row, P.own) || "") : row.slice(4); let S = [], D = [];   /* own = 주인 id 가 든 열(접는 칸의 목록 — menus/folds.mjs) */   /* S = 서버 줄 [{ id, c { 열: 서버 칸 } }] · D = 화면의 값 [{ id, v { 열: 화면 글 } }] */
     /* 열의 선언: 추가 칸이 있으면 그 입력기, 없으면 서버 칸 이름으로 날짜인지 앎 */
     const decl = (k) => { const x = S.map((r) => r.c[k]).find((c) => c && c.src), f = fieldOf(k), v = cellText(S.map((r) => r.c[k]).find((c) => cellText(c) !== "")), time = x && /_time$/.test(x.src.c), date = x ? KIND.find(([re]) => re.test(x.src.c)) : /^\d{4}-\d\d-\d\d[ T]\d/.test(v) ? KIND[2] : null, g = f && !f.pick ? f : time ? { input: "시각" } : date ? { input: "날짜", kind: date[1] } : { input: "글" };
       const { lead, pinned, when, max, ...c } = columns({ key: "", fields: [Object.assign({}, g, { key: k, name: label(k) })] }, { opts: (list) => ({ opts: () => X.H.list(list), edit: X.H.edit && (() => X.H.edit(list)) }) })[k]; return Object.assign(c, { key: k }); };
@@ -35,7 +35,7 @@ export function partList(key, P, X) {
     const show = (k, v) => { const c = decl(k), n = Number(v); return v === "" || (P.quiet || []).includes(k) ? "" : c.as === "bool" ? (k === "사용" ? (v ? "" : "사용 중지") : v ? label(k) : "") : c.kind === "단위" && c.unit ? v + c.unit : file && k === "크기" ? sizeText(n) : c.kind === "금액" ? n.toLocaleString("ko-KR") + "원" : c.kind === "날짜시각" ? v.slice(0, 10) : v; };
     const first = P.sort || [], order = (a, b) => { for (const { col, desc } of first) { const x = cellText(a.c[col]), y = cellText(b.c[col]); if (x === y) continue; if (!x || !y) return x ? -1 : 1; return x.localeCompare(y, "ko", { numeric: true }) * (desc ? -1 : 1); } return 0; };
     const side = sideRows({
-      async fetch() { const r = await send({ op: "slice", name: P.view, ...(P.by && { eq: { [P.by]: id } }) }); return r.ok ? r.rows : null; },
+      async fetch() { if (P.inline) return X.inline(row, P); const r = await send({ op: "slice", name: P.view, ...(P.by && { eq: { [P.by]: id } }) }); return r.ok ? r.rows : null; },
       take(L) { S = L.map((x) => ({ id: x.key || x.row, at: x.row, c: x.cells })).sort(order); }, reset() { D = S.map((r) => ({ id: r.id, v: Object.fromEntries(P.cols.map((k) => { const t = cellText(r.c[k]), c = decl(k); return [k, t !== "" && c.as ? CODEC[c.as].as(t) : t]; })) })); },
     });
     const EL = P.else || {}, elseOf = (k, c) => (EL[c] ? cellText((rowOf(k) || { c: {} }).c[EL[c]]) : "");   /* 비었을 때 쓰이는 값이 든 열(점수의 전체 문항 = 테스트의 것) */
@@ -55,7 +55,7 @@ export function partList(key, P, X) {
       if (KN) { const z = KN.pick(v), Q = z.kind, who = Q && Q.crew && M ? { [Q.crew]: "{" + M.rows(v).map((k) => String(k).replace(/^srv:/, "")).join(",") + "}" } : {};   /* 고른 학생에게만(구분의 crew 칸) */ v = z.v; if (Q) { const r = await send({ op: "create", branch: X.branch(), items: [{ t: Q.t, values: Object.assign({ [Q.by]: id }, v, who) }] }); if (r.ok && Q.then && r.made && r.made[0]) await send({ op: Q.then.op, [Q.then.arg]: r.made[0].id }); if (r.ok) { await side.read(); X.sync([row]); } return r.ok ? Object.assign({}, r, { t: Q.t, noun: Q.noun }) : r; } }
       if (A.last && !M) v = Object.assign({ [A.last]: String(S.reduce((m, r) => Math.max(m, Number(cellText(r.c["순서"])) || 0), 0) + 1) }, v);   /* 새 줄은 맨 뒤 */
       if (A.op) return send(Object.assign({ op: A.op, [A.by]: id }, v)).then(async (r) => { if (r.ok) await after(); return r; });
-      const r = await send({ op: "create", branch: X.branch(), items: (M ? M.items(v) : [Object.assign(A.by ? { [A.by]: id } : {}, v)]).map((values) => ({ t: A.t || P.table, values })) }); if (r.ok) { if (M && !A.crew) M.rows(v).forEach((k) => kin.add("srv:" + k)); await side.read(); X.sync([row, ...kin]); } return r;   /* 주인 줄은 창을 닫은 뒤에 맞춤 — 연달아 넣을 때 기다리지 않게 */
+      const r = await send({ op: "create", branch: X.branch(), items: (M ? M.items(v) : [Object.assign(A.set ? Object.fromEntries(Object.entries(A.set).map(([c, col]) => [c, X.cell(row, col)])) : A.by ? { [A.by]: id } : {}, v)]).map((values) => ({ t: A.t || P.table, values })) }); if (r.ok) { if (M && !A.crew) M.rows(v).forEach((k) => kin.add("srv:" + k)); await side.read(); X.sync([row, ...kin]); } return r;   /* 주인 줄은 창을 닫은 뒤에 맞춤 — 연달아 넣을 때 기다리지 않게 */
     }
     /* 새 줄도 되돌릴 수 있게: 이미 저장된 추가를 되돌리기 목록에만 올림(되돌리면 휴지통으로, 다시 하면 되살림) */
     const added = (r, run) => { const items = !A.op && P.drop !== "gone" && (r.made || []).map((x) => ({ t: r.t || A.t || P.table, id: x.id })); if (!items || !items.length) return false;
@@ -70,7 +70,7 @@ export function partList(key, P, X) {
     return Object.assign(side, off ? { stop: off } : {}, {
       kids: KIDS.length ? (k) => { const r = rowOf(k); return r ? KIDS.map((D) => ({ D, row: "srv:" + r.at })) : []; } : null,   /* 줄을 열면 그 아래 놓일 딸린 목록(구성의 kids — 묶음 학습기록 › 학생마다 학습활동) */
       direct: !!P.go && !P.edit && !P.drop && !P.open, none: P.empty, rows: () => D.map((r) => r.id), now: (k) => k, next: !!P.next, value: (k, c) => val(k, c) + (TW && c === TW.col ? tail(k) : ""), opts: () => null, leave: () => "",
-      line(k) { const B = P.badge, st = B ? val(k, B.col) : "", T = P.cols.filter((c) => !B || c !== B.col).map((c) => [c, show(c, val(k, c) == null ? "" : val(k, c)) + (TW && c === TW.col ? tail(k) : "") || elseOf(k, c) || (P.blank || {})[c] || ""]).filter(([, t]) => t !== ""), [head, ...rest] = T; return { mark: P.logo && X.logo ? X.logo(val(k, P.logo)) : P.face && X.face ? X.face(P.face.view, cellText((rowOf(k) || { c: {} }).c[P.face.id])) : "", state: st && { t: st, c: (B.tone || {})[st] }, t: head ? head[1] : P.noun, s: rest.map(([c, t]) => (names[c] && names[c] !== t ? names[c] + " " : "") + t).join(" · ") }; },
+      line(k) { const B = P.badge, st = B ? val(k, B.col) : "", T = P.cols.filter((c) => !B || c !== B.col).map((c) => [c, show(c, val(k, c) == null ? "" : val(k, c)) + (TW && c === TW.col ? tail(k) : "") || elseOf(k, c) || (P.blank || {})[c] || ""]).filter(([, t]) => t !== ""), [head, ...rest] = T; return { c: P.kindTag || "", mark: P.kindTag && X.kindMark ? X.kindMark(P.kindTag) : P.logo && X.logo ? X.logo(val(k, P.logo)) : P.face && X.face ? X.face(P.face.view, cellText((rowOf(k) || { c: {} }).c[P.face.id])) : "", state: st && { t: st, c: (B.tone || {})[st] }, t: head ? head[1] : P.noun, s: rest.map(([c, t]) => (names[c] && names[c] !== t ? names[c] + " " : "") + t).join(" · ") }; },
       cols: (k) => P.cols.map((c) => Object.assign(decl(c), own(rowOf(k), c) ? (elseOf(k, c) ? { ex: "비우면 " + elseOf(k, c) } : {}) : { input: "글", as: null, ro: P.why || RO }, own(rowOf(k), c) ? {} : { kind: decl(c).kind === "금액" ? "금액" : "" })),
       change(k, c, v, run) {
         const d = decl(c), z = v === "" || v == null ? { v: null } : d.as ? CODEC[d.as].to(v) : { v: String(v) }; D.find((r) => r.id === k).v[c] = v;

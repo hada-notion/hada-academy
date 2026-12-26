@@ -110,14 +110,16 @@ export function serverRows(call, o) {
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
-    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
+    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].op ? true : o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
   }); });
 
   // ── 칸 고치기 ──
   const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, k = c.as && codec(c), to = c.to || (k ? k.to : (x) => ({ v: x })); return t === "" || t == null ? { v: (k && k.none) || null } : to(t); };
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
-    const c = o.cols[x.col], C = raw.get(x.row) || {}; if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
+    const c = o.cols[x.col], C = raw.get(x.row) || {};
+    if (c.op) { const z = toSrv(x.col, x.v); const q = z.why ? z : c.op(idOf(x.row), z.v, (k) => str(C[k])); return q.why != null ? { why: q.why, L: [] } : { L: [], ask: q }; }   /* 표의 칸이 아니라 서버 동작으로 저장하는 칸(menus/row-ops.mjs — 수강료의 수업 · 청구기간 · 확정) */
+    if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
     if (c.mark) { const z = c.mark(x.row, x.v); return z.why || !z.cell ? { why: z.why, L: [] } : { L: [{ cell: z.cell, src: z.cell.src, v: "true" }] }; }   /* 딸린 줄 가운데 하나를 켜는 칸 */
     const p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
@@ -143,6 +145,7 @@ export function serverRows(call, o) {
           const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
           for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
         }
+        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;

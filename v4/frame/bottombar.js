@@ -7,9 +7,11 @@ export const bottombarCss = css`
 .bb>span:first-of-type{margin-left:auto}   /* 키 안내는 오른쪽 — 넘치면 오른쪽 끝이 잘림(편집 단추가 밀려 가려지지 않게) */
 .bb-m{flex:none;margin-right:auto;display:flex;align-items:center;gap:var(--간격-기본)}
 .bb-m .ak-b{height:var(--크기-28);padding:0 var(--간격-칸여백)}
+.bb .bb-k{margin-left:var(--간격-6);font-size:var(--글자-12);font-weight:var(--굵기-400);opacity:.6}   /* 단추 안의 단축키 글자(대표 261227) */
+[data-vw="phone"] .bb .bb-k{display:none}
 .bb span{display:inline-flex;align-items:center;gap:var(--간격-붙임)}
 .bb kbd{font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
 `;
 /* mode = { on, n 모아 둔 값 수 } — 편집 단추 한 곳(표 · 보조창 · 개별 페이지가 같이 켜짐). 읽기 모드 = [편집] · 편집 모드 = 바꾼 값 n개 + [취소] + [저장](모아 둔 값이 없으면 [완료]) */
-const modeBar = (m) => '<div class="bb-m">' + (m.on ? '<span class="bb-n">' + (m.n ? "바꾼 값 " + m.n + "개" : "편집 중") + '</span>' + (m.n ? '<button type="button" class="ak-b" data-bb="cancel">취소</button>' : "") + '<button type="button" class="ak-b ok" data-bb="save">' + (m.n ? "저장" : "완료") + "</button>" : '<button type="button" class="ak-b" data-bb="edit">편집</button>') + "</div>";
+const modeBar = (m) => '<div class="bb-m">' + (m.on ? '<span class="bb-n">' + (m.n ? "바꾼 값 " + m.n + "개" : "편집 중") + '</span>' + (m.n ? '<button type="button" class="ak-b" data-bb="cancel">취소</button>' : "") + '<button type="button" class="ak-b ok" data-bb="save" title="Ctrl+S">' + (m.n ? "저장" : "완료") + '<span class="bb-k">Ctrl S</span></button>' : '<button type="button" class="ak-b" data-bb="edit" title="Ctrl+E">편집<span class="bb-k">Ctrl E</span></button>') + "</div>";
 export const bottombar = (keys, mode) => '<div class="bb" data-part="하단바">' + (mode ? modeBar(mode) : "") + keys.map((k) => "<span><kbd>" + esc(k[0]) + "</kbd>" + esc(k[1]) + "</span>").join("") + "</div>";

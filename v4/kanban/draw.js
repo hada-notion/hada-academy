@@ -20,13 +20,13 @@ export const kanbanCss = css`
 .kb td.over{background:var(--강조-연한바탕)}
 .kb-c{display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--간격-기본);min-height:var(--크기-160)}
 .kb-k{width:var(--크기-96);cursor:pointer;user-select:none;border-radius:var(--모서리-4)}
-.kb-k[draggable="true"]{cursor:grab}
+:root[data-mode="edit"] .kb-k[draggable="true"]{cursor:grab}
 .kb-k.drag,.kb-k.dm{opacity:.4}
 /* 움직임: 집을 수 있는 표지는 올리면 살짝 뜨고 · 놓일 자리와 방금 놓은 표지는 작게 나타남 · 칸 바탕은 부드럽게(대표 261226) */
 .kb td{transition:background var(--시간-빠름)}
 .kb-k{transition:opacity var(--시간-빠름)}
-.kb-k[draggable="true"] .kb-v{transition:transform var(--시간-빠름) var(--시간-곡선)}
-.kb-k[draggable="true"]:hover .kb-v{transform:translateY(calc(var(--크기-1) * -2))}
+:root[data-mode="edit"] .kb-k[draggable="true"] .kb-v{transition:transform var(--시간-빠름) var(--시간-곡선)}
+:root[data-mode="edit"] .kb-k[draggable="true"]:hover .kb-v{transform:translateY(calc(var(--크기-1) * -2))}
 .kb-k.drag .kb-v{transform:scale(.96)}
 .kb-g,.kb-k.in{animation:kb-in var(--시간-서랍) var(--시간-곡선)}
 @keyframes kb-in{from{opacity:0;transform:scale(.85)}}

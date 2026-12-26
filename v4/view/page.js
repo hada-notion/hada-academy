@@ -769,7 +769,7 @@ export function page(box, o, hk) {
   }
   const reads = (i, row) => (k) => (T[i].colOf[k] ? seen(i, row, T[i].colOf[k]) : "");
   /* 이 줄에서 못 고치는 까닭: 추가할 때만 고르는 칸 · 한 줄만 가지는 값(원장)을 가진 줄 */
-  const shutAt = (i, row, c) => (T[i].U.isNew(row) ? "" : c.once || (c.solo && T[i].U.value(row, c.key) === c.solo.is ? c.solo.say : ""));
+  const shutAt = (i, row, c) => (T[i].U.isNew(row) ? "" : c.once || (c.solo && T[i].U.value(row, c.key) === c.solo.is ? c.solo.say : "") || (c.shutIf && String(T[i].U.value(row, c.shutIf.col)) === String(c.shutIf.is) ? c.shutIf.say : ""));
   function openCell(i, req) {
     const t = T[i], c = t.colOf[req.col], no = c.when && !fits(i, req.row, c.when) ? "이 줄에는 해당하지 않는 칸입니다" : shutAt(i, req.row, c); if (no) { if (req.close) req.close("esc"); return hk.notice(no); }   /* 못 여는 칸 = 입력을 닫고 알림(안 닫으면 그 칸에 갇힘) */
     if (c.doc) { if (req.close) req.close("esc"); if (t.U.isNew(req.row)) return hk.notice("나머지 칸을 먼저 적어 주세요"); fx(i, { t: "aside", row: req.row, col: req.col }); if (A && A.side && A.side.focus && !c.ro) A.side.focus(); return; }   /* 본문은 칸이 아니라 보조창의 「기록」에서 */
@@ -794,7 +794,7 @@ export function page(box, o, hk) {
       const G = L.links(f.row, f.col), n = linkAt(e && e.target), to = G[n < 0 && G.length === 1 ? 0 : n]; if (to) linkTo(i, f.row, to); else if (t.colOf[f.col]) t.tbl.send({ type: "key", key: "F2" }); return;
     }
     if (t.cellFx(f, e)) return;
-    if (f.t === "notice") { const c = f.col != null && t.colOf[f.col], G = c && c.via && MODE.on() && f.row != null && L.links ? L.links(f.row, c.via) : []; if (G.length) linkTo(i, f.row, G[0]); else hk.notice(f.text); }   /* 편집 모드에서 내려온 값(잠긴 칸)을 열려 하면 그 값을 고치는 자료로(대표 261227 "빠르게 수정 가능한 곳으로 이동할 수 있는 길") */
+    if (f.t === "notice") { const c = f.col != null && t.colOf[f.col], G = c && c.via && MODE.on() && f.row != null && L.links ? L.links(f.row, c.via) : []; if (G.length) linkTo(i, f.row, G[0]); else if (c && c.tab && MODE.on() && f.row != null && !t.U.isNew(f.row)) { fx(i, { t: "aside", row: f.row, col: f.col }); if (!sideTab(c.tab)) hk.notice(f.text); } else hk.notice(f.text); }   /* 편집 모드에서 내려온 값(잠긴 칸)을 열려 하면 그 값을 고치는 자료로(대표 261227 "빠르게 수정 가능한 곳으로 이동할 수 있는 길") */
     else if (f.t === "view") { t.late.clear(); reorder(i); noted(t); if (i === P.tab) head(); }   /* 정렬 · 필터 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { noted(t, f.drag); if (i === P.tab && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 머리를 다시 그림 */
     else if (f.t === "addRow") addRow(i);
@@ -827,7 +827,7 @@ export function page(box, o, hk) {
   const isCal = (k) => DAYS4.includes(k), viewOf = (i, el, kind, rows, onSel) => (kind === TABLE ? tableOf : isCal(kind) ? calOf : kind === CROSS ? crossOf : kind === BOARD ? kanbanOf : KINDS[kind] ? boardOf : gridOf)(i, el, kind, rows, onSel);
   function tableOf(i, grid, kind, rows, onSel) {
     const t = T[i], L = listOf(i);
-    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", via: !!c.via, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
+    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", via: !!c.via || !!c.tab, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
   }
   /* 줄 보기가 쓰는 열 = 표의 열 + 머리에만 있는 글(수강 …). 제목이 따로 있으면 주인 열도 자리에 놓을 수 있음 */
   const slotCols = (i) => { const L = listOf(i); return T[i].cols.map((c) => Object.assign({}, c, { lead: c.lead === true, owner: c.lead === true && L.owner, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "" })).concat(L.loose); };
@@ -1042,9 +1042,12 @@ export function page(box, o, hk) {
     if (tab.wait) { t.st = "ok"; t.box.innerHTML = stateBox({ icon: tab.icon, title: SOON + "입니다" }); t.box.classList.add("soon"); return; }
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoModes(t.box.firstChild, { nar: !!o.nar, peer: hk.peer && ((c) => hk.peer(tab.info.row, c)), groups: tab.info.groups, sub: (el, D, first) => tab.info.sub(el, D, first, (to) => linkTo(i, tab.info.row, to), paneOf(i)), value: tab.info.value, est: tab.info.est, shows: tab.info.shows, mark: tab.info.mark, links: tab.info.links, go: (to) => linkTo(i, tab.info.row, to), bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act && ((c, el) => (t.info && t.info.editing() && !MODE.saving() ? void hk.notice(OWES) : tab.info.act(c, el))) /* 개별 페이지의 정보 줄에 모아 둔 값이 있으면 줄 단추는 막음(owes 와 같은 규칙 — 일은 그 메뉴의 페이지가 보냄) */, actNow: tab.info.actNow, notice: hk.notice, input: infoIn(tab.info.up, tab.info.make, tab.info.narrow), save: tab.info.save });
+    t.info = infoModes(t.box.firstChild, { nar: !!o.nar, peer: hk.peer && ((c) => hk.peer(tab.info.row, c)), groups: tab.info.groups, sub: (el, D, first) => tab.info.sub(el, D, first, (to) => linkTo(i, tab.info.row, to), paneOf(i)), value: tab.info.value, est: tab.info.est, shows: tab.info.shows, mark: tab.info.mark, links: tab.info.links, tabGo: (name) => pageTab(name), go: (to) => linkTo(i, tab.info.row, to), bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act && ((c, el) => (t.info && t.info.editing() && !MODE.saving() ? void hk.notice(OWES) : tab.info.act(c, el))) /* 개별 페이지의 정보 줄에 모아 둔 값이 있으면 줄 단추는 막음(owes 와 같은 규칙 — 일은 그 메뉴의 페이지가 보냄) */, actNow: tab.info.actNow, notice: hk.notice, input: infoIn(tab.info.up, tab.info.make, tab.info.narrow), save: tab.info.save });
     if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
+  /* 다른 탭에서 정해지는 값(명세의 tab)에서 그 탭으로 — 개별 페이지는 페이지 탭, 보조창은 보조창 탭 */
+  const pageTab = (name) => { const n = o.tabs.findIndex((x) => x.label === name); if (n < 0 || n === P.tab || VT || C) return false; tabTo(n); return true; };
+  const sideTab = (name) => { const p = A && A.panel && A.panel.find((x) => x.label === name); if (!p) return false; P.side = p.key; asideSync(); head(); return true; };
   function setTab(i) { if (i !== P.tab && P.aside && !listOf(P.tab)) asideClose();
     if (!o.tabs[i]) i = 0; if (i !== P.tab) P.chip = [];
     P.tab = i; T.forEach((t, k) => t.box.classList.toggle("off", k !== i));
@@ -1091,13 +1094,14 @@ export function page(box, o, hk) {
     if (!A) { asideEl.innerHTML = asideFrame(); A = { k: null, info: null }; }
     const row = t.st === "ok" && (listOf(i) ? t.rows.includes(t.arow) : t.arow != null) ? t.arow : null, PK = row == null ? null : peekOf(t), k = i + "|" + (row == null ? "" : row) + (PK ? "|" + [PK.key, PK.row, PK.branch, t.peek.list.length].join("|") : "");
     const born = A.k === k && A.born && A.info && !A.info.editing(), kept = born ? A.info.cur() : null, held = born && asideEl.contains(document.activeElement);   /* 막 저장된 새 줄: 추가할 때만 고르는 칸을 그때부터 잠금(보던 칸 그대로) */
-    const fresh = A.k !== k || born;
+    const locks = row != null && t.U && !t.U.isNew(row) && t.cols.some((c) => c.shutIf) ? t.cols.map((c) => (shutAt(i, row, c) ? 1 : 0)).join("") : "", relock = A.k === k && A.locks !== locks && !!A.info && !A.info.editing(); A.locks = locks;   /* 줄의 값에 따라 잠기는 칸(shutIf — 확정한 달)이 바뀌면 열린 보조창도 다시 그림 */
+    const fresh = A.k !== k || born || relock;
     if (fresh) {
       A.born = false; A.k = k; if (A.off !== k) A.off = null; /* 한 번 못 연 자료도 다른 줄에 다녀오면 다시 엶 */ if (A.info) A.info.destroy(); A.info = null; innerEnd();
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
       if (row != null && (L.inside || PK) && A.off !== k && !(t.U && t.U.isNew(row))) { A.inner = innerOpen(i, row, k, body); if (!A.inner && PK) return; }
       if (row != null && !A.inner) A.info = infoModes(body, { always: t.U.isNew(row), nar: true, peer: hk.peer && ((c) => hk.peer(row, c)), groups: groupsOf(t.U.isNew(row) ? t.cols : t.cols.map((c) => { const no = shutAt(i, row, c); return no ? Object.assign({}, c, { ro: no, edit: null }) : c; }), L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
-        sub: (el, D, first) => subList(el, D, subHk(i, row, first)), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), shows: (c) => fits(i, row, c.when), mark: L.markOf && ((c) => L.markOf(row, c)), notes: L.notes && ((c) => L.notes(row, c)), links: (c) => L.links(row, c), go: (to) => linkTo(i, row, to), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c, el) => pressAct(i, L.acts[c], row, el), actNow: (c) => L.acts[c].list.find((j) => j.fits(row)), notice: hk.notice, input: infoIn(L.photo && ((k, file) => L.photo.up(row, k, file)), L.newOf && ((k, name) => newOne(i, row, k, name)), L.narrow && ((k) => L.narrow(row, k, reads(i, row)))), save: (c, v) => change(i, [{ row, col: c, v }]) });
+        sub: (el, D, first) => subList(el, D, subHk(i, row, first)), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), shows: (c) => fits(i, row, c.when), mark: L.markOf && ((c) => L.markOf(row, c)), notes: L.notes && ((c) => L.notes(row, c)), links: (c) => L.links(row, c), tabGo: (name) => sideTab(name), go: (to) => linkTo(i, row, to), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c, el) => pressAct(i, L.acts[c], row, el), actNow: (c) => L.acts[c].list.find((j) => j.fits(row)), notice: hk.notice, input: infoIn(L.photo && ((k, file) => L.photo.up(row, k, file)), L.newOf && ((k, name) => newOne(i, row, k, name)), L.narrow && ((k) => L.narrow(row, k, reads(i, row)))), save: (c, v) => change(i, [{ row, col: c, v }]) });
     }
     /* 정보 옆의 탭(구성의 panel) — 정보 줄은 가려 둔 채 그 자리에 얹음. 앞 · 뒤 줄로 넘겨도 보던 탭 · 보던 달 그대로 */
     const PN = A.panel = row == null || (PK && !A.inner) || (t.U && t.U.isNew(row)) ? [] : (A.inner ? A.inner.panel : L.panel) || [], ON = PN.findIndex((x) => x.key === P.side), body = asideEl.querySelector(".as-body");
