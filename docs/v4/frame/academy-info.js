@@ -1,10 +1,10 @@
 // 학원 정보 창 — 학원 전체의 이름 · 로고(서버에 한 줄뿐). 명세로 받지 않고 여기서 직접 그린다: 시스템에 하나뿐인 자리(대표 261223 — 결정 직접-그리는-자리와-명세로-그리는-자리).
 //   academyInfo(call) → { name(), logo() 작은 자리에 보일 주소(없거나 아직 모르면 빈 글), none() 로고를 안 올린 것이 확인됨, read() → Promise, open({ home, at, notice }), watch(fn) 이름 · 로고가 바뀜 }
 //     call = 창구 부르기(academyInfo · setAcademyInfo · 그림 op). 저장 · 권한은 서버(관리자만)
-import { keep, lasting, recall, thumb } from "../icons/thumb.js?v=5666e7e4";
-import { photos } from "../server/photos.js?v=5666e7e4";
-import { say } from "../server/rows.mjs?v=5666e7e4";
-import { subWin } from "../view/sub-win.js?v=5666e7e4";
+import { keep, lasting, recall, thumb } from "../icons/thumb.js?v=f5f22d02";
+import { photos } from "../server/photos.js?v=f5f22d02";
+import { say } from "../server/rows.mjs?v=f5f22d02";
+import { subWin } from "../view/sub-win.js?v=f5f22d02";
 
 const ROWS = [{ key: "name", label: "학원 이름", input: "글", lead: true, req: true }, { key: "logo", label: "학원 로고", input: "사진", square: true }];
 export function academyInfo(call) {
@@ -32,8 +32,8 @@ export function academyInfo(call) {
     name: () => (known ? V.name : was.name || ""), logo: face, none: () => (known ? !V.logo : was.path === ""), read, watch: (f) => eyes.push(f),
     async open(o) {
       if (!known) await read(); if (!known) return o.notice("학원 정보를 읽지 못했습니다"); if (win) win.close();
-      win = subWin(o.home, { title: "학원 정보", note: "모든 관에 똑같이 보입니다", rows: ROWS.map((r) => (r.key === "logo" ? Object.assign({ up: (f) => PH.up("학원", "logo", f) }, r) : r)), value: (k) => (k === "logo" ? logo() : V[k]), save: (k, v) => save(k, v, o.notice), notice: o.notice, over: () => { win = null; } });
-      win.at(o.at);
+      win = subWin(o.home, { title: "학원 정보", note: o.flat ? "" : "모든 관에 똑같이 보입니다", flat: o.flat, rows: ROWS.map((r) => (r.key === "logo" ? Object.assign({ up: (f) => PH.up("학원", "logo", f) }, r) : r)), value: (k) => (k === "logo" ? logo() : V[k]), save: (k, v) => save(k, v, o.notice), notice: o.notice, over: () => { win = null; if (o.over) o.over(); } });
+      win.at(o.at); return win;
     },
   };
 }

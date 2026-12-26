@@ -3,12 +3,12 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=5666e7e4";
-import { slideIn, slideOut, still } from "../core/move.js?v=5666e7e4";
-import { avatar } from "../icons/avatar.js?v=5666e7e4";
-import { icon } from "../icons/icon.js?v=5666e7e4";
-import { picOf } from "../icons/rowicon.js?v=5666e7e4";
-import { tabs } from "./tabs.js?v=5666e7e4";
+import { css, esc } from "../core/dom.js?v=f5f22d02";
+import { slideIn, slideOut, still } from "../core/move.js?v=f5f22d02";
+import { avatar } from "../icons/avatar.js?v=f5f22d02";
+import { icon } from "../icons/icon.js?v=f5f22d02";
+import { picOf } from "../icons/rowicon.js?v=f5f22d02";
+import { tabs } from "./tabs.js?v=f5f22d02";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -19,6 +19,9 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
+.as-tabs{display:flex;align-items:center;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
+.as-tabs>.pt{flex:1;min-width:0}
+.as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .as-head .pt:has(>:nth-child(7)){gap:0}
 .as-head .pt:has(>:nth-child(7))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 일곱 이상(학생)이면 사이를 좁혀 다 보이게 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
@@ -49,7 +52,7 @@ export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o
   '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? "</button>" : "</span>")) +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
-  (o.tab ? tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) : "") + "</div>";
+  (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {
   const el = slot.querySelector(".as"); if (how === "in") return slideIn(el, "r"); if (how === "out") return slideOut(el, slot.parentElement, "r");

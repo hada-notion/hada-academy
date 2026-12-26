@@ -5,23 +5,24 @@
 //   o.drag(있으면 주간 타임라인 · 월간에서 끌기를 받음) = { makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make(자리, 누른 점, 놓아줌) } · o.add() 자리 없이 추가 — 옮길 수 있는 일정은 event 가 grab { time, stop } 을 줌
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=5666e7e4";
-import { ymd } from "../core/span.mjs?v=5666e7e4";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=5666e7e4";
-import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=5666e7e4";
-import { card } from "../cal/props.mjs?v=5666e7e4";
-import { dragOn } from "../cal/drag.js?v=5666e7e4";
-import { tipOn } from "../cal/tip.js?v=5666e7e4";
-import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=5666e7e4";
-import { weekTable } from "../cal/week-table.js?v=5666e7e4";
-import { icon } from "../icons/icon.js?v=5666e7e4";
-import { spanCss, spanNav } from "../page/span.js?v=5666e7e4";
-import { N } from "../values/values.js?v=5666e7e4";
-import { blockTone } from "../inputs/pick-board/draw.js?v=5666e7e4";
-import { dayClick } from "./day-click.js?v=5666e7e4";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=5666e7e4";
-import { morePop } from "./more-pop.js?v=5666e7e4";
-import { plain } from "./plain.js?v=5666e7e4";
+import { css, style } from "../core/dom.js?v=f5f22d02";
+import { ymd } from "../core/span.mjs?v=f5f22d02";
+import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=f5f22d02";
+import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=f5f22d02";
+import { card } from "../cal/props.mjs?v=f5f22d02";
+import { dragOn } from "../cal/drag.js?v=f5f22d02";
+import { tipOn } from "../cal/tip.js?v=f5f22d02";
+import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=f5f22d02";
+import { weekTable } from "../cal/week-table.js?v=f5f22d02";
+import { icon } from "../icons/icon.js?v=f5f22d02";
+import { spanCss, spanNav } from "../page/span.js?v=f5f22d02";
+import { N } from "../values/values.js?v=f5f22d02";
+import { blockTone } from "../inputs/pick-board/draw.js?v=f5f22d02";
+import { dayClick } from "./day-click.js?v=f5f22d02";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=f5f22d02";
+import { morePop } from "./more-pop.js?v=f5f22d02";
+import { plain } from "./plain.js?v=f5f22d02";
+import { MODE } from "../info/mode.mjs?v=f5f22d02";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
@@ -43,10 +44,10 @@ const partCss = css`
 export function calPart(box, o) {
   [spanCss, calCss, partCss].forEach(style); box.classList.add("cp");
   let L = lookOf(o.kind), was = null, flat = false; const GROUP = [WEEK, MONTH].includes(o.kind), today = () => ymd(new Date()); let own = o.start || today(), E = [];
-  const day = () => (o.day ? o.day() : own), nav = () => { const s = frame(L, own); return o.day ? "" : spanNav({ unit: s.unit, label: s.label }); };
+  const day = () => (o.day ? o.day() : own), nav = () => { if (o.day) return ""; const s = frame(L, own), h = spanNav({ unit: s.unit, label: s.label }); if (o.navTo) { o.navTo(h); return ""; } return h; };   /* navTo = 기간 넘기기를 본문이 아니라 부르는 쪽(머리의 도구 자리)에 놓음 */
   /* 한 칸에 들어가는 줄 수 = 남은 높이를 주로 나눔(마지막 줄은 낮은 '+n개'). 칸이 낮으면 날짜 줄도 낮춤(low) */
   function fit() {
-    const h = (box.clientHeight - (o.day ? 0 : N["크기-44"]) - N["크기-36"]) / monthWeeks(day(), L.wk, L.md).length, low = h < N["크기-80"], gap = N[low ? "간격-2" : "간격-붙임"], one = N[low ? "크기-20" : "크기-26"]; box.classList.toggle("low", low);
+    const h = (box.clientHeight - (o.day || o.navTo ? 0 : N["크기-44"]) - N["크기-36"]) / monthWeeks(day(), L.wk, L.md).length, low = h < N["크기-80"], gap = N[low ? "간격-2" : "간격-붙임"], one = N[low ? "크기-20" : "크기-26"]; box.classList.toggle("low", low);
     return Math.max(1, Math.floor((h - N[low ? "크기-24" : "크기-32"] + one - N["크기-20"] + gap) / (one + gap)));
   }
   /* 빈 칸이 없는 보기(일정목록 · 연간 · 주간 「표」)는 끝에 「+ 추가」. 빈 칸이 있는 보기는 그 칸에서 */
@@ -79,7 +80,7 @@ export function calPart(box, o) {
     const v = lookDigit(e, L); if (v && !(o.free && v.wd === 1)) { e.preventDefault(); o.shape(v); }
   };
   const unwheel = o.shape && lookWheel(box, () => L, o.shape); if (o.shape) window.addEventListener("keydown", digits);
-  DRAG = o.drag && GROUP ? dragOn(box, { find: (id, day) => (flat ? null : E.find((e) => e.id === id && e.from === day && e.grab)) || null, gap: () => L.gap, makes: () => !flat && o.drag.makes(), move: o.drag.move, make: o.drag.make, over() {} }) : null;
+  DRAG = o.drag && GROUP ? dragOn(box, { find: (id, day) => (flat || !MODE.on() ? null : E.find((e) => e.id === id && e.from === day && e.grab)) || null, gap: () => L.gap, makes: () => !flat && o.drag.makes(), move: o.drag.move, make: o.drag.make, over() {} }) : null;
   const V = plain(box, Object.assign({}, o, { name: o.kind, groupMax: +GROUP, draw: html, top, after })), size = new ResizeObserver(() => V.redraw()); size.observe(box);
-  return Object.assign({}, V, { destroy() { if (DRAG) DRAG.destroy(); size.disconnect(); TIP.off(); POP.destroy(); if (undayed) undayed(); if (unwheel) unwheel(); window.removeEventListener("keydown", digits); box.removeEventListener("click", first, true); V.destroy(); } });
+  return Object.assign({}, V, { span: (n) => PG.span({ dataset: { d: n } }), destroy() { if (DRAG) DRAG.destroy(); size.disconnect(); TIP.off(); POP.destroy(); if (undayed) undayed(); if (unwheel) unwheel(); window.removeEventListener("keydown", digits); box.removeEventListener("click", first, true); V.destroy(); } });
 }

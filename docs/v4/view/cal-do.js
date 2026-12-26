@@ -1,14 +1,15 @@
 // 캘린더에서 자기 일정에 바로 하는 일 — 옮기기 · 줄 메뉴(그 메뉴의 일 · 고치기 · 지우기) · 되돌리기. 저장 길은 그 메뉴의 명세(server-list.js)를 그대로 쓴다.
 //   자기 일정 = 이 캘린더 메뉴의 표에서 온 줄(예정 회차는 뺌). 다른 분류의 일정은 보기만 — 고치는 것은 원본 화면(서버 저장소 docs/결정/화면/캘린더-한-모델과-단면.md)
 //   calDo({ m 메뉴 구성, form(메뉴 key, 날짜) 그 날짜가 든 기간의 명세, env, home 창이 딸릴 자리, pin(점) → 창을 놓을 자리, set(일정, 자리) 화면에 먼저 그림, load() 다시 읽음, open(일정) 보조창, fixes(일정) 여기서 고치는 자료인가 }) → { own(일정), grab(일정) → { time 시각, stop 끝 시각, days 끝 날 — 바꿀 수 있는 것 } 또는 null, move(일정, 자리), menu(일정, 점), back("was" | "now"), hist() }
-import { ask } from "../core/ask.js?v=5666e7e4";
-import { popMenu } from "../core/menu.js?v=5666e7e4";
-import { changes } from "../cal/drag.mjs?v=5666e7e4";
-import { dayName } from "../cal/draw.js?v=5666e7e4";
-import { clock } from "../cal/logic.mjs?v=5666e7e4";
-import { seats } from "../cal/source.mjs?v=5666e7e4";
-import { editWin } from "./cal-form.js?v=5666e7e4";
-import { NONE } from "./page.js?v=5666e7e4";
+import { ask } from "../core/ask.js?v=f5f22d02";
+import { popMenu } from "../core/menu.js?v=f5f22d02";
+import { changes } from "../cal/drag.mjs?v=f5f22d02";
+import { dayName } from "../cal/draw.js?v=f5f22d02";
+import { clock } from "../cal/logic.mjs?v=f5f22d02";
+import { seats } from "../cal/source.mjs?v=f5f22d02";
+import { editWin } from "./cal-form.js?v=f5f22d02";
+import { stepIn } from "./sub-win.js?v=f5f22d02";
+import { NONE } from "./page.js?v=f5f22d02";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
@@ -46,7 +47,8 @@ export function calDo(o) {
   async function menu(e, at) {
     const F = await line(() => ready(e.from)), row = "srv:" + e.src.id; if (!F) return; const jobs = (F.jobs || []).filter((j) => j.fits && j.fits(row)), pick = {};
     jobs.forEach((j, n) => { pick["job" + n] = () => (j.open ? j.open([row], { home: o.home, at: o.pin(at), notice: env.notice, day: e.from, run: (x) => run(e, row, F, x).then((r) => ({ ok: !!r.ok })) }) : run(e, row, F, j)); });
-    pick.open = () => o.open(e); pick.fix = () => editWin(o.home, o.pin(at), { form: F, row, notice: env.notice, done: o.load, gone: o.load }); pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
+    pick.open = () => o.open(e); pick.fix = () => { o.open(e); const body = o.side && o.side(); let w = null; const st = body && stepIn(body, { title: F.noun + " 고치기", back: () => (w ? w.close() : st.close()) });   /* 고치기 = 가운데 창 없이 그 일정의 보조창 안 한 단계(대표 261227 "넷 다 옮겨줘") — 보조창이 없는 자리만 작은 창 */
+      return editWin(st ? st.home : o.home, st ? st.home : o.pin(at), { flat: !!st, over: () => { if (st) st.close(); }, form: F, row, notice: env.notice, done: o.load, gone: () => { if (st) st.close(); o.load(); } }).then((x) => { w = x; if (!x && st) st.close(); return x; }); }; pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
     popMenu(Object.assign({ label: e.title + " 일정 메뉴", pick: (k) => pick[k](), items: [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(o.fixes(e) ? { k: "fix", icon: "edit", label: "고치기" } : [], jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, red: j.danger, line: n === 0 })), F.drop ? [{ k: "drop", icon: "trash", label: F.drop.label, sub: F.drop.sub, line: true }] : []) }, at));
   }
   return { looked, added, ride, destroy() { [...rides].forEach(gone); }, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };

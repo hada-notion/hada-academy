@@ -2,16 +2,17 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=5666e7e4";
-import { SRV } from "../server/server.js?v=5666e7e4";
-import { BRANCH } from "../server/branch.js?v=5666e7e4";
-import { ROLE } from "../server/role.js?v=5666e7e4";
-import { GP, gateCss } from "./gate-parts.js?v=5666e7e4";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=5666e7e4";
-import { toast } from "../frame/toast.js?v=5666e7e4";
-import { academyInfo } from "../frame/academy-info.js?v=5666e7e4";
-import { LOGOS } from "../icons/logos.js?v=5666e7e4";
-import { popoverCss } from "../frame/popover.js?v=5666e7e4";
+import { style, on, esc } from "../core/dom.js?v=f5f22d02";
+import { SRV } from "../server/server.js?v=f5f22d02";
+import { BRANCH } from "../server/branch.js?v=f5f22d02";
+import { ROLE } from "../server/role.js?v=f5f22d02";
+import { GP, gateCss } from "./gate-parts.js?v=f5f22d02";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=f5f22d02";
+import { toast } from "../frame/toast.js?v=f5f22d02";
+import { academyInfo } from "../frame/academy-info.js?v=f5f22d02";
+import { LOGOS } from "../icons/logos.js?v=f5f22d02";
+import { FACES } from "../icons/faces.js?v=f5f22d02";
+import { popoverCss } from "../frame/popover.js?v=f5f22d02";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -34,10 +35,11 @@ function seenTxt(v) { if (!v) return ''; if (v === TODAY) return '최근 접속 
 let gEl = null, hooks = {};
 export const ACA = academyInfo(SRV.call);   // 학원 이름 · 로고 = 서버가 준 것
 ACA.watch(() => { if (gEl.hidden) BRANCH.fire(); else if (G.user) paint(); });
+FACES.watch(() => { if (gEl && !gEl.hidden && G.user) paint(); });   // 직원 사진을 읽음 = 입구의 내 얼굴도
 LOGOS.watch(() => { if (gEl && !gEl.hidden && G.user && gEl.querySelector('.g-brows')) bRefresh(); });   // 관이 올린 로고 — 받는 대로 글자 자리에
 // 프로필(입구 머리줄): 틀과 같은 부품 — 관을 고르기 전이라 관 글은 "관을 고르기 전"
 function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강사' ? '강사' : '관리자';
-  const v = { aca: ACA.name(), name: n, init: n.slice(0, 1), mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
+  const me = window.hadaMe || {}, v = { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(me.staff || [])[0]) || me.avatar || '' /* 틀의 프로필과 같은 사진(대표 261227) */, mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
   return GP.top(profileBtn(v)) + (S.prof ? profileMenu(v) : ''); }
 // 로그인 · 관 고른 뒤 = 늘 첫 화면 — 지난 주소로 가지 않음
 //   keep = 주소가 가리키는 자리로 들어감(전체 관에서 그 관의 자료를 누름 · 뒤로)
@@ -100,7 +102,7 @@ function srvBoot() {
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
-      ACA.read(); if (names.length) LOGOS.load(SRV.call);
+      ACA.read(); if (names.length) { LOGOS.load(SRV.call); FACES.load(SRV.call); }   /* 입구의 내 얼굴 = 직원 사진 */
       // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 고르기 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
       if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
@@ -109,7 +111,7 @@ function srvBoot() {
     });
   });
 }
-function heroB() { return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원') }); }
+function heroB() { return GP.bhero({ logo: esc(ACA.logo() || ''), hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원') }); }
 /* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때)은 점 아래 고정 */
 const BPN = 5;
 function lastOne() { const l = G.lastBr; return l == null || l < 0 ? ((G.lastOne != null && G.lastOne >= 0) ? G.lastOne : 0) : l; }   // 마지막으로 쓴 관(전체 관 제외)

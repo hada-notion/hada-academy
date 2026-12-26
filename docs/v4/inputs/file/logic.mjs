@@ -2,7 +2,7 @@
 //   끌어다 놓기 · 고르기 · 붙여넣기로 받은 파일을 거르고, 올리기는 효과로 자리에 맡긴다. 올린 뒤 줄로 보이고 ×로 뺀다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=5666e7e4';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=f5f22d02';
 const str = (x) => String(x == null ? '' : x);
 const MB = 1048576;
 const T = {
@@ -76,7 +76,7 @@ function take(s, P) {
 export function on(s, ev) {
   ev = ev || {};
   const browse = { t: 'browse', accept: s.accept, multiple: s.many };
-  if (s.ro) {   // 못 고치는 칸: 고르기는 되고, 올리거나 빼려 하면 이유 한 줄(값은 그대로)
+  if (s.ro && ev.type !== 'set') {   // 못 고치는 칸: 고르기는 되고, 올리거나 빼려 하면 이유 한 줄(값은 그대로). 밖에서 바뀐 값(set)은 받음 — 늦게 오는 사진 주소
     const ask = ['drop', 'choose', 'paste', 'open', 'remove'].includes(ev.type) || (ev.type === 'key' && !ev.composing && (ev.key === 'Enter' || ev.key === ' '));
     return { s, fx: ask ? [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }] : [] };
   }
