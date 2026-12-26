@@ -70,7 +70,7 @@ const bar = () => page.evaluate(async () => {
   style(askCss); style(bottombarCss); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;right:0;bottom:0'; document.body.appendChild(box); document.getElementById('set').style.bottom = 'var(--크기-48)';
   const paint = () => { document.documentElement.dataset.mode = MODE.on() ? 'edit' : 'read'; box.innerHTML = bottombar([], { on: MODE.on(), n: MODE.count() }); }; paint(); MODE.watch(paint);
   document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('[data-bb]')) e.preventDefault(); });
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bb]'); if (!b) return; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else MODE.save(); }, 0); });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bb]'); if (!b) return; const at = document.activeElement; if (at && at.matches('input,textarea,select,[contenteditable]') && !at.readOnly && !at.classList.contains('idle')) at.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else MODE.save(); }, 0); });
   F.MODE = MODE;
 });
 const bb = (k) => page.locator('.bb [data-bb="' + k + '"]');

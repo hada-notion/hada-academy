@@ -38,7 +38,7 @@ async function t(name, fn) {
 /* 편집 모드 한 곳(info/mode.mjs) — 시험판은 틀 없이 묶음만 띄워 하단 바가 없다. 그래서 하단 바 단추(app.js 의 [data-bb] 누름 = 초점을 풀고 MODE.set · cancel · save)가 하는 일을 그대로 부른다.
    mode() 지금 편집 모드인가 · held() 모아 둔 값 수(하단 바의 「저장」/「완료」를 가름) · edit() 「편집」 · save() 「저장」(「완료」) · cancel() 「취소」 */
 const bb = (k) => page.evaluate(async (k) => { const { MODE } = await import('/v4/info/mode.mjs'); if (k === 'on') return MODE.on(); if (k === 'n') return MODE.count();
-  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); await new Promise((ok) => setTimeout(ok, 0));
+  { const at = document.activeElement; if (at && at.matches('input,textarea,select,[contenteditable]') && !at.readOnly && !at.classList.contains('idle')) at.blur(); } await new Promise((ok) => setTimeout(ok, 0));
   if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else await MODE.save(); return MODE.on(); }, k);
 const mode = () => bb('on'), held = () => bb('n');
 const edit = async () => { eq(await mode(), false, '편집을 누르기 전 = 읽기 모드'); eq(await bb('edit'), true, '편집 모드'); await page.waitForTimeout(80); };
@@ -334,7 +334,7 @@ await t('묶음: 보조창 정보 줄 — 누름 = 고름 · 읽기 모드는 �
   await cell(2, 1).click(); const s0 = await val(2, 'school'); await line(M + '.as ', '학교').click(); eq(await lineOn(M + '.as '), '학교'); eq(await lineEdit(M + '.as ', '학교'), 0);
   await key('Enter'); eq(await lineEdit(M + '.as ', '학교'), 0, '읽기 모드 = 안 열림'); eq(await why(M + '.as ').count(), 0, '읽기 모드 = 까닭 글도 안 나옴'); eq(await mode(), false);
   await edit(); eq(await held(), 0, '바꾼 값이 없음(하단 바 = 완료)');
-  await line(M + '.as ', '학교').click(); eq(await lineOn(M + '.as '), '학교'); await key('Enter'); eq(await lineEdit(M + '.as ', '학교'), 1);   /* 편집을 누른 뒤 고른 줄이 남는지는 바로 아래 시험이 따로 봄 */ await key('Control+a'); await page.keyboard.type('Hada School'); await setShot('3-aside-edit'); await key('Enter');
+  eq(await lineOn(M + '.as '), '학교', '편집을 눌러도 고른 줄 그대로'); await key('Enter'); eq(await lineEdit(M + '.as ', '학교'), 1); await key('Control+a'); await page.keyboard.type('Hada School'); await setShot('3-aside-edit'); await key('Enter');
   eq(await val(2, 'school'), s0, '저장 전에는 안 보냄'); eq(await cell(2, 2).innerText(), s0); eq(await line(M + '.as ', '학교').locator('input').inputValue(), 'Hada School'); eq(await lineOn(M + '.as '), '학교'); eq(await lineEdit(M + '.as ', '학교'), 0); eq(await held(), 1, '모아 둔 값 1개(하단 바 = 저장)');
   await page.keyboard.type('x'); eq(await lineEdit(M + '.as ', '학교'), 1); eq(await typed(), 'x', '고른 줄에서 글자 = 덮어쓰기로 입력');
   await key('Escape'); eq(await line(M + '.as ', '학교').locator('input').inputValue(), 'Hada School'); eq(await lineOn(M + '.as '), '학교', 'Esc 한 번 = 버리고 고른 채');

@@ -43,7 +43,7 @@ const bar = () => page.evaluate(async () => {
   style(askCss); style(bottombarCss); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;right:0;bottom:0'; document.body.appendChild(box); document.getElementById('set').style.bottom = 'var(--크기-48)';
   const paint = () => { document.documentElement.dataset.mode = MODE.on() ? 'edit' : 'read'; box.innerHTML = bottombar([], { on: MODE.on(), n: MODE.count() }); }; paint(); MODE.watch(paint);
   document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('[data-bb]')) e.preventDefault(); });
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bb]'); if (!b) return; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else MODE.save(); }, 0); });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bb]'); if (!b) return; const at = document.activeElement; if (at && at.matches('input,textarea,select,[contenteditable]') && !at.readOnly && !at.classList.contains('idle')) at.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else MODE.save(); }, 0); });
   window.hadaMode = MODE;
 });
 const bb = (k) => page.locator('.bb [data-bb="' + k + '"]');
@@ -86,8 +86,8 @@ await t('줄 아이콘: 이름 칸 앞 바탕 없는 선(16) · 메뉴 모양 ·
 });
 const flat = async (l) => { eq(await css(l, 'boxShadow'), 'none'); eq(await css(l, 'outlineStyle'), 'none'); };
 await t('정상 저장 = 아무 표시 없음(표 칸 · 보조창 줄 · 되돌리기)', async () => {
-  const c = await cell(1, 'fee'), was = await val(1, 'fee'); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), was, '읽기 모드: 안 바뀜'); await key('Escape');
-  await editOn(); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), '250000');
+  const c = await cell(1, 'fee'), was = await val(1, 'fee'); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), was, '읽기 모드: 안 바뀜');
+  await editOn(); /* 고른 칸 · 보조창 그대로 — 다시 누르면 값 뒤에 이어 적음 */ await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), '250000');
   await flat(c); await flat(line(M + '.as ', '수강료').locator('.if-v')); await key('Control+z'); await wait(60); eq(await val(1, 'fee'), was, '되돌리기'); await flat(c);
 });
 await t('추정 값: 흐린 글 (추정)만, 테두리 없음 — 표 칸 · 보조창 줄 · 값을 넣으면 사라짐', async () => {
