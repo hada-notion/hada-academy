@@ -101,7 +101,7 @@ await t('개별 페이지로 가면 보던 줄을 고른 채(테두리 없음) �
   await (await cell(2, 'phone')).click(); await wait(); await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r');
   yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '보던 줄 고름'); await flat(line(I, '전화').locator('.if-v'));
   const open = async (n) => { await line(I, n).click(); await line(I, n).click(); await wait(300); const c = await css(page.locator(I + '.pk.on'), 'boxShadow'); await key('Escape'); return c; };
-  await editOn(); yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '편집으로 바꿔도 보던 줄 고름'); eq(await bb('cancel').count(), 0, '바꾼 값이 없으면 취소 없음'); await save(); yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '완료해도 보던 줄 고름');
+  await editOn(); yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '편집으로 바꿔도 보던 줄 고름'); eq(await bb('cancel').count(), 1, '취소 단추는 편집 모드에 늘 있음'); await save(); yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '완료해도 보던 줄 고름');
   await line(I, '성별').click(); await line(I, '성별').click(); await wait(300); eq(await page.locator(I + '.pk.on').count(), 0, '읽기 모드에서는 판이 안 열림'); await editOn();
   const a = await open('다니는 학교'); yes(a !== 'none', '파랑'); eq(a, await open('성별'));
 });
