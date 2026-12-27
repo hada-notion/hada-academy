@@ -51,6 +51,7 @@ import { badges } from "./menus/badges.mjs";
 // 만드는 동안은 주소 하나로 모든 메뉴가 보임(대표 261224). ?menus=ready = 켠 메뉴만 — 납품 때는 이것이 기본
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
 const disk = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
+const BRANCHES = "관목록";   /* 관 자료 — 관 정보로 갈 때는 이 자료의 제 메뉴로 */
 const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") !== "ready"), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
 const HOME0 = R.home; R.home = () => { const m = !BRANCH.list().length && SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); return m ? m.key : HOME0(); };   /* 관이 하나도 없으면 첫 화면은 「관」 — 첫 관을 추가하는 자리 */
 
@@ -72,7 +73,7 @@ const FIND = finder({
   start: () => { const L = RECENT.list().filter((x) => (BRANCH.isAll() ? x.to.branch || R.see(x.to.key) : R.see(x.to.key) && (!x.to.row || x.at === idNow()))); return (L.length ? [{ label: "최근 찾은 것", rows: L }] : []).concat(menusFor("", seenGroups()).map((g) => ({ label: g.label, rows: g.rows }))); },
   async ask(q, kind, limit) {
     const r = await SRV.call(Object.assign({ op: "search", q, limit }, BRANCH.isAll() ? {} : { branch: idNow() }, kind ? { kinds: [kind] } : {})).catch(() => null), M0 = kind ? [] : menusFor(q, seenGroups()).map((g) => ({ label: g.label, rows: g.rows })); if (!r || !r.ok) return { why: say(r ? r.why : "net"), groups: M0 };
-    return { groups: found(r, { menuOf: (t) => SPEC.menus().flatMap((g) => g.menus).find((m) => m.table === t && (m.pages || []).length && !ROLE.hides(...m.key.split("/"))), menu: (key) => (ROLE.hides(...key.split("/")) ? null : SPEC.menus().flatMap((g) => g.menus).find((m) => m.key === key)), hall: (id) => (id && id !== idNow() ? (brOf().find((b) => b.id === id) || {}).name || "" : "") }).concat(M0) };
+    return { groups: found(r, { home: (view) => SPEC.homeOf(view), menuOf: (t) => SPEC.menus().flatMap((g) => g.menus).find((m) => m.table === t && (m.pages || []).length && !ROLE.hides(...m.key.split("/"))), menu: (key) => (ROLE.hides(...key.split("/")) ? null : SPEC.menus().flatMap((g) => g.menus).find((m) => m.key === key)), hall: (id) => (id && id !== idNow() ? (brOf().find((b) => b.id === id) || {}).name || "" : "") }).concat(M0) };
   },
   async go(x) {
     const to = Object.assign({}, x.to), h = BRANCH.isAll() && !to.branch && to.row && hallsOf(to.table, to.id);
@@ -85,7 +86,10 @@ watch(document, () => paint());   /* 누른 자리가 바뀌면 하단바의 키
 /* 편집 단추(하단 바 한 곳): 적던 칸이 먼저 닫히며 값이 모이게 초점을 풀고 나서 */
 const modeMark = () => { document.documentElement.dataset.mode = MODE.on() ? "edit" : "read"; };   /* 커서 규칙이 읽는 표시 — 고칠 수 있는 칸 · 못 고치는 칸 · 가는 칸(table/draw.js · info/rows.js) */
 modeMark(); MODE.watch(() => { modeMark(); paint(); });
-{ const menuOf = () => decodeURIComponent(location.hash).split("?")[0]; let was = menuOf(); window.addEventListener("hashchange", () => { const now = menuOf(); if (now !== was) { was = now; if (MODE.on()) MODE.cancel(); } }); }   /* 다른 메뉴로 가면 읽기 모드로(모아 둔 값은 버림 — 떠나기 전 물음은 view.left 가 맡음) */
+const pathNow = () => decodeURIComponent(location.hash).split("?")[0]; let pathWas = pathNow();
+window.addEventListener("hashchange", () => { const now = pathNow(); if (now !== pathWas) { pathWas = now; if (MODE.on()) MODE.cancel(); } });
+/* 앱 안의 링크 · 이동경로로 다른 자료에 닿았을 때도 읽기 모드로 — 주소를 pushState 로 옮기면 hashchange 가 안 울림. 모아 둔 값이 있으면 그대로 둠(떠나기 물음 · 줄 넘기기가 맡음, 대표 261227 점검) */
+const modeOff = () => { const now = pathNow(); if (now !== pathWas) { pathWas = now; if (MODE.on() && !MODE.count()) MODE.cancel(); } };   /* 다른 메뉴로 가면 읽기 모드로(모아 둔 값은 버림 — 떠나기 전 물음은 view.left 가 맡음) */
 document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
@@ -106,7 +110,7 @@ function paint() {
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
     bottombar: bottombar(KEYS[whereOf(document)], { on: MODE.on(), n: MODE.count() }),
-    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see("설정/학원정보") }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
+    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
 }
 // 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
@@ -169,7 +173,7 @@ on(appEl, "click", "data-act", {
   sub: (t) => go(R.subs(R.group(S.m))[+t.dataset.j].key),
   aca: () => { S.aca = !S.aca; if (S.aca) LOGOS.load(SRV.call); S.prof = S.on = false; paint(); }, acax: () => { S.aca = false; paint(); },
   addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) inPane({ title: L.adder.name || L.noun + " 추가" }, (b) => L.adder.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }, b))); },
-  brinfo: () => go("설정/학원정보"),
+  brinfo: () => go(SPEC.homeOf(BRANCHES)),
   acainfo: () => { S.aca = false; paint(); inPane({ title: "학원 정보", sub: "모든 관에 똑같이 보입니다" }, (b) => ACA.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }, b))); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
   find: () => { S.aca = S.prof = S.on = false; paint(); FIND.open(); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
@@ -188,7 +192,7 @@ on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } })
 /* 주소가 바뀜(누른 링크 · 뒤로 · 앞으로) */
 function moved() {
   if (!inApp()) return; const br = brWant(); if (br !== BRANCH.cur()) return void leave().then((ok) => { if (ok) switchBr(br, true); else history.pushState(null, "", R.url(S.m, S.row, S.tab)); });
-  const to = R.of(location.hash), was = R.url(S.m, S.row, S.tab), move = () => { if (S.m && SPEC.take().length) fromHash(true); else fromHash(); }; if (to && to.key === viewKey) return fromHash(); if (!view || !view.left()) return move();
+  const to = R.of(location.hash), was = R.url(S.m, S.row, S.tab), move = () => { if (S.m && SPEC.take().length) fromHash(true); else fromHash(); modeOff(); }; if (to && to.key === viewKey) { fromHash(); return modeOff(); } if (!view || !view.left()) return move();
   leave().then((ok) => { if (ok) move(); else history.pushState(null, "", was); });
 }
 window.addEventListener("hashchange", moved);
@@ -197,14 +201,14 @@ window.addEventListener("resize", () => { vwTag(); S.vw = window.innerWidth; if 
 FACES.watch(() => { if (inApp()) paint(); });   /* 직원 사진을 읽음 = 오른쪽 위 내 얼굴도 */
 window.addEventListener("hada-branch", paint);
 /* 관을 추가함: 관 목록을 다시 읽고 그 관의 관 정보로(나머지를 이어서 채움 — 대표 261223) */
-const brInfo = (id) => { const n = numOf(id); if (n < 0) return; history.pushState({ br: id }, "", R.url("설정/학원정보")); switchBr(n, true); };
+const brInfo = (id) => { const n = numOf(id); if (n < 0) return; history.pushState({ br: id }, "", R.url(SPEC.homeOf(BRANCHES))); switchBr(n, true); };
 window.addEventListener("hada-branches", (e) => reBranch().then(() => { if (e.detail) brInfo(e.detail); })); window.addEventListener("hada-role", () => { if (view && inApp()) fromHash(); });   /* 아직 놓은 화면이 없으면 들어오면서 그림(onEnter) */
 // Ctrl+K 전체 검색 · Ctrl+S 보기 설정 저장 · Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.on || S.drawer)) { e.preventDefault(); S.aca = S.prof = S.on = false; S.drawer = false; return paint(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (e.repeat) return; if (MODE.on()) { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => MODE.save(), 0); } else if (view && view.save) view.save(); return; }   /* 편집 모드 = 모아 둔 값 저장(하단 바의 저장 · 완료와 같음, 대표 261227) */
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !MODE.on() && document.querySelector('[data-bb="edit"]')) MODE.set(true); return; }   /* Ctrl+E = 편집 켜기 */   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && e.code === "KeyE") { e.preventDefault(); if (!e.repeat) { const c = MODE.on() && document.querySelector('[data-bb="cancel"]'); if (c) c.click(); else if (!MODE.on() && document.querySelector('[data-bb="edit"]')) MODE.set(true); } return; }   /* Ctrl+E = 편집 켜기 · 편집 중에 다시 누르면 [취소]와 같은 길(대표 261227 "다시 Ctrl E로 취소로 빠져나올수 있게") */   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
   if (!e.shiftKey && e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }   /* 브라우저의 뒤로 대신 — 상단 ← 와 같게 */
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;

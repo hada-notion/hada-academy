@@ -61,6 +61,7 @@ button.rp-l{cursor:pointer}
 .rp-n>em.up{color:var(--초록-6)}
 .rp-n>em.dn{color:var(--빨강-7)}
 .rp-w{padding:var(--간격-20) 0;border-bottom:var(--선-구분)}
+.rp-sd{margin-top:var(--간격-기본)}
 .rp-w>.rp-tg{margin-bottom:var(--간격-칸여백)}
 .rp-w>b{display:block;margin-bottom:var(--간격-붙임);font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .rp-cut{max-height:calc(var(--글자-16) * 1.7 * 5);overflow:hidden}

@@ -15,7 +15,11 @@ export function menuSpec(call, disk, all) {
   return {
     all: !!all, menus: () => now, across: () => wide, icon: (key) => icons[key] || "", at: (key, off) => every().flatMap((g) => g.menus).find((m) => m.key === key) || (off === true ? raws.get(key) : undefined),
     twinOf: (key) => now.flatMap((g) => g.menus).find((m) => m.weekly && m.weekly.twin === key),   /* 제목 스위치의 짝(weekly.twin)을 거꾸로 */
-    homeOf: (view) => (now.flatMap((g) => g.menus).filter((m) => m.view === view).sort((a, b) => !!a.where - !!b.where)[0] || {}).key || "",   /* 그 보기의 자료가 사는 메뉴 */
+    homeOf: (view) => { const first = (L) => (L.filter((m) => m.view === view && !m.home /* home = 같은 자료를 여는 다른 메뉴 */).sort((a, b) => !!a.where - !!b.where)[0] || {}).key; return first(now.flatMap((g) => g.menus)) || first([...raws.values()]) || ""; },   /* 그 보기의 자료가 사는 메뉴 — 꺼 둔 메뉴라도(그 자료의 성격 face · logo 를 읽으려고) */
+    /* cover = 이어진 값의 표지 그림 · 색을 주는 메뉴(명세가 실어 줌 — true 면 제 보기, 글이면 그 보기) */
+    coverOf: (view) => (every().flatMap((g) => g.menus).concat([...raws.values()]).find((m) => m.cover && (m.cover === true ? m.view : m.cover) === view) || {}).key || "",
+    coverView: (key) => { const m = every().flatMap((g) => g.menus).find((x) => x.key === key) || raws.get(key); return m && m.cover ? (m.cover === true ? m.view : m.cover) : ""; },
+    whole: () => (every().flatMap((g) => g.menus).concat([...raws.values()]).find((m) => m.whole) || {}).key || "",   /* 모든 분류의 일정을 아는 메뉴 */
     async read() {
       const r = (await Promise.resolve(call({ op: "menuSpec" })).catch(() => null)) || { ok: false, why: "net" }; if (!r.ok || !Array.isArray(r.menus)) return { ok: false, why: r.why };
       const t = JSON.stringify({ menus: r.menus, across: r.across }); try { disk.setItem(KEY, t); } catch (e) { /* 기억 못 해도 지금은 씀 */ }

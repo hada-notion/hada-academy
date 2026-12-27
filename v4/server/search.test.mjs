@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { found, hallsOf, marks, menusFor } from "./search.mjs";
 const MENU = { students: { key: "학생/학생 목록", icon: "user", pages: [{ key: "page:정보" }, { key: "page:상담" }] }, classes: { key: "클래스/클래스 목록", icon: "layers", pages: [{ key: "page:정보" }] } };
-const o = { menuOf: (t) => MENU[t], hall: (id) => (id === "b2" ? "예시 2관" : ""), menu: () => null }, one = (kind, x) => found({ groups: [{ kind, label: "묶음", total: 1, rows: [x] }] }, o);
+const o = { menuOf: (t) => MENU[t], hall: (id) => (id === "b2" ? "예시 2관" : ""), menu: () => null, home: (v) => ({ 수강목록: "클래스/수강학생", 진도목록: "라이브러리/진도", 수강료: "재무/수강료" })[v] }, one = (kind, x) => found({ groups: [{ kind, label: "묶음", total: 1, rows: [x] }] }, o);
 test("학생 = 학교 · 클래스 · 이름이 아닌 것으로 맞았으면 무엇으로 맞았는지", () => {
   const x = { id: "s1", name: "예시 하나", school: "하다중학교", matched: ["guardian", "phone"], pages: { classes: [{ name: "예시 A" }, { name: "예시 B" }] } };
   assert.deepEqual(one("students", x)[0].rows[0], { t: "예시 하나", s: "하다중학교 · 보호자 이름 · 연락처 끝자리", r: "예시 A, 예시 B", icon: "user", to: { key: "학생/학생 목록", row: "srv:s1", tab: "", table: "students", id: "s1" } });

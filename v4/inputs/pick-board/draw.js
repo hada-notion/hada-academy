@@ -95,7 +95,7 @@ const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12, TWICE = 400;   /* �
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
 const plain = (Q) => Q.length > 0 && Q.every((x) => x && x.c === "없음");   /* 열 이름 · 조건처럼 옵션이 아닌 목록 */
-const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
+const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, ordered: !E || typeof E.order === "function" /* 순서를 바꿀 길이 없으면 손잡이 없음 */, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */

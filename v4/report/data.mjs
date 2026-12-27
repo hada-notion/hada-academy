@@ -1,4 +1,4 @@
-// 학부모 보고서의 셈 — 서버 답(academy-guardian reportView · letterView)을 화면이 그릴 꼴로. 계산만, 그리기 없음.
+// 학부모 보고서의 셈 — 서버 답(academy-guardian reportLive · letterView)을 화면이 그릴 꼴로. 계산만, 그리기 없음.
 //   날짜 글: day('2026.11.04(수)') · period(보고서 줄) · monthName · sentAt(받은 때, 서울 시각)
 //   보고서: newest · classes(list → 반마다 받은 종류) · feed(그 반의 소식 차례) · near(앞 · 뒤 줄) · rate(분모 0 이면 null) · delta(앞 보고서와의 차이) · byDate(기간 기록을 날짜로 묶음)
 //   교재: books(진도 줄 + 수료 보고서) · logs(일간 보고서에서 그 교재의 줄) · units(단원마다 2 마침 · 1 배우는 중 · 0) · trendOf(달별 6칸)

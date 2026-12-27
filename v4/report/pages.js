@@ -15,7 +15,7 @@ const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) +
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
 const KIN = { 학습: ["book", "blue"], 과제: ["check", "late"], 테스트: ["edit", "good"] }, kin = (k) => ({ icon: KIN[k][0], tone: KIN[k][1] });
 const hwMark = (s) => (s === "제출" ? mark("good", "check", s) : s === "미제출" ? mark("bad", "x", s) : s ? mark("plain", "", s) : "");
-const studyRow = (x) => li({ ...kin("학습"), title: x.content || x.title || "학습", sub: x.content ? [x.title, x.range].filter(Boolean).join(" · ") : x.range });
+const studyRow = (files) => (x) => li({ ...kin("학습"), title: x.title || "학습", sub: x.range, more: x.content ? '<div class="rp-sd">' + docHtml(x.content, files) + "</div>" : "" });   /* 본문 = 선생님이 적은 글 그대로(글 · 서식) — 교재 · 범위 아래에 */
 const testRow = (x, when) => li({ ...kin("테스트"), title: x.name, sub: [when, x.avg != null && "반 평균 " + x.avg + "점"].filter(Boolean).join(" · "), right: score(x.score) });
 const LONG = 160;   /* 반 전체 글은 이보다 길면 접음 */
 
@@ -34,7 +34,7 @@ function daily(C, r, trend) {
   h += nums([!D.hides(r, "출결") && { label: "출결", text: stateWord(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
   h += wordsSec(C, Object.assign({}, r, { memo: r.memo || s.한마디 }));
   if (L) {
-    h += sec("오늘 배운 것", "", study.map(studyRow).join("") || blank("이날 학습 기록이 없어요"));
+    h += sec("오늘 배운 것", "", study.map(studyRow(r.images)).join("") || blank("이날 학습 기록이 없어요"));
     if (done.length) h += sec("과제 검사", ok + " / " + done.length + "건 제출", done.map((x) => li({ ...kin("과제"), title: x.name, right: hwMark(x.state) })).join(""));
     if (rt.length) h += sec("루틴", rt.filter((x) => x.done).length + " / " + rt.length + "개 했어요", rt.map((x) => li({ title: x.name, right: x.done ? mark("good", "check", "했어요") : mark("plain", "", "안 했어요") })).join(""));
     if (next.length) h += sec("다음 과제", next.length + "건", next.map((x) => li({ ...kin("과제"), title: x.name, sub: x.due ? D.day(x.due) + "까지" : "마감일은 아직 없어요", right: x.due ? mark("late", "", D.dday(r.to || r.from, x.due)) : "" })).join(""));

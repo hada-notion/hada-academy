@@ -48,7 +48,7 @@ function fixed(opts, many, tone = [], dot, blank) {
   o.opts = o.opts.filter((x) => opts.includes(x.v)).sort((a, b) => nth(a.v) - nth(b.v)).concat(o.opts.filter((x) => !opts.includes(x.v)));
   return Object.assign(o, many ? { as: Object.assign({}, L, { as: (t) => [...new Set(L.as(t).split(", "))].sort((a, b) => nth(a) - nth(b)).join(", ") }) } : { as: { as: name, to: id } });
 }
-const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
+const isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || !!f.who;   /* who = 사람인 자료를 가리키는 칸(명세가 실어 줌) */
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
 const PASS = ["c", "at", "max", "lock", "via" /* 내려온 값(잠긴 칸)에서 고칠 수 있는 자료로 가는 이음 칸 이름 — 서버 menu-base.mjs withVia */, "when", "sub", "tab" /* 이 페이지의 다른 탭에서 정해지는 값 — 그 탭 이름 */, "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads", "doc", "rate"];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
@@ -83,7 +83,7 @@ export function groups(m, place, subs) {
   return { groups: G, hide: (m.fields || []).map((f) => f.key).filter((k) => !on.has(k)) };
 }
 /* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기. self(지금 관 한 줄)는 목록을 그리지 않아 볼 것이 없음 */
-const CALS = ["월간", "주간", "일정목록"];   /* 줄을 날짜에 놓는 보기(view/cal-part.js) — 날짜 열이 있는 메뉴만 */
+const CALS = ["월간", "주간", "일정목록", "연간"];   /* 줄을 날짜에 놓는 보기(view/cal-part.js) — 날짜 열이 있는 메뉴만 */
 const GRID = { "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
 /* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(과목 지도 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
 export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).includes("표");
@@ -120,22 +120,22 @@ const kept = (y, say) => Object.assign(y, { keep: true, seal: say, acts: (y.acts
 export const frozen = (m, say) => kept(Object.assign({}, m, { add: false, fields: m.fields.map((f) => (f.once ? Object.assign({}, f, { once: say }) : f)) }), say);
 export const pages = (m, at) => seen((m.pages || []).concat(m.solo || [])).map((p) => {
   const T = Object.assign({ key: p.key, label: p.name }, p.only === "page" && { alone: true }), x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
-  const y = x && Object.assign({}, x, { views: p.views || x.views }, seem(p, x), p.add === false && { add: false }, p.first && { first: p.first } /* 처음 필터 { 열: [값] } — 저장한 적 없는 보기의 처음 꼴(클래스의 진도 탭 = 진행 중만, 대표 261226) */, p.eq && { eqBy: p.by }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
+  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.only === true && { only: true } /* 적힌 보기만 */, p.dated === false && x.weekly && { weekly: Object.assign({}, x.weekly, { dated: false, live: true }) } /* 이 탭에서는 날짜 없는 한 주(지금 쓰는 블록만) */, seem(p, x), p.add === false && { add: false }, p.first && { first: p.first } /* 처음 필터 { 열: [값] } — 저장한 적 없는 보기의 처음 꼴(클래스의 진도 탭 = 진행 중만, 대표 261226) */, p.eq && { eqBy: p.by }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
   if (y && p.say) kept(y, p.say);
   if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by, adds: whoAdds(m, p, at) });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
-  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? Object.assign(owned(y, p.by, p.drop), p.own && { own: p.own }) : y, by: p.by }) : Object.assign(T, { wait: true });
+  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? Object.assign(owned(y, p.by, p.drop), p.own && { own: p.own }) : y, by: p.by }) : Object.assign(T, { wait: true });   /* 빈 탭 · 준비 중 탭은 그대로 둠(대표 261227) */
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
-export function way(m, at, row, cell) {
+export function way(m, at, row, cell, panel) {   /* panel = 개별 페이지가 없는 자료여도(보조창만 있는 자료 — 이음 줄이 가는 시간표) */
   const G = m.go || {}, key = G.page ? m.page || m.key : G.menu, id = G.page && !G.by ? row : !G.self && G.by && cell(G.by) && "srv:" + cell(G.by), to = key === m.key ? m : key && at(key); if (to && to.self && key !== m.key) return { key, row: null, tab: "" }; if (!to || !id) return null;   /* self = 그 관의 한 줄이 바로 펼쳐지는 메뉴 */
-  const P = pages(to, at); if (!P.length) return null;
+  const P = pages(to, at); if (!P.length) return panel && key !== m.key && (to.fields || []).length ? { key, row: id, tab: "" } : null;
   const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null };
 }
 /* 일정의 원본이 있는 곳: { to 갈 자리, name 메뉴 이름, icon 그 자료의 메뉴 아이콘 } 또는 null. e = cal/source.mjs 의 일정 · whole = 다른 분류의 원본 메뉴를 아는 메뉴의 key */
 export function originOf(m, at, e, whole) {
   const row = "srv:" + e.src.id, from = (m.go || {}).from || {};
   if (e.src.t === m.table) { const to = !e.plan && way(m, at, row, e.cell); return to ? { to: Object.assign(to, { day: e.from }), name: to.key === m.key ? m.noun + " 페이지" : at(to.key).name } : null; }
-  const T = at(from[e.top] || from[e.sub] || (((at(whole) || {}).go || {}).from || {})[e.top]); return T && T.key !== m.key ? { to: { key: T.key, row: T.table === e.src.t && !e.plan && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
+  const W = ((at(whole) || {}).go || {}).from || {}, T = at(from[e.sub] || from[e.top] || W[e.sub] || W[e.top]);   /* 세부가 먼저 — 세부마다 그 자료의 메뉴가 따로인 분류(학생 · 재무 · 발송) */ return T && T.key !== m.key ? { to: { key: T.key, row: T.table === e.src.t && !e.plan && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
 }
 /* 일정을 누르면 열 자료 = 보조창으로 펼 자리 또는 null. 어느 자료인지는 서버가 줄마다 정해 줌(door — 서버 저장소 doors.mjs · 대표 261225 일정 바로 열기), 이 메뉴의 목록에만 있는 줄이면 이 메뉴.
      저장 전 수업도 저장될 때와 같은 id라 같은 자리. why = 날짜가 그 자료의 속성일 때(생일 · 수강 시작 …) 보조창 머리에 적을 누른 까닭과 날짜 */
@@ -157,4 +157,4 @@ function book(m, p, x) {
   const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
   return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
 }
-export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at("수업/출결")) } : { wait: true })) : null);
+export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at(t.of)) } : { wait: true })) : null);

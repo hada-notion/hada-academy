@@ -7,6 +7,8 @@ export const docCss = css`
 .rd{font-size:var(--글자-16);line-height:1.7;overflow-wrap:anywhere;word-break:keep-all}
 .rd>*{margin:0 0 var(--간격-기본)}
 .rd>:last-child{margin-bottom:0}
+.rd-f{margin:0 0 var(--간격-기본)}
+.rd-f>img{display:block;max-width:100%;height:auto;border-radius:var(--모서리-4)}
 .rd h3{font-size:var(--글자-17);line-height:1.5}
 .rd :is(ul,ol){padding-left:var(--간격-20)}
 .rd-t{display:flex;align-items:flex-start;gap:var(--간격-기본)}
@@ -33,9 +35,12 @@ const fromMd = (s) => s.split("\n").map((l) => {
   const x = l.trimEnd(), h = (v) => esc(v).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"), todo = /^\[( |x|X)?\] (.*)$/.exec(x); if (/^---+$/.test(x.trim())) return { t: "hr" };
   const card = cardOf(x); if (card) return card; if (todo) return { t: "todo", h: h(todo[2]), c: /x/i.test(todo[1] || "") }; for (const [re, t] of MD) { const m = re.exec(x); if (m) return { t, h: h(m[1]) }; } return { t: "p", h: h(x) };
 });
-export function docHtml(v) {
+/* files { 파일 id: 볼 주소 } — 서버가 준 사진만 그 블록 자리에 그림. 없는 것 · 사진이 아닌 파일은 글 한 줄 */
+const HTTPS = /^https:\/\/[^\s"'<>]+$/;
+export function docHtml(v, files) {
   if (v == null || v === "") return ""; const B = Array.isArray(v) ? v.filter((b) => b && typeof b === "object") : fromMd(String(v)); let out = "", list = "";
-  for (const x of B) { const b = !isCard(x.t) ? x : { t: "p", h: x.t === "embed" ? '<a href="' + esc(x.u) + '">' + esc(x.n || hostOf(x.u)) + "</a>" : "첨부 · " + esc(x.n || "파일") };   /* 카드는 글 한 줄로(학부모 화면은 파일 주소를 받지 못함) */
+  for (const x of B) { const src = x.t === "img" && x.f && files ? files[String(x.f).toLowerCase()] : ""; if (src && HTTPS.test(src)) { if (list) { out += "</" + list + ">"; list = ""; } out += '<figure class="rd-f"><img src="' + esc(src) + '" alt="' + esc(x.n || "사진") + '" loading="lazy"></figure>'; continue; }
+    const b = !isCard(x.t) ? x : { t: "p", h: x.t === "embed" ? '<a href="' + esc(x.u) + '">' + esc(x.n || hostOf(x.u)) + "</a>" : "첨부 · " + esc(x.n || "파일") };   /* 카드는 글 한 줄로(학부모 화면은 파일 주소를 받지 못함) */
     const h = clean(b.h), L = b.t === "ul" || b.t === "ol" ? b.t : ""; if (list !== L) { out += (list ? "</" + list + ">" : "") + (L ? "<" + L + ">" : ""); list = L; }
     out += L ? "<li>" + h + "</li>" : b.t === "h1" || b.t === "h2" ? "<h3>" + h + "</h3>" : b.t === "todo" ? '<div class="rd-t' + (b.c ? " on" : "") + '">' + icon(b.c ? "check" : "ring", 16, 2) + "<span>" + h + "</span></div>" : b.t === "quote" ? "<blockquote>" + h + "</blockquote>" : b.t === "call" ? '<div class="rd-c">' + h + "</div>" : b.t === "hr" ? "<hr>" : h ? "<p>" + h + "</p>" : "";
   }

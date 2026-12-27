@@ -7,7 +7,7 @@
 //   carried(W, field, 짝 메뉴의 항목들) → [{ key 이쪽 열, col 짝의 열, name, from 이어진 것이면 그 필터 }] — 제목 스위치로 오갈 때 고른 값이 따라갈 칩
 // 정한 것: 서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md
 import { dayOf, step, weekday, ymd } from "../core/span.mjs";
-const DAYS = "일월화수목금토", SEASON = "시즌목록", OF = { "직원/직원 목록": "직원목록" }, viewOf = (f) => f.pick || OF[f.link];   /* 읽기만 하는 칸(강사)은 가리키는 메뉴의 보기에서 고름 */
+const DAYS = "일월화수목금토", SEASON = "시즌목록", viewOf = (f) => f.pick || f.who;   /* who = 사람인 자료를 가리키는 칸의 그 보기 이름(명세가 실어 줌) */   /* 읽기만 하는 칸(강사)은 가리키는 메뉴의 보기에서 고름 */
 const over = (a, b, w) => (!a || a <= w.to) && (!b || b >= w.from);
 export function daysOn(W, val, row, w) {
   const [a, b] = W.period.map((k) => dayOf(val(row, k))); if (W.live && b && b < ymd(new Date())) return [];   /* live = 끝난 연결은 안 보임(수강의 시간표) */

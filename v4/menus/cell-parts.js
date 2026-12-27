@@ -32,7 +32,7 @@ export function cellParts({ call, id, sync }) {
   return {
     "진도칸": part("진도칸", "진도 칸", {
       ways: [ON, "진행 중"], read: (row) => send({ op: "progressCells", progress: row.slice(4) }).then((r) => (r.ok ? r : null)),
-      cells: (R) => R.cells.map((c) => { const u = R.book.unit || "단원", mine = c.by === "학습활동"; return { k: c.no, t: String(c.no), name: c.name || "", state: c.state || "", tip: [count(c.no, u), c.name, c.state || "빈 칸", c.date && c.date.replace(/-/g, "."), mine ? "학습활동" : BY[c.by]].filter(Boolean).join(" · "), lock: mine && c.state === ON ? "학습활동이 체크한 칸입니다 · 그 학습기록에서 고쳐 주세요" : "" }; }),
+      cells: (R) => R.cells.map((c) => { const u = R.book.unit || "단원", mine = c.by === "학습활동"; return { k: c.no, t: String(c.no), name: (c.name || "").replace(new RegExp("^" + c.no + "[.)]\\s*"), "") /* 목차 이름 앞의 같은 번호는 칸 번호와 겹쳐 뺌 */, state: c.state || "", tip: [count(c.no, u), c.name, c.state || "빈 칸", c.date && c.date.replace(/-/g, "."), mine ? "학습활동" : BY[c.by]].filter(Boolean).join(" · "), lock: mine && c.state === ON ? "학습활동이 체크한 칸입니다 · 그 학습기록에서 고쳐 주세요" : "" }; }),
       say(R, D) { const n = D.filter((c) => c.state === ON).length, w = D.filter((c) => c.state && c.state !== ON).length; return "체크 " + n + "/" + D.length + (w ? " · 진행 중 " + w : "") + " · 진도율 " + Math.round((n / D.length) * 100) + "%"; },
       none: () => "전체 분량이 없는 교재입니다 · 라이브러리에서 전체 분량을 먼저 적어 주세요",
       async put(E, row) { for (const x of runs(E)) { const r = await send({ op: "markProgressCells", progress: row.slice(4), from: x.from, to: x.to, state: x.v }); if (!r.ok) return r; } return { ok: true }; },

@@ -21,11 +21,11 @@ function recordTo(x, o) {
   const m = o.menuOf("students"), s = x.pages.students[0], tab = m && (m.pages || []).find((p) => p.key === "page:" + x.kind); if (!m || !s) return null;
   return Object.assign({ key: m.key, row: "srv:" + s.id, tab: tab ? tab.key : "", table: "students", id: s.id }, tab ? { open: "srv:" + x.id, day: dayOf(x.at) } : {});
 }
-const PATH = " › ", ENROLL = "클래스/수강학생", BOOKS = "라이브러리/진도", FEES = "재무/수강료";
+const PATH = " › ", ENROLL = "수강목록", BOOKS = "진도목록", FEES = "수강료";   /* 자료(보기) 이름 — 가는 곳은 그 자료의 제 메뉴(o.home) */
 function below(kind, x, o) {
   const line = (L, m, to, branch) => ({ t: [x.name].concat(L).join(PATH), s: "", r: o.hall(branch), icon: m.icon, to: Object.assign(to, { branch }) });
   if (kind === "staff") { const m = o.menuOf("classes"); return m ? (x.pages.classes || []).filter((c, i, A) => c.name && A.findIndex((y) => y.id === c.id) === i).map((c) => line([c.name], m, { key: m.key, row: "srv:" + c.id, tab: "", table: "classes", id: c.id }, c.branch)) : []; }
-  const m = kind === "students" && o.menu(ENROLL), b = o.menu(BOOKS), f = o.menu(FEES), on = (menu, name) => menu && (m.pages || []).some((p) => p.key === "page:" + name); if (!m) return [];
+  const m = kind === "students" && o.menu(o.home(ENROLL)), b = o.menu(o.home(BOOKS)), f = o.menu(o.home(FEES)), on = (menu, name) => menu && (m.pages || []).some((p) => p.key === "page:" + name); if (!m) return [];
   return (x.pages.enrolls || []).filter((e) => e.name).flatMap((e) => { const to = (tab, open, day) => Object.assign({ key: m.key, row: "srv:" + e.id, tab, table: "enrollments", id: e.id }, open ? { open: "srv:" + open } : {}, day ? { day } : {});
     return [line([e.name], m, to(""), e.branch)].concat(on(b, "진도") ? e.books.filter((k) => k.name).map((k) => line([e.name, k.name], b, to("page:진도", k.id), e.branch)) : [], on(f, "수강료") ? e.months.map((n) => line([e.name, n.split("-").join(".") + " 수강료"], f, to("page:수강료", e.id + "|" + n, n + "-01"), e.branch)) : []); });
 }

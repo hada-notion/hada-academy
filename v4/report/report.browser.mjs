@@ -30,7 +30,7 @@ for (const width of [390, 1280]) {
   await p.goto(at + "demo.html?t=new&open=class-" + encodeURIComponent("중2 수학 A반")); ok(width + " 클래스로 바로: 받은 것이 없으면 학습계획", await has("무엇을 배우는지")); await p.goto(at + "demo.html?t=gone&open=class-a"); ok(width + " 클래스로 바로: 꺼진 링크는 안내", await has("링크가 꺼졌습니다"));
   /* 서버 길 — 보내는 꼴과 수강료로 넘기기 */
   const sent = []; await p.route("**/functions/v1/academy-guardian", (r) => { sent.push(r.request().postDataJSON()); r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, why: "링크가 꺼졌습니다 — 학원에 문의" }) }); });
-  await p.goto(at + "index.html?t=example&open=report-a1"); ok(width + " 서버가 준 글", await has("학원에 문의")); ok(width + " 요청 꼴", JSON.stringify(sent[0]) === JSON.stringify({ t: "example", op: "reportView", report: "a1" }));
+  await p.goto(at + "index.html?t=example&open=report-a1"); ok(width + " 서버가 준 글", await has("학원에 문의")); ok(width + " 요청 꼴", JSON.stringify(sent[0]) === JSON.stringify({ t: "example", op: "reportLive", report: "a1" }));
   await p.goto(at + "index.html?t=example&open=fee-2026-12").catch(() => 0); await p.waitForURL(/\/report\/\?t=example&open=fee-2026-12$/).then(() => ok("", true), () => ok(width + " 수강료는 먼저 있던 화면으로", false));
   ok(width + " 오류 없음 " + errs.join(" / "), !errs.length); await p.close();
 }

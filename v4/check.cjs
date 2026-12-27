@@ -16,6 +16,10 @@ const hits = (re, pick) => { const out = []; for (const f of SRC) { if (pick && 
 const VARS = new Set((read("values/values.css").match(/--[^:;\s]+(?=:)/g) || []).map((x) => x.slice(2)));
 const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "as-w", "pop-x", "pop-y", "칸선", "칸-왼", "as-from", "칸선-위", "칸선-아래", "칸선-왼", "hue", "now", "pop-w", "c", "n", "r", "s", "e", "i", "h", "hz", "hours", "lines"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
 
+// 보기 이름("…목록" · "전체…")을 견주거나 메뉴 길("묶음/메뉴")을 글로 적은 곳 — 파일마다 지금 수. 늘면 걸린다
+const NAME_RE = /(?:[=!]==?\s*|includes\(|case\s+)"(?:[가-힣]+목록|전체[가-힣]+)"|"[가-힣][가-힣 ]*\/[가-힣][가-힣 ]*"/g;
+const SHADOWED = { "menus/server-list.js": ["say"], "view/cal.js": ["on"], "view/page.js": ["put", "isDay"] };   /* 규칙을 넣을 때 이미 있던 것(작은 함수 안에서만 가림) — 늘리지 않고, 손댈 때 이름을 바꿔 줄여 감 */
+const NAMED = {"menus/student-school.js": 1 /* 학교 구분 이름(메뉴 아님) */, "server/hada-preview.js": 1 /* 학교 구분 이름(메뉴 아님) */};
 const RULES = [
   ["날 색 0", "색은 값 이름으로만 — #hex · rgb() · hsl() 을 원본에 직접 적지 않는다(값 한 장 v4/values/ 와 그림 파일만 예외)",
     () => hits(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Za-z_-])|\b(?:rgba?|hsla?)\(/g)],
@@ -49,6 +53,10 @@ const RULES = [
     () => { const OK = new Set(["view/sub-list.js", "menus/form.js", "view/cal-form.js", "view/find-win.js", "menus/block-win.js", "frame/academy-info.js", "view/sub-win.js"]); return SRC.filter((f) => !OK.has(f) && !/(^|\/)demo\.html$/.test(f) && /\bsubWin\s*\(/.test(CODE[f])).map((f) => f + " → subWin("); }],
   ["이모지 0", "화면 글 · 이름에 이모지를 쓰지 않는다",
     () => hits(/\p{Extended_Pictographic}/gu)],
+  ["가져온 이름을 다시 선언하지 않음", "import 로 가져온 이름과 같은 이름을 파일 안에서 const · let · function 으로 다시 만들지 않는다 — 안쪽 것이 가져온 것을 가려 그 아래의 모든 쓰임이 조용히 바뀐다(화면 257: dayOf 가 가려져 날짜 계산이 틀림). 다른 일이면 다른 이름을 쓴다",
+    () => SRC.filter((f) => f.endsWith(".js") || f.endsWith(".mjs")).filter((f) => !/\.(test|browser)\.mjs$/.test(f)).flatMap((f) => { const c = CODE[f], names = new Set(); for (const m of c.matchAll(/import\s*\{([^}]*)\}\s*from/g)) m[1].split(",").forEach((x) => { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) names.add(n); }); const body = c.replace(/import\s*\{[^}]*\}\s*from[^;]*;/g, ""); return [...names].filter((n) => /^[A-Za-z_$][\w$]*$/.test(n) && new RegExp("(?:(?:const|let|var)\\s+(?:[^;=]*?,\\s*)?|[,;{(]\\s*|function\\s+)" + n.replace(/\$/g, "\\$") + "\\s*=\\s*(?:\\(|async|function|[A-Za-z_$][\\w$]*\\s*=>)").test(body) && new RegExp("(?:const|let|var)\\s[^;]*?\\b" + n.replace(/\$/g, "\\$") + "\\s*=\\s*(?:\\(|async|function|[A-Za-z_$][\\w$]*\\s*=>)").test(body)).filter((n) => !(SHADOWED[f] || []).includes(n)).map((n) => f + " → 가져온 이름 " + n + " 을 다시 선언"); })],
+  ["이름으로 가르지 않음", "보기 · 메뉴 이름을 코드에 적어 가르는 곳을 늘리지 않는다 — 다르게 움직여야 하면 메뉴 명세(서버 선언)에 값을 두고 그 값을 읽는다. 걷어 내면 NAMED 의 수를 줄인다(서버 저장소 docs/기준/맨-위-기준.md 7단계)",
+    () => SRC.filter((f) => f.endsWith(".js") || f.endsWith(".mjs")).filter((f) => !/\.(test|browser)\.mjs$/.test(f)).map((f) => [f, (CODE[f].match(NAME_RE) || []).length]).filter(([f, n]) => n > (NAMED[f] || 0)).map(([f, n]) => f + " → 이름으로 가르는 곳 " + n + "(지금까지 " + (NAMED[f] || 0) + ")")],
   ["파일 이름 영문", "v4 의 파일 · 폴더 이름은 영문 소문자 · 숫자 · - · . 만",
     () => ALL.filter((f) => !/^[a-z0-9./-]+$/.test(f.replace(/README\.md$/, "readme.md")))],
 ];

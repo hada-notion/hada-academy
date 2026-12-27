@@ -27,7 +27,10 @@ button.pg-cr:hover{background:var(--회색-2);color:var(--회색-9)}
 .pg-pb{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-pb[aria-expanded="false"]{background:var(--회색-2)}
 .pg-title{display:flex;align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-40)}
-.pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
+button.pg-ic{cursor:pointer;position:relative}
+.pg-ed{position:absolute;right:calc(var(--간격-붙임) * -1);bottom:calc(var(--간격-붙임) * -1);width:var(--크기-18);height:var(--크기-18);border-radius:50%;background:var(--회색-1);color:var(--회색-8);box-shadow:0 0 0 var(--선-1) var(--회색-3);display:flex;align-items:center;justify-content:center;pointer-events:none}   /* 바꿀 수 있는 아이콘의 펜 배지 — 늘 보임(대표 261227) */
+button:hover>.pg-ed{background:var(--강조);color:var(--회색-1);box-shadow:none}
 .pg-tt{min-width:0;display:flex;flex-direction:column;justify-content:center}
 .pg-tl{display:flex;align-items:center;gap:var(--간격-칸여백);min-width:0}
 .pg-st{flex:none;font-size:var(--글자-14);line-height:var(--크기-22)}
@@ -62,12 +65,13 @@ export function helpPop(from, text, html) {
   const el = document.createElement("div"), off = (e) => { if (e.type === "keydown" ? e.key !== "Escape" : !html && from.contains(e.target)) return; if (e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } stop.abort(); el.remove(); }, stop = new AbortController();
   el.className = "pg-hp"; el.setAttribute("role", "status"); if (html) el.innerHTML = html; else el.textContent = text; from.after(el); place(from, el); ["pointerdown", "keydown"].forEach((n) => window.addEventListener(n, off, { capture: true, signal: stop.signal }));
 }
+export const penBadge = '<span class="pg-ed" aria-hidden="true">' + icon("edit", 10, 2.4) + "</span>";
 export const pageFrame = () => '<div class="pg" data-part="페이지 틀"><div class="pg-slot" data-pslot="head"></div><div class="pg-main"><div class="pg-body" data-part="페이지 본문"></div><div class="pg-slot" data-pslot="aside"></div></div></div>';
 export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(제목·탭·도구)">' +
   '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +
   '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
-  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" ' + (o.badge && o.badge.edit ? 'data-pg="face" aria-label="' + esc(o.badge.edit) + '" title="' + esc(o.badge.edit) + '"' : 'data-pg="icon" data-wait="아이콘 바꾸기" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"') + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
+  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : (!(o.badge && o.badge.edit) ? '<span class="pg-ic"' /* 못 바꾸는 아이콘(자료 · 메뉴 머리)은 단추가 아님 — 보조창 머리와 같게(대표 261227 점검) */ : '<button type="button" class="pg-ic" data-pg="face" aria-label="' + esc(o.badge.edit) + '" title="' + esc(o.badge.edit) + '"') + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + (!(o.badge && o.badge.edit) ? "</span>" : penBadge + "</button>")) +
     '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.twin ? '<button type="button" class="pg-tw" data-pg="twin" title="' + esc(o.twin) + ' 열기"><span aria-hidden="true">/</span> ' + esc(o.twin) + "</button>" : "") + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
     (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + "</div>") +
   (o.row ? '<div class="pg-row">' + o.row + "</div>" : "") + (o.under || "") + "</div>";

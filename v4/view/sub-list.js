@@ -42,12 +42,23 @@ export const listCss = css`
 `;
 export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b">' + (x.mark || "") + '<span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.state ? '<span class="sl-s">' + pickCell({ opts: [{ v: x.state.t, t: x.state.t, c: x.state.c, dot: true }] }, x.state.t) + "</span>" : "") + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
+/* 편집 모드에서 고친 딸린 줄의 값 = 모아 두었다가 화면의 [저장]에서 한 번에, [취소]면 버림(저장 길은 하나 — info/mode.mjs · 대표 261227). 추가 · 삭제 · 빼기는 그대로 바로(읽기 모드에서도 되는 일).
+   HELD: "목록|주인 줄" → { m, run, vals { 줄: { 칸: 값 } }, re 다시 그릴 함수들 } — 목록이 화면에서 사라져도(탭을 바꿈) 모아 둔 값은 남음 */
+const HELD = new Map(), heldN = () => [...HELD.values()].reduce((a, h) => a + Object.values(h.vals).reduce((b, r) => b + Object.keys(r).length, 0), 0), heldRe = () => [...HELD.values()].forEach((h) => h.re.forEach((f) => f()));
+MODE.join({ count: heldN,
+  async save() { const L = [...HELD.values()].map((h) => ({ h, vals: h.vals })); L.forEach((x) => { x.h.vals = {}; }); for (const { h, vals } of L) for (const k of Object.keys(vals)) for (const c of Object.keys(vals[k])) h.m.change(h.m.now ? h.m.now(k) : k, c, vals[k][c], h.run); heldRe(); },
+  drop() { HELD.forEach((h) => { h.vals = {}; }); heldRe(); } });
 /* 보기만 하는 목록(D.lock = 까닭): 추가 · 삭제 · 빼기 없음, 줄을 열면 값만 */
 const sealed = (m, D) => Object.assign({}, m, { add: null, start: null, drop: null, out: null, change: () => false, cols: (k) => ((m.cols && m.cols(k)) || D.cols).map((c) => (c.ro ? c : Object.assign({}, c, { ro: D.lock, edit: null }))) });
+/* 추가 창의 구분으로 다른 목록에 생긴 새 줄(과제 · 테스트)도 추가를 끝내면 그 줄 안으로 — 학습과 같은 길(대표 261227). 그 표의 목록이 화면에 있고 새 줄이 읽히면 들어감 */
+const LISTS = new Set(); let PEND = null;   /* 「편집」을 눌러 모드가 바뀌며 목록이 다시 그려질 때 다시 열 줄 { hid, k, t } */
+export function enterNew(table, id, n = 0) { const L = [...LISTS].filter((x) => x.table === table && x.host.isConnected), k = ["srv:" + id, id].find((q) => L.some((x) => x.has(q))), hit = k && L.find((x) => x.has(k)); if (hit) return hit.enter(k); if (n < 20) setTimeout(() => enterNew(table, id, n + 1), 150); }
 export function subList(host, D, o) {
   if (D.draw) return D.draw(host, o);   /* 목록이 아닌 부품(댓글)은 스스로 그림 */
   style(listCss);
-  const live = D.live(o.row), m = D.lock ? sealed(live.m, D) : live.m; let win = null, dead = false;   /* win = { k 줄, fresh 새 줄로 열었나, w 작은 창 } */
+  const live = D.live(o.row), m = D.lock ? sealed(live.m, D) : live.m; let win = null, dead = false;
+  const hid = D.key + "|" + o.row, H0 = HELD.get(hid) || { vals: {}, re: new Set() }; Object.assign(H0, { m, run: o.run }); HELD.set(hid, H0); const reH = () => { if (!dead) { draw(); if (win && win.w) win.w.refresh(); } }; H0.re.add(reH);
+  const heldOf = (k, c) => (H0.vals[k] && c in H0.vals[k] ? H0.vals[k][c] : undefined), hold = (k, c, v) => { const same = String(v == null ? "" : v) === String(m.value(k, c) == null ? "" : m.value(k, c)), r = (H0.vals[k] = H0.vals[k] || {}); if (same) delete r[c]; else r[c] = v; if (!Object.keys(r).length) delete H0.vals[k]; MODE.touch(); };   /* win = { k 줄, fresh 새 줄로 열었나, w 작은 창 } */
   host.innerHTML = (D.title ? '<div class="sl-h' + (o.first ? " top" : "") + '">' + esc(D.title) + "</div>" : "") + '<div data-part="' + esc(D.key) + ' 리스트"></div>';
   const box = host.lastElementChild, seat = () => [...box.children].find((b) => win && b.dataset.k === win.k) || box.lastElementChild;
   function draw() {
@@ -56,21 +67,22 @@ export function subList(host, D, o) {
     if (win && !win.w) win = null;   /* 보조창을 여는 중에 그만둠 */
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
-    put(box, (!R.length && m.none && !(m.add || m.start) /* 추가할 수 있는 빈 목록 = 안내 글 없이 추가 단추만(대표 261226) */ ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + (m.add || m.start ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
+    put(box, (!R.length && m.none && !(m.add || m.start) /* 추가할 수 있는 빈 목록 = 안내 글 없이 추가 단추만(대표 261226) */ ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, H0.vals[r] ? Object.assign({}, m.line(r), { c: "저장 전", on: true }) : m.line(r), r === k, m.out)).join("") + (m.add || m.start ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
+    if (!win && PEND && PEND.hid === hid && R.includes(PEND.k)) { const p = PEND; PEND = null; if (Date.now() - p.t < 3000) setTimeout(() => { if (!dead && !win) open(p.k); }, 0); }   /* 새로 그려진 목록이 이어받음 */
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());
   }
   /* 이어 적는 목록(m.next — 학생별 점수): Enter = 다음 줄의 같은 칸. 끝 줄이면 그대로 */
   function next(k, c) { const R = m.rows(), to = R[R.indexOf(k) + 1]; if (to === undefined || dead) return; if (win) win.w.close(); open(to, c); }
-  /* 이미 있는 줄의 창 = 읽기 모드로 열림: 적힌 칸만 보이고 눌러도 안 고쳐짐 · 머리의 「편집」을 누르면 고치는 창으로 다시 열림(대표 261227 "삭제 옆에 편집 버튼") */
+  /* 이미 있는 줄의 창은 화면의 모드를 따름(모드는 하나 — info/mode.mjs): 읽기 모드 = 적힌 칸만 보이고 눌러도 안 고쳐짐 · 머리의 「편집」(대표 261227 "삭제 옆에 편집 버튼")은 화면의 편집 모드를 켜고 고치는 창으로 다시 엶 · 편집 모드 = 바로 고치는 창(「편집」을 한 번 더 누르지 않음) */
   /* 보조창 안의 [추가] = 가운데 창 없이 한 단계 들어가 적음(대표 261227 "새로운 보조창에서 하는게 아니라 팝업으로 나와") — 개별 페이지 본문의 o.pane 과 같은 약속 */
   const stepPane = (H, go) => { let w = null; const st = stepIn(host, { title: H.title, back: () => (w ? w.close() : st.close()) }); return Promise.resolve(go({ flat: true, home: st.home, at: st.home, over: () => st.close() })).then((x) => { w = x; if (!x) st.close(); }); };
   function open(k, start, ed) {
-    const fresh = k == null, look = !fresh && !ed, filled = (c) => { const v = m.value(k, c.key); return !(v == null || v === "" || v === false); }, goes = !fresh && m.go && m.go(k), me = (win = { k: fresh ? m.add() : k, fresh, w: null });
-    const W = { twice: fresh ? null : () => jump(me.k) /* 가운데 창이 뒤를 가려도 줄을 두 번 누른 것은 그대로 */, start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).filter((c) => fresh || (look || c.ro ? filled(c) : true) /* 못 고치는 빈 칸은 편집 모드에서도 숨김 */).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {}, look || c.ro ? { ro: c.ro || READ, hush: true, edit: null } : {})),
-      edit: look && !D.lock && (m.cols && m.cols(me.k) || D.cols).some((c) => !c.ro) ? () => { const at = me.k; me.w.close(); setTimeout(() => { if (!dead && m.rows().includes(at)) open(at, start, true); }, 0); } : null,
-      save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
+    const fresh = k == null, blank = !fresh && !!m.next && !D.lock && (() => { const C = (m.cols && m.cols(k) || D.cols).filter((c) => !c.ro); return C.length > 0 && C.every((c) => { const v = m.value(k, c.key); return v == null || v === "" || v === false; }); })() /* 이어 적는 목록(학생별 점수 · 제출)의 아직 안 적은 줄 = 새 값 추가라 읽기 모드에서도 바로 적음(대표 261227 예외 "읽기 모드에서 새 값 추가") */, look = !fresh && !ed && !blank && !MODE.on(), filled = (c) => { const v = m.value(k, c.key); return !(v == null || v === "" || v === false); }, goes = !fresh && m.go && m.go(k), me = (win = { k: fresh ? m.add() : k, fresh, w: null });
+    const W = { twice: fresh ? null : () => jump(me.k) /* 가운데 창이 뒤를 가려도 줄을 두 번 누른 것은 그대로 */, start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => { const h = fresh ? undefined : heldOf(me.k, c); return h === undefined ? m.value(me.k, c) : h; }, rows: (m.cols && m.cols(me.k) || D.cols).filter((c) => fresh || (look || c.ro ? filled(c) : true) /* 못 고치는 빈 칸은 편집 모드에서도 숨김 */).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {}, look || c.ro ? { ro: c.ro || READ, hush: true, edit: null } : {})),
+      edit: look && !D.lock && (m.cols && m.cols(me.k) || D.cols).some((c) => !c.ro) ? () => { const at = me.k; PEND = { hid, k: at, t: Date.now() }; me.w.close(); MODE.set(true); setTimeout(() => { if (!dead && m.rows().includes(at)) { PEND = null; open(at, start, true); } }, 0); } : null,
+      save: (c, v) => { if (!fresh && MODE.on() && !MODE.saving()) { hold(me.k, c, v); setTimeout(() => { if (!dead) { draw(); if (win === me) me.w.refresh(); } }, 0); return; }   /* 편집 모드 = 모아 둠 */ if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       side: { title: D.noun, note: "지금 적힌 것", plain: true /* 상자 · 회색 바탕 없이(대표 261227) */, draw(at) { const l = Object.assign(document.createElement("div"), { className: box.className, inert: true }), re = () => { const R = m.rows(); put(l, R.length ? R.map((r) => rowHtml(r, m.line(r), r === me.k, m.out)).join("") : m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : ""); }; at.append(l); re(); return { refresh: re }; } },   /* 오른쪽 = 더하는 목록의 지금 모습(대표 261226) */
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
       subs: !fresh && m.kids ? m.kids(me.k).map((K) => ({ key: K.D.key, draw: (h, x) => subList(h, K.D, { row: K.row, first: x.first, run: o.run, notice: o.notice, go: o.go, goText: o.goText }) })) : [],   /* 그 줄에 딸린 목록(묶음 › 학생마다) */
@@ -94,6 +106,7 @@ export function subList(host, D, o) {
     if (same) return;
     if (wait) setTimeout(() => { if (!dead && !win) open(k); }, LATE + 10); else open(k);   /* 앞 창이 저장하고 닫힌 뒤에 */
   });
+  const reg = { table: live.m.table, host, has: (k) => m.rows().includes(k), enter: (k) => { if (dead || win) return; if (!(m.go && !MODE.on() && jump(k))) open(k); } }; if (reg.table) LISTS.add(reg);
   const off = m.watch(draw); draw(); const rest = stay(() => m.load());
-  return { editing: () => !!win && win.w.editing(), destroy() { rest(); dead = true; if (win) win.w.close(); off(); live.off(); } };
+  return { editing: () => !!win && win.w.editing(), destroy() { if (win && !win.fresh && win.w && !PEND) PEND = { hid, k: win.k, t: Date.now() };   /* 줄을 연 채로 목록이 다시 그려지면(화면의 「편집」 · 저장) 새 목록이 그 줄을 다시 엶 */ rest(); dead = true; LISTS.delete(reg); H0.re.delete(reH); if (!Object.keys(H0.vals).length) HELD.delete(hid); if (win) win.w.close(); off(); live.off(); } };
 }
