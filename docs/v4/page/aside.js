@@ -3,12 +3,13 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=c1699757";
-import { slideIn, slideOut, still } from "../core/move.js?v=c1699757";
-import { avatar } from "../icons/avatar.js?v=c1699757";
-import { icon } from "../icons/icon.js?v=c1699757";
-import { picOf } from "../icons/rowicon.js?v=c1699757";
-import { tabs } from "./tabs.js?v=c1699757";
+import { css, esc } from "../core/dom.js?v=aeaed048";
+import { slideIn, slideOut, still } from "../core/move.js?v=aeaed048";
+import { avatar } from "../icons/avatar.js?v=aeaed048";
+import { icon } from "../icons/icon.js?v=aeaed048";
+import { picOf } from "../icons/rowicon.js?v=aeaed048";
+import { tabs } from "./tabs.js?v=aeaed048";
+import { penBadge } from "./frame.js?v=aeaed048";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -28,7 +29,7 @@ export const asideCss = css`
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}
 .as-ic{width:var(--크기-40);height:var(--크기-40);flex:none;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
-button.as-ic{padding:0;border:0;cursor:pointer}
+button.as-ic{padding:0;border:0;cursor:pointer;position:relative}
 .as-tt{flex:1;min-width:0;min-height:var(--크기-40);display:flex;flex-direction:column;justify-content:center}
 .as-st{flex:none;font-size:var(--글자-14);line-height:var(--크기-18)}
 .as-n{margin-left:var(--간격-6);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-7)}
@@ -50,7 +51,7 @@ const btn = (act, ic, label) => '<button type="button" class="as-b" data-pg="' +
 export const asideFrame = () => '<aside class="as" data-part="보조창" aria-label="보조창"><span class="as-rs" role="separator" aria-orientation="vertical" tabindex="0" aria-label="보조창 폭" title="끌어서 폭 바꾸기 · 두 번 누르면 기본"></span><div class="as-slot" data-pslot="ahead"></div><div class="as-body"></div></aside>';
 export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o.back ? '<button type="button" class="as-b as-back" data-pg="asideback">' + icon("left", 16, 2) + "돌아가기</button>" : "") +
   '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
-  '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? "</button>" : "</span>")) +
+  '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? penBadge + "</button>" : "</span>")) +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */

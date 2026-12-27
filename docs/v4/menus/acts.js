@@ -2,11 +2,11 @@
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
 //     하는 일은 하나: set 칸 값(되돌리기 됨) · turn 후보 가운데 다음 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · blocks 수강의 시간표 블록을 캘린더 창에서 고름 · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=c1699757";
-import { ymd } from "../core/span.mjs?v=c1699757";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=c1699757";
-import { askForm } from "./form.js?v=c1699757";
-import { blockWin } from "./block-win.js?v=c1699757";
+import { condOf } from "../core/cond.mjs?v=aeaed048";
+import { ymd } from "../core/span.mjs?v=aeaed048";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=aeaed048";
+import { askForm } from "./form.js?v=aeaed048";
+import { blockWin } from "./block-win.js?v=aeaed048";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
@@ -56,6 +56,6 @@ export function actJobs(L, X) {
     const J = KIND[kind](a), Q = a.ask, ask = Q && !(Q.fields || []).length, hit = (row) => condOf(a.when, ymd(new Date()))(text(row));
     const job = (x) => Object.assign({}, J, { key: a.key, at: a.at || "", label: a.name, done: a.name, many: !!a.many, adds: !!(a.add || a.copy), danger: a.tone === "danger", fits: hit, icon: a.tone === "danger" ? "x" : J.icon,
       run: (rows, sure) => (ask && !sure ? Promise.resolve({ ask: { title: Q.title, sub: Q.note, ok: a.name } }) : J.run(rows, x || { v: {}, t: {} })) });
-    return Object.assign(job(), a.blocks ? { first: true /* 새 줄이 저장되면 바로 엶(view/page.js send) */, open: async (rows, o) => { for (let n = 0; n < 4 && !(text(rows[0])(a.blocks.cls) && text(rows[0])(a.blocks.who)) && STU.sync; n++) { if (n) await new Promise((ok) => setTimeout(ok, 500)); await Promise.resolve(STU.sync(rows)).catch(() => {}); }   /* 막 만든 줄은 서버 값이 아직 없음 — 읽힐 때까지 */ return blockWin(X, { home: o.home, at: o.at, notice: o.notice || (() => {}), id: rows[0].slice(4), of: text(rows[0]), cfg: a.blocks, done: () => o.run(job({ saved: true, v: {}, t: {} })) }); } } : Q && !ask ? { open: (rows, o) => askForm(X.H, Object.assign({ fields: Q.fields, title: Q.title || a.name, note: Q.note, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(v)) })) } : {});
+    return Object.assign(job(), a.blocks ? { first: true /* 새 줄이 저장되면 바로 엶(view/page.js send) */, open: async (rows, o) => { for (let n = 0; n < 4 && !(text(rows[0])(a.blocks.cls) && text(rows[0])(a.blocks.who)) && STU.sync; n++) { if (n) await new Promise((ok) => setTimeout(ok, 500)); await Promise.resolve(STU.sync(rows)).catch(() => {}); }   /* 막 만든 줄은 서버 값이 아직 없음 — 읽힐 때까지 */ return blockWin(X, { home: o.home, at: o.at, pane: o.pane, notice: o.notice || (() => {}), id: rows[0].slice(4), of: text(rows[0]), cfg: a.blocks, done: () => o.run(job({ saved: true, v: {}, t: {} })) }); } } : Q && !ask ? { open: (rows, o) => askForm(X.H, Object.assign({ fields: Q.fields, title: Q.title || a.name, note: Q.note, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(v)) })) } : {});
   }).filter(Boolean);
 }

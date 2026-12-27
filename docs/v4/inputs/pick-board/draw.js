@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, style } from "../../core/dom.js?v=c1699757";
-import { ask } from "../../core/ask.js?v=c1699757";
-import { place } from "../../core/pop.js?v=c1699757";
-import { icon } from "../../icons/icon.js?v=c1699757";
-import { linked } from "../../icons/rowicon.js?v=c1699757";
-import { SCHOOL } from "../../icons/logos.js?v=c1699757";
-import { people } from "../../icons/avatar.js?v=c1699757";
-import { iconBoard } from "../icon-board/draw.js?v=c1699757";
-import { colorInput } from "../color/draw.js?v=c1699757";
-import { soft } from "../color/logic.mjs?v=c1699757";
-import { ownOf } from "../color/own.mjs?v=c1699757";
-import { faceCss } from "../face.js?v=c1699757";
-import * as L from "./logic.mjs?v=c1699757";
+import { css, esc, style } from "../../core/dom.js?v=aeaed048";
+import { ask } from "../../core/ask.js?v=aeaed048";
+import { place } from "../../core/pop.js?v=aeaed048";
+import { icon } from "../../icons/icon.js?v=aeaed048";
+import { linked } from "../../icons/rowicon.js?v=aeaed048";
+import { SCHOOL } from "../../icons/logos.js?v=aeaed048";
+import { people } from "../../icons/avatar.js?v=aeaed048";
+import { iconBoard } from "../icon-board/draw.js?v=aeaed048";
+import { colorInput } from "../color/draw.js?v=aeaed048";
+import { soft } from "../color/logic.mjs?v=aeaed048";
+import { ownOf } from "../color/own.mjs?v=aeaed048";
+import { faceCss } from "../face.js?v=aeaed048";
+import * as L from "./logic.mjs?v=aeaed048";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -95,7 +95,7 @@ const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12, TWICE = 400;   /* �
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
 const plain = (Q) => Q.length > 0 && Q.every((x) => x && x.c === "없음");   /* 열 이름 · 조건처럼 옵션이 아닌 목록 */
-const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
+const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, ordered: !E || typeof E.order === "function" /* 순서를 바꿀 길이 없으면 손잡이 없음 */, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */

@@ -2,12 +2,12 @@
 //   cellParts({ call 창구, id(줄, 열) 서버가 준 값, sync(줄) 주인 줄을 다시 읽음 }) → { 부품 이름: 딸린 목록 선언 }
 //   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=c1699757";
-import { runs } from "../cells/logic.mjs?v=c1699757";
-import { say } from "../server/rows.mjs?v=c1699757";
-import { withUnit } from "../inputs/text/logic.mjs?v=c1699757";
-import { shared, sideRows } from "../server/side-rows.mjs?v=c1699757";
-import { ON, apply, edits } from "./many.mjs?v=c1699757";
+import { cellBoard } from "../cells/draw.js?v=aeaed048";
+import { runs } from "../cells/logic.mjs?v=aeaed048";
+import { say } from "../server/rows.mjs?v=aeaed048";
+import { withUnit } from "../inputs/text/logic.mjs?v=aeaed048";
+import { shared, sideRows } from "../server/side-rows.mjs?v=aeaed048";
+import { ON, apply, edits } from "./many.mjs?v=aeaed048";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
@@ -32,7 +32,7 @@ export function cellParts({ call, id, sync }) {
   return {
     "진도칸": part("진도칸", "진도 칸", {
       ways: [ON, "진행 중"], read: (row) => send({ op: "progressCells", progress: row.slice(4) }).then((r) => (r.ok ? r : null)),
-      cells: (R) => R.cells.map((c) => { const u = R.book.unit || "단원", mine = c.by === "학습활동"; return { k: c.no, t: String(c.no), name: c.name || "", state: c.state || "", tip: [count(c.no, u), c.name, c.state || "빈 칸", c.date && c.date.replace(/-/g, "."), mine ? "학습활동" : BY[c.by]].filter(Boolean).join(" · "), lock: mine && c.state === ON ? "학습활동이 체크한 칸입니다 · 그 학습기록에서 고쳐 주세요" : "" }; }),
+      cells: (R) => R.cells.map((c) => { const u = R.book.unit || "단원", mine = c.by === "학습활동"; return { k: c.no, t: String(c.no), name: (c.name || "").replace(new RegExp("^" + c.no + "[.)]\\s*"), "") /* 목차 이름 앞의 같은 번호는 칸 번호와 겹쳐 뺌 */, state: c.state || "", tip: [count(c.no, u), c.name, c.state || "빈 칸", c.date && c.date.replace(/-/g, "."), mine ? "학습활동" : BY[c.by]].filter(Boolean).join(" · "), lock: mine && c.state === ON ? "학습활동이 체크한 칸입니다 · 그 학습기록에서 고쳐 주세요" : "" }; }),
       say(R, D) { const n = D.filter((c) => c.state === ON).length, w = D.filter((c) => c.state && c.state !== ON).length; return "체크 " + n + "/" + D.length + (w ? " · 진행 중 " + w : "") + " · 진도율 " + Math.round((n / D.length) * 100) + "%"; },
       none: () => "전체 분량이 없는 교재입니다 · 라이브러리에서 전체 분량을 먼저 적어 주세요",
       async put(E, row) { for (const x of runs(E)) { const r = await send({ op: "markProgressCells", progress: row.slice(4), from: x.from, to: x.to, state: x.v }); if (!r.ok) return r; } return { ok: true }; },

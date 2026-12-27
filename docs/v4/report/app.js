@@ -1,19 +1,19 @@
 // 학부모 보고서 한 장 — 링크를 받은 학부모가 로그인 없이 봄. 읽기만 한다.
 //   차례: 대문(가정통신문 · 클래스 · 수강료) → 클래스를 누르면 그 클래스의 보고서(비교과는 소식 → 보고서 한 장) · 캘린더 · 교재 · 학습계획(대표 261224)
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'class-<이름>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 줄 없음), day 오늘 })
-// 서버: academy-guardian 의 reportView · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보낸 보고서는 값이 고정이라 한 번 읽으면 다시 부르지 않음 · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=c1699757";
-import { icon } from "../icons/icon.js?v=c1699757";
-import { loadingBox, stateBox } from "../page/state.js?v=c1699757";
-import { N } from "../values/values.js?v=c1699757";
-import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=c1699757";
-import { fontCss, reportCss } from "./look.js?v=c1699757";
-import { PAGES } from "./pages.js?v=c1699757";
+// 서버: academy-guardian 의 reportLive · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보고서 = 지금 값(reportLive, 대표 261227 — 보내지 않아도 그날의 출결 · 학습기록이 보임 · id = 그날의 출결 id 또는 보낸 보고서 id). 연 동안에는 한 번 읽으면 다시 부르지 않음(새로 열면 지금 값) · 요청 한도 = 분당 60
+import { esc, on, put, style } from "../core/dom.js?v=aeaed048";
+import { icon } from "../icons/icon.js?v=aeaed048";
+import { loadingBox, stateBox } from "../page/state.js?v=aeaed048";
+import { N } from "../values/values.js?v=aeaed048";
+import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=aeaed048";
+import { fontCss, reportCss } from "./look.js?v=aeaed048";
+import { PAGES } from "./pages.js?v=aeaed048";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(), kinds = new Map(); let R = null, draw = null, seq = 0;
   const once = (map, key, body) => { if (!map.has(key)) map.set(key, Promise.resolve(o.call(body)).then((r) => { if (r.status === 200 && r.body.ok) return r.body; throw { status: r.status, why: r.body.why }; }).catch((e) => { map.delete(key); throw e; })); return map.get(key); };
-  const get = (id) => once(reports, id || "", id ? { op: "reportView", report: id } : { op: "reportView" }).then((j) => { reports.set(j.report.id, Promise.resolve(j)); kinds.set(j.report.class, (kinds.get(j.report.class) || []).concat(bookKinds(j.report))); S.list = j.list || S.list; S.student = j.report.student || S.student; S.cls = S.cls || j.report.class; return j; });
+  const get = (id) => once(reports, id || "", id ? { op: "reportLive", report: id } : { op: "reportLive" }).then((j) => { reports.set(j.report.id, Promise.resolve(j)); kinds.set(j.report.class, (kinds.get(j.report.class) || []).concat(bookKinds(j.report))); S.list = j.list || S.list; S.student = j.report.student || S.student; S.cls = S.cls || j.report.class; return j; });
   const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || j.student || ""; return j; });
   let lost = false;
   async function some(ids) { const L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { lost = true; return null; }))))); return out.filter(Boolean); }

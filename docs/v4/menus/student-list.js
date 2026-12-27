@@ -1,14 +1,14 @@
 // 학생 목록 — 구성(메뉴 · 탭 · 묶음 · 항목)은 서버가 주고(server/menu-spec.mjs), 여기에는 이 메뉴만 가진 부품과 계산만 둔다: 학적 · 보호자 · 형제/자매 작은 창 · 맞추기 ⟳ · 추정 생년월일 · 학년 저장 값 · 붙여 넣기에서 볼 다른 이름.
 //   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call, branch() 이 목록의 관 }
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · 붙여 넣기 이름 = tools/menus/students/stu-block.js SYN
-import { cellText } from "../server/rows.mjs?v=c1699757";
-import { ask } from "../core/ask.js?v=c1699757";
-import { EST } from "../paste/own.mjs?v=c1699757";
-import { bare, findStudents } from "../server/students.mjs?v=c1699757";
-import "../server/hada-preview.js?v=c1699757";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { FIRST, firstContact } from "./first-contact.js?v=c1699757";
-import { familySubs } from "./student-family.js?v=c1699757";
-import { schoolSub } from "./student-school.js?v=c1699757";
+import { cellText } from "../server/rows.mjs?v=aeaed048";
+import { ask } from "../core/ask.js?v=aeaed048";
+import { EST } from "../paste/own.mjs?v=aeaed048";
+import { bare, findStudents } from "../server/students.mjs?v=aeaed048";
+import "../server/hada-preview.js?v=aeaed048";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { FIRST, firstContact } from "./first-contact.js?v=aeaed048";
+import { familySubs } from "./student-family.js?v=aeaed048";
+import { schoolSub } from "./student-school.js?v=aeaed048";
 
 const NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년", SCHOOL = "학교", SCHOOLS = "학교목록", GRADES = "학년목록";
 /* 학년 ↔ 학년 번호: 이름은 서버와 같은 계산에서. 저장은 늘 학년 기준 해(grade_from) 하나 — 생년월일은 안 건드림(대표 261223) */
@@ -25,7 +25,7 @@ const SYNC_MAX = 200, LV = [undefined, "고등학교", "중학교", "초등학�
 const ym = (t) => (t ? t.slice(0, 7).replace("-", ".") : "모름"), span = (p) => (p ? ym(p[0]) + " ~ " + ym(p[1]) : "줄 없앰");
 const moved = (x) => (x.col === "birth" ? BIRTH + " " + x.from.replace(/-/g, ".") + " → " + x.to.slice(0, 4) + EST : x.level + " " + span(x.from) + " → " + span(x.to));
 
-export function studentParts({ STU, option, picks, call, face, mine, goOf, branch }) {
+export function studentParts({ STU, option, picks, call, face, mine, goOf, home, branch }) {
   /* 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름 · past 오늘 뒤 날짜는 틀린 값. also · alsoC = 추정 생년월일 표시 칸 */
   const cols = {
     [NAME]: { names: ["이름", "학생 이름", "학생명", "성명", "원생명"] },
@@ -58,7 +58,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, branc
     /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
     back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
   });
-  const SCH = schoolSub({ call, STU, schools, goOf }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation });
+  const SCH = schoolSub({ call, STU, schools, toSchool: (id) => goOf(home(SCHOOLS), id) }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation });
   return {
     cols, est, meta: { [SCHOOLS]: "학교구분" }, picks: [SCHOOLS, GRADES],
     base: () => ({ branch_id: branch() }),

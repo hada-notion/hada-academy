@@ -3,7 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=c1699757';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=aeaed048';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -66,7 +66,7 @@ export function init(o) {
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add && !o.ro, make: o.make && !o.ro ? Object.assign({ kind: str((o.make && o.make.kind) || kind) }, o.make.run ? { now: true } : {}) : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
-    edit: !!o.edit, sys: !!o.sys, go: typeof o.go === 'function', named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
+    edit: !!o.edit, ordered: o.ordered !== false, sys: !!o.sys, go: typeof o.go === 'function', named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
     ro: o.ro || false, peek: !!o.peek, roKind: roKindOf(o),
     open: false, q: '', act: null,
   };
@@ -280,7 +280,7 @@ export function view(s) {
       kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', ...(x && x.art && { art: x.art }), meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '', ...(x && x.pic && { pic: x.pic }),
       ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',
-      drag: !!(x && hand && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && hand && !s.lead.includes(x.v)),
+      drag: !!(x && hand && s.ordered && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && hand && !s.lead.includes(x.v)),
     };
   });
   return {

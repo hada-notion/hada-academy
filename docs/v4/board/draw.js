@@ -7,20 +7,21 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=c1699757";
-import { docCss, docHtml } from "../report/doc.js?v=c1699757";
-import "../inputs/doc/card.js?v=c1699757";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=c1699757";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=aeaed048";
+import { css, esc, put, style } from "../core/dom.js?v=aeaed048";
+import { docCss, docHtml } from "../report/doc.js?v=aeaed048";
+import "../inputs/doc/card.js?v=aeaed048";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=aeaed048";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=c1699757";
-import { icon } from "../icons/icon.js?v=c1699757";
-import { people } from "../icons/avatar.js?v=c1699757";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=c1699757";
-import { toneOf } from "../inputs/pick-board/draw.js?v=c1699757";
-import { checkCell } from "../inputs/check/draw.js?v=c1699757";
-import * as T from "../table/logic.mjs?v=c1699757";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=c1699757";
+import { linkAt, linkWords } from "../core/links.js?v=aeaed048";
+import { icon } from "../icons/icon.js?v=aeaed048";
+import { people } from "../icons/avatar.js?v=aeaed048";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=aeaed048";
+import { toneOf } from "../inputs/pick-board/draw.js?v=aeaed048";
+import { checkCell } from "../inputs/check/draw.js?v=aeaed048";
+import * as T from "../table/logic.mjs?v=aeaed048";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=aeaed048";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -192,8 +193,8 @@ export function board(box, o) {
   /* 이름 + 값 줄들 — 갤러리의 표지 아래 · 카드의 숫자 줄(힌트 lines) */
   const pairs = (row, L, say) => (L.length ? '<span class="bd-pl">' + L.map((k) => "<span><small>" + esc(C[k].label) + "</small>" + say(row, k) + "</span>").join("") + "</span>" : ""), lines = (o.hint.lines || []).filter((k) => C[k]);
   const DRAW = {
-    "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = [P.i1, P.i2, P.i3].slice(0, size >= 5 ? 0 : size >= 3 ? 1 : size >= 1 ? 2 : 3);
-      return (d ? '<span class="bd-fr' + (d.now ? " now" : "") + '">' + esc(o.tight ? d.near : d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
+    "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = [P.i1, P.i2, P.i3].slice(0, size >= 5 ? 0 : size >= 3 ? 1 : size >= 1 ? 2 : 3), bk = ((o.hint.look || {})["목록"] || {}).body, bl = bk && C[bk] ? docPlain(o.say(row, bk)).split("\n").map((x) => x.trim()).filter(Boolean)[0] || "" : "";   /* 구성의 look.목록.body = 본문 칸 — 그 첫 줄을 이름 아래에(좁아도 남김: 학습활동 탭, 대표 261227) */
+      return (d ? '<span class="bd-fr' + (d.now ? " now" : "") + '">' + esc(o.tight ? d.near : d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + (bk ? '<span class="bd-i bd-bl">' + (bl ? esc(bl) : "<small>본문 없음</small>") + "</span>" : "") + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + pairs(row, lines, face) + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
     "갤러리": (row, P) => { const under = (s.slots || {}).titleAt === "아래", tb = title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : ""); return '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + (under ? "" : tb) + "</span>" + (under ? '<span class="bd-ut">' + tb + "</span>" : "") +
@@ -269,7 +270,7 @@ export function board(box, o) {
     click(e) {
       if (e.target.closest(".bw,.tk")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to, row);
-      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body")) { pick(row); return o.fx({ t: "aside", row, col: o.hint.body }); } return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
+      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body,.bd-bl")) { pick(row); return o.fx({ t: "aside", row, col: e.target.closest(".bd-bl") ? ((o.hint.look || {})["목록"] || {}).body : o.hint.body }); }   /* 본문 글을 누르면 바로 본문 탭(피드의 본문 · 목록의 본문 첫 줄) */ return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {

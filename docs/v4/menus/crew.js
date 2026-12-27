@@ -5,9 +5,9 @@
 //           parts { name, view, of 열(고른 것과 같은 것), ord 차례 열, label 보일 열, to 적을 칸 } = 고른 것에 딸린 줄(교재의 단원)을 골라 그 이름을 to 칸에 — to 칸을 직접 적었으면 그대로 }
 //   학생을 먼저 고르지 않는다 — 교재를 고르면 그 교재를 쓰는 학생이 모두 골라져 나오고 뺄 학생만 뺀다(mates.js와 같은 규칙 · 출발점만 주인 줄)
 // 정한 것: 서버 저장소 docs/결정/화면/수업에서-학습기록-적기.md
-import { condOf } from "../core/cond.mjs?v=c1699757";
-import { dayOf, step } from "../core/span.mjs?v=c1699757";
-import { cellText, idsOf } from "../server/rows.mjs?v=c1699757";
+import { condOf } from "../core/cond.mjs?v=aeaed048";
+import { dayOf, step } from "../core/span.mjs?v=aeaed048";
+import { cellText, idsOf } from "../server/rows.mjs?v=aeaed048";
 
 const at = (x, k) => cellText(x.cells[k]), CREW = "crew", PARTS = "parts";
 export async function crewOf(C, o) {
@@ -28,9 +28,9 @@ export async function crewOf(C, o) {
   /* 고른 것에 딸린 줄(단원): 주인 줄 사람들의 것에 딸린 것만 읽음 · 차례대로 · 처음엔 아무것도 안 골라 둠 */
   const T = C.parts, sames = [...seen], U = !T || !sames.length ? [] : await o.read(T.view, null, { eq: { [T.of]: sames } }).then((r) => (r.ok ? r.rows : [])), id = (x) => String(x.row).replace(/^srv:/, "");
   const units = (pick) => { const p = owns.find((q) => q.row === pick); return p ? U.filter((u) => at(u, T.of) === at(p, O.same)).sort((a, b) => at(a, T.ord) - at(b, T.ord)) : []; };
-  const partField = T ? [{ key: PARTS, name: T.name, input: "고르기", pick: T.view, label: T.label, many: true, loose: true, when: { and: [{ col: O.field, has: true }] }, rows: (get) => units(get(O.field)) }] : [];
+  const partField = T ? [{ key: PARTS, name: T.name, input: "고르기", pick: T.view, label: T.label, many: true, loose: true, fixed: true, when: { and: [{ col: O.field, has: true }] }, rows: (get) => units(get(O.field)) }] : [];
   return {
-    fields: partField.concat([{ key: CREW, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, check: true, unit: C.unit, tail: Z ? tail : null, rows: (get) => list(get(O.field)) }]), after: O.field, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
+    fields: partField.concat([{ key: CREW, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, check: true, unit: C.unit, tail: Z ? tail : null, rows: (get) => list(get(O.field)), none: (get) => { const p = get(O.field); return !p ? "" : near.some((x) => ownOf(x, p)) ? "이 수업의 " + C.name + "은 모두 이미 적었습니다 — 아래 목록의 그 줄에서 고칩니다" : "고른 것을 쓰는 " + C.name + "이 없습니다"; } }]), after: O.field, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
     rows,
     items(v) { const { [CREW]: a, [PARTS]: b, ...body } = v; if (T && b && !body[T.to]) { const L = idsOf(String(b)).map((k) => U.find((u) => id(u) === k.replace(/^srv:/, ""))).filter(Boolean).map((u) => at(u, T.label)).filter(Boolean); if (L.length) body[T.to] = L.join(", "); } return rows(v).map((id) => Object.assign({ [C.to]: id }, body, body[O.field] ? { [O.field]: ownOf(near.find((x) => x.row === id), body[O.field]).row } : {})); },
   };
