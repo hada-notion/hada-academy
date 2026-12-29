@@ -1,11 +1,11 @@
 // 학원 칸(왼쪽 위) · 학원 · 관 전환 메뉴. academy({ name, open, fold }) · academyMenu({ list, cur, all }) → 글
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호 · 전체 관 -1) · addbr(관 추가)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
-// 아직 없는 줄(data-wait = 누르면 준비 중 안내): '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
-import { css, esc } from "../core/dom.js?v=ace447cb";
-import { icon } from "../icons/icon.js?v=ace447cb";
-import { picOf } from "../icons/rowicon.js?v=ace447cb";
-import { shut, box, line } from "./popover.js?v=ace447cb";
+//   brphoto('<관> 외관 사진' → 관 정보의 사진 묶음 · 전체 관일 때는 없음) · brorder(관 순서 · 숨김 관리 → 전체 관의 관 메뉴 · 관이 둘 이상일 때만)
+import { css, esc } from "../core/dom.js?v=b4e5693d";
+import { icon } from "../icons/icon.js?v=b4e5693d";
+import { picOf } from "../icons/rowicon.js?v=b4e5693d";
+import { shut, box, line } from "./popover.js?v=b4e5693d";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
 .ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1)}
@@ -48,5 +48,5 @@ export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div
   '<button type="button" role="menuitem" class="ac-row add" data-act="addbr">' + icon("plus", 18, 2) + "관 추가</button>" + line() +
   (o.admin ? row("info", "학원 정보", "이름 · 로고", "acainfo") : "") +
   (o.all || o.noInfo ? "" : row("flag", "관 정보", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " · 전화 · 주소", "brinfo")) +
-  (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "관 선택 화면 바탕", "", true)) +
-  (o.list.length ? row("list", "관 순서 · 숨김 관리", "", "", true) : ""), "ac-menu");
+  (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "신청서 표지 · 세 장", "brphoto")) +
+  (o.total > 1 ? row("list", "관 순서 · 숨김 관리", o.total > o.list.length ? "숨긴 관 " + (o.total - o.list.length) + "개" : "", "brorder") : ""), "ac-menu");

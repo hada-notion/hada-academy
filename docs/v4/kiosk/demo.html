@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>등 · 하원 체크 시험판</title>
+<style>@import url("../values/values.css?v=b4e5693d");</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+// 키오스크 시험판 — 서버 없이 지어낸 명단으로 같은 화면을 눌러 봄(실제 학원 · 학생 아님 · 번호는 010-0000-000n 꼴). 기록은 이 탭의 메모리에만 남는다.
+//   눌러 볼 번호: 0002 한 명 · 수업 하나 / 0004 형제 둘(보호자 번호가 같음) / 0006 오늘 수업 둘 / 0007 오늘 수업 없음 / 그 밖 = 번호 없음
+import { stamp, tail } from "./flow.mjs?v=b4e5693d";
+import { start } from "./kiosk.js?v=b4e5693d";
+const hm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+function made() {
+  const L = (id, c, start, end) => ({ id, class: c, start, end, in: null, out: null });
+  const roster = [
+    { student: "s1", name: "김서윤", tails: [tail("010-0000-0001"), tail("010-0000-0002")], lessons: [L("l1", "중1 수학 A", "16:00", "17:30")] },
+    { student: "s2", name: "박지호", tails: [tail("010-0000-0003"), tail("010-0000-0004")], lessons: [L("l2", "중2 영어 B", "17:00", "18:30")] },
+    { student: "s3", name: "박지안", tails: [tail("010-0000-0004")], lessons: [L("l3", "초5 수학 C", "15:00", "16:20")] },
+    { student: "s4", name: "이하준", tails: [tail("010-0000-0005"), tail("010-0000-0006")], lessons: [L("l4", "중3 수학 S", "14:00", "15:30"), L("l5", "중3 과학 실험", "16:00", "17:30")] },
+    { student: "s5", name: "최유나", tails: [tail("010-0000-0007")], lessons: [] },
+  ];
+  return {
+    roster: () => Promise.resolve({ academy: "하다학원 · 본관", roster: roster.map((s) => Object.assign({}, s, { lessons: s.lessons.map((l) => Object.assign({}, l)) })) }),
+    mark: ({ student, lesson, type }) => new Promise((done) => setTimeout(() => {
+      const s = roster.find((x) => x.student === student), i = s ? s.lessons.findIndex((x) => x.id === lesson) : -1;
+      if (i < 0) return done({ ok: false, why: "수업을 찾지 못했습니다" });
+      const r = stamp(s.lessons[i], type, hm(new Date())); s.lessons[i] = r.lesson; done({ ok: true, done: r.done, at: r.at });
+    }, 250)),
+  };
+}
+start({ box: document.getElementById("app"), source: made() });
+</script>
+</body>
+</html>

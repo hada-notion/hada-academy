@@ -1,9 +1,9 @@
 // 서버 연결 한 곳 — 로그인(구글) · 처음 설정 · me · 창구 부르기.
 // 원본 tools/server.js 를 그대로 옮김(값 · 이름 · 순서 같음). 걷은 것: 예시 길 판정(V4는 서버 길 하나) · 옛 화면용 옵션 저장 거울 · 실시간 알림(live) — 그것을 쓰는 화면 부품을 붙일 때 원본에서 다시 가져옴.
 // 칸 · 문구 원본 = 서버 저장소 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
-// 쓰는 법: import { SRV } from "./server.js?v=ace447cb" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
-import { SERVER } from "./address.mjs?v=ace447cb";
-import { reads } from "./reads.mjs?v=ace447cb";
+// 쓰는 법: import { SRV } from "./server.js?v=b4e5693d" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
+import { SERVER } from "./address.mjs?v=b4e5693d";
+import { reads } from "./reads.mjs?v=b4e5693d";
 export const SRV = (function () {
   var BASE = SERVER.url, REGION = SERVER.region, KEY = SERVER.key;
   /* REGION = 그 DB가 있는 지역(BASE · KEY 와 함께 바뀜). 창구를 DB 옆에서 돌림 — 비우면 부른 사람과 가까운 곳에서 돎. 머리글(x-region)은 CORS 에서 막혀 주소에 붙임 */
@@ -36,7 +36,8 @@ export const SRV = (function () {
   function lost() { try { window.dispatchEvent(new Event('hada-srv-lost')); } catch (e) {} }
   // 무엇이 바뀌었음(답의 seq = 알림 번호는 저장한 답에만 있음) — 왼쪽 메뉴의 숫자 배지가 받아 다시 셈
   function wrote() { try { window.dispatchEvent(new Event('hada-srv-wrote')); } catch (e) {} }
-  function j(r) { if (r.status === 401) lost(); return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
+  function j(r) { if (r.status === 401) lost(); if (r.status >= 500) return Promise.resolve({ ok: false, why: '확인하지 못함' });   /* 서버가 잠깐 답을 못 한 것 — 로그인은 그대로 둠(입구가 이 말이면 로그아웃하지 않음) */
+    return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
   // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
   // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
   function takeUrlError(keys) {

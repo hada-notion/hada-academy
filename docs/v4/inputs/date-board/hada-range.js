@@ -9,11 +9,11 @@
  *         range-hold(틀린 글인 채 Enter · Tab · 밖 누름 · [확인] — 닫지 않고 오류 글을 보이며 초점을 붙잡음. e.detail = { text }. Esc 로만 버림)
  * 키: ↑↓←→ · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비우기(종료 줄 = 종료일 빼기) · 숫자 YYYYMMDD · HHmm
  * 원본 동작 = tools/range/hada-range.js */
-import { css } from '../../core/dom.js?v=ace447cb';
-import { place } from '../../core/pop.js?v=ace447cb';
-import { fromTo, span as term, weekday } from '../../core/span.mjs?v=ace447cb';
-import { icon } from '../../icons/icon.js?v=ace447cb';
-import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=ace447cb';
+import { css } from '../../core/dom.js?v=b4e5693d';
+import { place } from '../../core/pop.js?v=b4e5693d';
+import { fromTo, span as term, weekday } from '../../core/span.mjs?v=b4e5693d';
+import { icon } from '../../icons/icon.js?v=b4e5693d';
+import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=b4e5693d';
 (function () {
   if (customElements.get('hada-range')) return;
   const CSS = css`
@@ -92,6 +92,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=ace447cb';
   class HadaRange extends HTMLElement {
     get value() { return this._cur ? this._cur() : this._v; }
     set value(v) { this._v = v || {}; if (this._apply) this._apply(this._v); }
+    set only(L) { this._only = Array.isArray(L) ? new Set(L.map((t) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; })) : null; if (this._apply) this._apply(this.value); }   /* 고를 수 있는 날 목록(늦게 와도 됨 — 다시 그림) */
     connectedCallback() { if (!this.shadowRoot) this._build(); }
     disconnectedCallback() { document.removeEventListener('mousedown', this._out); }
     _build() {
@@ -101,7 +102,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=ace447cb';
       const D0 = weekday(term('week', '2026-12-21').from), ORDER = W.map((_, i) => (D0 + i) % 7);   /* 한 주 시작 요일(환경 설정) */
       const fromIso = (t) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(t || ''); return m && (m[3] || MONTH) ? { y: +m[1], m: +m[2], d: MONTH ? 1 : +m[3] } : null; };
       const LIM = (a) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(at(a)); return m ? key({ y: +m[1], m: +m[2], d: MONTH ? 1 : m[3] ? +m[3] : a === 'max' ? 31 : 1 }) : 0; }, LO = LIM('min'), HI = LIM('max'), SIDE = at('side'), JOIN = SIDE === 'd' || SIDE === 't', MATE = JOIN ? null : fromIso(at('mate')), END = SIDE === 'e', PAIR = END || SIDE === 's', GO = at('go') === '1';
-      const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o);
+      const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o) && !(host._only && !host._only.has(key(o)));   /* only = 고를 수 있는 날만(그 밖의 날은 흐리게 · 못 고름) */
       const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + (WEEK ? 23 : max) + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
       const HINT = { i1: MONTH ? '달 입력 · 202701' : TIME ? '20270104' : '날짜 입력 · 20270104', i2: '20270104', t1: TONLY ? '시각 입력 · 1430' : '1430', t2: '1430' };
       const NAME = ['시작', '종료'], PEER = PAIR ? '<div class="row"><button type="button" class="ig' + (GO ? ' go' : '') + '" id="mt" tabindex="-1"><span class="lb">' + NAME[+!END] + '</span><span id="mv"></span><span class="wd" id="mw"></span></button></div>' : '';

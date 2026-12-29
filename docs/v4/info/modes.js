@@ -4,10 +4,10 @@
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 고르기) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
 //   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=ace447cb";
-import { askCss } from "../core/ask.js?v=ace447cb";
-import { infoRows } from "./rows.js?v=ace447cb";
-import { MODE } from "./mode.mjs?v=ace447cb";
+import { css, style } from "../core/dom.js?v=b4e5693d";
+import { askCss } from "../core/ask.js?v=b4e5693d";
+import { infoRows } from "./rows.js?v=b4e5693d";
+import { MODE } from "./mode.mjs?v=b4e5693d";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
@@ -19,7 +19,7 @@ export const modesCss = css`
 `;
 export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */
-export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot)) || r.dotted === true;
+export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot)) || r.dotted === true || r.now === true;
 
 const HOLD = 500;   /* ms — 단추를 누른 것으로 볼 사이 */
 export function infoModes(box, o) {

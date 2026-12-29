@@ -7,14 +7,16 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help · 큰 메뉴 마디(up)는 data-up — 그 묶음의 첫 메뉴로(app.js 한 곳에서 받음, 대표 261224)
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=ace447cb";
-import { place } from "../core/pop.js?v=ace447cb";
-import { avatar } from "../icons/avatar.js?v=ace447cb";
-import { icon } from "../icons/icon.js?v=ace447cb";
-import { picOf } from "../icons/rowicon.js?v=ace447cb";
+import { css, esc } from "../core/dom.js?v=b4e5693d";
+import { place } from "../core/pop.js?v=b4e5693d";
+import { avatar } from "../icons/avatar.js?v=b4e5693d";
+import { icon } from "../icons/icon.js?v=b4e5693d";
+import { picOf } from "../icons/rowicon.js?v=b4e5693d";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
+/* 읽기 모드에서는 보기 안의 추가 표시(표 · 목록 · 갤러리 · 보드 · 캘린더 끝의 「+ 추가」 · 「새 ○○」 · 「+ 단계」)가 나오지 않음 — 더하는 길은 머리의 추가 단추와 편집 모드(대표 261229). 가운데 창 안은 그 창이 더하는 자리라 그대로, 보조창 안의 목록은 그 단추가 하나뿐인 추가 길이라 그대로(읽기-모드와-편집-모드.md ④) */
+:root[data-mode="read"] :is(.tb-add,.bd-new,.cp-add,.kb-new,.kb-a):not(.sw *,.as *){display:none}
 .pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-기본) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-칸여백);border-bottom:var(--선-구분)}
 .pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-기본) * -1)}
 .pg-nav{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6);overflow:hidden;white-space:nowrap}
@@ -39,6 +41,9 @@ button:hover>.pg-ed{background:var(--강조);color:var(--회색-1);box-shadow:no
 .pg-tw:is(:hover,:focus-visible){color:var(--강조);outline:none}
 .pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-hp{box-sizing:border-box;max-width:var(--창폭-작은);padding:var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);font-size:var(--글자-14);line-height:1.6}
+.pg-talk{height:var(--크기-24);flex:none;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;gap:var(--간격-붙임);font-family:inherit;font-size:var(--글자-12);cursor:pointer}
+.pg-talk:hover{background:var(--회색-2);color:var(--회색-8)}
+.pg-talk b{font-weight:var(--굵기-500)}
 .pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-head>:is(.pg-path,.pg-title):last-child{margin-bottom:var(--간격-칸여백)}   /* 탭 · 도구가 없는 화면은 그 줄이 없음 */
 [data-vw="phone"] .pg-title:has(>.sg){flex-wrap:wrap}
@@ -56,7 +61,11 @@ html:not([data-vw="phone"]) .one .pg-row>.pt{flex-shrink:0;min-width:0}   /* 하
 .pg-body{position:relative;flex:1;min-width:0;min-height:0}
 `;
 const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';
-const crumb = (c, i, last, t) => (i ? '<span class="pg-sep" aria-hidden="true">›</span>' : "") +
+/* 경로의 첫 마디(큰 메뉴)에도 아이콘 — 모든 화면이 같게(대표 261227 "다른곳도 다 아이콘 넣는걸로 통일"). 앱이 큰 메뉴의 아이콘을 알려 줌 */
+let UP = () => "";
+export const upIcons = (f) => { UP = f; };
+const crumb = (c0, i, last, t) => crumbOf(c0.up && !c0.icon && UP(c0.label) ? Object.assign({}, c0, { icon: UP(c0.label) }) : c0, i, last, t);
+const crumbOf = (c, i, last, t) => (i ? '<span class="pg-sep" aria-hidden="true">›</span>' : "") +
   ((c.go || c.up) && !last ? '<button type="button" class="pg-cr" ' + (c.up ? 'data-up="" title="' + esc(c.label) + '의 첫 메뉴 열기"' : 'data-pg="crumb" data-i="' + i + '"') + ">" : '<span class="pg-cr' + (last ? ' cur" aria-current="page' : "") + '">') +
   (c.icon ? '<span class="pg-ci"' + tone(c.tone || t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + ((c.go || c.up) && !last ? "</button>" : "</span>");
 /* 이 화면 안내: 단추 아래 작은 판(한 번 더 · 바깥 · Esc = 닫힘) */
@@ -73,5 +82,6 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
   (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : (!(o.badge && o.badge.edit) ? '<span class="pg-ic"' /* 못 바꾸는 아이콘(자료 · 메뉴 머리)은 단추가 아님 — 보조창 머리와 같게(대표 261227 점검) */ : '<button type="button" class="pg-ic" data-pg="face" aria-label="' + esc(o.badge.edit) + '" title="' + esc(o.badge.edit) + '"') + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + (!(o.badge && o.badge.edit) ? "</span>" : penBadge + "</button>")) +
     '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.twin ? '<button type="button" class="pg-tw" data-pg="twin" title="' + esc(o.twin) + ' 열기"><span aria-hidden="true">/</span> ' + esc(o.twin) + "</button>" : "") + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
+    (o.talk ? '<button type="button" class="pg-talk" data-pg="talk" data-part="대화 열기" aria-label="대화 열기" title="대화 열기">' + icon("chat", 16) + (o.talk.n ? "<b>" + esc(String(o.talk.n)) + "</b>" : "") + "</button>" : "") +   /* 그 줄의 방(댓글)을 채팅 칸에 엶(대표 261228 "타이틀 우측에 댓글 아이콘") */
     (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + "</div>") +
   (o.row ? '<div class="pg-row">' + o.row + "</div>" : "") + (o.under || "") + "</div>";

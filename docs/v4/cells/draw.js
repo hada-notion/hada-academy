@@ -1,14 +1,14 @@
 // 칸 격자 — 눌러서 켜고 끄는 칸들을 그리는 마스터 하나. 무엇의 칸인지 모른다(진도 칸 · 루틴 체크가 같이 씀).
 //   cellBoard(host, D, { row 주인 줄, first 묶음의 첫 것인가, run 일을 메뉴 표의 되돌리기로 보냄(view/page.js runJob), notice }) → { editing(), destroy() }
-//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 보이는 그 묶음을 모두 켜고 끔) · all = 묶음의 온 수(보이지 않는 것까지, 없으면 보이는 수)
+//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, note 줄 끝 흐린 덧글, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 보이는 그 묶음을 모두 켜고 끔) · all = 묶음의 온 수(보이지 않는 것까지, 없으면 보이는 수)
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
-import { stay } from "../core/stay.mjs?v=ace447cb";
-import { css, esc, put, style } from "../core/dom.js?v=ace447cb";
-import { popMenu } from "../core/menu.js?v=ace447cb";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=ace447cb";
-import { icon } from "../icons/icon.js?v=ace447cb";
-import { next, plan } from "./logic.mjs?v=ace447cb";
+import { stay } from "../core/stay.mjs?v=b4e5693d";
+import { css, esc, put, style } from "../core/dom.js?v=b4e5693d";
+import { popMenu } from "../core/menu.js?v=b4e5693d";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=b4e5693d";
+import { icon } from "../icons/icon.js?v=b4e5693d";
+import { next, plan } from "./logic.mjs?v=b4e5693d";
 
 const boardCss = css`
 .ce-t,.ce-s{color:var(--회색-6)}
@@ -22,6 +22,7 @@ const boardCss = css`
 .ce-b:hover,.ce-b:focus-visible{background:var(--바탕-종이)}
 .ce-b.pick{background:var(--강조-연한바탕)}
 .ce-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:var(--글자꼴-본문-크기);color:var(--회색-9)}
+.ce-x{flex:none;margin-left:auto;padding:0 var(--간격-기본);font-size:var(--글자-12);color:var(--회색-6);white-space:nowrap}
 .ce-m{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--초록-6);font-weight:var(--굵기-500)}
 .ce.list .ce-m{width:var(--크기-20);height:var(--크기-20);border:var(--선-테두리);border-radius:var(--모서리-4)}
 .ce-m.half{color:var(--강조)}
@@ -40,7 +41,7 @@ export function cellBoard(host, D, o) {
     say.textContent = m.state() === "no" ? "읽지 못했습니다" : m.state() !== "ok" ? "" : L.length ? m.say() : m.none(); box.className = L.length ? "ce" + (list ? " list" : "") : "";
     const head = (c, i) => { if (!c.g || (i && L[i - 1].g === c.g)) return ""; const G = L.filter((x) => x.g === c.g), n = G.filter((x) => x.state === m.ways[0]).length; return '<button type="button" class="ce-g" data-g="' + esc(c.g) + '" title="' + (n === G.length ? "모두 풀기" : "모두 고르기") + '">' + pickCell({ opts: [c.head] }, c.g) + "<span>" + n + "/" + (c.all || G.length) + "</span></button>"; };
     put(box, L.map((c, i) => head(c, i) + '<button type="button" class="ce-b' + (i >= a && i <= z ? " pick" : "") + '" data-i="' + i + '" tabindex="' + (i === cur ? 0 : -1) + '" title="' + esc(c.tip) + '" aria-pressed="' + (c.state === m.ways[0]) + '" aria-label="' + esc([c.t, c.name, c.state || "빈 칸"].filter(Boolean).join(" ")) + '">' +
-      (list ? '<span class="ce-m' + (c.state && c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + (c.t ? "<span>" + esc(c.t) + "</span>" : "") + (list ? '<span class="ce-n">' + esc(c.name || "") + "</span>" : c.state ? '<span class="ce-m' + (c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + "</button>").join(""));
+      (list ? '<span class="ce-m' + (c.state && c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + (c.t ? "<span>" + esc(c.t) + "</span>" : "") + (list ? '<span class="ce-n">' + esc(c.name || "") + "</span>" + (c.note ? '<span class="ce-x">' + esc(c.note) + "</span>" : "") /* note = 줄 끝의 흐린 덧글(최근 학습) */ : c.state ? '<span class="ce-m' + (c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + "</button>").join(""));
     if (had && B()[cur]) B()[cur].focus({ preventScroll: true });
   }
   const B = () => box.querySelectorAll(".ce-b"), sign = (c) => (c.state === m.ways[0] ? icon("check", 14, 2) : c.state ? "―" : "");

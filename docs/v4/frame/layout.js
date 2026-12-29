@@ -5,9 +5,9 @@
 // 원본: project/Full.dc.html ▼틀:위 104줄(격자) · ▼틀:본문 204~209줄(본문 · 하단바 자리) · ▼틀:css 21~22 · 34 · 69~80줄 · ▼틀:코드 frNar(845줄) · frFit(1050~1055줄)
 // 좁은 꼴 서랍: class="drawer" 를 단 칸(학원 칸 · 사이드 칸)이 왼쪽에서 밀려 나온다 — 서랍 규칙은 여기 한 곳
 // 본문 자리(.fr-body)에는 부르는 쪽(app.js)이 메뉴 화면을 놓는다. 본문 자리는 여백 없이 가득(머리 · 표의 여백은 화면 부품 몫 — 원본 화면 머리 · 표가 틀 가장자리까지 닿음)
-import { css, put } from "../core/dom.js?v=ace447cb";
-import { slideIn, slideOut } from "../core/move.js?v=ace447cb";
-import { N } from "../values/values.js?v=ace447cb";
+import { css, put } from "../core/dom.js?v=b4e5693d";
+import { slideIn, slideOut } from "../core/move.js?v=b4e5693d";
+import { N } from "../values/values.js?v=b4e5693d";
 export const layoutCss = css`
 html,body{margin:0;height:100%}
 body{overflow-x:hidden;background:var(--회색-1)}
@@ -40,7 +40,7 @@ export function fit(s) {
   const W = Math.min(s.vw, N["틀-최대폭"]), o = { nar: W <= N["폭-폰-끝"], side: false, chat: false };
   if (o.nar) return o;
   const MIN = N["본문폭-좁은-끝"] + 1, side = s.wide ? N["틀-사이드-펼침"] : N["틀-사이드-접힘"];
-  let chat = s.chat ? Math.min(s.cw, N["틀-채팅-펼침"]) : N["틀-채팅-접힘"];
+  let chat = s.chat ? s.cw : N["틀-채팅-접힘"];   /* 끌어 넓힌 폭 그대로 셈 */
   if (s.chat && !s.cuser && W - side - chat < MIN) { chat = N["틀-채팅-접힘"]; o.chat = true; }
   if (s.wide && !s.suser && W - side - chat < MIN) o.side = true;
   return o;

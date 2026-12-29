@@ -5,6 +5,9 @@ const at = (id) => { const n = id.lastIndexOf("|"); return { enrollment: id.slic
 export const ROW_OPS = {
   setBillLessons: (id, v) => Object.assign({ op: "setBillLessons", n: v == null ? null : v }, at(id)),   /* 비우면 자동 값 */
   setBillPeriod: (id, v) => Object.assign({ op: "setBillPeriod", from: v ? v[0] : null, to: v ? v[1] : null }, at(id)),   /* 비우면 자동 기간 */
+  setHomeworkDue: (id, v) => (v ? { op: "setHomeworkDue", homework: id, day: v } : { why: "마감일을 비울 수는 없습니다" }),   /* 과제 한 건의 마감일 = 낸 학생 모두의 제출일(서버 설계 236) */
+  copyRecord: (id, v) => (v ? { op: "copyRecord", id, to: v, move: true } : { why: "구분을 비울 수는 없습니다" }),   /* 학습기록의 구분을 고르면 그 구분의 기록으로 옮김(줄 오른쪽 클릭 메뉴의 「구분 바꾸기」와 같은 일 — 대표 261228) */
+  setRecordBook: (id, v) => ({ op: "setRecordBook", id, book: v || null }),   /* 학습기록의 교재 칸: 고르면 교재 기록 · 비우면 주제 기록(교재 이름이 주제로) — 교재와 주제는 함께 있지 않음(서버 설계 252, 대표 261228) */
   confirmFees: (id, v) => ({ op: "confirmFees", on: v === "true", items: [at(id)] }),
 };
 /* 딸린 표에 한 줄로 저장하는 칸(항목의 rel) — 청구 메모: 있으면 고치고 없으면 만듦. 확정한 적 없는 줄에는 청구가 없어 적을 수 없음 */

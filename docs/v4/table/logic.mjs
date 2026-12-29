@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=ace447cb';
+import { clean, live, sayRule } from './filter.mjs?v=b4e5693d';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -414,11 +414,13 @@ function cmp(c, a, b) {
    정렬: 빈 값은 오름 · 내림 모두 맨 아래. 묶음: 빈 값 묶음은 단계마다 맨 아래, 정렬한 차례를 지킨 채 묶은 열 값으로 모음(heads[단계] = 그 단계 묶음마다 첫 줄 — 바깥 묶음이 바뀌면 안쪽도 바뀜).
    keep = 고친 줄은 그 줄을 고르는 동안 그 자리(묶음이 없을 때만) — 원본 grid-lib.js 줄 세우기 */
 export function arrange(rows, o) {
-  const text = o.text, same = o.same || text, cols = o.cols || {}, sort = o.sort || [], g = o.group || [], heads = g.map(() => []); let out = rows.slice();
+  const text = o.text, same = o.same || text, cols = o.cols || {}, sort = o.sort || [], g = o.group || [], heads = g.map(() => []), rank = o.rank || ''; let out = rows.slice();   /* rank = 묶음의 차례: '' 묶은 값 오름 · 'desc' 내림 · 'sort' 정렬한 차례대로(묶음마다 첫 줄이 나온 순서 — 대표 261229 "그룹화의 정렬을 지정") */
   if (sort.length) out.sort((x, y) => { for (const [k, dir] of sort) { const a = text(x, k), b = text(y, k), ea = a === '', eb = b === ''; if (ea !== eb) return ea ? 1 : -1; if (ea) continue; const c = cmp(cols[k], a, b); if (c) return dir === 'asc' ? c : -c; } return 0; });
   if (o.keep && !g.length && sort.length) { const i = out.indexOf(o.keep.row); if (i >= 0) { out.splice(i, 1); out.splice(Math.min(o.keep.at, out.length), 0, o.keep.row); } }
   if (g.length) {
-    out.sort((x, y) => { for (const k of g) { const a = text(x, k), b = text(y, k), ea = a === '', eb = b === ''; if (ea !== eb) return ea ? 1 : -1; const c = cmp(cols[k], a, b); if (c) return c; const p = same(x, k), q = same(y, k); if (p !== q) return p < q ? -1 : 1; } return 0; });
+    if (rank === 'sort') { const key = (r, L) => g.slice(0, L + 1).map((k) => same(r, k)).join('\u0001'), at = g.map(() => new Map()), was = new Map(out.map((r, i) => [r, i])); out.forEach((r, i) => g.forEach((k, L) => { const q = key(r, L); if (!at[L].has(q)) at[L].set(q, i); }));
+      out.sort((x, y) => { for (let L = 0; L < g.length; L++) { const ea = text(x, g[L]) === '', eb = text(y, g[L]) === ''; if (ea !== eb) return ea ? 1 : -1; const d = at[L].get(key(x, L)) - at[L].get(key(y, L)); if (d) return d; } return was.get(x) - was.get(y); }); }
+    else out.sort((x, y) => { for (const k of g) { const a = text(x, k), b = text(y, k), ea = a === '', eb = b === ''; if (ea !== eb) return ea ? 1 : -1; const c = cmp(cols[k], a, b); if (c) return rank === 'desc' ? -c : c; const p = same(x, k), q = same(y, k); if (p !== q) return (p < q ? -1 : 1) * (rank === 'desc' ? -1 : 1); } return 0; });
     out.forEach((r, i) => { let cut = i === 0; g.forEach((k, L) => { if (!cut && same(r, k) !== same(out[i - 1], k)) cut = true; if (cut) heads[L].push(r); }); });
   }
   return { rows: out, heads };

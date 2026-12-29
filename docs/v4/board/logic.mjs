@@ -17,7 +17,13 @@ export const KINDS = {
 const BIG = ["긴글", "파일", "사진", "색", "편집기"];
 export const canPlace = (c) => (c.lead !== true || !!c.owner) && !BIG.includes(c.input);
 const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "날짜";
+/* 처음 자리: 줄 단추 속성(act — 오늘 수업의 「전송」)은 비어 있는 뒷 칸에 뒤에서부터 — 그 뒤로는 보기 설정에서 고르고 뺀다(대표 261230) */
 function first(kind, cols, h) {
+  const out = first0(kind, cols, h), back = KINDS[kind].slots.filter((x) => x.what === "back").map((x) => x.k).reverse();
+  cols.filter((c) => c.act).forEach((c) => { const k = back.find((b) => !out[b]); if (k && !Object.values(out).includes(c.key)) out[k] = c.key; });
+  return out;
+}
+function first0(kind, cols, h) {
   const set = (h.look || {})[kind]; if (set) return Object.fromEntries(KINDS[kind].slots.map(({ k }) => [k, set[k] || ""]));
   const free = cols.filter((c) => canPlace(c) && !c.hidden && !(h.lines || []).includes(c.key)).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
   if (kind === "피드") return { x1: "", x2: "" };
@@ -39,8 +45,11 @@ const BTN_MAX = 4, BTN_W = 200, CH = 13, PAD = 20;   /* 단추 = 옵션 4개까�
 export function shape(c, opts) {
   if (c.input === "체크") return "체크";
   if (c.input === "고르기" && !c.multi && !c.ro && opts.length > 1 && opts.length <= BTN_MAX && opts.reduce((a, t) => a + String(t).length * CH + PAD, 0) <= BTN_W) return "단추";
-  return (c.input || "글") === "글" && c.kind === "숫자" ? "막대" : "값";
+  return (c.input || "글") === "글" && (c.kind === "숫자" || (c.kind === "단위" && (c.full != null || !!c.rateAt))) /* 단위 칸은 비율을 아는 것만: full 만점(점수) · rateAt 비율이 든 열(맞은 문항 ← 점수) */ ? "막대" : "값";
 }
+/* 막대의 색 = 만점에 견준 비율(대표 261229): 80% 이상 초록 · 60% 이상 주황 · 그 아래 빨강. 만점을 모르면 색 없음(강조색) */
+export const RATE = [[80, "초록"], [60, "주황"], [0, "빨강"]];
+export const rateTone = (p) => (RATE.find(([n]) => p >= n) || RATE[RATE.length - 1])[1];
 /* 막대의 길이(0~100)와 비율 글: 만점(max)이 있으면 값 ÷ 만점, 없으면 보이는 줄 가운데 가장 큰 값 기준 막대만 */
 export function bar(v, max, top) {
   const n = Number(v); if (v == null || v === "" || !isFinite(n)) return { w: 0, t: "–", r: "" };

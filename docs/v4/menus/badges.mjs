@@ -2,9 +2,9 @@
 //   badges({ call 창구, menus() 볼 수 있는 큰 메뉴들, branch() → 관 id(전체 관이면 빈 값), paint() }) → { num(메뉴 key) → 수, read(true 저장 뒤 — 바로 · "soon" 목록이 달라짐 — SOON 안에는 안 셈 · 없으면 REST 안에는 안 셈) }
 //   그 메뉴의 탭 · 칩과 같은 조건으로 셈(menus 구성의 tabs · chipIs) — 누르면 나오는 줄 수와 같음
 // 기준: 서버 저장소 docs/결정/화면/사이드-배지-여덟.md(대표 261209) · 상담 배지는 상담-진행-상태-빼기.md 로 빠짐
-import { condOf, whereOf } from "../core/cond.mjs?v=ace447cb";
-import { dayOf, span, ymd } from "../core/span.mjs?v=ace447cb";
-import { cellText } from "../server/rows.mjs?v=ace447cb";
+import { condOf, whereOf } from "../core/cond.mjs?v=b4e5693d";
+import { dayOf, span, ymd } from "../core/span.mjs?v=b4e5693d";
+import { cellText } from "../server/rows.mjs?v=b4e5693d";
 
 const REST = 60000, SOON = 15000;   /* 다시 셀 때까지(ms) · SOON = 목록이 달라졌다는 알림(메뉴를 오갈 때마다 옴)에 다시 세는 사이 */
 const due = (today) => (get) => { const d = dayOf(get("날짜")); return !!d && d <= today; }, past = (now) => (get) => !get("결과") && !!get("끝") && get("끝").slice(0, 5) <= now;
@@ -13,8 +13,9 @@ const due = (today) => (get) => { const d = dayOf(get("날짜")); return !!d && 
 const HITS = { due: (today) => due(today), past: (today, now) => past(now) };
 /* 줄들 가운데 셀 줄의 수. x = 그 메뉴의 alarm(hit 은 이름 또는 함수) · m = 메뉴 구성 */
 export function countIn(m, x, rows, today, now) {
-  const tab = x.is && ((m.tabs || []).find((t) => t.name === x.is) || (m.chipIs || {})[x.is]); if (x.is && !tab) return 0;
-  const sp = x.unit && span(x.unit, today), hits = [condOf(tab && (tab.col || tab.and) ? tab : null, today), condOf(whereOf(m.where), today), (typeof x.hit === "string" ? HITS[x.hit] : x.hit) ? (typeof x.hit === "string" ? HITS[x.hit] : x.hit)(today, now) : () => true, (get) => { const d = sp && dayOf(get(m.date)); return !sp || (d >= sp.from && d <= sp.to); }];
+  const tabs = [].concat(x.is || []).map((n) => (m.tabs || []).find((t) => t.name === n) || (m.chipIs || {})[n]); if (tabs.some((t) => !t)) return 0;   /* is 가 여럿이면 그 가운데 하나에 맞는 줄 */
+  const any = tabs.map((t) => condOf(t.col || t.and ? t : null, today));
+  const sp = x.unit && span(x.unit, today), hits = [(get) => !any.length || any.some((f) => f(get)), condOf(whereOf(m.where), today), (typeof x.hit === "string" ? HITS[x.hit] : x.hit) ? (typeof x.hit === "string" ? HITS[x.hit] : x.hit)(today, now) : () => true, (get) => { const d = sp && dayOf(get(m.date)); return !sp || (d >= sp.from && d <= sp.to); }];
   return rows.filter((r) => { const get = (k) => cellText(r.cells[k]); return hits.every((f) => f(get)); }).length;
 }
 export function badges(H) {

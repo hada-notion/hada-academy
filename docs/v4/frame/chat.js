@@ -1,16 +1,17 @@
-// 채팅 칸(오른쪽) — 접힘 = 아이콘 줄, 펴짐 = 지금 화면의 스레드(머리 · 대화 자리 · 입력 칸). chat({ open, nar, name, path, icon }) → 글 · nar = 좁은 꼴(접힘 줄 없음 — 상단바 채팅 아이콘으로 엶)
-//   눌림 이름(data-act): chat(펴기 · 접기)
+// 채팅 칸(오른쪽) — 접힘 = 아이콘 줄, 펴짐 = 열어 둔 줄의 방(room) 또는 채팅 목록(list). chat({ open, nar, name, path, icon, room 열어 둔 줄의 방 열쇠, list { st "" 읽는 중 | "ok" | "no", why, tab 고른 탭 번호, tabs [탭 이름], none [빈 글, 덧글], rows [{ icon, name, type 꼬리표, body, when, unread }] } }) → 글 · nar = 좁은 꼴(접힘 줄 없음 — 상단바 채팅 아이콘으로 엶)
+//   눌림 이름(data-act): chat(펴기 · 접기) · chatclaude(목록 맨 위 Claude 방 — list.pin { icon, name, body }) · chatlist(채팅 목록으로) · chatroom(목록의 줄 → 그 방, data-i) · chattab(목록 탭, data-i)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
-// 지금 없는 것(모양만 · 눌러도 일 없음): 채팅 목록 · 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 · 발송 · 폭 끌기 — 채팅 데이터를 서버에 붙이는 판에서 채움
-import { SOON } from "../page/state.js?v=ace447cb";
-import { css, esc } from "../core/dom.js?v=ace447cb";
-import { icon } from "../icons/icon.js?v=ace447cb";
+// 첫 배포에 두지 않는 것(원본에는 있음): 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 — 일이 생길 때 놓는다(대표 261230)
+import { css, esc } from "../core/dom.js?v=b4e5693d";
+import { icon } from "../icons/icon.js?v=b4e5693d";
+import { gripHtml } from "../page/aside.js?v=b4e5693d";
 export const chatCss = css`
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
 .ch-rail,.ch-open{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
 .ch-rail{width:var(--크기-64);align-items:center;gap:var(--간격-10);padding:var(--간격-칸여백) 0;overflow:hidden}
 .ch-all{width:var(--크기-40);height:var(--크기-40);border:var(--선-점선);border-radius:var(--모서리-4);background:transparent;cursor:pointer;color:var(--회색-6);font-size:var(--글자-13);line-height:1;font-family:inherit}
 .ch-open{position:relative;width:100%;min-height:0}
+[data-nar="1"] .ch-open>.as-rs{display:none}   /* 휴대폰 꼴(시트)에는 폭 손잡이 없음 */
 .ch-head{position:relative;z-index:var(--층-채팅-머리);padding:var(--간격-칸여백) var(--간격-20) var(--간격-기본);background:var(--회색-1);display:flex;flex-direction:column;gap:var(--간격-기본);border-bottom:var(--선-구분)}
 .ch-top{display:flex;align-items:center;justify-content:space-between;height:var(--크기-36)}
 .ch-top .tbn{margin-right:calc(var(--간격-6) * -1)}
@@ -26,20 +27,34 @@ export const chatCss = css`
 .ch-scroll{scrollbar-gutter:stable;flex:1;min-height:0;overflow:auto;padding:var(--간격-칸여백) var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-10)}
 .ch-none{border:var(--선-점선);border-radius:var(--모서리-4);padding:var(--간격-틀) var(--간격-묶음);text-align:center;font-size:var(--글자-13);line-height:1.7;color:var(--회색-6)}
 .ch-none b{display:block;font-size:var(--글자-14);font-weight:var(--굵기-700);color:var(--회색-9);margin-bottom:var(--간격-붙임)}
-.ch-write{position:relative;z-index:var(--층-고정);padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-묶음);border-top:var(--선-구분);background:var(--회색-1);display:flex;flex-direction:column;gap:var(--간격-기본)}
-.ch-box{position:relative;box-sizing:border-box;border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;flex-direction:column}
-.ch-in{width:100%;height:var(--크기-44);box-sizing:border-box;border:0;outline:none;background:transparent;border-radius:var(--모서리-4) var(--모서리-4) 0 0;padding:var(--간격-10) var(--간격-칸여백) var(--간격-기본);font-size:var(--글자-14);line-height:var(--줄-21);font-family:inherit;resize:none;overflow-y:auto;display:block}
-.ch-tools{display:flex;align-items:center;gap:var(--간격-2);padding:0 var(--간격-기본) var(--간격-기본) var(--간격-3)}
-.ch-tools i{flex:1}
-.ch-point{white-space:nowrap;flex:none;height:var(--크기-28);display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-9) 0 var(--간격-7);border:0;border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font-family:inherit;font-size:var(--글자-12);font-weight:var(--굵기-500);cursor:pointer}
-.ch-point svg{flex:none;position:relative;top:var(--간격-1)}
-.ch-send{flex:none;width:var(--크기-40);height:var(--크기-40);border:0;border-radius:var(--모서리-둥근);background:var(--틀-고리);color:var(--채팅-발송-꺼짐);cursor:default;display:flex;align-items:center;justify-content:center}
+.ch-scroll.rm{padding:0;gap:0}
+.ch-room{flex:1;display:flex;flex-direction:column}
+.ch-head.ls{padding-bottom:0;gap:var(--간격-6)}
+.ch-lt{font-size:var(--글자-16);font-weight:var(--굵기-700);color:var(--회색-9)}
+.ch-tabs{display:flex;gap:var(--간격-붙임)}
+.ch-tab{height:var(--크기-40);padding:0 var(--간격-칸여백);border:0;border-bottom:var(--선-굵게) solid transparent;background:transparent;font-family:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer}
+.ch-tab[aria-selected="true"]{border-bottom-color:var(--강조);font-weight:var(--굵기-700);color:var(--회색-9)}
+.ch-scroll.ls{padding:var(--간격-기본) var(--간격-칸여백);gap:var(--간격-2)}
+.ch-r{width:100%;min-height:var(--크기-64);box-sizing:border-box;flex:none;display:flex;align-items:center;gap:var(--간격-10);padding:var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;text-align:left;cursor:pointer}
+.ch-r:hover{background:var(--회색-2)}
+.ch-rt{flex:1;min-width:0;display:grid;line-height:1.4}
+.ch-r1{display:flex;align-items:center;gap:var(--간격-6);min-width:0}
+.ch-r1 b{min-width:0;font-size:var(--글자-14);font-weight:var(--굵기-700);color:var(--회색-9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-r1 i{flex:none;font-style:normal;padding:var(--간격-1) var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-2);font-size:var(--글자-12);color:var(--회색-8)}
+.ch-r2{font-size:var(--글자-13);color:var(--회색-6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-re{flex:none;align-self:flex-start;display:flex;flex-direction:column;align-items:flex-end;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6)}
+.ch-n{min-width:var(--크기-18);height:var(--크기-18);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 var(--간격-5);border-radius:var(--모서리-둥근);background:var(--빨강-6);font-style:normal;font-size:var(--글자-11);font-weight:var(--굵기-700);color:var(--회색-1)}
 `;
-const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" data-wait="채팅" aria-label="전체 스레드 보기">전체</button></aside>';
-const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드"><div class="ch-head"><div class="ch-top"><button type="button" class="ch-back" data-wait="채팅">' + icon("left", 18, 2) + '채팅 목록</button><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button></div>" +
+const foldBtn = '<button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button>";   /* 방 · 목록 머리가 같이 씀 */
+const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" data-act="chatlist" aria-label="채팅 목록 보기">전체</button></aside>';
+const grip = gripHtml("채팅 폭");   /* 왼쪽 끝을 끌어 폭을 바꿈(대표 261229) — 끄는 일은 app.js(widthGrip) */
+const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드">' + grip + '<div class="ch-head"><div class="ch-top"><button type="button" class="ch-back" data-act="chatlist">' + icon("left", 18, 2) + '채팅 목록</button>' + foldBtn + "</div>" +
   '<div class="ch-th"><span class="ch-ic">' + icon(o.icon, 18) + '</span><span class="ch-nm"><button type="button" class="ch-go" aria-label="' + esc(o.name) + ' 열기"><span>' + esc(o.name) + "</span>" + icon("open", 12, 2.2) + '</button><span class="ch-path">' + esc(o.path) + "</span></span>" +
-  '<button type="button" class="ch-ib" aria-pressed="false" data-wait="채팅" aria-label="대화 안 검색" title="대화 안 검색">' + icon("search", 18, 2) + '</button><button type="button" class="ch-ib" aria-pressed="false" data-wait="채팅" aria-label="이 스레드 알림 켜짐 (누르면 끄기)">' + icon("sound", 18) + "</button></div></div>" +
-  '<div class="ch-scroll"><div class="ch-none"><b>채팅은 ' + SOON + '입니다</b>아직 글을 보낼 수 없습니다.</div></div>' +
-  '<div class="ch-write"><div class="ch-box">' + '<textarea class="ch-in" aria-label="댓글 입력" placeholder="채팅은 ' + SOON + '입니다"></textarea>' +
-  '<div class="ch-tools"><button type="button" class="ch-ib" aria-haspopup="menu" aria-expanded="false" data-wait="채팅" aria-label="입력 도구 (사진·파일·멘션)">' + icon("plus", 18, 2) + '</button><button type="button" class="ch-point" data-wait="채팅">' + icon("target", 14, 2) + '화면 가리키기</button><i></i><button type="button" class="ch-send" disabled aria-label="발송">' + icon("up", 18, 2) + "</button></div></div></div></aside>";
-export const chat = (o) => '<div class="ch" data-part="채팅 칸">' + (o.open ? open(o) : o.nar ? "" : rail()) + "</div>";
+  "</div></div>" +   /* 대화 안 검색 · 알림 끄기 단추는 일이 생길 때 놓는다(첫 배포에는 모양만 있는 단추를 두지 않음 — 대표 261230) */
+  '<div class="ch-scroll rm"><div class="ch-room" data-room="' + esc(o.room) + '"></div></div></aside>';   /* 그 줄의 방 — 틀(app.js)이 댓글 부품(talk/draw.js)을 여기에 놓음. 쓰는 칸도 그 부품의 것 */
+const none = (t, sub) => '<div class="ch-none" role="status"><b>' + esc(t) + "</b>" + esc(sub) + "</div>";
+const listRow = (r, i) => '<button type="button" class="ch-r" data-act="chatroom" data-i="' + i + '" data-part="채팅 목록 줄"><span class="ch-ic">' + icon(r.icon, 18) + '</span><span class="ch-rt"><span class="ch-r1"><b>' + esc(r.name) + "</b>" + (r.type ? "<i>" + esc(r.type) + "</i>" : "") + '</span><span class="ch-r2">' + esc(r.body) + '</span></span><span class="ch-re">' + esc(r.when) + (r.unread ? '<em class="ch-n" aria-label="안 읽은 글 ' + r.unread + '개">' + r.unread + "</em>" : "") + "</span></button>";
+/* 채팅 목록(대표 261229 · 모양 원본 Full.dc.html 채팅 틀): 머리 「채팅」 + 탭(이 화면 · 전체 · 내 멘션), 글이 달린 줄의 방을 최근 순으로 — 줄을 누르면 그 방 */
+const list = (o) => '<aside class="ch-open" aria-label="채팅 목록">' + grip + '<div class="ch-head ls"><div class="ch-top"><span class="ch-lt">채팅</span>' + foldBtn + '</div><div class="ch-tabs" role="tablist" aria-label="채팅 보기">' + o.list.tabs.map((t, i) => '<button type="button" class="ch-tab" role="tab" data-act="chattab" data-i="' + i + '" aria-selected="' + (i === o.list.tab) + '">' + esc(t) + "</button>").join("") + '</div></div><div class="ch-scroll ls">' + (o.list.pin ? '<button type="button" class="ch-r" data-act="chatclaude" data-part="Claude 방 줄"><span class="ch-ic">' + icon(o.list.pin.icon, 18) + '</span><span class="ch-rt"><span class="ch-r1"><b>' + esc(o.list.pin.name) + '</b></span><span class="ch-r2">' + esc(o.list.pin.body) + "</span></span></button>" : "") +
+  (o.list.st === "ok" ? (o.list.rows.length ? o.list.rows.map(listRow).join("") : none(o.list.none[0], o.list.none[1])) : o.list.st === "no" ? none("목록을 읽지 못했습니다", o.list.why || "") : none("읽는 중입니다", "")) + "</div></aside>";
+export const chat = (o) => '<div class="ch" data-part="채팅 칸">' + (o.open ? (o.room ? open(o) : list(o)) : o.nar ? "" : rail()) + "</div>";

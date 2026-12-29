@@ -3,7 +3,7 @@
 //     menus() = 지금 메뉴 구성(server/menu-spec.mjs — 보이는 것만, 차례대로 · 전체 관이면 그 메뉴 넷)
 // 원본: tools/build-app.cjs 입구 글(routeOf · urlOf · HOME · seeRoute · homeOf · guardRoute — 원본 575~620줄) · project/Full.dc.html ▼틀:코드 frBrShow · frSubOrder · frFirstSub(904~907줄)
 // 걷은 것: 화면(iframe) 고르기 · 화면 안 자리(?키=값 가운데 탭 말고 나머지) · 시작하기 입구의 원래 경로 바꿈 — 그 화면 부품을 붙일 때 다시 넣음
-import { ROLE } from "./server/role.js?v=ace447cb";
+import { ROLE } from "./server/role.js?v=b4e5693d";
 /* 이름이 바뀌거나 합쳐진 칸의 옛 주소 → 지금 key 의 뒤 마디 */
 const OLD = { '설정/메뉴얼': '매뉴얼', '라이브러리/과정': '교재', '수업/수업 기록': '학습기록', '클래스/수강관리': '수강학생', '클래스/등록': '수강학생', '보고안내/월별 학습계획': '학습계획', '보고안내/주간/월간 보고서': '학습보고서', '홈/학원 현황': '학원현황', '운영/법정 서류': '법정서류', '보고안내/발송 기록': '발송기록', '직원/강사 성과': '강사성과', '직원/근무/휴가': '휴가', '운영/일정': '운영일정', '홈/캘린더': '통합일정', '수업/수업': '수업일정',
   '학생/신규문의': '학생 목록', '학생/재원생': '학생 목록', '학생/퇴원생': '학생 목록', '라이브러리/교과서': '교재', '라이브러리/프로그램': '교재' };
@@ -18,7 +18,10 @@ export function routes(menus) {
       const p = (qi < 0 ? s : s.slice(0, qi)).split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }); if (p.length < 2 || p.length > 3) return null;
       if (OLD[p[0] + '/' + p[1]]) p[1] = OLD[p[0] + '/' + p[1]];
       if (p[0] === '설정' && p[1] === '매뉴얼') { p[0] = '매뉴얼'; p[1] = '로그인'; }   /* 매뉴얼 = 상위 메뉴 — 옛 주소 #/설정/매뉴얼 */
-      const key = p[0] + '/' + p[1]; return group(key) ? { key, row: p[2] || null, tab: qi < 0 ? '' : new URLSearchParams(s.slice(qi + 1)).get('tab') || '' } : null;
+      const key = p[0] + '/' + p[1], g = group(key); if (!g) return null;
+      /* 숨은 메뉴의 목록 주소 = 그 메뉴를 탭으로 여는 메뉴의 그 탭(학습기록의 학습 · 과제 · 테스트, 대표 261228) — 줄 주소(개별 페이지)는 그대로 */
+      const me = g.menus.find((m) => m.key === key), host = !p[2] && me && me.inner && g.menus.find((m) => !m.inner && (m.tabs || []).some((t) => t.open === key)); if (host) return { key: host.key, row: null, tab: host.tabs.find((t) => t.open === key).key || '' };
+      return { key, row: p[2] || null, tab: qi < 0 ? '' : new URLSearchParams(s.slice(qi + 1)).get('tab') || '' };
     },
     url: (key, row, tab) => '#/' + key.split('/').concat(row ? [row] : []).map(encodeURIComponent).join('/') + (tab ? '?tab=' + encodeURIComponent(tab) : ''),
   };
