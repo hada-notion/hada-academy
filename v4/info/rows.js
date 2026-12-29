@@ -50,6 +50,7 @@ export const infoCss = css`
 .if-est{border-radius:var(--모서리-4);position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}
 .if-r:hover .if-x:not([hidden]),.if-r.on .if-x:not([hidden]){display:flex}
+.if-r .if-v .if-x,.if-r .if-v .if-x *{cursor:pointer}   /* 값 지우기 단추는 어느 줄에서든 손가락(대표 261229) */
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .if.act .if-r{position:relative;padding-right:calc(var(--간격-기본) + var(--크기-28) + var(--간격-붙임))}
 .if.act .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀) + var(--크기-28) + var(--간격-붙임))}

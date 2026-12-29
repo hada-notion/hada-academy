@@ -37,7 +37,7 @@ export function actJobs(L, X) {
     op: (a) => ({ icon: a.make ? "plus" : "check", numbers: true, more: true,
       async run(rows, x) {
         let v = x.v, fresh = null; if (a.make) { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.make.table, values: Object.assign({}, a.make.set, v) }] }); if (!r.ok) return bad(r); fresh = [{ t: a.make.table, id: r.made[0].id }]; v = { [a.make.as]: fresh[0].id }; }
-        const r = await each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: id }, a.args, v), [row])); if (fresh && !r.ok) await put("trash", fresh); return r;   /* 한 줄도 못 하면 새로 만든 것을 거둠 */
+        const r = await each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: id }, a.own && X.owner ? { [a.own]: X.owner } : {} /* own = 주인 줄의 id 를 보낼 이름 */, a.args, v), [row])); if (fresh && !r.ok) await put("trash", fresh); return r;   /* 한 줄도 못 하면 새로 만든 것을 거둠 */
       } }),
     add: (a) => ({ icon: "plus", more: true,
       run: (rows, x) => each(rows, async (row) => { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.add.table, values: Object.assign({ [a.add.by]: row.slice(4) }, x.v) }] }); return r.ok ? { ok: true, items: r.made.map((m) => ({ t: a.add.table, id: m.id })) } : r; }),

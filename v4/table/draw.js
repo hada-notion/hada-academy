@@ -79,7 +79,7 @@ export const tableCss = css`
 .tb-c.sel::before,.tb-c.rg::before{display:none}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
-.tb-c.ed .tb-fh,[data-vw="phone"] .tb-fh{display:none}
+.tb-c.ed .tb-fh,[data-vw="phone"] .tb-fh,[data-mode="read"] .tb-fh{display:none}   /* 읽기 모드에는 채우기 손잡이를 안 둠(대표 261228 "보기모드에서 셀 손잡이 필요 없을것 같은데") */
 .tb-c.ed::after{content:"";position:absolute;inset:var(--칸선);z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}   /* 모든 입력 테두리를 같은 방법(안쪽 그림자)으로 그림 — border · outline 은 화면 배율이 100% 가 아닐 때 굵기가 다르게 나옴 */
 .tb-c.ed:has([aria-invalid="true"])::after{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}

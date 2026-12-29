@@ -49,6 +49,9 @@ export function writeBox(host, o) {
   const doc = o.body && o.body.doc && o.tools, inDoc = (e) => { if (e.target.tagName === "HADA-DOC") o.tools(e.target); };
   const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (doc) o.tools(null); if (b === no) return fresh(); const ed = host.querySelector("hada-doc"); if (ed && ed.busy) return o.notice("사진 · 파일을 올리는 중입니다. 잠시 뒤 게시해 주세요."); const why = o.why(); if (why) return o.notice(why); live = {}; const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
   const typed = (e) => { const x = L.find((y) => y.el.contains(e.target)); if (x && e.target.tagName === "HADA-DOC") { live[x.key] = x.inp.now(); sync(); } else if (x && (x.el.classList.contains("t") || e.target.tagName === "TEXTAREA")) { live[x.key] = e.target.value; sync(); } };
+  /* 제목에서 Enter = 내용 칸으로(대표 261228) — 한글 조합 중 · Shift 는 그대로 */
+  const next = (e) => { if (e.key !== "Enter" || e.isComposing || e.shiftKey || !o.body || !e.target.closest(".bw-c.t")) return; const b = L.find((y) => y.key === o.body.key); if (!b) return; e.preventDefault(); setTimeout(() => { if (b.inp.view().mode !== "edit") b.inp.send({ type: "open" }); const t = b.el.querySelector("hada-doc,textarea,[contenteditable]"); if (t) t.focus(); }, 0); };
+  host.addEventListener("keydown", next);
   host.addEventListener("click", click); host.addEventListener("input", typed); if (doc) host.addEventListener("focusin", inDoc); fresh();
-  return { destroy() { host.removeEventListener("click", click); host.removeEventListener("input", typed); if (doc) { host.removeEventListener("focusin", inDoc); o.tools(null); } L.forEach((x) => x.inp.destroy()); } };
+  return { destroy() { host.removeEventListener("keydown", next); host.removeEventListener("click", click); host.removeEventListener("input", typed); if (doc) { host.removeEventListener("focusin", inDoc); o.tools(null); } L.forEach((x) => x.inp.destroy()); } };
 }

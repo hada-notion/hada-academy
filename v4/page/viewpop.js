@@ -18,6 +18,7 @@ export const viewPopCss = segCss + css`
 .vp.group{width:var(--크기-280);gap:var(--간격-기본)}
 .vp.hide{width:var(--크기-300);gap:var(--간격-기본)}
 .vp.layout{width:var(--크기-428);gap:var(--간격-칸여백)}
+.as-body .vp{max-width:calc(100% - var(--pop-x))}   /* 보조창은 넘친 곳을 자르는 자리라 창이 왼쪽으로 넘치면 잘림 — 폭은 보조창 폭까지. 다른 자리(대시보드 카드)는 넘쳐도 보이므로 그대로 */
 .vp-b{display:contents}
 .vp-slot{display:flex;align-items:center;gap:var(--간격-기본);min-height:var(--크기-36);font-size:var(--글자-14)}
 .vp-slot>span:first-child{flex:none;width:var(--크기-112);color:var(--회색-6)}
@@ -78,6 +79,8 @@ export const sortPop = (o) => '<div class="vp-h">정렬 기준 (고른 순서대
     : vpPick("정렬할 칸 고르기", o.rows.length ? "정렬할 속성을 고르세요." : "기본 순서입니다.", o.cols, "sortpick"));
 const radio = (k, label, on, lv, vp) => '<button type="button" class="vp-gb" ' + (k && !vp ? 'data-n="' + esc(label) + '"' : "data-nf") + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="' + (vp || "group") + '" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
 export const groupPop = (o) => !o.max ? '<div class="vp-say">' + esc(o.none) + "</div>" : '<div class="vp-h">그룹화 기준 ' + (o.max > 1 ? "(고른 순서대로 1~" + o.max + "단계)" : "(하나만)") + '</div>' + radio("", "그룹화 없음", !o.cur.length) + (o.cols.length ? "" : '<div class="vp-say">줄 하나에 값이 하나인 속성이 없습니다</div>') + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") +
+  /* 묶음의 차례(대표 261229 — 묶을 수 있는 모든 보기에 공용): 묶은 값 오름 · 내림 · 정렬한 차례대로 */
+  (o.rank == null || !o.cur.length ? "" : '<div class="vp-h vp-em" data-nf>묶음 순서</div>' + radio("asc", "오름차순", o.rank === "asc", 0, "rank") + radio("desc", "내림차순", o.rank === "desc", 0, "rank") + radio("sort", "정렬 기준대로", o.rank === "sort", 0, "rank")) +
   /* 2단 묶음을 세우는 법(보드 · 기준이 둘일 때): 같이 = 표 전체를 가로지르는 줄 띠 · 따로 = 열마다 그 열의 묶음만(대표 261226) */
   (o.nest == null || o.cur.length < 2 ? "" : '<div class="vp-h vp-em" data-nf>2단 묶음</div>' + radio("같이", "같이 (줄 띠)", !o.nest, 0, "nest") + radio("따로", "열마다 따로", !!o.nest, 0, "nest")) +
   /* 빈 묶음(0건)은 처음엔 숨김 — 여기서 켜면 보임(대표 261226). empty 를 받은 보기(보드)에만 */
@@ -107,14 +110,15 @@ const HR = '<div class="vp-hr"></div>', act = (vp, k, g) => 'data-vp="' + vp + '
 const big = (data, ic, t, on, off) => '<button type="button" class="vp-lb" ' + (off ? "disabled" : data + ' aria-pressed="' + on + '"') + ">" + icon(ic, 20) + t + "</button>", cards = (L) => '<div class="vp-h">보기 방식</div><div class="vp-ly" role="group" aria-label="보기 방식" style="--n:' + L.length + '">' + L.join("") + "</div>";
 const small = (data, t, on, ic) => '<button type="button" class="vp-ss" ' + data + ' aria-pressed="' + on + '">' + (ic ? icon(ic, 16) : "") + esc(t) + "</button>", subs = (name, L) => '<div class="vp-sub" role="group" aria-label="' + name + '">' + L.join("") + "</div>";
 /* 보기 묶음 다섯과 그 세부(기준/화면/조립/레이아웃-확정-261215.md 3장) — 묶음 = 아이콘이 든 큰 단추 한 줄, 그 아래 = 고른 묶음의 세부(대표 261224 "기존 버전 참고"). 여기 없는 보기(격자 · 교차표 …)는 제 이름으로 큰 단추 */
-export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]]], ["목록", "list", [["목록", "리스트"], ["카드", "카드"]]], ["갤러리", "image", [["갤러리", "가로"], ["갤러리", "세로"], ["보드", "보드"]]], ["캘린더", "cal", [["일정목록", "일정목록"], ["주간", "주간"], ["월간", "월간"], ["연간", "연간"]]], ["피드", "chat", [["피드", "기본"]]]];
+export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]]], ["목록", "list", [["목록", "리스트"], ["카드", "카드"]]], ["갤러리", "image", [["갤러리", "가로"], ["갤러리", "세로"]]], ["보드", "grid", [["보드", "기본"]]] /* 보드는 제 큰 단추(대표 261228 — 갤러리 안에 있으면 사진 칸이 없는 메뉴에서 못 쓰는 것처럼 보임) */, ["캘린더", "cal", [["일정목록", "일정목록"], ["주간", "주간"], ["월간", "월간"], ["연간", "연간"]]], ["피드", "chat", [["피드", "기본"]]]];
 /* 쓸 수 없는 묶음은 흐리게 두고 까닭을 적음(why { 보기: 까닭 }). went = 다녀온 보기(가까운 것부터) — 묶음을 누르면 그 묶음에서 쓰던 보기로, 없으면 list 의 앞 것. more = 고른 보기만의 것 [{ title, note, k, list [[값, 이름]], cur }] */
 export const layoutPop = (o) => {
   const known = GROUPS.flatMap(([, , L]) => L.map(([k]) => k)), why = o.why || {}, all = o.list.filter((k) => !known.includes(k)).map((k) => [k, LAY[k], [[k, k]]]).concat(GROUPS).map(([k, ic, L]) => ({ name: k, ic, first: L[0][0], L: L.filter(([k]) => o.list.includes(k)), no: why[L[0][0]] })).filter((g) => g.L.length || g.no), mine = (g) => g.L.some(([k]) => k === o.cur), back = (g) => (o.went || []).concat(o.list).find((v) => g.L.some(([k]) => k === v)), at = all.find(mine), none = all.filter((g) => g.no && !g.L.some(([k]) => k === g.first));   /* 묶음의 첫 보기를 못 쓰면 까닭을 적음 — 묶음 안의 다른 보기(보드)는 쓸 수 있어도 */
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
-    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : back(g)) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
+    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' + (o.grid ? HR + '<div class="vp-h">격자</div>' + subs("격자", [3, 4].map((n) => small(act("grid", n), n + "칸", o.grid === n))) : "") : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : back(g)) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
       (at && at.L.length > 1 ? subs(at.name, at.L.map(([k, t]) => (k === "갤러리" ? small(act("ratio", t), t, o.cur === k && t === o.ratio, LAY[k]) : small(act("layout", k), t, k === o.cur, LAY[k])))) : "") + none.map((g) => '<div class="vp-note low">' + g.name + " · " + g.no + "</div>").join("") +
       (o.more || []).map((x) => HR + '<div class="vp-h">' + x.title + (x.note ? "<i>" + x.note + "</i>" : "") + "</div>" + subs(x.title, x.list.map(([v, t]) => small(act("way", v, x.k), t, v === x.cur)))).join("") +
-      (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) + movedLine(o.moved);
+      (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) +
+    (o.nav ? HR + '<div class="vp-h">날짜 전환<i>숨기면 오늘이 든 기간만</i></div>' + subs("날짜 전환", [["", "보임"], ["0", "숨김"]].map(([v, t]) => small(act("nav", v), t, (o.nav === "off") === (v === "0")))) : "") + movedLine(o.moved);
 };
 export const optPop = (o) => o.parts.map((p, i) => { const on = ([v]) => o.now[p.k] === v; return p.k === "cal" ? cards(p.list.map((x) => big(act("opt", x[0], p.k), LAY[x[0]], x[1], on(x)))) : (i === 1 ? HR : "") + '<div class="vp-h">' + p.title + (p.note ? "<i>" + p.note + "</i>" : "") + "</div>" + subs(p.title, p.list.map((x) => small(act("opt", x[0], p.k), x[1], on(x)))); }).join("") + movedLine(o.moved);

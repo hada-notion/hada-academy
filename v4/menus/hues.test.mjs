@@ -17,8 +17,8 @@ test("색: 자기 색 먼저 · 수강 → 클래스 · 클래스는 영역 색�
   assert.deepEqual([["수강목록", "e1"], ["클래스목록", "c1"], ["클래스목록", "c2"], ["라이브러리목록", "b1"], ["학교목록", "h1"], ["학생목록", "u1"], ["클래스목록", "없음"], ["클래스목록", ""]].map((x) => H.by(...x)), ["분홍", "", "분홍", "보라", "파랑", "파랑", "", ""]);
   assert.equal(H.of("시즌목록", (k) => (k === "색" ? "주황" : "")), "주황"); assert.deepEqual(needsOf(["수강목록"]), ["수강목록", "클래스목록", "영역목록"]);
 });
-test("그림: 클래스의 아이콘 먼저 · 없으면 영역의 것 · 수강 · 시간표는 그 클래스의 것 · 클래스가 여럿이면 없음", () => {
+test("그림: 클래스의 아이콘 먼저 · 없으면 영역의 것 · 수강 · 시간표는 클래스의 것을 따오지 않음(제 메뉴의 아이콘 — 대표 261227)", () => {
   const D = { 수강목록: [{ row: "e1", 클래스id: "c1" }], 클래스목록: [{ row: "c1", 영역id: "a1" }, { row: "c2", 아이콘: "music", 영역id: "a1" }, { row: "c3" }, { row: "c4", 아이콘: "없는것" }], 영역목록: [{ row: "a1", 아이콘: "palette" }] };
   const H = hues({ all: (v) => D[v] || [], at: (x, k) => x[k] || "" }), slot = (ids) => H.art("시간표목록", (k) => (k === "클래스ids" ? ids : ""));
-  assert.deepEqual([H.artBy("클래스목록", "c1"), H.artBy("클래스목록", "c2"), H.artBy("클래스목록", "c3"), H.artBy("클래스목록", "c4"), H.artBy("수강목록", "e1"), slot("c2"), slot("{c1,c2}"), slot("")], [glyph("palette"), glyph("music"), "", "", glyph("palette"), glyph("music"), "", ""]); assert.ok(glyph("palette").length > 20);
+  assert.deepEqual([H.artBy("클래스목록", "c1"), H.artBy("클래스목록", "c2"), H.artBy("클래스목록", "c3"), H.artBy("클래스목록", "c4"), H.artBy("수강목록", "e1"), slot("c2"), slot("{c1,c2}"), slot("")], [glyph("palette"), glyph("music"), "", "", "", "", "", ""]); assert.ok(glyph("palette").length > 20);
 });

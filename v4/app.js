@@ -6,7 +6,7 @@ import { iconBtnCss } from "./core/iconbtn.js";
 import { N } from "./values/values.js";
 import { BRANCH } from "./server/branch.js";
 import { SRV } from "./server/server.js";
-import { idsOf, plainText, say } from "./server/rows.mjs";
+import { idsOf, plainText, say, touched } from "./server/rows.mjs";
 import { viewPrefs } from "./server/view-prefs.mjs";
 import { menuSpec } from "./server/menu-spec.mjs";
 import { found, hallsOf, menusFor } from "./server/search.mjs";
@@ -28,6 +28,7 @@ import { profileMenu, profileCss } from "./frame/profile.js";
 import { popoverCss } from "./frame/popover.js";
 import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
+import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
 import { MODE } from "./info/mode.mjs";
 import { KEYS, watch, whereOf } from "./frame/keys.mjs";
@@ -39,19 +40,23 @@ import { env } from "./frame/env.js";
 import { skin } from "./frame/skin.js";
 import { ask } from "./core/ask.js";
 import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js";
+import { upIcons } from "./page/frame.js";
 import { viewSet } from "./view/set.js";
 import { calView } from "./view/cal.js";
 import { cardsView } from "./view/cards.js";
 import { docView } from "./view/doc.js";
 import { skinView } from "./view/skin.js";
 import { soonView } from "./view/soon.js";
+import { claudeRoom } from "./talk/claude.js";
 import { screenOf } from "./menus/index.js";
+import { rowRoom } from "./menus/server-list.js";
 import { badges } from "./menus/badges.mjs";
 
 // 만드는 동안은 주소 하나로 모든 메뉴가 보임(대표 261224). ?menus=ready = 켠 메뉴만 — 납품 때는 이것이 기본
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
 const disk = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const BRANCHES = "관목록";   /* 관 자료 — 관 정보로 갈 때는 이 자료의 제 메뉴로 */
+upIcons((k) => SPEC.icon(k));
 const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") !== "ready"), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
 const HOME0 = R.home; R.home = () => { const m = !BRANCH.list().length && SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); return m ? m.key : HOME0(); };   /* 관이 하나도 없으면 첫 화면은 「관」 — 첫 관을 추가하는 자리 */
 
@@ -95,7 +100,9 @@ document.addEventListener("click", (e) => { const b = e.target.closest && e.targ
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
-const S = { m: "", miss: "", row: null, tab: "", wide: true, suser: false, chat: false, cuser: false, cw: N["틀-채팅-펼침"], vw: window.innerWidth, drawer: false, aca: false, prof: false, on: false, hist: {} };
+/* 채팅 칸 폭 — 왼쪽 끝을 끌어 기본(틀-채팅-펼침) ~ 틀-채팅-최대(본문 쪽 절반을 넘지 않음 — 보조창과 같은 약속). 이 브라우저에 기억(대표 261229 "채팅창도 폭 당길수 있게") */
+const CHAT_W = "hada-v4-chat-w", chatFit = (w) => Math.max(N["틀-채팅-펼침"], Math.min(N["틀-채팅-최대"], Math.round(w) || 0)), chatW0 = () => { try { return chatFit(Number(localStorage.getItem(CHAT_W))); } catch (e) { return N["틀-채팅-펼침"]; } };
+const S = { m: "", miss: "", row: null, tab: "", wide: true, suser: false, chat: false, cuser: false, rooms: { st: "", why: "", rows: [] }, ctab: 1, cw: chatW0(), vw: window.innerWidth, drawer: false, aca: false, prof: false, on: false, hist: {} };
 function vwTag() { const w = window.innerWidth; document.documentElement.dataset.vw = w <= N["폭-폰-끝"] ? "phone" : w <= N["폭-태블릿-끝"] ? "tablet" : "pc"; }
 function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.role() === "강사" ? "강사" : "관리자", cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
   return { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(m.staff || [])[0]) || m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["강조-연함", "강조-진함"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
@@ -104,15 +111,39 @@ function paint() {
   const f = fit(S), wide = S.wide && !f.side, chatOn = S.chat && !f.chat, G0 = R.group(S.m), now = SPEC.at(S.m) || { name: "", icon: "" }, g = G0 ? G0.name : "", me = who(), sideLabel = f.nar ? "메뉴 열기" : wide ? "사이드 메뉴 접기" : "사이드 메뉴 펴기";
   place(appEl, { side: wide, chat: chatOn, nar: f.nar, drawer: S.drawer, chatW: chatOn ? S.cw : N["틀-채팅-접힘"], parts: {
     academy: academy({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), name: me.where, open: S.aca }),
-    topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me, on: { list: ONLINE.list(), open: S.on }, hist: S.hist }),
+    topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me, bell: BELL > 99 ? "99+" : BELL ? String(BELL) : "", on: { list: ONLINE.list(), open: S.on }, hist: S.hist }),
     sidebar: sidebar({ head: g, base: false, prog: null,
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
-    chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
+    chat: chat(S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } }),
     bottombar: bottombar(KEYS[whereOf(document)], { on: MODE.on(), n: MODE.count() }),
-    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
+    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, total: BRANCH.total(), list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
+  roomPut();
 }
+/* 채팅 칸에 열어 둔 줄의 방 — 자리가 새로 그려졌을 때만 다시 놓음(같은 글이면 그대로 둠) */
+let roomAt = null, roomEl = null;
+function roomPut() {
+  const el = S.room ? appEl.querySelector(".ch-room") : null; if (el === roomEl) return;
+  if (roomAt) roomAt.destroy(); roomAt = null; roomEl = el;
+  if (el) roomAt = S.room.mount(el, { me: who().name, notice: toast });
+}
+const chatRoom = (room) => { S.room = room; S.chat = true; S.cuser = true; paint(); setTimeout(bellRead, 2000);   /* 방을 열면 읽음 — 종의 숫자를 다시 셈 */ };
+/* 채팅 목록(대표 261229): 글이 달린 줄의 방을 최근 순으로. 서버가 방마다 그 줄의 이름 · 집 메뉴를 붙여 줌 — 이름이 없으면(못 읽는 줄) 메뉴 이름으로. 화면 방(줄이 아닌 방)은 여는 자리가 아직 없어 뺌 */
+const two = (n) => String(n).padStart(2, "0"), whenOf = (at) => { const d = new Date(at), n = new Date(); return isNaN(d) ? "" : d.toDateString() === n.toDateString() ? two(d.getHours()) + ":" + two(d.getMinutes()) : two(d.getMonth() + 1) + "." + two(d.getDate()); };
+const roomLine = (r) => { const m = (r.menu && SPEC.at(r.menu)) || {}, G1 = r.menu && R.group(r.menu); return { icon: m.icon || "chat", name: r.title || m.name || "대화", path: [G1 && G1.name, m.name].filter(Boolean).join(" › "), type: m.name || "", body: String(r.last_body || "").replace(/<[^>]*>/g, " ").trim(), when: whenOf(r.last_at), unread: r.unread > 99 ? "99+" : r.unread ? String(r.unread) : "" }; };
+/* 목록 탭(원본 채팅 틀): 이 화면 = 지금 메뉴의 줄에 달린 대화 · 전체 · 내 멘션 = 나를 부른 글이 있는 방 */
+const CTABS = [["이 화면", "이 화면의 대화가 없습니다", "줄을 열고 말풍선을 누르면 그 줄의 대화가 시작됩니다."], ["전체", "아직 스레드가 없습니다", "학생 · 수업 · 일정 항목에서 댓글을 남기면 여기에 모입니다."], ["내 멘션", "나를 부른 글이 없습니다", ""], ["안 읽음", "안 읽은 대화가 없습니다", "새 글이 오면 여기에 모입니다."]];   /* 안 읽음 = 알림 모음(상단 바의 종이 여는 탭 — 대표 261230) */
+const roomsShown = () => S.rooms.rows.filter((r) => S.ctab === 0 ? r.menu === S.m : S.ctab === 2 ? r.mentioned : S.ctab === 3 ? r.unread > 0 : true);
+let roomsSeq = 0, BELL = 0;
+/* Claude 방(대표 261230): 채팅 목록 맨 위 — 지금 관의 자료를 읽어 답함(읽기만). 키가 없으면 서버가 알려 준 곳(설정 › 연동)으로 */
+const CLAUDE = claudeRoom(SRV.call, { branch: () => (BRANCH.isAll() ? null : idNow()), where: () => who().where || "", open: (g) => { const m = g && g.menu && (M().find((x) => x.name === g.menu[0]) || { menus: [] }).menus.find((x) => x.name === g.menu[1]); if (m) go(m.key); else toast("설정 › 연동에서 키를 넣어 주세요"); }, wrote: (T) => { T.forEach(touched); window.dispatchEvent(new Event("hada-fresh")); } });
+setInterval(() => { if (!document.hidden && !appEl.hidden) bellRead(); }, 60000);
+/* 상단 바 종의 숫자 = 안 읽은 글 수(서버 threadList unread). 처음 · 1분마다(보고 있을 때만) · 목록을 읽을 때 · 방을 연 뒤에 다시 셈 */
+const bellSet = (n) => { if (n !== BELL) { BELL = n; paint(); } };
+const bellRead = () => Promise.resolve(SRV.call({ op: "threadList", scope: "unread" })).then((r) => { if (r && r.ok) bellSet((r.rooms || []).reduce((a, x) => a + (x.unread || 0), 0)); }, () => {});
+function chatList() { S.room = null; S.chat = true; S.cuser = true; const n = ++roomsSeq; if (S.rooms.st !== "ok") S.rooms = { st: "", why: "", rows: [] }; paint();
+  Promise.resolve(SRV.call({ op: "threadList", scope: "all" })).then((r) => r || { ok: false }, () => ({ ok: false })).then((r) => { if (n !== roomsSeq) return; if (r.ok) bellSet((r.rooms || []).reduce((a, x) => a + (x.unread || 0), 0)); S.rooms = r.ok ? { st: "ok", why: "", rows: (r.rooms || []).filter((x) => x.id) } : { st: "no", why: r.why || "인터넷 연결을 확인해 주세요", rows: [] }; paint(); }); }
 // 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
 let view = null, viewKey = "";
 /* 틀이 여는 창(학원 정보 · 관 추가) = 지금 화면의 보조창에(대표 261227 "넷 다 옮겨줘") — 보조창이 없는 화면(홈 등)에서만 가운데 창 */
@@ -144,7 +175,7 @@ function screen(fresh) {
     if (view) { if (!fresh && VIEW && VIEW.v === view && (VIEW.h.undo || VIEW.h.redo)) shelve(viewKey); else view.destroy(); } viewKey = key; hist({}); body.innerHTML = ""; VIEW = SHELF.get(key) || null; SHELF.delete(key);
     if (VIEW) { body.appendChild(VIEW.el); view = VIEW.v; hist(VIEW.h); if (clicked === key && view.rest) view.rest(); window.dispatchEvent(new Event("hada-fresh")); }
     else { const s = VIEW = { el: document.createElement("div"), h: {}, v: null }; s.el.className = "fr-view"; body.appendChild(s.el);
-    view = s.v = !spec ? soonView(s.el, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(s.el, spec, { hist: (h) => { s.h = h; if (VIEW === s) hist(h); }, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, prefs: PREFS, go: jump }); } }
+    view = s.v = !spec ? soonView(s.el, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(s.el, spec, { hist: (h) => { s.h = h; if (VIEW === s) hist(h); }, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, chat: chatRoom, prefs: PREFS, go: jump }); } }
   const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); rollTo(body, to.roll); if (to.open || to.spot || to.roll) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
 }
 /* 주소마다 그때의 관(id · 전체 관 "all")을 적어 둠 — 뒤로 가서 다른 관의 자리에 닿으면 그 관으로 바꿈. 안 적힌 주소 = 지금 관(전체 관의 메뉴면 전체 관) */
@@ -161,12 +192,12 @@ function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) retu
 let picked = "";   /* 메뉴를 눌러 온 것 — 하루씩 보는 메뉴(출결)는 오늘부터. 뒤로 · 링크는 보던 날 그대로 */
 function go(key, stay) { picked = key; if (!stay) S.drawer = false; S.aca = S.prof = S.on = false; const u = R.url(key); if (location.hash === u) fromHash(); else { pressed = key; mark(); location.hash = u; } }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
-const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
+const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; if (!onNow && !S.room) return chatList();   /* 열어 둔 방이 없으면 목록부터 */ S.chat = !onNow; S.cuser = S.chat; paint(); };
 
 style(css`.app-wait{padding:var(--간격-틀)}`); style(stateCss); style(iconBtnCss); style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(findBtnCss); style(onlineCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
 env.start(); vwTag(); skin.start(); put(appEl, layout());
 on(appEl, "click", "data-act", {
-  side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
+  side: sideTog, chat: chatTog, chatlist: chatList, chatclaude: () => chatRoom(CLAUDE), bell: () => { S.ctab = 3; S.aca = S.prof = S.on = false; chatList(); }, chattab: (t) => { S.ctab = +t.dataset.i; paint(); }, chatroom: (t) => { const r = roomsShown()[+t.dataset.i], L = r && roomLine(r); if (r) chatRoom(Object.assign(rowRoom(r.table, r.id), { name: L.name, path: L.path, icon: L.icon })); }, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
   back: goBack, fwd: () => { mark(); history.forward(); },
   rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i]), f.nar); },   /* 휴대폰 서랍은 열린 채 — PC처럼 하위 메뉴가 이어서 보임 */
@@ -174,8 +205,11 @@ on(appEl, "click", "data-act", {
   aca: () => { S.aca = !S.aca; if (S.aca) LOGOS.load(SRV.call); S.prof = S.on = false; paint(); }, acax: () => { S.aca = false; paint(); },
   addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) inPane({ title: L.adder.name || L.noun + " 추가" }, (b) => L.adder.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }, b))); },
   brinfo: () => go(SPEC.homeOf(BRANCHES)),
+  /* 외관 사진 = 관 정보의 「사진」 묶음으로(화면이 그려지면 그 묶음까지 내려감) · 관 순서 · 숨김 = 전체 관의 「관」 메뉴(순서대로 놓인 표 — 줄을 누르면 보조창에서 순서 · 숨김을 고침) */
+  brphoto: () => { go(SPEC.homeOf(BRANCHES)); let n = 0; const seek = () => { const h = [...appEl.querySelectorAll('[data-part="페이지 본문"] .if-h')].find((x) => x.textContent.trim() === "사진"); if (h) h.scrollIntoView({ block: "start" }); else if (++n < 30) setTimeout(seek, 150); }; setTimeout(seek, 150); },
+  brorder: () => { S.aca = false; S.drawer = false; leave().then((ok) => { if (!ok) return paint(); BRANCH.set(-1); const m = SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); if (m) go(m.key); else paint(); }); },
   acainfo: () => { S.aca = false; paint(); inPane({ title: "학원 정보", sub: "모든 관에 똑같이 보입니다" }, (b) => ACA.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }, b))); },
-  br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
+  br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) { S.stay = S.m; switchBr(+t.dataset.v); } else paint(); }); },   /* 관을 옮겨도 보던 메뉴 그대로(대표 261229) — 그 관에 없는 메뉴면 첫 화면 */
   find: () => { S.aca = S.prof = S.on = false; paint(); FIND.open(); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
   prof: () => { S.prof = !S.prof; S.aca = S.on = false; paint(); }, profx: () => { S.prof = false; paint(); },
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
@@ -186,6 +220,8 @@ on(appEl, "click", "data-act", {
   appEl.addEventListener("pointerover", (e) => { const t = hit(e); if (t === last) return; last = t; clearTimeout(wait); if (t) wait = setTimeout(() => warm(t), DWELL); });   /* 지나가기만 하면 읽지 않음 */
   appEl.addEventListener("pointerdown", (e) => { const t = hit(e); if (t) { clearTimeout(wait); warm(t); } });
   appEl.addEventListener("focusin", (e) => { const t = hit(e); if (t) warm(t); }); }
+/* 채팅 칸 폭 끌기: 끄는 동안에는 틀의 폭 값만 바꾸고(칸을 다시 그리면 잡은 손잡이가 사라짐) 놓을 때 기억 */
+widthGrip(appEl.querySelector('[data-slot="chat"]'), { wide: (w) => { const half = (Math.min(S.vw, N["틀-최대폭"]) - N[S.wide ? "틀-사이드-펼침" : "틀-사이드-접힘"]) / 2; S.cw = Math.max(N["틀-채팅-펼침"], Math.min(chatFit(w), Math.round(half))); S.cuser = true; appEl.firstElementChild.style.setProperty("--chat-w", S.cw + "px"); }, keep: (w) => { try { if (w) localStorage.setItem(CHAT_W, chatFit(w)); else localStorage.removeItem(CHAT_W); } catch (e) { /* 기억만 못 함 */ } } });
 appEl.addEventListener("click", (e) => { const b = e.target.closest("[data-wait]"); if (b) toast(b.dataset.wait + josa(b.dataset.wait, "은", "는") + " " + SOON + "입니다"); });
 appEl.addEventListener("click", (e) => { if (e.target.closest("[data-up]")) go(R.first(R.group(S.m))); });   /* 이동경로의 큰 메뉴(대표 261224) */
 on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } });
@@ -216,5 +252,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; if (!app) { ONLINE.enter([]); SPOTS.enter(""); FIND.close(); if (!G.user) RECENT.clear(); } },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); PREFS.enter(v < 0 ? "all" : (window.hadaMe.branches[v] || {}).id);   /* 전체 관도 자기 자리(all) */ if (fresh) { history.replaceState(null, "", R.home() ? R.url(R.home()) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; ONLINE.enter(v < 0 ? brOf().map((b) => b.id) : brOf()[v] ? [brOf()[v].id] : [], { name: who().name, role: (window.hadaMe || {}).role || "" }); fromHash(true); syncMenus(); FACES.load(SRV.call); LOGOS.load(SRV.call); skin.read(SRV.call); env.read(SRV.call).then((r) => { if (r.moved && view && !view.left() && !view.editing()) fromHash(true); }); },
+  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); bellRead(); PREFS.enter(v < 0 ? "all" : (window.hadaMe.branches[v] || {}).id);   /* 전체 관도 자기 자리(all) */ if (fresh) { const stay = S.stay && R.see(S.stay) ? S.stay : R.home(); S.stay = ""; history.replaceState(null, "", stay ? R.url(stay) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; ONLINE.enter(v < 0 ? brOf().map((b) => b.id) : brOf()[v] ? [brOf()[v].id] : [], { name: who().name, role: (window.hadaMe || {}).role || "" }); fromHash(true); syncMenus(); FACES.load(SRV.call); LOGOS.load(SRV.call); skin.read(SRV.call); env.read(SRV.call).then((r) => { if (r.moved && view && !view.left() && !view.editing()) fromHash(true); }); },
 });

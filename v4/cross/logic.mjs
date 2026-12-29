@@ -26,6 +26,7 @@ export function axesOf(cols, h, saved, term) {
   const L0 = (h.look || {})["교차"] || {};   /* 서버가 정한 처음 줄 · 열(출결 = 수강학생) */
   let y = ok(S.y, A) ? S.y : ok(L0.y, A) ? L0.y : key(term && day && who ? who : sel || A[0]), x = ok(S.x, A) ? S.x : ok(L0.x, A) && L0.x !== y ? L0.x : key(term && day ? day : state || B.find((c) => c.key !== y && !isDay(c)) || day);
   if (y === x) { const o = key(A.find((c) => c.key !== y && !isDay(c)) || A.find((c) => c.key !== y)); if (ok(S.x, A)) y = o; else x = o; }
+  if (!y || !x) return null;   /* 축이 될 속성이 둘 있어도 열 축을 못 정하면(날짜 축인데 기간이 없음) 교차표 없음 */
   const V = cols.filter((c) => canValue(c) && c.key !== y && c.key !== x), v = S.v === "" || ok(S.v, V) ? S.v : key(isDay(A.find((c) => c.key === x)) && V.find((c) => c.key === h.state));
   return { y, x, v, unit: UNITS.includes(S.unit) ? S.unit : "일", blank: S.blank !== false, sum: (sums(cols.find((c) => c.key === v)).find(([k]) => k === S.sum) || sums(cols.find((c) => c.key === v))[0])[0] };
 }

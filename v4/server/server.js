@@ -36,7 +36,8 @@ export const SRV = (function () {
   function lost() { try { window.dispatchEvent(new Event('hada-srv-lost')); } catch (e) {} }
   // 무엇이 바뀌었음(답의 seq = 알림 번호는 저장한 답에만 있음) — 왼쪽 메뉴의 숫자 배지가 받아 다시 셈
   function wrote() { try { window.dispatchEvent(new Event('hada-srv-wrote')); } catch (e) {} }
-  function j(r) { if (r.status === 401) lost(); return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
+  function j(r) { if (r.status === 401) lost(); if (r.status >= 500) return Promise.resolve({ ok: false, why: '확인하지 못함' });   /* 서버가 잠깐 답을 못 한 것 — 로그인은 그대로 둠(입구가 이 말이면 로그아웃하지 않음) */
+    return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
   // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
   // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
   function takeUrlError(keys) {

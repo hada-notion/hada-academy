@@ -71,7 +71,7 @@ export function serverRows(call, o) {
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
     /* 줄 id 여럿을 이름으로 보이는 칸은 이은 이름 글이 아니라 id 칸(at)에서 읽음 */
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids && cellText(C[k]) !== "{}" ? cellText(C[k]) : v === "" && c.blank && !C[k].hidden ? c.blank : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = c.rawv && !ids ? (C[k].v == null ? "" : String(C[k].v)) /* 단위가 붙어 보이는 칸(범위): 서버가 단위를 붙여 준 글이 아니라 적은 값 그대로 — 고칠 때 단위 글자가 값에 섞이지 않게(대표 261229) */ : cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids && cellText(C[k]) !== "{}" ? cellText(C[k]) : v === "" && c.blank && !C[k].hidden ? c.blank : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }
@@ -137,7 +137,7 @@ export function serverRows(call, o) {
     list.forEach((x) => { const k = at(x.row, x.col); pend.set(k, (pend.get(k) || 0) + 1); if (D.has(x.row)) D.get(x.row)[x.col] = x.v; });
     return line(async () => {
       const rows = [...new Set(list.map((x) => x.row))], old = rows.filter((r) => stale.has(r) || !Object.keys(raw.get(r) || {}).length); if (old.length) await again(old);
-      const J = list.map((x) => jobs(x, back)), lost = new Set(); let res = { ok: true };
+      const J = list.map((x) => jobs(x, back)), lost = new Set(); let res = { ok: true }, moved = false;   /* moved = 저장하면서 줄이 다른 자료로 옮겨 감(학습기록의 구분) — 부른 쪽이 목록을 다시 읽음 */
       const no = (part, r) => { part.forEach((n) => lost.add(n)); if (res.ok || cut(r)) res = Object.assign(bad(r), { net: cut(r) }); };
       J.forEach((j, n) => { if (j.why) no([n], j); });
       const send = async (part) => {   /* part = [번호] */
@@ -145,7 +145,7 @@ export function serverRows(call, o) {
           const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
           for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
         }
-        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
+        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; if (q.move) moved = true; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;
@@ -161,7 +161,7 @@ export function serverRows(call, o) {
         if (cut(r)) no(todo.splice(0), r);
       }
       if (lost.size < list.length) touched(o.table); list.forEach((x, n) => { const k = at(x.row, x.col), m = pend.get(k) - 1; if (m) pend.set(k, m); else pend.delete(k); if (lost.has(n) && !m && D.has(x.row)) D.get(x.row)[x.col] = S.get(x.row)[x.col]; });
-      return Object.assign(res, { lost: [...lost].sort((a, b) => a - b) });
+      return Object.assign(res, { lost: [...lost].sort((a, b) => a - b) }, moved ? { moved } : null);
     });
   }
 
@@ -183,7 +183,7 @@ export function serverRows(call, o) {
     if (!r || r.ok || r.why === BLUR) return { ok: false, unsure: true, net: true, why: NET };
     return { ok: false, why: say(r.why), net: cut(r) };
   }
-  const items = (rows) => rows.map((row) => ({ t: o.table, id: idOf(row) }));
+  const items = (rows) => rows.map((row) => ({ t: (o.tableBy && o.tableBy.from[str((raw.get(row) || {})[o.tableBy.col])]) || o.table, id: idOf(row) }));   /* tableBy { col, from } = 여러 자료를 모은 목록: 줄마다 제 표(삭제 · 되살리기가 그 자료로) */
   /* 답을 못 받았을 때 목록에서 확인: 모두 옮겨졌나(here = 목록에 있어야 하나) */
   const went = (rows, here) => slice().then((r) => { if (!r.ok) return false; const L = new Set(r.rows.map((x) => keyOf(x.row))); return rows.every((row) => L.has(row) === here); });
   /* 줄들을 나눠 보냄 → { ok, why, net, ask, done } */

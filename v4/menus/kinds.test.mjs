@@ -29,3 +29,12 @@ test("저장할 값 = 그 구분의 칸 이름으로 · 처음 구분은 구분 
   assert.deepEqual(P.pick({ kind_of: "과제", 과제__title: "워크북", 과제__range: "1~2" }), { kind: K.of.과제, v: { title: "워크북", range: "1~2" } });
   assert.deepEqual(P.pick({ kind_of: "학습", crew: "a1", content: "x" }), { v: { crew: "a1", content: "x" } });
 });
+
+test("share: 구분이 원래 칸을 같이 쓰고 제 표의 칸으로 옮겨 저장", () => {
+  const K3 = { key: "kind_of", name: "구분", first: "학습", of: { 과제: { t: "homeworks", share: { book_id: "~own", title: ["topic", "~ownName"], range: "range" }, fields: [] } } }, B = [{ key: "progress_id" }, { key: "topic" }, { key: "range" }];
+  const X = kindsOf(K3), F = X.fields(B), seen = (V) => F.filter((f) => condOf(f.when)((k) => V[k] || "")).map((f) => f.key);
+  assert.deepEqual(seen({ kind_of: "과제" }), ["kind_of", "progress_id", "topic", "range"]);
+  assert.deepEqual(X.pick({ kind_of: "과제", progress_id: "srv:p1", range: "3" }, { progress_id: "srv:p1", range: "3", "~own": "b1", "~ownName": "교재 가" }).v, { book_id: "b1", title: "교재 가", range: "3" });
+  assert.deepEqual(X.pick({ kind_of: "과제", topic: "단어 외우기" }).v, { title: "단어 외우기" });
+  assert.equal(X.free((k) => ({ kind_of: "과제" })[k]), true); assert.equal(X.free((k) => ({ kind_of: "학습" })[k]), false);
+});

@@ -3,6 +3,8 @@
 //   screenOf(메뉴 구성, 큰 메뉴 이름, SPEC(server/menu-spec.mjs — 다른 메뉴를 끼우고 · ⤢ 로 옮겨 갈 때)) → 명세 또는 null(아직 그릴 수 없는 메뉴 — fields.mjs drawable). 같은 구성이면 같은 명세. cal 이 있으면 캘린더 메뉴(view/cal.js) · cards 가 있으면 요약 화면(view/cards.js) · across 가 있으면 관마다의 숫자(view/across.js) · doc 이 있으면 글 한 장(view/doc.js) · skin 이 있으면 환경 설정(view/skin.js)
 import { calViews, drawable, sheets, sums } from "./fields.mjs";
 import { CLASS } from "./hues.mjs";
+import { DASH } from "../dash/logic.mjs";
+import { span, step, ymd } from "../core/span.mjs";
 import { boxes, serverList, sheetSet } from "./server-list.js";
 import { acrossStudents } from "./first-contact.js";
 import { studentParts } from "./student-list.js";
@@ -19,7 +21,12 @@ export function screenOf(m, group, SPEC) {
   const parts = m && sheets(m, SPEC.at); if (!m || (!PART[m.part] && !parts && !drawable(m) && !calViews(m).length && !sums(m))) return null;
   const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map((k) => SPEC.at(k, true)), t = JSON.stringify([m, group, others, SPEC.twinOf(m.key) || 0, m.weekly && !!SPEC.at(m.weekly.twin)]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, homeOf: SPEC.homeOf, coverOf: SPEC.coverOf, coverView: SPEC.coverView, whole: SPEC.whole, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
   if (PART[m.part]) { const spec = Object.assign(PART[m.part](m, { call: (op) => SRV.call(op) }), { group }); KEEP.set(m.key, { t, spec }); return spec; }
-  if (sums(m)) { const spec = { group, key: m.key, cards: { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} } }; KEEP.set(m.key, { t, spec }); return spec; }
+  /* 현황 = 레이아웃에서 대시보드를 고른 결과(대표 261229): 카드가 세는 메뉴의 목록 명세를 바탕(데이터베이스)으로 하고 처음 레이아웃만 대시보드. 바탕을 못 그리면 요약 한 장(view/cards.js) */
+  if (sums(m)) { const cards = { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} }, plain = (x) => x && drawable(x) && !calViews(x).length && !sheets(x, SPEC.at), B = [m.base].concat((m.cards || []).map((k) => ((m.cardIs || {})[k] || {}).menu || ((m.go || {}).from || {})[k])).filter(Boolean).map((k) => SPEC.at(k)).find(plain) /* 바탕 = 구성이 정한 메뉴(base), 없으면 카드가 세는 메뉴 가운데 그릴 수 있는 첫째 */, base = B ? serverList(B, OWN[B.parts], env) : null;
+    if (!cards.now.day) cards.now.day = ymd(new Date());
+    /* 바탕에 기간이 없고 현황이 달을 넘기면(nav month) 그 달 넘기기를 페이지 틀의 것으로 — 탭이 하나면 탭 자리, 여럿이면 도구모음 옆(공용 규칙) */
+    const term = base && !base.span && m.nav === "month" ? { unit: "month", label: () => span("month", cards.now.day).label, now: () => span("month", cards.now.day), day: () => cards.now.day, go(n) { cards.now.day = typeof n === "string" ? n : n ? step("month", cards.now.day, n) : ymd(new Date()); }, fit: () => false } : null;
+    const spec = base ? Object.assign({}, base, term ? { span: term } : {}, { group, key: m.key, title: m.name, icon: m.icon, cuts: [], tabs: base.tabs.map((x, n) => (n ? x : Object.assign({}, x, { label: m.name }))), homeView: DASH, tally: cards }) : { group, key: m.key, cards }; KEEP.set(m.key, { t, spec }); return spec; }
   const forms = new Map(), form = (key) => { const x = SPEC.at(key); if (!x || !x.view || !x.fields.length || !x.table) return null; if (!forms.has(x)) forms.set(x, serverList(x, OWN[key], env)); return forms.get(x); };
   const spec = Object.assign(parts ? sheetSet(m, parts, env) : drawable(m) ? serverList(m, OWN[m.parts], env) : {}, { group }, calViews(m).length ? { cal: { m, at: SPEC.at, box: boxes(m, env), classIcon: SPEC.icon(SPEC.coverOf(CLASS)), home: SPEC.homeOf, whole: SPEC.whole(), form, twin: SPEC.twinOf(m.key), now: {} } } : {}); KEEP.set(m.key, { t, spec }); return spec;
 }

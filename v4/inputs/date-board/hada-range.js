@@ -92,6 +92,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
   class HadaRange extends HTMLElement {
     get value() { return this._cur ? this._cur() : this._v; }
     set value(v) { this._v = v || {}; if (this._apply) this._apply(this._v); }
+    set only(L) { this._only = Array.isArray(L) ? new Set(L.map((t) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; })) : null; if (this._apply) this._apply(this.value); }   /* 고를 수 있는 날 목록(늦게 와도 됨 — 다시 그림) */
     connectedCallback() { if (!this.shadowRoot) this._build(); }
     disconnectedCallback() { document.removeEventListener('mousedown', this._out); }
     _build() {
@@ -101,7 +102,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       const D0 = weekday(term('week', '2026-12-21').from), ORDER = W.map((_, i) => (D0 + i) % 7);   /* 한 주 시작 요일(환경 설정) */
       const fromIso = (t) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(t || ''); return m && (m[3] || MONTH) ? { y: +m[1], m: +m[2], d: MONTH ? 1 : +m[3] } : null; };
       const LIM = (a) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(at(a)); return m ? key({ y: +m[1], m: +m[2], d: MONTH ? 1 : m[3] ? +m[3] : a === 'max' ? 31 : 1 }) : 0; }, LO = LIM('min'), HI = LIM('max'), SIDE = at('side'), JOIN = SIDE === 'd' || SIDE === 't', MATE = JOIN ? null : fromIso(at('mate')), END = SIDE === 'e', PAIR = END || SIDE === 's', GO = at('go') === '1';
-      const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o);
+      const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o) && !(host._only && !host._only.has(key(o)));   /* only = 고를 수 있는 날만(그 밖의 날은 흐리게 · 못 고름) */
       const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + (WEEK ? 23 : max) + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
       const HINT = { i1: MONTH ? '달 입력 · 202701' : TIME ? '20270104' : '날짜 입력 · 20270104', i2: '20270104', t1: TONLY ? '시각 입력 · 1430' : '1430', t2: '1430' };
       const NAME = ['시작', '종료'], PEER = PAIR ? '<div class="row"><button type="button" class="ig' + (GO ? ' go' : '') + '" id="mt" tabindex="-1"><span class="lb">' + NAME[+!END] + '</span><span id="mv"></span><span class="wd" id="mw"></span></button></div>' : '';

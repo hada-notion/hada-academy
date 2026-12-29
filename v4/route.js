@@ -18,7 +18,10 @@ export function routes(menus) {
       const p = (qi < 0 ? s : s.slice(0, qi)).split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }); if (p.length < 2 || p.length > 3) return null;
       if (OLD[p[0] + '/' + p[1]]) p[1] = OLD[p[0] + '/' + p[1]];
       if (p[0] === '설정' && p[1] === '매뉴얼') { p[0] = '매뉴얼'; p[1] = '로그인'; }   /* 매뉴얼 = 상위 메뉴 — 옛 주소 #/설정/매뉴얼 */
-      const key = p[0] + '/' + p[1]; return group(key) ? { key, row: p[2] || null, tab: qi < 0 ? '' : new URLSearchParams(s.slice(qi + 1)).get('tab') || '' } : null;
+      const key = p[0] + '/' + p[1], g = group(key); if (!g) return null;
+      /* 숨은 메뉴의 목록 주소 = 그 메뉴를 탭으로 여는 메뉴의 그 탭(학습기록의 학습 · 과제 · 테스트, 대표 261228) — 줄 주소(개별 페이지)는 그대로 */
+      const me = g.menus.find((m) => m.key === key), host = !p[2] && me && me.inner && g.menus.find((m) => !m.inner && (m.tabs || []).some((t) => t.open === key)); if (host) return { key: host.key, row: null, tab: host.tabs.find((t) => t.open === key).key || '' };
+      return { key, row: p[2] || null, tab: qi < 0 ? '' : new URLSearchParams(s.slice(qi + 1)).get('tab') || '' };
     },
     url: (key, row, tab) => '#/' + key.split('/').concat(row ? [row] : []).map(encodeURIComponent).join('/') + (tab ? '?tab=' + encodeURIComponent(tab) : ''),
   };

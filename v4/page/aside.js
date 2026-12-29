@@ -41,19 +41,22 @@ button.as-ic{padding:0;border:0;cursor:pointer;position:relative}
 .as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .as-back{width:auto;gap:var(--간격-붙임);margin-left:calc(var(--간격-붙임) * -1);padding:0 var(--간격-기본) 0 0;font-family:inherit;font-size:var(--글자-13);color:var(--회색-7)}
 .as-fix{width:auto;padding:0 var(--간격-기본);font-family:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--강조)}   /* 보기만 하는 보조창에서 고치는 곳으로 */
+.as-talk{width:auto;gap:var(--간격-붙임);padding:0 var(--간격-붙임);font-family:inherit;font-size:var(--글자-12)}.as-talk b{font-weight:var(--굵기-500)}   /* 말풍선 = 개별 페이지 머리의 것과 같은 일(그 줄의 방을 채팅 칸에 엶) · 댓글 수가 있으면 숫자 */
 .as-b:hover{background:var(--회색-2);color:var(--회색-9)}
 .as-body:has(>.as-in){padding:0;overflow:hidden}
 .as-in{position:relative;height:100%}
 .as-in .pg-head{display:none}
-.as-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:var(--간격-틀)}
+.as-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:var(--간격-틀)}.as-none{color:var(--회색-6)}
 `;
 const btn = (act, ic, label) => '<button type="button" class="as-b" data-pg="' + act + '" aria-label="' + label + '" title="' + label + '">' + icon(ic, 16, 2) + "</button>";
-export const asideFrame = () => '<aside class="as" data-part="보조창" aria-label="보조창"><span class="as-rs" role="separator" aria-orientation="vertical" tabindex="0" aria-label="보조창 폭" title="끌어서 폭 바꾸기 · 두 번 누르면 기본"></span><div class="as-slot" data-pslot="ahead"></div><div class="as-body"></div></aside>';
+/* 폭 손잡이 — 칸의 왼쪽 끝에 놓는 한 줄(보조창 · 채팅 칸이 같이 씀). 놓이는 칸은 position:relative */
+export const gripHtml = (label) => '<span class="as-rs" role="separator" aria-orientation="vertical" tabindex="0" aria-label="' + label + '" title="끌어서 폭 바꾸기 · 두 번 누르면 기본"></span>';
+export const asideFrame = () => '<aside class="as" data-part="보조창" aria-label="보조창">' + gripHtml("보조창 폭") + '<div class="as-slot" data-pslot="ahead"></div><div class="as-body"></div></aside>';
 export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o.back ? '<button type="button" class="as-b as-back" data-pg="asideback">' + icon("left", 16, 2) + "돌아가기</button>" : "") +
-  '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
+  '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.talk ? '<button type="button" class="as-b as-talk" data-pg="asidetalk" data-part="대화 열기" aria-label="대화 열기" title="대화 열기">' + icon("chat", 16) + (o.talk.n ? "<b>" + esc(String(o.talk.n)) + "</b>" : "") + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? penBadge + "</button>" : "</span>")) +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
-  (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
+  (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0, ord: o.ord }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {
   const el = slot.querySelector(".as"); if (how === "in") return slideIn(el, "r"); if (how === "out") return slideOut(el, slot.parentElement, "r");
@@ -64,7 +67,9 @@ const KEY = "hada-v4-aside-w", STEP = 16, root = document.documentElement.style;
 const wide = (w) => { if (w) root.setProperty("--as-w", Math.round(w) + "px"); else root.removeProperty("--as-w"); };
 const keep = (w) => { try { if (w) localStorage.setItem(KEY, Math.round(w)); else localStorage.removeItem(KEY); } catch (e) { /* 기억만 못 함 */ } };
 try { wide(Number(localStorage.getItem(KEY)) || 0); } catch (e) { /* 기본 폭 */ }
-export function asideGrip(host) {
+/* widthGrip(host, { wide(폭 | 0 = 기본), keep(폭 | 0) }) — 손잡이를 끌거나 ← → · 두 번 누름으로 그 칸의 폭을 바꿈 */
+export const asideGrip = (host) => widthGrip(host, { wide, keep });
+export function widthGrip(host, { wide, keep }) {
   const at = (e) => e.target.closest(".as-rs"), of = (g) => g.parentElement.offsetWidth;   /* 끝에서 더 끌어도 보이는 폭만 기억함 */
   host.addEventListener("mousedown", (e) => { if (at(e)) e.preventDefault(); });   /* 입력 중이던 칸의 초점을 뺏지 않음 */
   host.addEventListener("dblclick", (e) => { if (at(e)) { wide(0); keep(0); } });

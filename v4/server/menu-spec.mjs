@@ -9,7 +9,7 @@ export const seen = (L) => (L || []).filter((x) => !x.hide);   /* hide = 안 보
 export function menuSpec(call, disk, all) {
   const live = (menus) => seen(menus).map((g) => Object.assign({}, g, { menus: seen(g.menus).filter((m) => all || m.ready) })).filter((g) => g.menus.length);
   let raw = "", now = [], wide = [], next = "", icons = {}, raws = new Map();
-  const use = (t) => { const { menus: L, across } = JSON.parse(t); if (!Array.isArray(L)) throw new Error("꼴"); now = live(L); wide = across ? [Object.assign({}, across, { menus: seen(across.menus) })] : []; raws = new Map(L.flatMap((g) => (g.menus || []).map((m) => [m.key, m]))); icons = Object.fromEntries(L.concat(wide).flatMap((g) => (g.menus || []).map((m) => [m.key, m.icon]))); raw = t; };
+  const use = (t) => { const { menus: L, across } = JSON.parse(t); if (!Array.isArray(L)) throw new Error("꼴"); now = live(L); wide = across ? [Object.assign({}, across, { menus: seen(across.menus) })] : []; raws = new Map(L.flatMap((g) => (g.menus || []).map((m) => [m.key, m]))); icons = Object.fromEntries(L.concat(wide).flatMap((g) => [[g.key, g.icon], [g.name, g.icon]] /* 큰 메뉴의 아이콘 — 경로의 첫 마디 */.concat((g.menus || []).map((m) => [m.key, m.icon]))).filter((x) => x[0])); raw = t; };
   const every = () => now.concat(wide), flat = () => new Map(every().flatMap((g) => g.menus.map((m) => [m.key, JSON.stringify(m)])));
   try { use(disk.getItem(KEY)); } catch (e) { raw = ""; now = wide = []; }
   return {

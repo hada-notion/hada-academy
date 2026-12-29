@@ -19,7 +19,7 @@ export const modesCss = css`
 `;
 export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */
-export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot)) || r.dotted === true;
+export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot)) || r.dotted === true || r.now === true;
 
 const HOLD = 500;   /* ms — 단추를 누른 것으로 볼 사이 */
 export function infoModes(box, o) {

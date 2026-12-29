@@ -29,7 +29,7 @@ const setupNeeded = () => !!S.need;
 // 관 목록: [번호, 이름, 설명, 바탕 색 이름, 글자 색 이름] — 서버 관 목록(me 답 branch_names) 순서 그대로
 const PAL = [['파랑-2-2', '파랑-7-2'], ['초록-2', '초록-6'], ['주황-2', '주황-7'], ['보라-2', '보라-7']];
 let BRS = [];
-const bring = (names) => { BRS = names.map((b, i) => [i, b.name, '', PAL[i % PAL.length][0], PAL[i % PAL.length][1]]); if (window.hadaMe) window.hadaMe.branches = names; };
+const bring = (names) => { BRS = names.map((b, i) => [i, b.name, '', PAL[i % PAL.length][0], PAL[i % PAL.length][1]]).filter((x) => !names[x[0]].hidden || names.every((b) => b.hidden));   /* 숨긴 관은 고르는 목록에서 뺌(번호는 그대로) */ if (window.hadaMe) window.hadaMe.branches = names; };
 const d = new Date(), TODAY = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function seenTxt(v) { if (!v) return ''; if (v === TODAY) return '최근 접속 오늘'; const p = v.split('-'); return '최근 접속 ' + (+p[1]) + '월 ' + (+p[2]) + '일'; }
 let gEl = null, hooks = {};
@@ -86,7 +86,7 @@ export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} 
 // 관 바꾸기(앱 안 학원 칸): 고른 관을 저장하고 첫 화면으로 — enterBr 과 같은 길
 export const switchBr = enterBr;
 /* 관이 늘어난 뒤: 관 목록을 다시 읽음 — 번호가 밀려도 지금 관은 그대로 */
-export const reBranch = () => SRV.call({ op: 'me' }).then((m) => { if (!m || !m.ok || !window.hadaMe) return; const id = (window.hadaMe.branches[G.br] || {}).id; bring(m.branch_names || []); if (id) { G.br = G.lastBr = G.lastOne = window.hadaMe.branches.findIndex((b) => b.id === id); save(); BRANCH.set(G.br); } BRANCH.fire(); }, () => {});
+export const reBranch = () => SRV.call({ op: 'me' }).then((m) => { if (!m || !m.ok || !window.hadaMe) return; const id = (window.hadaMe.branches[G.br] || {}).id; bring(m.branch_names || []); if (id) { G.br = G.lastBr = G.lastOne = window.hadaMe.branches.findIndex((b) => b.id === id); save(); if (!BRANCH.isAll()) BRANCH.set(G.br);   /* 전체 관에서 고쳤으면(관 순서 · 숨김 관리) 전체 관에 그대로 */ } BRANCH.fire(); }, () => {});
 // 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot() {
   G.user = null; S.busy = true; S.boot = true; paint();

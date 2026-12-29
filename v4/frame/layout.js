@@ -40,7 +40,7 @@ export function fit(s) {
   const W = Math.min(s.vw, N["틀-최대폭"]), o = { nar: W <= N["폭-폰-끝"], side: false, chat: false };
   if (o.nar) return o;
   const MIN = N["본문폭-좁은-끝"] + 1, side = s.wide ? N["틀-사이드-펼침"] : N["틀-사이드-접힘"];
-  let chat = s.chat ? Math.min(s.cw, N["틀-채팅-펼침"]) : N["틀-채팅-접힘"];
+  let chat = s.chat ? s.cw : N["틀-채팅-접힘"];   /* 끌어 넓힌 폭 그대로 셈 */
   if (s.chat && !s.cuser && W - side - chat < MIN) { chat = N["틀-채팅-접힘"]; o.chat = true; }
   if (s.wide && !s.suser && W - side - chat < MIN) o.side = true;
   return o;

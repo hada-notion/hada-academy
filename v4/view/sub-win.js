@@ -25,7 +25,7 @@ const winCss = css`
 .sw-r{flex:none;box-sizing:border-box;width:var(--보조창-폭-기본);min-width:0;display:flex;flex-direction:column;border-left:var(--선-테두리);background:var(--바탕-종이)}
 .sw-r.wide{width:var(--창폭-옆넓은)}
 .sw-rh{flex:none;display:flex;align-items:baseline;gap:var(--간격-기본);padding:var(--간격-칸여백) var(--간격-묶음)}
-.sw-rh b{font-weight:var(--굵기-600)}
+.sw-rh b{flex:none;white-space:nowrap;font-weight:var(--굵기-600)}
 .sw-rh span{font-size:var(--글자-12);color:var(--회색-6)}
 .sw-rb{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 var(--간격-묶음) var(--간격-묶음);background:var(--회색-1);border:var(--선-테두리);border-radius:var(--모서리-4);overflow:hidden}
 .sw-rb>*{flex:1;min-height:0}
@@ -36,12 +36,13 @@ const winCss = css`
 .sw:not(.flat)>.sw-in{flex:0 1 auto;min-height:0;overflow-y:auto;margin-inline:calc(-1 * var(--간격-묶음));padding-inline:var(--간격-묶음)}
 .sw.flat{width:auto;padding:0;background:transparent;box-shadow:none}
 .sw.flat .sw-h{display:none}
+.sw.flat .sw-u{margin-top:var(--간격-기본)}.sw.flat .sw-u[hidden]{display:none}.sw.flat .sw-u .sw-rh{display:none}.sw.flat .sw-u .sw-rb{display:block;margin:0;padding:0;background:transparent;border:0;border-radius:0;overflow:visible}   /* 보조창 안의 체크 목록 = 시간표의 학생 등록과 같은 모양 — 상자 · 제목 없이 칸 폭 그대로(대표 261229) */
 .sw-h{display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-기본)}
 .sw-t{flex:1;min-width:0;font-weight:var(--굵기-600)}
 .sw-n{padding-bottom:var(--간격-기본);font-size:var(--글자-12);color:var(--회색-6)}
 .sw-b{height:var(--크기-28);padding:0 var(--간격-6);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;gap:var(--간격-붙임);font:inherit;cursor:pointer}
 .sw-b:hover,.sw-b:focus-visible{background:var(--회색-2);color:var(--회색-9);outline:none}
-.sw-go{box-sizing:border-box;width:100%;height:var(--크기-36);margin-top:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-9);display:flex;align-items:center;justify-content:center;gap:var(--간격-붙임);font:inherit;font-weight:var(--굵기-500);cursor:pointer}
+.sw-go{box-sizing:border-box;width:100%;height:var(--크기-36);margin-top:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-9);display:flex;align-items:center;justify-content:center;gap:var(--간격-붙임);font:inherit;font-weight:var(--굵기-500);cursor:pointer}.sw-go kbd{font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
 .sw-go:hover{background:var(--회색-2)}
 .sw-go:focus-visible{border-color:var(--강조);outline:none}
 .as-body:has(>.sl-step){display:flex;flex-direction:column;padding:0;overflow:hidden}   /* 보조창 안에서 한 단계 들어감 — 앞 단계는 숨고 [돌아가기]로 나옴(대표 261227) */
@@ -66,22 +67,27 @@ export function subWin(home, o) {
   style(winCss);
   const el = document.createElement("div"); el.className = "sw" + (o.flat ? " flat" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", o.title); el.dataset.part = "작은 창";
   const head = '<div class="sw-h"><span class="sw-t">' + esc(o.title) + "</span>" + (o.edit ? '<button type="button" class="sw-b" data-sw="edit">' + icon("edit", 16, 2) + "편집</button>" : "") + (o.drop ? '<button type="button" class="sw-b" data-sw="drop" title="휴지통으로">' + icon("trash", 16, 2) + "삭제</button>" : "") + '<button type="button" class="sw-b" data-sw="x" aria-label="닫기" title="닫기 (Esc)">' + icon("x", 16, 2) + "</button></div>";
-  const left = (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + '<div class="sw-in"></div>' + (o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + "</button>" : "");
+  const goBtn = o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + " <kbd>Ctrl S</kbd></button>" : "", up = !!(o.done && o.done.up);   /* done.up = 단추가 적는 칸 바로 아래(지금 적힌 목록보다 위 — 대표 261229 보호자 · 형제 추가) */
+  const left = (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + '<div class="sw-in"></div>' + (up ? goBtn : "") + (o.flat && o.side ? '<div class="sw-u"><div class="sw-rh"><b>' + esc(o.side.title || "") + '</b></div><div class="sw-rb"></div></div>' : "") /* 보조창 안에서는 옆 칸이 적는 칸 아래에 놓임(대표 261229 "학생 선택을 가장 아래로") */ + (up ? "" : goBtn);   /* 저장 단추 = Ctrl+S(편집의 저장과 같은 키) */
   el.innerHTML = o.flat ? head + left : head + '<div class="sw-m"><div class="sw-l">' + left + "</div>" + (o.side ? '<div class="sw-r' + (o.side.wide ? " wide" : "") + (o.side.plain ? " plain" : "") + '"><div class="sw-rh"><b>' + esc(o.side.title || "") + "</b><span>" + esc(o.side.note || "") + '</span></div><div class="sw-rb"></div></div>' : "") + "</div>";
   const veil = o.flat ? null : Object.assign(document.createElement("div"), { className: "sw-v" });   /* 가운데 창의 가림 막 — 뒤 화면은 눌리지 않고, 막을 누르면 닫힘 */
   if (veil) { veil.append(el); home.append(veil); } else home.append(el);
   if (veil && o.twice) { const born = performance.now(); veil.addEventListener("click", (e) => { if (e.detail > 1 && performance.now() - born < TWICE) { e.stopPropagation(); o.twice(); } }, true); }   /* 창을 연 누름에 바로 이은 두 번째 누름(막이나 창에 닿음) = 부른 쪽의 두 번 누름 */
-  let shut = false, side = null;
-  const box = el.querySelector(".sw-in"), saved = (k, v) => { const r = o.save(k, v), re = () => { if (side && side.refresh && !shut) side.refresh(); }; if (r && r.then) r.then(re, () => {}); else re(); return r; };
-  const info = o.body ? o.body(box) : infoRows(box, { nar: true, quick: true, enter: o.enter, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: saved, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
+  let shut = false, side = null; const under = () => { const u = el.querySelector(".sw-u"); if (u && o.side.shown) u.hidden = !o.side.shown(); };   /* shown() = 아래 칸을 보일 때(묶어서 적기를 켰을 때만 학생 목록) */
+  /* groups = 정보 탭과 같은 묶음 모양(제목 + 줄 — 추가 창도 편집 화면과 같은 꼴, 대표 261229). 없으면 묶음 하나 */
+  const G = o.groups ? o.groups.map((g, i) => ({ title: g.title, rows: g.rows, subs: i === o.groups.length - 1 ? o.subs || [] : [] })) : [{ title: "", rows: o.rows, subs: o.subs || [] }], ALL = G.flatMap((g) => g.rows);
+  const box = el.querySelector(".sw-in"), saved = (k, v) => { const r = o.save(k, v), re = () => { under(); if (side && side.refresh && !shut) side.refresh(); }; if (r && r.then) r.then(re, () => {}); else re(); return r; };
+  const info = o.body ? o.body(box) : infoRows(box, { nar: true, quick: true, enter: o.enter, shows: o.shows, groups: G, sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: saved, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
   const soon = () => setTimeout(() => { if (!info.editing()) close(); }, LATE);   /* 입력 중이던 칸이 저장된 다음에 · 틀린 글로 붙잡혀 있으면 닫지 않음 */
   const out = (e) => { if (o.step && e.target.closest && e.target.closest(".sl-step")) return;   /* 단계 안(위에 쌓인 단계 포함)을 누른 것은 바깥이 아님 */ if (!o.stay && !el.contains(e.target) && !e.target.closest(".ak")) soon(); };   /* 확인 창(core/ask.js)은 바깥이 아님 */
   const esc1 = (e) => { if (e.key !== "Escape" || e.isComposing || info.editing() || document.querySelector(".ak") || el.querySelector(".sw") || (o.step && el.closest(".sl-step") && el.closest(".sl-step").nextElementSibling)) return;   /* 안에 연 작은 창이 있으면 그것부터 */ e.preventDefault(); e.stopPropagation(); close(); };
-  function close() { if (shut) return; shut = true; window.removeEventListener("pointerdown", out, true); window.removeEventListener("keydown", esc1, true); if (side && side.destroy) side.destroy(); info.destroy(); if (veil) { if (veil.matches(":popover-open")) veil.hidePopover(); veil.remove(); } else el.remove(); o.over(); }
-  window.addEventListener("pointerdown", out, true); window.addEventListener("keydown", esc1, true);
+  function close() { if (shut) return; shut = true; window.removeEventListener("pointerdown", out, true); window.removeEventListener("keydown", esc1, true); window.removeEventListener("keydown", save1, true); if (side && side.destroy) side.destroy(); info.destroy(); if (veil) { if (veil.matches(":popover-open")) veil.hidePopover(); veil.remove(); } else el.remove(); o.over(); }
+  /* Ctrl+S = 맨 아래 단추(추가 · 저장) — 적던 칸은 먼저 저장하고(LATE), 안에 연 작은 창이 있으면 그것이 받음 */
+  const save1 = (e) => { if (!o.done || !(e.ctrlKey || e.metaKey) || e.altKey || !/^[sS]$/.test(e.key) || e.isComposing || el.querySelector(".sw")) return; e.preventDefault(); e.stopPropagation(); const a = document.activeElement; if (a && el.contains(a) && a.blur && info.editing()) a.blur(); setTimeout(() => { if (!shut && !info.editing()) o.done.run(); }, LATE); };
+  window.addEventListener("pointerdown", out, true); window.addEventListener("keydown", esc1, true); window.addEventListener("keydown", save1, true);
   el.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("[data-sw]"); if (!b) return; if (b.dataset.sw === "go") { close(); o.link.run(); } else if (b.dataset.sw === "edit") o.edit(); else if (b.dataset.sw === "drop") { o.drop(); close(); } else if (b.dataset.sw === "done") setTimeout(() => { if (!shut && !info.editing()) o.done.run(); }, LATE); else if (o.stay) close(); else soon(); });
   return {
-    at() { const first = !el.dataset.up; el.dataset.up = "1"; if (!first) return; if (veil) { veil.setAttribute("popover", "manual"); veil.showPopover(); if (o.side) side = o.side.draw(el.querySelector(".sw-rb"), { value: o.value, refresh: () => info.refresh() }) || null; } if (o.body) return info.focus(); if (o.link) return el.querySelector('[data-sw="go"]').focus({ preventScroll: true }); const n = Math.max(0, o.rows.findIndex((r) => (o.start ? r.key === o.start : !r.ro))); info.mark(o.rows[n].key); const f = el.querySelector('[data-if="' + n + '"] input,[data-if="' + n + '"] [tabindex]') || el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
+    at() { const first = !el.dataset.up; el.dataset.up = "1"; if (!first) return; if (veil) { veil.setAttribute("popover", "manual"); veil.showPopover(); } if (o.side) { side = o.side.draw(el.querySelector(".sw-rb"), { value: o.value, refresh: () => info.refresh() }) || null; under(); } if (o.body) return info.focus(); if (o.link) return el.querySelector('[data-sw="go"]').focus({ preventScroll: true }); const n = Math.max(0, ALL.findIndex((r) => (o.start ? r.key === o.start : !r.ro))); info.mark(ALL[n].key); const f = el.querySelector('[data-if="' + n + '"] input,[data-if="' + n + '"] [tabindex]') || el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
     refresh: info.refresh, editing: info.editing, close,
   };
 }

@@ -14,7 +14,7 @@ const DB = {
 const read = (db) => (view) => Promise.resolve({ ok: true, rows: db[view] });
 
 test("교재를 안 고르면 결석 아닌 이 수업 학생 모두 · 고르면 그 교재를 쓰는 학생만", async () => {
-  const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) }), rows = M.fields[0].rows;
+  const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) }), rows = M.last.find((f) => f.key === "crew").rows;
   assert.deepEqual(rows(() => "").map((x) => x.row), ["a1", "a2"]);
   assert.deepEqual(rows(() => "p3").map((x) => x.row), ["a2"]);
   assert.equal(M.after, "progress_id");
@@ -23,21 +23,30 @@ test("고를 교재 = 이 수업 학생들의 것, 같은 교재는 하나만", 
   const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) });
   assert.deepEqual(M.out.sort(), ["p2", "p4", "p5"]);
 });
+test("묶어서 적기: 처음 켜짐 · 끄고 둘 이상이면 따로 저장 · 한 사람 줄에서 열면 그 사람만 체크(목록은 같음)", async () => {
+  const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) }), ck = M.last.find((f) => f.key === "together"), who = M.last.find((f) => f.key === "crew");
+  assert.equal(ck.input, "체크"); assert.deepEqual(ck.start, { is: true }); assert.ok(!who.first);
+  assert.equal(M.apart({ together: true, crew: "a1, a2" }), false); assert.equal(M.apart({ together: false, crew: "a1, a2" }), true);
+  assert.deepEqual(M.items({ together: true, crew: "a2", topic: "복습" }), [{ attendance_id: "a2", topic: "복습" }]);
+  const One = await crewOf(C, { id: "L", me: "a2", day: "2026-12-07", read: read(DB) }), w = One.last.find((f) => f.key === "crew"), L = w.rows(() => "");
+  assert.deepEqual(L.map((x) => x.row), who.rows(() => "").map((x) => x.row)); assert.equal(w.first(L), "a2"); assert.ok(!One.last[0].start); assert.equal(w.when(() => false), false); assert.equal(w.when(() => true), true);
+  assert.deepEqual(One.rows({ crew: "a1, a2" }), ["a2"]); assert.deepEqual(One.rows({ together: true, crew: "a1, a2" }), ["a1", "a2"]);
+});
 test("저장할 값 = 고른 학생마다 한 줄, 저마다 제 진도로", async () => {
   const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) });
   assert.deepEqual(M.items({ crew: "a1, a2", progress_id: "p1", range: "1~3" }), [{ attendance_id: "a1", progress_id: "p1", range: "1~3" }, { attendance_id: "a2", progress_id: "p2", range: "1~3" }]);
-  assert.deepEqual(M.items({ crew: "a2", topic: "복습" }), [{ attendance_id: "a2", topic: "복습" }]);
+  assert.deepEqual(M.items({ together: true, crew: "a2", topic: "복습" }), [{ attendance_id: "a2", topic: "복습" }]);
 });
 test("이미 적은 학생은 빠짐 · 못 읽으면 null", async () => {
   const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(Object.assign({}, DB, { 학습기록목록: [row("r1", { 출석id: "a1", 진도id: "p1" })] })) });
-  assert.deepEqual(M.fields[0].rows(() => "p1").map((x) => x.row), ["a2"]);
+  assert.deepEqual(M.last.find((f) => f.key === "crew").rows(() => "p1").map((x) => x.row), ["a2"]);
   assert.equal(await crewOf(C, { id: "L", day: "2026-12-07", read: () => Promise.resolve({ ok: false }) }), null);
 });
 test("지난 기록: 그 학생의 가장 가까운 앞 기록 한 줄 · 교재를 골랐으면 그 교재 것만 · 없으면 빈 글", async () => {
   const L = Object.assign({}, C, { last: { view: "지난", days: 60, who: "수강id", same: "라이브러리id", day: "날짜", show: ["범위", "주제"] } });
   const db = Object.assign({}, DB, { 지난: [row("r1", { 수강id: "e1", 라이브러리id: "k1", 날짜: "2026-12-01", 범위: "10~12쪽" }), row("r2", { 수강id: "e1", 라이브러리id: "k7", 날짜: "2026.12.05", 주제: "모의고사" }), row("r3", { 수강id: "e9", 라이브러리id: "k1", 날짜: "2026-12-06", 범위: "1쪽" })] });
-  const M = await crewOf(L, { id: "L", day: "2026-12-07", read: read(db) }), tail = M.fields[0].tail;
-  assert.equal(tail("a1", () => ""), "지난 12/5 모의고사");
-  assert.equal(tail("a1", () => "p1"), "지난 12/1 10~12쪽");
+  const M = await crewOf(L, { id: "L", day: "2026-12-07", read: read(db) }), tail = M.last.find((f) => f.key === "crew").tail;
+  assert.equal(tail("a1", () => ""), "최근 학습 12/5, 모의고사");
+  assert.equal(tail("a1", () => "p1"), "최근 학습 12/1, 10~12쪽");
   assert.equal(tail("a2", () => ""), "");
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ICON, bar, place, shape, slotsOf, thin, when } from "./logic.mjs";
+import { ICON, bar, place, shape, slotsOf, thin, when, rateTone } from "./logic.mjs";
 const C = (key, input = "글", o = {}) => Object.assign({ key, label: key, input }, o), cols = [C("제목", "글", { lead: true }), C("학생", "고르기", { multi: true }), C("구분", "고르기"), C("일시", "날짜", { kind: "날짜시각" }), C("방식", "고르기"), C("상대"), C("취소", "체크"), C("본문", "긴글"), C("상태", "고르기")];
 const H = { date: "일시", state: "상태", sub: ["학생", "일시"] };
 test("처음 자리: 앞 칸 = 날짜, 정보 = 메뉴의 작은 글 먼저, 뒷 칸 1 = 상태", () => {
@@ -17,6 +17,11 @@ test("같은 열은 한 자리에만 · 묶은 열 자리는 비움 · 없어진
 test("뒷 칸 모양", () => {
   const c = C("x", "고르기"); assert.equal(shape(c, ["예정", "완료", "취소"]), "단추"); assert.equal(shape(c, ["가", "나", "다", "라", "마"]), "값"); assert.equal(shape(c, ["아주 긴 옵션 이름", "아주 긴 옵션 둘"]), "값");
   assert.equal(shape(Object.assign({ ro: "x" }, c), ["예정", "완료"]), "값"); assert.equal(shape(C("n", "글", { kind: "숫자" }), []), "막대"); assert.equal(shape(C("k", "체크"), []), "체크");
+});
+test("단위 칸의 막대와 비율 색", () => {
+  const u = (x) => Object.assign({ key: "k", label: "k", input: "글", kind: "단위" }, x);
+  assert.equal(shape(u({ unit: "문항" }), []), "값"); assert.equal(shape(u({ unit: "점", full: 100 }), []), "막대"); assert.equal(shape(u({ unit: "문항", rateAt: "점수" }), []), "막대");
+  assert.deepEqual([100, 80, 79, 60, 59, 0].map(rateTone), ["초록", "초록", "주황", "주황", "빨강", "빨강"]);
 });
 test("막대 · 날짜 · 좁은 차례", () => {
   assert.deepEqual(bar("4", 5, 0), { w: 80, t: "4", r: "80%" }); assert.deepEqual(bar("4", null, 8), { w: 50, t: "4", r: "" }); assert.equal(bar("", 5, 0).t, "–");

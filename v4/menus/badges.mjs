@@ -13,8 +13,9 @@ const due = (today) => (get) => { const d = dayOf(get("날짜")); return !!d && 
 const HITS = { due: (today) => due(today), past: (today, now) => past(now) };
 /* 줄들 가운데 셀 줄의 수. x = 그 메뉴의 alarm(hit 은 이름 또는 함수) · m = 메뉴 구성 */
 export function countIn(m, x, rows, today, now) {
-  const tab = x.is && ((m.tabs || []).find((t) => t.name === x.is) || (m.chipIs || {})[x.is]); if (x.is && !tab) return 0;
-  const sp = x.unit && span(x.unit, today), hits = [condOf(tab && (tab.col || tab.and) ? tab : null, today), condOf(whereOf(m.where), today), (typeof x.hit === "string" ? HITS[x.hit] : x.hit) ? (typeof x.hit === "string" ? HITS[x.hit] : x.hit)(today, now) : () => true, (get) => { const d = sp && dayOf(get(m.date)); return !sp || (d >= sp.from && d <= sp.to); }];
+  const tabs = [].concat(x.is || []).map((n) => (m.tabs || []).find((t) => t.name === n) || (m.chipIs || {})[n]); if (tabs.some((t) => !t)) return 0;   /* is 가 여럿이면 그 가운데 하나에 맞는 줄 */
+  const any = tabs.map((t) => condOf(t.col || t.and ? t : null, today));
+  const sp = x.unit && span(x.unit, today), hits = [(get) => !any.length || any.some((f) => f(get)), condOf(whereOf(m.where), today), (typeof x.hit === "string" ? HITS[x.hit] : x.hit) ? (typeof x.hit === "string" ? HITS[x.hit] : x.hit)(today, now) : () => true, (get) => { const d = sp && dayOf(get(m.date)); return !sp || (d >= sp.from && d <= sp.to); }];
   return rows.filter((r) => { const get = (k) => cellText(r.cells[k]); return hits.every((f) => f(get)); }).length;
 }
 export function badges(H) {

@@ -45,6 +45,27 @@ export const kanbanCss = css`
 .kb.ov .kb-k.pic .kb-v{background-image:var(--그늘-사진-아래),var(--img);color:var(--회색-1)}
 .kb.ov .kb-v{word-break:keep-all;overflow-wrap:anywhere}
 .kb.ov .kb-k b{display:none}
+/* 카드 꼴(대표 261228 "갤러리 말고 목록 카드로도 칸반"): 목록 = 한 줄 · 카드 = 테두리 상자 — 표지 없이 열 안에 아래로 쌓임. 자리는 그 메뉴의 목록 · 카드 보기와 같은 것 */
+.kb.ls .kb-c,.kb.cd .kb-c{flex-direction:column;flex-wrap:nowrap;gap:var(--간격-붙임)}
+.kb.cd .kb-c{gap:var(--간격-기본)}
+.kb:is(.ls,.cd) :is(.kb-k,.kb-p){width:var(--크기-200);box-sizing:border-box}
+.kb.m:is(.ls,.cd) :is(.kb-k,.kb-p){width:var(--크기-280)}
+.kb.l:is(.ls,.cd) :is(.kb-k,.kb-p){width:var(--크기-340)}
+.kb:is(.ls,.cd) .kb-p{aspect-ratio:auto;height:var(--크기-32)}
+.kb:is(.ls,.cd) .kb-k b{margin-top:0;font-size:var(--글자-13);font-weight:var(--굵기-600)}
+.kb.ls :is(.kb-k,.kb-p){width:var(--크기-280)}
+.kb.ls.m :is(.kb-k,.kb-p){width:var(--크기-340)}
+.kb.ls.l :is(.kb-k,.kb-p){width:var(--크기-380)}
+.kb.ls .kb-k{display:flex;align-items:baseline;gap:var(--간격-기본);padding:var(--간격-붙임) var(--간격-기본)}
+.kb.ls .kb-k b{flex:0 1 auto;min-width:0}
+.kb.ls .kb-k i{flex:0 1 auto;min-width:0}
+.kb.ls .kb-k:hover,.kb.cd .kb-k:hover{background:var(--회색-1)}
+.kb.cd .kb-k{padding:var(--간격-기본) var(--간격-묶음);border:var(--선-구분);border-radius:var(--모서리-4)}
+.kb:is(.ls,.cd) .kb-k.on{outline:var(--선-선택);outline-offset:var(--크기-1)}
+.kb-t{display:inline-block;margin-right:var(--간격-붙임);padding:0 var(--간격-붙임);border-radius:var(--모서리-4);background:var(--회색-2);font-size:var(--글자-11);color:var(--회색-7);white-space:nowrap}
+.kb.ls .kb-t{margin-left:auto;margin-right:0;flex:none}
+.kb.ls .kb-t + .kb-t{margin-left:0}
+.kb.cd .kb-bs{display:block;margin-top:var(--간격-붙임)}
 /* 표지 위 배지(왼쪽 위 · 오른쪽 위) — 갤러리와 같은 자리 */
 .kb-v{position:relative}
 .kb-b{position:absolute;top:var(--간격-붙임);max-width:45%;padding:0 var(--간격-붙임);border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자-11);font-weight:var(--굵기-500);color:var(--회색-9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -78,7 +99,7 @@ export const kanbanCss = css`
 .kb-done{margin-left:auto;flex:none;white-space:nowrap;height:var(--크기-28);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:var(--강조);color:var(--회색-1);font:inherit;font-weight:var(--굵기-600);cursor:pointer}
 /* 넣을 자리(대표 261226): 칸에 올리면 표지 크기의 자리 표시가 서고 — 그것을 눌러야 넣을 것을 고르는 보조창이 열림(칸의 다른 빈 곳은 아무 일 없음) */
 .kb-p{display:none;align-self:flex-start;align-items:center;justify-content:center;width:var(--크기-96);aspect-ratio:3/4;box-sizing:border-box;padding:0;border:var(--선-점선);border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);font:inherit;cursor:pointer}
-.kb td[data-kx]:hover:not(.over) .kb-p{display:flex}
+:root[data-mode="edit"] .kb td[data-kx]:hover:not(.over) .kb-p{display:flex}   /* 읽기 모드에서는 넣을 자리가 서지 않음(대표 261229) */
 .kb-p:hover,.kb-p:focus-visible{color:var(--강조);outline:none}
 /* 보조창에 끼운 같은 목록의 갤러리: 경로 · 제목 줄 없이 탭 · 도구만, 표지는 좁은 자리에 맞게 작게(크기를 고르면 그대로) */
 /* 보조창 본문의 둘레 여백을 되가져감 — 끼운 페이지가 제 여백을 따로 가져서 겹치면 안이 덜 차 보임(대표 261226) */
@@ -89,15 +110,16 @@ export const kanbanCss = css`
 .kb-z.over{background:var(--강조-연한바탕)}
 `;
 const tone = (t) => (t && t[0] ? ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"' : "");
-const cardHtml = (o, row) => { const c = o.card(row), img = c.img ? ' style="--img:url(&quot;' + esc(encodeURI(c.img)) + '&quot;)"' : ""; return '<div class="kb-k' + (c.img ? " pic" : "") + (o.dim && o.dim(row) ? " dm" : "") + (o.just === row ? " in" : "") + '" data-id="' + esc(row) + '" draggable="' + !!o.drag + '"' + img + '><div class="kb-v"' + (c.img ? "" : tone(c.tone)) + ">" + ["tl", "tr"].map((k) => (c[k] ? '<span class="kb-b ' + k + '">' + esc(c[k]) + "</span>" : "")).join("") + (c.img && !o.over ? "" : esc(c.title)) + "</div><b>" + esc(c.title) + "</b>" + [c.sub].concat(c.ps || []).filter(Boolean).map((t) => "<i>" + esc(t) + "</i>").join("") + "</div>"; };
-const outOf = (o) => { const P = new Map(o.rows.map((r) => [r, o.at(r)])); return { P, out: (r) => P.get(r).x === "" || (!!o.ys && P.get(r).y === "") }; };
+const flat = (o, row, c) => '<div class="kb-k' + (o.dim && o.dim(row) ? " dm" : "") + (o.just === row ? " in" : "") + '" data-id="' + esc(row) + '" draggable="' + !!o.drag + '"><b>' + esc(c.title) + "</b>" + [c.sub].concat(c.ps || []).filter(Boolean).map((t) => "<i>" + esc(t) + "</i>").join("") + (o.shape === "카드" ? '<span class="kb-bs">' : "") + [c.tl, c.tr].filter(Boolean).map((t) => '<span class="kb-t">' + esc(t) + "</span>").join("") + (o.shape === "카드" ? "</span>" : "") + "</div>";   /* 표지 없는 꼴: 제목 · 정보 · 배지 */
+const cardHtml = (o, row) => { if (o.shape) return flat(o, row, o.card(row)); const c = o.card(row), img = c.img ? ' style="--img:url(&quot;' + esc(encodeURI(c.img)) + '&quot;)"' : ""; return '<div class="kb-k' + (c.img ? " pic" : "") + (o.dim && o.dim(row) ? " dm" : "") + (o.just === row ? " in" : "") + '" data-id="' + esc(row) + '" draggable="' + !!o.drag + '"' + img + '><div class="kb-v"' + (c.img ? "" : tone(c.tone)) + ">" + ["tl", "tr"].map((k) => (c[k] ? '<span class="kb-b ' + k + '">' + esc(c[k]) + "</span>" : "")).join("") + (c.img && !o.over ? "" : esc(c.title)) + "</div><b>" + esc(c.title) + "</b>" + [c.sub].concat(c.ps || []).filter(Boolean).map((t) => "<i>" + esc(t) + "</i>").join("") + "</div>"; };
+const outOf = (o) => { const P = new Map(o.rows.map((r) => [r, o.at(r)])); return { P, out: (r) => !o.blank && (P.get(r).x === "" || (!!o.ys && P.get(r).y === "")) }; };   /* blank = 값이 빈 줄도 「없음」 칸에 놓음(축을 고치는 지도가 아닌 보드 — 대표 261228) */
 export const kanbanNew = (word) => { style(kanbanCss); return '<button type="button" class="kb-new">+ ' + esc(word || "추가") + "</button>"; };
 /* 등록 중 띠: 무엇을 하는 중인지 한 줄 + 끝내는 단추 */
 export const kanbanPick = (word) => '<div class="kb-pm"><span>' + esc(word) + ' 중 · 표지를 누르면 넣고, 다시 누르면 뺍니다</span><button type="button" class="kb-done">완료</button></div>';
 export function kanbanHtml(o) {
   style(kanbanCss); const M = o.more || {}, ax = (a, h) => (M[a] && h.id ? ' data-ax="' + a + '" data-k="' + esc(h.id) + '" tabindex="0"' : ""), plus = (a) => '<th class="kb-a" role="button" tabindex="0" data-more="' + a + '">+ ' + esc(M[a]) + "</th>";
   if (!o.xs.length && !M.x) return '<div class="kb-n">' + esc(o.none) + "</div>";
-  const kb = '<div class="kb' + (o.size === "보통" ? " m" : o.size === "크게" ? " l" : "") + (o.ratio === "가로" ? " wide" : "") + (o.over ? " ov" : "") + '">'; const { P, out } = outOf(o), IN = o.rows.filter((r) => !out(r)), OUT = o.rows.filter(out), of = (x, y) => IN.filter((r) => P.get(r).x === x && (y === null || P.get(r).y === y)), n = (L) => "<small>" + L.length + "</small>";
+  const kb = '<div class="kb' + (o.size === "보통" ? " m" : o.size === "크게" ? " l" : "") + (o.ratio === "가로" ? " wide" : "") + (o.over && !o.shape ? " ov" : "") + (o.shape === "목록" ? " ls" : o.shape === "카드" ? " cd" : "") + '">'; const { P, out } = outOf(o), IN = o.rows.filter((r) => !out(r)), OUT = o.rows.filter(out), of = (x, y) => IN.filter((r) => P.get(r).x === x && (y === null || P.get(r).y === y)), n = (L) => "<small>" + L.length + "</small>";
   const ys = o.ys || [{ v: null, t: "" }], cell = (x, y) => '<td data-kx="' + esc(x) + '"' + (y === null ? "" : ' data-ky="' + esc(y) + '"') + '><div class="kb-c">' + of(x, y).map((r) => cardHtml(o, r)).join("") + (o.pick ? "" : '<button type="button" class="kb-p" aria-label="' + esc(o.tray || "") + '">+</button>') + "</div></td>";
   if (o.nest && o.ys) return '<div class="kb-w">' + kb + '<table><thead><tr>' + o.xs.map((x) => '<th scope="col">' + esc(x.t) + n(of(x.v, null)) + "</th>").join("") + "</tr></thead><tbody><tr>" +
     o.xs.map((x) => '<td><div class="kb-col" data-kx="' + esc(x.v) + '">' + o.ys.map((y) => [y, of(x.v, y.v)]).filter((p) => p[1].length).map(([y, L]) => '<div class="kb-s" data-kx="' + esc(x.v) + '" data-ky="' + esc(y.v) + '"><div class="kb-sh" title="' + esc(y.t) + '">' + esc(y.t) + n(L) + '</div><div class="kb-c">' + L.map((r) => cardHtml(o, r)).join("") + "</div></div>").join("") + "</div></td>").join("") + "</tr></tbody></table></div></div>";

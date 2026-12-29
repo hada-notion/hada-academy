@@ -45,6 +45,7 @@ export const pickCss = css`
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
+.sz-m .pk-vals:has(>.lk){flex-direction:column;align-items:flex-start;flex-wrap:nowrap}   /* 정보 줄의 사람 · 자료 이름은 너비와 상관없이 한 줄에 하나(대표 261229 "줄바꿈을 디폴트로") */
 .pk.tight .av-n{position:absolute;width:var(--크기-1);height:var(--크기-1);overflow:hidden;clip-path:inset(50%)}
 .pk.tight .av-p:has(+.av-p){margin-right:var(--간격-붙임)}   /* 사람이 여럿이라 한 줄에 다 안 들어가면 동그라미만(대표 261225) — 이름은 올리면 보임, 고르는 동안은 이름 */
 .sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
@@ -95,6 +96,7 @@ const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12, TWICE = 400;   /* �
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
 const plain = (Q) => Q.length > 0 && Q.every((x) => x && x.c === "없음");   /* 열 이름 · 조건처럼 옵션이 아닌 목록 */
+const canMenu = (o) => { const E = editOf(o); return !E || !!(E.name || E.color || E.icon); };   /* 고칠 길이 순서뿐인 목록(학년)에는 ⋯ 없음 */
 const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, ordered: !E || typeof E.order === "function" /* 순서를 바꿀 길이 없으면 손잡이 없음 */, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
@@ -142,7 +144,7 @@ export function pickInput(host, o, cb) {
       + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || (r.off && !r.dot) ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
       + (r.meta ? '<span class="pk-meta">' + esc(r.meta) + "</span>" : "") + (r.rt ? '<span class="pk-meta">' + esc(r.rt) + "</span>" : "")
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
-      + (r.more && o.dots !== false ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
+      + (r.more && o.dots !== false && canMenu(o) ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
   if (o.size !== "칸") sizes.observe(box);
   function paint() {

@@ -14,6 +14,7 @@ import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .ds-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--간격-묶음);align-items:start;padding:var(--간격-묶음) var(--간격-틀) var(--간격-틀) 0}
+.ds.g3 .ds-in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ds.nar .ds-in{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ds-c{position:relative;box-sizing:border-box;grid-column:span var(--w);height:var(--크기-130);display:flex;flex-direction:column;padding:var(--간격-묶음) var(--간격-틀);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1)}
 [data-vw="phone"] .ds-c:is(:not(.num),:not(.num+.num,:has(+.num))){grid-column:1/-1}   /* 휴대폰: 반쪽 폭에는 글이 잘려 한 줄에 하나, 숫자 카드만 둘씩 */
