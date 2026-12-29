@@ -17,7 +17,13 @@ export const KINDS = {
 const BIG = ["긴글", "파일", "사진", "색", "편집기"];
 export const canPlace = (c) => (c.lead !== true || !!c.owner) && !BIG.includes(c.input);
 const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "날짜";
+/* 처음 자리: 줄 단추 속성(act — 오늘 수업의 「전송」)은 비어 있는 뒷 칸에 뒤에서부터 — 그 뒤로는 보기 설정에서 고르고 뺀다(대표 261230) */
 function first(kind, cols, h) {
+  const out = first0(kind, cols, h), back = KINDS[kind].slots.filter((x) => x.what === "back").map((x) => x.k).reverse();
+  cols.filter((c) => c.act).forEach((c) => { const k = back.find((b) => !out[b]); if (k && !Object.values(out).includes(c.key)) out[k] = c.key; });
+  return out;
+}
+function first0(kind, cols, h) {
   const set = (h.look || {})[kind]; if (set) return Object.fromEntries(KINDS[kind].slots.map(({ k }) => [k, set[k] || ""]));
   const free = cols.filter((c) => canPlace(c) && !c.hidden && !(h.lines || []).includes(c.key)).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
   if (kind === "피드") return { x1: "", x2: "" };
