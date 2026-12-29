@@ -6,7 +6,7 @@
 // 좁은 꼴 서랍: class="drawer" 를 단 칸(학원 칸 · 사이드 칸)이 왼쪽에서 밀려 나온다 — 서랍 규칙은 여기 한 곳
 // 본문 자리(.fr-body)에는 부르는 쪽(app.js)이 메뉴 화면을 놓는다. 본문 자리는 여백 없이 가득(머리 · 표의 여백은 화면 부품 몫 — 원본 화면 머리 · 표가 틀 가장자리까지 닿음)
 import { css, put } from "../core/dom.js";
-import { slideIn, slideOut } from "../core/move.js";
+import { slideIn, slideMs, slideOut } from "../core/move.js";
 import { N } from "../values/values.js";
 export const layoutCss = css`
 html,body{margin:0;height:100%}
@@ -58,6 +58,9 @@ export function place(el, o) {
   d.side = side; d.chat = chat; d.nar = nar; d.drawer = o.drawer ? "1" : "0";
   r.style.setProperty("--chat-w", o.chatW + "px");
   SLOTS.forEach((k) => put(r.querySelector('[data-slot="' + k + '"]'), o.parts[k]));
-  if (chatMove && o.chat) slideIn(r.querySelector(".ch-open"), "r");
+  /* 채팅을 펴는 사이 방 목록을 읽어 다시 그려도 움직임이 끊기지 않게: 편 때를 적어 두고, 새로 그려진 칸은 지난 만큼 건너뛰어 이어 감 */
+  if (chatMove && o.chat) { r.chatIn = performance.now(); slideIn(r.querySelector(".ch-open"), "r"); }
+  else if (o.chat && r.chatIn) { const el = r.querySelector(".ch-open"), t = performance.now() - r.chatIn; if (el && t < slideMs(r)) slideIn(el, "r", t); else r.chatIn = 0; }
+  if (!o.chat) r.chatIn = 0;
   if (sideMove && o.side) { slideIn(r.querySelector(".sd-sub"), "l"); slideIn(r.querySelector(".ac"), "w"); }
 }

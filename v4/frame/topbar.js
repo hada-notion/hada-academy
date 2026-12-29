@@ -29,5 +29,5 @@ export const topbar = (o) => '<header class="tb" data-part="상단 바" aria-lab
   '<span class="tb-grp" data-part="되돌리기">' + btn("mid flat", "undo", "undo", 18, "실행 취소", "실행 취소 (Ctrl+Z)", off(o.hist.undo)) + btn("mid flat", "redo", "redo", 18, "다시 실행", "다시 실행 (Ctrl+Y)", off(o.hist.redo)) + "</span>" +
   '<span class="tb-bar" aria-hidden="true"></span>' + findBtn() + '<span class="tb-gap"></span>' +
   btn("big nar-only", "chat", "chat", 20, "채팅 열기", "채팅 열기 (Alt+\\)", ' data-part="채팅 아이콘"') +
-  '<span class="tb-bell" data-part="알림 종">' + btn("big", "bell", "bell", 20, o.bell ? "안 읽은 대화 " + o.bell + "건" : "안 읽은 대화", "안 읽은 대화") + (o.bell ? '<i class="tb-n" aria-hidden="true">' + o.bell + "</i>" : "") + "</span>" +
+  '<span class="tb-bell" data-part="알림 종">' + btn("big", "bell", "inbox", 20, o.bell ? "채팅 · 안 읽은 대화 " + o.bell + "건" : "채팅", "채팅 · 안 읽은 대화")   /* 채팅을 여는 자리 = 받은편지함 아이콘(대표 261230) */ + (o.bell ? '<i class="tb-n" aria-hidden="true">' + o.bell + "</i>" : "") + "</span>" +
   onlineBtn(o.on.list, o.on.open) + '<span class="tb-bar tall"></span>' + profileBtn(o.prof) + "</header>";

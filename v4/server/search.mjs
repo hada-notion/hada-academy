@@ -23,20 +23,20 @@ function recordTo(x, o) {
 }
 const PATH = " › ", ENROLL = "수강목록", BOOKS = "진도목록", FEES = "수강료";   /* 자료(보기) 이름 — 가는 곳은 그 자료의 제 메뉴(o.home) */
 function below(kind, x, o) {
-  const line = (L, m, to, branch) => ({ t: [x.name].concat(L).join(PATH), s: "", r: o.hall(branch), icon: m.icon, to: Object.assign(to, { branch }) });
+  const FEE = o.menu(o.home(FEES)), line = (L, m, to, branch) => ({ t: [x.name].concat(L).join(PATH), s: "", r: o.hall(branch), icon: m.icon, tone: m.tone, deep: L.length + (FEE && m.key === FEE.key ? 1 : 0) /* 수강 → 교재 → 수강료 */, to: Object.assign(to, { branch }) });
   if (kind === "staff") { const m = o.menuOf("classes"); return m ? (x.pages.classes || []).filter((c, i, A) => c.name && A.findIndex((y) => y.id === c.id) === i).map((c) => line([c.name], m, { key: m.key, row: "srv:" + c.id, tab: "", table: "classes", id: c.id }, c.branch)) : []; }
-  const m = kind === "students" && o.menu(o.home(ENROLL)), b = o.menu(o.home(BOOKS)), f = o.menu(o.home(FEES)), on = (menu, name) => menu && (m.pages || []).some((p) => p.key === "page:" + name); if (!m) return [];
+  const m = kind === "students" && o.menu(o.home(ENROLL)), b = o.menu(o.home(BOOKS)), f = FEE, on = (menu, name) => menu && (m.pages || []).some((p) => p.key === "page:" + name); if (!m) return [];
   return (x.pages.enrolls || []).filter((e) => e.name).flatMap((e) => { const to = (tab, open, day) => Object.assign({ key: m.key, row: "srv:" + e.id, tab, table: "enrollments", id: e.id }, open ? { open: "srv:" + open } : {}, day ? { day } : {});
     return [line([e.name], m, to(""), e.branch)].concat(on(b, "진도") ? e.books.filter((k) => k.name).map((k) => line([e.name, k.name], b, to("page:진도", k.id), e.branch)) : [], on(f, "수강료") ? e.months.map((n) => line([e.name, n.split("-").join(".") + " 수강료"], f, to("page:수강료", e.id + "|" + n, n + "-01"), e.branch)) : []); });
 }
 export function found(r, o) {
   return r.groups.map((g) => { const m = o.menuOf(g.kind);
     const rows = g.rows.flatMap((x) => { const { branch, ...line } = LINE[g.kind](x, o), to = g.kind === "records" ? recordTo(x, o) : m && { key: m.key, row: "srv:" + x.id, tab: "", table: g.kind, id: x.id }; if (!to || !line.t) return []; const more = g.total <= FEW ? below(g.kind, x, o) : []; if (more.length) line.r = "";   /* 아래에 이어 나오니 오른쪽에 되풀이하지 않음 */
-      return [Object.assign(line, { icon: g.kind === "records" ? "chat" : m.icon, to: branch ? Object.assign(to, { branch }) : to })].concat(more); });
+      return [Object.assign(line, { icon: g.kind === "records" ? "chat" : m.icon }, m && m.tone ? { tone: m.tone } : {}, { to: branch ? Object.assign(to, { branch }) : to })].concat(more.map((y, i) => [y, i]).sort((p, q) => p[0].deep - q[0].deep || p[1] - q[1]).map((p) => p[0])   /* 딸린 것은 단계가 얕은 것부터(수강 → 교재 → 수강료, 대표 261230) — 같은 단계는 서버가 준 차례 */); });
     return { kind: g.kind, label: g.label, total: g.total, rows }; }).filter((g) => g.rows.length);
 }
 export function menusFor(q, groups) {
-  const rows = groups.flatMap((g) => g.menus.filter((m) => bare(m.name).includes(bare(q))).map((m) => ({ t: m.name, s: g.name, icon: m.icon, to: { key: m.key, row: null, tab: "" } })));
+  const rows = groups.flatMap((g) => g.menus.filter((m) => bare(m.name).includes(bare(q))).map((m) => ({ t: m.name, s: g.name, icon: m.icon, tone: m.tone, to: { key: m.key, row: null, tab: "" } })));
   return rows.length ? [{ label: "메뉴", total: rows.length, rows }] : [];
 }
 const HALLS = { students: ["학생목록", "학생id", "관연결"], staff: ["직원목록", "직원id", "소속관"] };

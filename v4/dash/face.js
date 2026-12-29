@@ -107,13 +107,13 @@ function plot(X, S, { dot, mon, whole, hot }) {
   const all = S.flatMap((s) => s.n), T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
   const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', solo = S.length === 1, far = T.some((n) => short(n).length > 4) ? " far" : "";
   return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)]), s.c)).join("") : "") +
-    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s) => "<i" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
+    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s, j) => "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
     '</div></div><div class="ds-x' + far + '">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
 }
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
   if (!L.some((x) => x.n.some((n) => n))) return none; const S = L.map((x, i) => ({ n: x.n, c: pale(ORDER[i]) })), last = months.length - 1;
-  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: "", tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
+  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 const none = '<div class="ds-no">보일 것이 없습니다</div>';
 export function faces(o, D, all = () => o.rows) {

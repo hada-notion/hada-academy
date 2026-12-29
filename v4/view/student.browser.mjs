@@ -429,9 +429,9 @@ await t('개별 페이지: 같은 묶음 · 같은 목록 · 줄 · 추가 = 보
   await save(); await wait(400); eq(await subs('보호자'), ['아버지 010-0000-0021 | 우선'], '「저장」 뒤 줄에 반영'); eq([await page.locator(I + '.sl-add').count(), await page.locator(I + '.sl-x').count()], [0, 0], '읽기 모드 = 추가 · 빼기 단추 없음'); await in2('보호자').first().locator('.sl-b').click(); await wait(300); eq(await pane(), ['보호자', true, ['돌아가기'], true, 0], '읽기 모드 = 보기만'); await field('번호'); await wait(); eq(await typing(), false, '눌러도 안 고쳐짐'); await key('Escape'); await wait(300);
   await in2('형제').first().locator('.sl-b').click(); await wait(400); eq(await page.evaluate(() => decodeURIComponent(location.hash)), '#/srv:s2', '읽기 모드 = 형제 줄을 한 번 눌러 그 학생 페이지');
 });
-await t('번호가 같은 학생: 저절로 잇지 않고 물음 · 거절이면 까닭을 알리고 줄이 안 생김', async () => {
-  await aside(1); await edit(); await kin('어머니', '01000000021'); await aside(0); await how({ contactSave: '막힌 번호' }); await kin('어머니', '01000000021'); eq([await note(), await subs('보호자')], ['막힌 번호', []], '거절 = 까닭 · 줄이 안 생김'); /* 걸린 것: 「추가」를 누르면 창이 먼저 닫혀, 거절돼도 적던 창이 남지 않음(student-family.js create 는 적은 것을 남기려 함 · sub-list.js done 이 바로 닫음) — 다시 [추가]부터 */
-  await how(null); await kin('어머니', '01000000021'); await page.waitForSelector('.ak'); yes((await page.innerText('.ak')).includes('형제로 이을까요?'), '물음'); eq((await sent('siblingLink')).length, 0); await key('Enter'); await wait(500); eq((await sent('siblingLink')).length, 1); eq((await subs('형제')).length, 1);
+await t('번호가 같은 학생: 저절로 잇지 않고 물음 · 거절이면 까닭을 알리고 줄이 안 생김 · 적던 창은 남음', async () => {
+  await aside(1); await edit(); await kin('어머니', '01000000021'); await aside(0); await how({ contactSave: '막힌 번호' }); await kin('어머니', '01000000021'); eq([await note(), await subs('보호자'), await page.locator(W + '[data-sw="done"]').count()], ['막힌 번호', [], 1], '거절 = 까닭 · 줄이 안 생김 · 적던 창은 남음(번호만 다시 적음)');
+  await how(null); await field('번호', '01000000021'); await wait(300); await addOk(); await page.waitForSelector('.ak'); yes((await page.innerText('.ak')).includes('형제로 이을까요?'), '물음'); eq((await sent('siblingLink')).length, 0); await key('Enter'); await wait(500); eq((await sent('siblingLink')).length, 1); eq((await subs('형제')).length, 1);
 });
 
 await t('나눔 탭의 보기 설정: 저장한 적 없으면 앞서 "전체"에 저장한 것 · 저장은 탭마다 · 바꾸던 꼴은 그 탭에 남음 · 상태는 필터에 없음', async () => {

@@ -27,7 +27,7 @@ const cardsCss = css`
 .ds.sum .ds-c[data-pg]:hover{background:var(--바탕-종이)}
 .ds.sum :is(.ds-c[data-pg],[data-open]):focus-visible{outline:none;border-color:var(--강조)}
 .ds-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-6)}
-.ds.sum [data-open]{cursor:pointer}
+.ds.sum :is([data-open],[data-mo]){cursor:pointer}
 .ds.sum [data-open]:hover>span{text-decoration:underline}
 .ds.sum .ds-b>span{margin:auto 0;color:var(--회색-6)}
 `;
@@ -44,14 +44,19 @@ export function cardsView(host, spec, env) {
 }
 /* 요약 격자 — 대시보드(dash/draw.js)와 같은 이음새(el · send · redraw · focus · show · state · slots · chips · first · destroy)라 페이지 틀의 대시보드 자리에도 그대로 놓임.
    sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 바꾸기 · save() */
-export function sumDash(body, { m, listOf, now, env, nav, day, navTold }) {   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
+export function sumDash(body, { m, listOf, now, env, nav, day, navTold, part, menus }) {   /* part({ title, key 그 메뉴, groups [{ name, rows [{ id, t, s }] }] }) = 그림의 한 부분을 누르면 그 줄들을 보조창에(놓인 페이지가 줌 — 없으면 그 메뉴를 엶) */   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
   [spanCss, stateCss, viewPopCss, toolsCss, boardCss, faceCss, numCss, popCss, cardsCss].forEach(style);
   const S0 = tableState({ rows: [], cols: [], groupMax: 0 });   /* 페이지 틀이 읽는 보기 상태 — 줄 · 열이 없는 빈 것 */
-  const IS = m.cardIs || {}, names = m.cards || Object.keys(IS); let dead = false, seq = 0, look = null, kept = "null", pop = null, grid = 4, grid0 = 4, off = false, off0 = false; if (!now.day) now.day = ymd(new Date());
+  const IS0 = m.cardIs || {}, IS = Object.assign({}, IS0), names = m.cards || Object.keys(IS0); let dead = false, seq = 0, look = null, kept = "null", pop = null, grid = 4, grid0 = 4, off = false, off0 = false; if (!now.day) now.day = ymd(new Date());
   /* 카드 구성: look = 고친 것 [{ k 카드 이름, w, h, t 차트 종류 }] 또는 null(메뉴 구성 그대로) · kept = 저장해 둔 것 */
-  const prefAt = m.key + "/대시보드", KIND = ["원", "막대", "선"], known = (k) => !!IS[k] || names.includes(k);
-  const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x.k)).map((x) => Object.assign({ k: x.k }, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {})) : null; return L && L.length ? L : null; };
-  const list = () => look || names.map((k) => ({ k })), moved = () => JSON.stringify(look) !== kept || grid !== grid0 || off !== off0, spare = () => [...new Set(names.concat(Object.keys(IS)))].filter((k) => !list().some((x) => x.k === k));
+  const prefAt = m.key + "/대시보드", KIND = ["원", "막대", "선"], LAY = ["숫자"].concat(KIND, "목록"), own = (c) => !!c && typeof c === "object" && typeof c.menu === "string" && LAY.includes(c.t), known = (x) => !!IS0[x.k] || names.includes(x.k) || own(x.c);
+  /* 더한 카드 · 바꾼 카드: 구성 줄에 c { menu 데이터베이스, t 레이아웃, by 기준 … } 를 같이 저장 — 있으면 메뉴 구성의 세는 법 대신 그것으로(대표 261230 "DB도 선택할수 있고 레이아웃도 선택하고") */
+  const MENUS = () => (menus ? menus() : []), menuName = (key) => (MENUS().find((x) => x.key === key) || {}).label || key || "", layName = (t) => (KIND.includes(t) ? t + " 차트" : t);
+  const syncIs = () => { Object.keys(IS).forEach((k) => { if (!IS0[k]) delete IS[k]; }); Object.assign(IS, IS0); (look || []).forEach((x) => { if (x.c) IS[x.k] = x.c; }); };
+  const byCols = (key) => { const x = last && last[key]; return x && x.r.ok ? x.r.cols.filter((q) => ["고르기", "상태", "여러 고르기"].includes(q.input) || (q.input === "날짜" && !x.L.span)) : []; };
+  const nameOf = (k) => { const c = IS[k] || {}; if (IS0[k] || names.includes(k)) return k; const by = isChart(c.t) && byCols(c.menu).find((q) => q.key === c.by); return menuName(c.menu).split(" › ").pop() + (by ? " · " + by.label : ""); };
+  const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x)).map((x) => Object.assign({ k: x.k }, own(x.c) ? { c: x.c } : {}, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {})) : null; return L && L.length ? L : null; };
+  const list = () => look || names.map((k) => ({ k })), moved = () => JSON.stringify(look) !== kept || grid !== grid0 || off !== off0, spare = () => [...new Set(names.concat(Object.keys(IS0)))].filter((k) => !list().some((x) => x.k === k));
   const term = () => span("month", now.day), year = () => span("year", now.day);
   const cardOf = (k) => { const c = IS[k] || {}, x = list().find((q) => q.k === k) || {}, t = TYPES[c.t] ? c.t : "숫자"; return fits(Object.assign({}, c, { t: isChart(t) && !c.lines && x.t ? x.t : t, name: k, agg: c.sum ? "합계" : "", num: c.sum }, x.w ? { w: x.w } : {}, x.h ? { h: x.h } : {})); }, back = (c) => (c.months || HALF) - 1, dates = (c) => (c.term === YEAR ? year() : term());
   /* 숫자 카드가 여는 조건 = 센 조건 그대로(그 달만 세면 그 달까지) */
@@ -83,38 +88,53 @@ export function sumDash(body, { m, listOf, now, env, nav, day, navTold }) {   /*
   function face(k, i, got, cols) {
     const c = cardOf(k), s = source(k, got), n = c.t === "숫자" ? count(k, got) : null, all = c.per && count(c.per, got), many = c.lines && trend(c, got), chart = isChart(c.t) || c.t === "목록", ok = c.lines ? !!many : chart ? !!s : n != null && all !== null, num = c.t === "숫자", key = ' data-pg="card" data-k="' + esc(k) + '"';
     const inner = !ok ? "<span>" + SOON + "</span>" : many || (c.t === "목록" ? listing(k, c, s) : chart ? s.F.chart(c, drawn(c, s)) : c.per ? numBody(all ? percent(n / all) : "–", { t: c.per + " " + all.toLocaleString("ko-KR") + (c.unit || "") + " 중 " + n.toLocaleString("ko-KR") + (c.unit || "") }, !i) : s && c.on && s.whole ? s.F.number(c, s.rows, i) : numBody(n.toLocaleString("ko-KR") + (c.unit || ""), s && c.sum ? { t: s.F.under(Object.assign({}, c, { t: "선" }), s.rows) } : null, !i));
-    return "<div" + (num && ok && s ? ' role="button" tabindex="0"' + key : "") + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (num ? " num" : "") + '" data-card="' + esc(k) + '" style="--w:' + Math.min(cols, c.w) + '"><div class="ds-h"><span class="ds-t' + (num ? " nu-t" : "") + '">' + esc(k) + "</span>" + (chart ? '<span class="ds-k">' + c.t + "</span>" : "") + "</div>" +
+    return "<div" + (num && ok && s ? ' role="button" tabindex="0"' + key : "") + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (num ? " num" : "") + '" data-card="' + esc(k) + '" style="--w:' + Math.min(cols, c.w) + '"><div class="ds-h"><span class="ds-t' + (num ? " nu-t" : "") + '">' + esc(nameOf(k)) + "</span>" + (chart ? '<span class="ds-k">' + c.t + "</span>" : "") + "</div>" +
       (chart && ok ? '<div class="ds-u">' + esc(many ? "최근 " + (back(c) + 1) + "달" : s.F.under(Object.assign({}, c, { sort: null }), chart ? drawn(c, s) : s.rows)) + "</div>" : "") + '<div class="ds-b">' + inner + "</div>" + (chart && ok && !many ? '<button type="button" class="ds-m all"' + key + ">모두 보기 ›</button>" : "") + setBtn + "</div>";
   }
   /* 그 메뉴를 어느 달부터 읽을까: 선 여럿 = 그 몇 달 · 올해 = 1월 · 그 밖 = 보는 달. 카드가 가리키는 카드(of · less · per · lines)까지 따라감 */
   const reach = (k) => { const c = IS[k] || {}; return [k].concat(...[c.of, c.per].concat(c.less || [], c.lines || []).filter((q) => q && q !== k).map(reach)); };
   const first = (key) => list().map((x) => x.k).reduce((a, k) => { const c = IS[k] || {}, mine = reach(k).filter((q) => (IS[q] || {}).menu === key), from = c.lines ? step("month", term().from, -back(c)) : mine.some((q) => IS[q].term === YEAR) ? year().from : a; return mine.length && from < a ? from : a; }, term().from);
-  let last = null; const draw = () => { now.draft = moved() ? { look, grid, off } : null;   /* 저장 전 구성 — 달을 넘겨 다시 그려도 남게 */ if (!last) return; const small = body.clientWidth && body.clientWidth < N["대시보드-좁음"], cols = small ? 2 : grid; CP.close(); put(body, '<div class="ds sum' + (small ? " nar" : cols === 3 ? " g3" : "") + '"><div class="ds-in">' + (nav && m.nav === "month" ? '<div class="ds-end">' + spanNav({ unit: "month", label: term().label }) + "</div>" : "") + (moved() ? '<div class="ds-end">' + toolRow({ dirty: true, chips: [], was: {}, on: {}, only: [] }) + "</div>" : "") + list().map((x, i) => face(x.k, i, last, cols)).join("") +
-    '<div class="ds-end">' + spare().map((k) => addBtn(k)).join("") + (look ? addBtn("처음 구성으로", "first", false) : "") + "</div></div></div>"); };
+  let last = null; const draw = () => { syncIs(); now.draft = moved() ? { look, grid, off } : null;   /* 저장 전 구성 — 달을 넘겨 다시 그려도 남게 */ if (!last) return; const small = body.clientWidth && body.clientWidth < N["대시보드-좁음"], cols = small ? 2 : grid; CP.close(); put(body, '<div class="ds sum' + (small ? " nar" : cols === 3 ? " g3" : "") + '"><div class="ds-in">' + (nav && m.nav === "month" ? '<div class="ds-end">' + spanNav({ unit: "month", label: term().label }) + "</div>" : "") + (moved() ? '<div class="ds-end">' + toolRow({ dirty: true, chips: [], was: {}, on: {}, only: [] }) + "</div>" : "") + list().map((x, i) => face(x.k, i, last, cols)).join("") +
+    '<div class="ds-end">' + (MENUS().length ? addBtn("카드 추가", "new") : "") + spare().map((k) => addBtn(k)).join("") + (look ? addBtn("처음 구성으로", "first", false) : "") + "</div></div></div>"); };
   /* 카드 설정 판(대시보드와 같은 것): 차트면 종류 · 폭 · 높이 · 차례 · 빼기. 뺀 카드는 격자 끝의 단추로 다시 넣음 */
   const CP = cardPop(body, { at: (i) => body.querySelector('.ds-c[data-i="' + i + '"] .ds-set'), now: (p) => { pop = p; }, panel: () => panel(), back: () => { if (!pop.at) return false; pop.at = null; panel(); return true; } });
-  function panel() { const x = list()[pop.i], c = cardOf(x.k); pop.host.innerHTML = popCard(pop.at ? vpPick("종류", "종류", KIND.map((k) => ({ key: k, label: k + " 차트" })), "set") : (isChart(c.t) && !(IS[x.k] || {}).lines ? slotLine("종류", c.t + " 차트", "kind") : "") + sizes(c) + foot(pop.i, list().length)); }
+  function panel() { const x = list()[pop.i], c = cardOf(x.k), raw = IS[x.k] || {}, by = byCols(raw.menu), P = { kind: ["레이아웃", LAY.map((k) => ({ key: k, label: layName(k) }))], db: ["데이터베이스", MENUS()], by: ["기준", by.map((q) => ({ key: q.key, label: q.label }))] }[pop.at];
+    pop.host.innerHTML = popCard(P ? vpPick(P[0], P[0], P[1], "set") : (MENUS().length ? slotLine("데이터베이스", raw.menu ? menuName(raw.menu) : "여러 메뉴를 셈", "db") : "") + slotLine("레이아웃", layName(c.t), "kind") + (isChart(c.t) && raw.menu && by.length ? slotLine("기준", (by.find((q) => q.key === raw.by) || { label: "고르기" }).label, "by") : "") + sizes(c) + foot(pop.i, list().length)); }
+  /* 카드의 데이터베이스 · 레이아웃 · 기준을 바꿈 — 메뉴 구성의 카드도 바꾸면 그 줄에 c 가 생김. 데이터베이스를 바꾸면 앞 메뉴의 조건 · 셈은 버림. 그림의 기준이 없으면 나눌 수 있는 첫 열 */
+  const KEEP = ["menu", "when", "on", "sum", "unit", "show", "sort", "by", "term"];
+  function change(d) { const at = pop.i, x = list()[at], o = IS[x.k] || {}; let c = Object.assign({ t: cardOf(x.k).t }, x.c || Object.fromEntries(KEEP.filter((q) => o[q] != null).map((q) => [q, o[q]])));
+    if (d.menu && d.menu !== c.menu) c = { menu: d.menu, t: c.t }; else Object.assign(c, d); if (!c.menu) c.menu = d.menu || (MENUS()[0] || {}).key; if (!c.menu) return; if (!isChart(c.t)) delete c.by; if (c.t !== "숫자") delete c.sum;
+    const fresh = !last || !last[c.menu]; fill(c); turn(list().map((q, n) => (n === at ? Object.assign({ k: q.k, c }, q.w ? { w: q.w } : {}, q.h ? { h: q.h } : {}) : q)), at); if (fresh) load().then(() => { if (!dead && !pop && body.querySelector('.ds-c[data-i="' + at + '"]')) CP.open(at); }); }
+  const fill = (c) => { if (isChart(c.t) && !byCols(c.menu).some((q) => q.key === c.by)) { const q = byCols(c.menu)[0]; if (q) c.by = q.key; } };
   const turn = (L, i) => { CP.close(); look = L; draw(); if (i != null) CP.open(i); }, patch = (x) => turn(list().map((q, n) => (n === pop.i ? Object.assign({}, q, x) : q)), pop.i);
-  const ACT = { set: (b) => CP.open(+b.closest("[data-i]").dataset.i), wide: (b) => patch({ w: +b.dataset.k }), tall: (b) => patch({ h: b.dataset.k }), kind: (b) => patch({ t: b.dataset.k }), move: (b) => { const L = list().slice(), i = pop.i, j = i + +b.dataset.k; L.splice(j, 0, L.splice(i, 1)[0]); turn(L, j); },
+  const base = () => (Object.values(IS0).find((c) => c.menu) || {}).menu || (MENUS()[0] || {}).key;
+  const ACT = { new: () => { const L = list().concat({ k: "카드-" + Date.now().toString(36), c: { menu: base(), t: "숫자" } }); turn(L, L.length - 1); }, set: (b) => CP.open(+b.closest("[data-i]").dataset.i), wide: (b) => patch({ w: +b.dataset.k }), tall: (b) => patch({ h: b.dataset.k }), kind: (b) => patch({ t: b.dataset.k }), move: (b) => { const L = list().slice(), i = pop.i, j = i + +b.dataset.k; L.splice(j, 0, L.splice(i, 1)[0]); turn(L, j); },
     del: () => turn(list().filter((q, n) => n !== pop.i)), add: (b) => turn(list().concat({ k: b.dataset.k })), first: () => turn(null) };
   function save() { if (!env.prefs || !moved()) return; const v = JSON.stringify(look), g = grid, f = off; env.prefs.set(prefAt, Object.assign({ cards: look }, g === 3 ? { grid: 3 } : {}, f ? { nav: "0" } : {})).then((r) => { if (dead) return; if (!r.ok) return env.notice(r.why); kept = v; grid0 = g; off0 = f; draw(); env.notice("설정 저장"); }, () => env.notice("저장하지 못했어요 · 인터넷 연결을 확인해 주세요")); }
   function reset() { look = JSON.parse(kept); grid = grid0; if (off !== off0) { off = off0; if (navTold) navTold(); } CP.close(); draw(); env.notice("설정 초기화"); }
   const ready = env.prefs ? env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead) return; look = tidy(v); kept = JSON.stringify(look); grid = grid0 = gridOf(v && v.grid); off = off0 = !!v && v.nav === "0"; if (now.draft) ({ look, grid, off } = now.draft); if (off && navTold) navTold(); }) : Promise.resolve();
   async function load() {
-    const n = ++seq, keys = [...new Set(Object.values(IS).map((c) => c.menu))].filter(Boolean), got = {}; if (!body.firstChild) body.innerHTML = loadingBox();
+    syncIs(); const n = ++seq, keys = [...new Set(Object.values(IS).map((c) => c.menu))].filter(Boolean), got = {}; if (!body.firstChild) body.innerHTML = loadingBox();
     await Promise.all(keys.map(async (key) => { const L = listOf(key); if (!L || !L.load) return; if (L.span) { L.span.go(now.day); const from = first(key); if (from < term().from) L.span.wide(from, term().to); }
       const r = await L.load().catch(() => ({ ok: false })); if (L.span && n === seq) L.span.go(now.day); got[key] = { L, r }; })); if (dead || n !== seq) return;
     const bad = Object.values(got).find((x) => !x.r.ok); if (bad) { last = null; body.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "숫자를 읽지 못했습니다", sub: bad.r.why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
-    last = got; draw();
+    last = got; (look || []).forEach((x) => { if (x.c) fill(x.c); }); draw();
   }
   const move = (day) => { now.day = day; load(); };
   const open = (c, label, when) => { const t = ymd(new Date()); env.go({ key: c.menu, row: null, tab: "", day: term().from <= t && t <= term().to ? t : now.day, only: when ? { label, when } : null }); };
   /* 원 조각 · 막대 하나를 누름 = 그 값의 줄만(날짜로 나눈 것이면 그 달) */
-  const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], p = pieceOf(source(k, last).D.find((q) => q.key === c.by), el.dataset.v); open(c, p.label, c.when ? { and: [].concat(c.when, p.when) } : p.when); };
+  const items = (key, R, show) => { const { L, r } = last[key]; return R.map((row) => ({ id: row, t: L.rowTitle(row), s: (show || []).map((q) => { const col = r.cols.find((x) => x.key === q); return col ? sayIn(L, col, row) : ""; }).filter(Boolean).join(" · ") })); };
+  const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], s = source(k, last), p = pieceOf(s.D.find((q) => q.key === c.by), el.dataset.v); if (!part) return open(c, p.label, c.when ? { and: [].concat(c.when, p.when) } : p.when);
+    const hit = condOf(p.when, ymd(new Date())), R = drawn(cardOf(k), s).filter((row) => hit((q) => s.value(row, q))); part({ title: nameOf(k) + " · " + p.label, key: c.menu, groups: [{ name: p.label, rows: items(c.menu, R, c.show) }] }); };
+  /* 달마다의 선: 점 하나 = 그 달 그 선의 줄 · 점 밖의 그 달 자리 = 그 달의 선 모두 */
+  const dot = (el, one) => { const k = el.closest("[data-card]").dataset.card, c = cardOf(k), M = span("month", step("month", term().from, +el.dataset.mo - back(c))), names = one ? [c.lines[+one.dataset.s]] : c.lines;
+    const G = names.map((name) => { const q = IS[name], s = q && q.menu && q.on && source(name, last); if (!s) return null; const hit = condOf({ col: q.on, from: M.from, to: M.to }), R = s.rows.filter((row) => hit((x) => s.value(row, x))); return { name, key: q.menu, rows: items(q.menu, R, q.show).map((x) => Object.assign(x, { key: q.menu })) }; }).filter(Boolean);
+    if (G.length) part({ title: nameOf(k) + " · " + M.label, key: G[0].key, groups: G }); };
   const row = (el) => env.go({ key: IS[el.closest("[data-card]").dataset.card].menu, row: null, tab: "", day: now.day, spot: { row: el.dataset.open, aside: true } });   /* 이어진 값을 누른 것과 같음 — 그 메뉴에서 그 줄의 보조창 */
-  const PG = { span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), again: load, card: (el) => { const k = el.dataset.k; open(IS[k], k, whenOf(IS[k])); }, view: (el) => ({ save, reset })[el.dataset.k]() };   /* 격자 안의 단추는 여기서 끝냄 — 놓인 페이지의 같은 이름 단추로 넘기지 않음 */
+  const PG = { span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), again: load, card: (el) => { const k = el.dataset.k; open(IS[k], nameOf(k), whenOf(IS[k])); }, view: (el) => ({ save, reset })[el.dataset.k]() };   /* 격자 안의 단추는 여기서 끝냄 — 놓인 페이지의 같은 이름 단추로 넘기지 않음 */
   body.addEventListener("click", (e) => { const v = e.target.closest(".vp.card [data-vp]"), d = e.target.closest("[data-ds]");   /* 카드 설정은 여기서 끝 — 카드를 누른 것(그 메뉴 열기)으로 넘기지 않음 */
-    if (v || d || e.target.closest(".ds-set")) { e.stopPropagation(); if (v && pop) { if (pop.at) ACT.kind(v); else { pop.at = v.dataset.k; panel(); CP.inView(); } } else if (d) ACT[d.dataset.ds](d); return; }
+    if (v || d || e.target.closest(".ds-set")) { e.stopPropagation(); if (v && pop) { if (pop.at) { const k = pop.at; pop.at = null; change(k === "db" ? { menu: v.dataset.k } : k === "by" ? { by: v.dataset.k } : { t: v.dataset.k }); } else { pop.at = v.dataset.k; panel(); CP.inView(); } } else if (d) ACT[d.dataset.ds](d); return; }
+    const mo = part && e.target.closest("[data-mo]"); if (mo) return dot(mo, e.target.closest("i[data-s]"));
     const el = e.target.closest("[data-v],[data-open]"); if (el) return (el.dataset.open ? row : piece)(el);
     const g = e.target.closest("[data-pg]"); if (g && body.contains(g) && PG[g.dataset.pg]) { e.stopPropagation(); PG[g.dataset.pg](g); } });
   body.addEventListener("keydown", (e) => { if (e.key !== "Enter") return; const el = e.target.closest("[data-open]"); if (el) row(el); else if (e.target.matches(".ds-c[data-pg]")) e.target.click(); });

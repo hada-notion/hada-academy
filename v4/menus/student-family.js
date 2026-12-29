@@ -63,7 +63,7 @@ export function familySubs({ call, STU, ask, rel, mine }) {
     function create(run) {
       const x = draft, set = {}; draft = null;
       COLS.forEach((c) => { if (x[c.key]) set[c.key] = c.key === PRI ? "true" : x[c.key]; }); const top = x[PRI] || !D.length; D.push(x); if (top) first(x.id);
-      commit(() => save({ set }), "보호자를 추가했습니다", run, { at: (r) => { if (r.born.length === 1) REAL.set(x.id, r.born[0]); }, end: same(run) }, () => { draft = Object.assign({}, x, { phone: "" }); });   /* 거절 = 창에 적은 것은 남겨 번호를 다시 적게 */
+      return new Promise((res) => commit(() => save({ set }), "보호자를 추가했습니다", run, { at: (r) => { if (r.born.length === 1) REAL.set(x.id, r.born[0]); res(true); }, end: same(run) }, () => { draft = Object.assign({}, x, { phone: "" }); res(false); }));   /* → 저장됐나(거절이면 창이 남도록 put 이 알려 줌) */   /* 거절 = 창에 적은 것은 남겨 번호를 다시 적게 */
     }
     const contacts = Object.assign({}, side, {
       rows: () => sorted(D).map((x) => x.id), now: (k) => (D.some((x) => x.id === k) ? k : real(k)), value: (k, c) => (c === PRI ? !!con(k)[PRI] : txt(k, c)), shows: (k, c) => txt(k, "relation") === c.when, full: () => D.length >= REL.length,
@@ -77,7 +77,7 @@ export function familySubs({ call, STU, ask, rel, mine }) {
         if (c === PRI) first(x.id); else x[c] = v || ""; if (c === "relation" && v !== OTHER) x.relation_note = "";
         commit(() => { const o = S.rows.find((y) => y.id === real(k)); return o && save({ id: o.id, set: { [c]: c === PRI ? "true" : v || null }, expect: { [c]: c === PRI ? String(o[PRI]) : o[c] || null } }); }, "", run, c === "phone" ? { end: same(run) } : null);
       },
-      put(k, run) { const x = draft; if (!x || x.id !== k) return ""; if (!x.relation) return "관계를 골라 주세요"; if (!num(x.phone)) return "번호를 적어 주세요"; create(run); return ""; },
+      put(k, run) { const x = draft; if (!x || x.id !== k) return ""; if (!x.relation) return "관계를 골라 주세요"; if (!num(x.phone)) return "번호를 적어 주세요"; return create(run).then((ok) => (ok ? "" : false)); },   /* false = 서버가 거절(까닭은 이미 알림) — 창을 닫지 않음 */
       leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation || num(x.phone) ? "「추가」를 누르지 않아 추가하지 않았습니다" : ""; },
       drop(k, run) { const g = con(k).id; D = D.filter((x) => x.id !== g); if (D.length && !D.some((x) => x[PRI])) first(sorted(D)[0].id); commit(() => S.rows.some((x) => x.id === real(k)) && save({ id: real(k), trash: true }), "연락처를 휴지통으로 보냈습니다", run); },
     });

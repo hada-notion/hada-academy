@@ -12,7 +12,8 @@ const moveCss = css`
 `;
 export const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const run = (el, names, done) => { style(moveCss); el.classList.add(...names); el.addEventListener("animationend", function end(e) { if (e.target === el) { el.removeEventListener("animationend", end); done(); } }); };
-export function slideIn(el, side) { if (!el || still()) return; const n = ["mv-in", "mv-" + side]; run(el, n, () => el.classList.remove(...n)); }
+export function slideIn(el, side, since) { if (!el || still() || el.classList.contains("mv-in")) return; const n = ["mv-in", "mv-" + side]; if (since) el.style.animationDelay = -since + "ms";   /* since = 이미 지난 시간(ms) — 움직이는 사이 다시 그려진 칸이 그 자리부터 이어 감 */ run(el, n, () => { el.classList.remove(...n); el.style.animationDelay = ""; }); }
+export const slideMs = (el) => parseFloat(getComputedStyle(el).getPropertyValue("--시간-서랍")) * (/ms\s*$/.test(getComputedStyle(el).getPropertyValue("--시간-서랍")) ? 1 : 1000) || 0;
 export function slideOut(el, host, side) {
   if (!el || still()) return;
   const g = el.cloneNode(true), a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), G = g.querySelectorAll("*");

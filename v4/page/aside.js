@@ -13,7 +13,8 @@ import { penBadge } from "./frame.js";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
-.as-rs::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--선-굵게) / 2);width:var(--선-굵게);background:var(--강조);opacity:0;transition:opacity var(--시간-빠름)}
+/* 손잡이 선 = 그 칸의 왼쪽 테두리와 같은 자리 · 같은 두께(겹쳐서 한 줄 — 옆에 굵은 선을 더 긋지 않음, 대표 261230) */
+.as-rs::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:var(--선-1);background:var(--강조);opacity:0;transition:opacity var(--시간-빠름)}
 .as-rs:hover::after,.as-rs:focus-visible::after,.as-rs.on::after{opacity:1}
 .as.go .as-id,.as.go .as-body>*{animation:as-turn var(--시간-서랍) var(--시간-곡선)}
 @keyframes as-turn{from{transform:translateX(var(--as-from));opacity:0}}
