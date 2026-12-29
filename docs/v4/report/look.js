@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), post({ av, title, sub, big 크게 보일 글, body 이어지는 글, facts [작은 줄], id }) 소식의 게시물 하나 · 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=aeaed048";
-import { icon } from "../icons/icon.js?v=aeaed048";
-import { segCss } from "../page/seg.js?v=aeaed048";
-import { tabsCss } from "../page/tabs.js?v=aeaed048";
-import { stateCss } from "../page/state.js?v=aeaed048";
-import { docCss } from "./doc.js?v=aeaed048";
-import { chartCss } from "./chart.js?v=aeaed048";
+import { css, esc } from "../core/dom.js?v=ace447cb";
+import { icon } from "../icons/icon.js?v=ace447cb";
+import { segCss } from "../page/seg.js?v=ace447cb";
+import { tabsCss } from "../page/tabs.js?v=ace447cb";
+import { stateCss } from "../page/state.js?v=ace447cb";
+import { docCss } from "./doc.js?v=ace447cb";
+import { chartCss } from "./chart.js?v=ace447cb";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -61,7 +61,10 @@ button.rp-l{cursor:pointer}
 .rp-n>em.up{color:var(--초록-6)}
 .rp-n>em.dn{color:var(--빨강-7)}
 .rp-w{padding:var(--간격-20) 0;border-bottom:var(--선-구분)}
-.rp-sd{margin-top:var(--간격-기본)}
+/* 펼친 학습 줄: 누구에게 적은 글인지(반 전체 · 그 아이) 작은 머리 + 글 */
+.rp-o{padding:var(--간격-기본) 0 var(--간격-묶음);border-bottom:var(--선-구분)}
+.rp-sd+.rp-sd{margin-top:var(--간격-묶음)}
+.rp-sd>b{display:block;margin-bottom:var(--간격-2);font-size:var(--글자-13);color:var(--강조)}
 .rp-w>.rp-tg{margin-bottom:var(--간격-칸여백)}
 .rp-w>b{display:block;margin-bottom:var(--간격-붙임);font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .rp-cut{max-height:calc(var(--글자-16) * 1.7 * 5);overflow:hidden}

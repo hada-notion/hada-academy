@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>학습 리포트 시험판</title>
-<style>@import url("../values/values.css?v=aeaed048");</style>
+<style>@import url("../values/values.css?v=ace447cb");</style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 // 학부모 보고서 시험판 — 서버 없이 지어낸 값으로 같은 화면을 봄(실제 학원 · 학생 아님). 답의 꼴은 서버 academy-guardian 과 같음.
 //   ?open=report-<id> · letter-YYYY-MM · ?t=gone(꺼진 링크) · busy(요청 많음) · edge(숨김 · 꺾쇠 · 겹치는 일정) · old(옛 보고서 — 새 키 없음) · new(보고서가 아직 없는 학생) · soon(수강 시작 전) · art(비교과 클래스 하나)
-import { start } from "./app.js?v=aeaed048";
+import { start } from "./app.js?v=ace447cb";
 let answer;
 (function () {
   var n = 0;
@@ -35,7 +35,7 @@ let answer;
       출석률: 100, 출석: '1/1', 결과: late ? '지각' : mk ? '출석(보강)' : '출석',
       한마디: i % 3 === 2 ? '비 문제에서 닮음비를 바로 떠올리기 시작했어요. 서술형 풀이 쓰는 연습을 더 해 볼게요.' : (late ? '버스가 늦었다고 해요. 수업은 끝까지 잘 따라왔어요.' : null),
       학습준비: [{ kind: '과제', title: BOOK, name: BOOK + ' ' + (from - 6) + '-' + (from - 1) + '쪽', state: miss ? '미제출' : '제출' }].concat(d[0] === 11 && d[1] === 4 ? [{ kind: '과제', when: '다음', title: BOOK, name: BOOK + ' ' + (from + 6) + '-' + (from + 11) + '쪽', due: '2026-11-06' }, { kind: '과제', when: '다음', name: '서술형 풀이 노트 정리 — 닮음의 활용 대표 문제 10개를 풀이 과정까지 꼼꼼히 써 오기', due: '2026-11-09' }, { kind: '과제', when: '다음', name: '단어장 암기' }] : []).concat(d[0] === 11 ? [{ kind: '루틴', name: '오답 노트 정리', done: !miss }, { kind: '루틴', name: '단어 20개', done: true }] : []),
-      학습기록: [{ title: d[0] === 10 && i < 3 ? BOOK0 : BOOK, range: from + '-' + (from + 5) + '쪽', content: d[0] === 10 && i < 3 ? ['3-2. 일차함수의 그래프', '3-3. 일차함수의 활용', '3-3. 일차함수의 활용'][i] : units[d[0] === 11 ? 1 : (i < 7 ? 0 : 1)] }],
+      학습기록: [{ title: d[0] === 10 && i < 3 ? BOOK0 : BOOK, range: from + '-' + (from + 5) + '쪽', class_content: i % 3 === 1 ? null : '대표 유형을 함께 풀고 풀이 순서를 정리했어요.', content: d[0] === 10 && i < 3 ? ['3-2. 일차함수의 그래프', '3-3. 일차함수의 활용', '3-3. 일차함수의 활용'][i] : units[d[0] === 11 ? 1 : (i < 7 ? 0 : 1)] }],
       학습결과: test ? [{ title: BOOK, name: '2-4 단원 확인 테스트', score: 90, avg: 84, comment: '서술형 한 문제만 풀이가 짧았어요.' }] : [],
       숨김: []
     };
@@ -81,6 +81,7 @@ let answer;
     '2026-11': { student: S, classes: [A, B], memo: '11월 학부모 상담 주간이에요', body: '11.16–11.20 상담 주간입니다. 원하는 시간을 학원으로 알려 주세요.', events: [{ kind: '학원', title: '학부모 상담 주간', from: '2026-11-16', to: '2026-11-20' }], pauses: [], note: null, sent_at: '2026-11-02T17:00:00+09:00' },
     '2026-10': { student: S, classes: [A], memo: '10월 휴일 안내', body: '10.3 개천절 · 10.9 한글날은 쉽니다. 10.9 수업은 10.10(토) 13:00 보강으로 합니다.', events: [{ kind: '학원', title: '한글날 보강', from: '2026-10-10', to: null }], pauses: [], note: null, sent_at: '2026-10-01T17:00:00+09:00' }
   };
+  var MORE = { title: '수업 시간 안내', student: S, classes: [A, B], memo: '12월부터 수업 시간이 바뀌어요', body: '12월 첫 주부터 중등 수학 수업이 30분 일찍 시작합니다. 자세한 시간은 시간표에서 볼 수 있어요.', events: [], pauses: [], note: null, sent_at: '2026-11-27T17:00:00+09:00' };
   var PLANS = {
     // 서버 판 55(서버-요청 15): 반 × 주(월요일 시작, 목요일이 속한 달) · 주제 + 내용 항목. 비운 주는 안 내려옴(화면이 달력으로 채움)
     '2026-12': [
@@ -169,7 +170,7 @@ let answer;
     if (q.op === 'letterView') {
       var months = Object.keys(LETTERS).sort().reverse(), mo = q.month || months[0];
       if (q.month && !LETTERS[mo] && !PLANS[mo]) return GONE;
-      return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: q.t === 'soon' ? [] : q.t === 'edge' ? [A] : q.t === 'new' ? [A] : [A, B], month: mo, letter: LETTERS[mo] || null, plans: PLANS[mo] || [], months: months } };
+      return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: q.t === 'soon' ? [] : q.t === 'edge' ? [A] : q.t === 'new' ? [A] : [A, B], month: mo, letter: LETTERS[mo] || null, letters: mo === '2026-12' ? [Object.assign({ title: '기말 대비 안내' }, LETTERS[mo]), MORE] : LETTERS[mo] ? [LETTERS[mo]] : [], plans: PLANS[mo] || [], months: months } };
     }
     return GONE;
   };

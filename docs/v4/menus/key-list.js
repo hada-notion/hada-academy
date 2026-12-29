@@ -2,12 +2,12 @@
 //   keyList(m 메뉴 구성, { call 창구 }) → 명세. 줄 열쇠 = 'key:종류'
 //   키 값은 화면 어디에도 남기지 않는다 — 가린 칸에 적고, 저장을 누르면 바로 비운다. 서버도 끝 네 글자만 돌려준다
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-26(연동 키)
-import { ask, askCss } from "../core/ask.js?v=aeaed048";
-import { css, esc, on, style } from "../core/dom.js?v=aeaed048";
-import { docOf, docRead } from "../inputs/doc/read.js?v=aeaed048";
-import { textInput } from "../inputs/text/draw.js?v=aeaed048";
-import { CODEC, say } from "../server/rows.mjs?v=aeaed048";
-import { N } from "../values/values.js?v=aeaed048";
+import { ask, askCss } from "../core/ask.js?v=ace447cb";
+import { css, esc, on, style } from "../core/dom.js?v=ace447cb";
+import { docOf, docRead } from "../inputs/doc/read.js?v=ace447cb";
+import { textInput } from "../inputs/text/draw.js?v=ace447cb";
+import { CODEC, say } from "../server/rows.mjs?v=ace447cb";
+import { N } from "../values/values.js?v=ace447cb";
 
 const keyCss = css`
 .ky{display:flex;flex-direction:column;gap:var(--간격-칸여백);padding:var(--간격-기본) 0}

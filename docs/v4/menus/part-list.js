@@ -6,20 +6,20 @@
 //     kids { 이름: 딸린 목록 구성 } = 줄을 열면 작은 창 안, 칸 아래에 놓이는 목록(그 줄이 주인)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=aeaed048";
-import { plain } from "../inputs/doc/logic.mjs?v=aeaed048";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=aeaed048";
-import { sizeText } from "../inputs/file/logic.mjs?v=aeaed048";
-import { openFile, pickFile, putFile } from "../server/files.js?v=aeaed048";
-import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=aeaed048";
-import { shared, sideRows } from "../server/side-rows.mjs?v=aeaed048";
-import { columns } from "./fields.mjs?v=aeaed048";
-import { askForm } from "./form.js?v=aeaed048";
-import { crewOf } from "./crew.js?v=aeaed048";
-import { kindsOf } from "./kinds.mjs?v=aeaed048";
-import { matesOf } from "./mates.js?v=aeaed048";
-import { twins } from "./twins.mjs?v=aeaed048";
-import { enterNew } from "../view/sub-list.js?v=aeaed048";
+import { dayOf } from "../core/span.mjs?v=ace447cb";
+import { plain } from "../inputs/doc/logic.mjs?v=ace447cb";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=ace447cb";
+import { sizeText } from "../inputs/file/logic.mjs?v=ace447cb";
+import { openFile, pickFile, putFile } from "../server/files.js?v=ace447cb";
+import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=ace447cb";
+import { shared, sideRows } from "../server/side-rows.mjs?v=ace447cb";
+import { columns } from "./fields.mjs?v=ace447cb";
+import { askForm } from "./form.js?v=ace447cb";
+import { crewOf } from "./crew.js?v=ace447cb";
+import { kindsOf } from "./kinds.mjs?v=ace447cb";
+import { matesOf } from "./mates.js?v=ace447cb";
+import { twins } from "./twins.mjs?v=ace447cb";
+import { enterNew } from "../view/sub-list.js?v=ace447cb";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
