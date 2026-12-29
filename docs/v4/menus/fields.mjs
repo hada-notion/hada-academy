@@ -4,14 +4,14 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=b4e5693d";
-import { KINDS } from "../board/logic.mjs?v=b4e5693d";
-import { snapDay } from "../core/span.mjs?v=b4e5693d";
-import { glyph } from "../icons/glyphs.mjs?v=b4e5693d";
-import { byName } from "../inputs/color/own.mjs?v=b4e5693d";
-import { listCodec } from "../server/rows.mjs?v=b4e5693d";
-import { seen } from "../server/menu-spec.mjs?v=b4e5693d";
-import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=b4e5693d";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=290d48e4";
+import { KINDS } from "../board/logic.mjs?v=290d48e4";
+import { snapDay } from "../core/span.mjs?v=290d48e4";
+import { glyph } from "../icons/glyphs.mjs?v=290d48e4";
+import { byName } from "../inputs/color/own.mjs?v=290d48e4";
+import { listCodec } from "../server/rows.mjs?v=290d48e4";
+import { seen } from "../server/menu-spec.mjs?v=290d48e4";
+import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=290d48e4";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -158,4 +158,4 @@ function book(m, p, x) {
   const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
   return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
 }
-export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => (t.view && t.cols) || t.open) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.open ? (at && at(t.open) && drawable(at(t.open)) ? { menu: at(t.open) } : { wait: true }) /* 탭이 다른 메뉴를 그대로 엶(학습기록 = 학습 · 과제 · 테스트, 대표 261228) */ : t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at(t.of)) } : { wait: true })) : null);
+export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => (t.view && t.cols) || t.open) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.home ? { home: t.home } /* 처음 레이아웃(더한 탭 — 대시보드) */ : {}, t.open ? (at && at(t.open) && drawable(at(t.open)) ? { menu: at(t.open) } : { wait: true }) /* 탭이 다른 메뉴를 그대로 엶(학습기록 = 학습 · 과제 · 테스트, 대표 261228) */ : t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at(t.of)) } : { wait: true })) : null);

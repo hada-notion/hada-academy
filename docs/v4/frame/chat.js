@@ -2,13 +2,17 @@
 //   눌림 이름(data-act): chat(펴기 · 접기) · chatclaude(목록 맨 위 Claude 방 — list.pin { icon, name, body }) · chatlist(채팅 목록으로) · chatroom(목록의 줄 → 그 방, data-i) · chattab(목록 탭, data-i)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
 // 첫 배포에 두지 않는 것(원본에는 있음): 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 — 일이 생길 때 놓는다(대표 261230)
-import { css, esc } from "../core/dom.js?v=b4e5693d";
-import { icon } from "../icons/icon.js?v=b4e5693d";
-import { gripHtml } from "../page/aside.js?v=b4e5693d";
+import { css, esc } from "../core/dom.js?v=290d48e4";
+import { icon } from "../icons/icon.js?v=290d48e4";
+import { gripHtml } from "../page/aside.js?v=290d48e4";
 export const chatCss = css`
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
 .ch-rail,.ch-open{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
-.ch-rail{width:var(--크기-64);align-items:center;gap:var(--간격-10);padding:var(--간격-칸여백) 0;overflow:hidden}
+.ch-rail{position:relative;z-index:var(--층-팝오버);width:100%;align-items:center;gap:var(--간격-10);padding:var(--간격-칸여백) 0;overflow:hidden}
+.ch-ri{position:relative;width:var(--크기-40);height:var(--크기-40);flex:none;border:0;border-radius:var(--모서리-4);background:var(--강조-연함);color:var(--강조-진함);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ch-ri:hover{background:var(--강조-연한바탕)}
+.ch-ri.ai{background:var(--주황-2);color:var(--주황-7)}
+.ch-ri>.ch-n{position:absolute;top:calc(var(--간격-6) * -1);right:calc(var(--간격-6) * -1)}
 .ch-all{width:var(--크기-40);height:var(--크기-40);border:var(--선-점선);border-radius:var(--모서리-4);background:transparent;cursor:pointer;color:var(--회색-6);font-size:var(--글자-13);line-height:1;font-family:inherit}
 .ch-open{position:relative;width:100%;min-height:0}
 [data-nar="1"] .ch-open>.as-rs{display:none}   /* 휴대폰 꼴(시트)에는 폭 손잡이 없음 */
@@ -46,7 +50,9 @@ export const chatCss = css`
 .ch-n{min-width:var(--크기-18);height:var(--크기-18);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 var(--간격-5);border-radius:var(--모서리-둥근);background:var(--빨강-6);font-style:normal;font-size:var(--글자-11);font-weight:var(--굵기-700);color:var(--회색-1)}
 `;
 const foldBtn = '<button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button>";   /* 방 · 목록 머리가 같이 씀 */
-const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" data-act="chatlist" aria-label="채팅 목록 보기">전체</button></aside>';
+/* 접힌 바(대표 261230): 폭 = 왼쪽 접힌 사이드바와 같게 · 펴기 → Claude → 방(안 읽은 것 먼저 · 최근 순) → 전체. 아이콘을 누르면 그 방 */
+const railBtn = (act, ic, name, n, more, sub) => '<button type="button" class="ch-ri' + (act === "chatclaude" ? " ai" : "") + '" data-act="' + act + '"' + (more || "") + ' aria-label="' + esc(name) + (n ? " · 안 읽은 글 " + n + "개" : "") + '" data-tip="' + esc(name) + '" data-tip-sub="' + esc(sub || "") + '">' + icon(ic, 18) + (n ? '<em class="ch-n" aria-hidden="true">' + n + "</em>" : "") + "</button>";
+const rail = (R) => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + "</button>" + railBtn("chatclaude", "spark", "Claude", "", "", "자료를 읽어 답하고 수정을 제안합니다") + (R || []).map((r, i) => railBtn("chatroom", r.icon, r.name, r.unread, ' data-rail="1" data-i="' + i + '"', [[r.path || r.type, r.unread ? "안 읽은 글 " + r.unread + "개" : ""].filter(Boolean).join(" · "), (r.body || "").split("\n")[0]].filter(Boolean).join("\n"))).join("") + '<button type="button" class="ch-all" data-act="chatlist" aria-label="채팅 목록 보기" data-tip="채팅 목록" data-tip-sub="모든 방 보기">전체</button></aside>';
 const grip = gripHtml("채팅 폭");   /* 왼쪽 끝을 끌어 폭을 바꿈(대표 261229) — 끄는 일은 app.js(widthGrip) */
 const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드">' + grip + '<div class="ch-head"><div class="ch-top"><button type="button" class="ch-back" data-act="chatlist">' + icon("left", 18, 2) + '채팅 목록</button>' + foldBtn + "</div>" +
   '<div class="ch-th"><span class="ch-ic">' + icon(o.icon, 18) + '</span><span class="ch-nm"><button type="button" class="ch-go" aria-label="' + esc(o.name) + ' 열기"><span>' + esc(o.name) + "</span>" + icon("open", 12, 2.2) + '</button><span class="ch-path">' + esc(o.path) + "</span></span>" +
@@ -57,4 +63,4 @@ const listRow = (r, i) => '<button type="button" class="ch-r" data-act="chatroom
 /* 채팅 목록(대표 261229 · 모양 원본 Full.dc.html 채팅 틀): 머리 「채팅」 + 탭(이 화면 · 전체 · 내 멘션), 글이 달린 줄의 방을 최근 순으로 — 줄을 누르면 그 방 */
 const list = (o) => '<aside class="ch-open" aria-label="채팅 목록">' + grip + '<div class="ch-head ls"><div class="ch-top"><span class="ch-lt">채팅</span>' + foldBtn + '</div><div class="ch-tabs" role="tablist" aria-label="채팅 보기">' + o.list.tabs.map((t, i) => '<button type="button" class="ch-tab" role="tab" data-act="chattab" data-i="' + i + '" aria-selected="' + (i === o.list.tab) + '">' + esc(t) + "</button>").join("") + '</div></div><div class="ch-scroll ls">' + (o.list.pin ? '<button type="button" class="ch-r" data-act="chatclaude" data-part="Claude 방 줄"><span class="ch-ic">' + icon(o.list.pin.icon, 18) + '</span><span class="ch-rt"><span class="ch-r1"><b>' + esc(o.list.pin.name) + '</b></span><span class="ch-r2">' + esc(o.list.pin.body) + "</span></span></button>" : "") +
   (o.list.st === "ok" ? (o.list.rows.length ? o.list.rows.map(listRow).join("") : none(o.list.none[0], o.list.none[1])) : o.list.st === "no" ? none("목록을 읽지 못했습니다", o.list.why || "") : none("읽는 중입니다", "")) + "</div></aside>";
-export const chat = (o) => '<div class="ch" data-part="채팅 칸">' + (o.open ? (o.room ? open(o) : list(o)) : o.nar ? "" : rail()) + "</div>";
+export const chat = (o) => '<div class="ch" data-part="채팅 칸">' + (o.open ? (o.room ? open(o) : list(o)) : o.nar ? "" : rail(o.rail)) + "</div>";

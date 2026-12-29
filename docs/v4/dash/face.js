@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   lines(달들, [{ name, n, say }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=b4e5693d";
-import { line } from "../icons/icon.js?v=b4e5693d";
-import { span, ymd } from "../core/span.mjs?v=b4e5693d";
-import { toneOf } from "../inputs/pick-board/draw.js?v=b4e5693d";
-import { numBody } from "./num.js?v=b4e5693d";
-import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=b4e5693d";
+import { css, esc } from "../core/dom.js?v=290d48e4";
+import { line } from "../icons/icon.js?v=290d48e4";
+import { span, ymd } from "../core/span.mjs?v=290d48e4";
+import { toneOf } from "../inputs/pick-board/draw.js?v=290d48e4";
+import { numBody } from "./num.js?v=290d48e4";
+import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=290d48e4";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -107,13 +107,13 @@ function plot(X, S, { dot, mon, whole, hot }) {
   const all = S.flatMap((s) => s.n), T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
   const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', solo = S.length === 1, far = T.some((n) => short(n).length > 4) ? " far" : "";
   return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)]), s.c)).join("") : "") +
-    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s) => "<i" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
+    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s, j) => "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
     '</div></div><div class="ds-x' + far + '">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
 }
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
   if (!L.some((x) => x.n.some((n) => n))) return none; const S = L.map((x, i) => ({ n: x.n, c: pale(ORDER[i]) })), last = months.length - 1;
-  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: "", tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
+  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 const none = '<div class="ds-no">보일 것이 없습니다</div>';
 export function faces(o, D, all = () => o.rows) {

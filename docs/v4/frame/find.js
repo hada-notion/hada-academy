@@ -2,11 +2,11 @@
 //   findBtn() → 글(눌림 이름 find) · finder({ start() → 묶음들(글이 비었을 때), ask(글, 묶음 열쇠, 줄 수) → Promise{ why, groups }, go(줄) }) → { open(), close(), on() 떠 있나 }
 //     묶음 = { kind, label, total, rows [{ t, s, r, icon, face }] }(server/search.mjs)
 //   ↑ ↓ 로 고르고 Enter 로 엶(찾는 중에 누르면 찾은 뒤 맨 위 것을 엶) · Esc = 글 지움 → 닫음 · 바깥을 누르면 닫음 · 휴대폰은 화면 가득
-import { css, esc, put, style } from "../core/dom.js?v=b4e5693d";
-import { avatar } from "../icons/avatar.js?v=b4e5693d";
-import { icon } from "../icons/icon.js?v=b4e5693d";
-import { findInput } from "../inputs/find/draw.js?v=b4e5693d";
-import { marks } from "../server/search.mjs?v=b4e5693d";
+import { css, esc, put, style } from "../core/dom.js?v=290d48e4";
+import { avatar } from "../icons/avatar.js?v=290d48e4";
+import { icon } from "../icons/icon.js?v=290d48e4";
+import { findInput } from "../inputs/find/draw.js?v=290d48e4";
+import { marks } from "../server/search.mjs?v=290d48e4";
 export const findBtnCss = css`
 .fi-b{box-sizing:border-box;flex:none;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-8);font-size:var(--글자꼴-본문-크기);white-space:nowrap;cursor:pointer}
 .fi-b:hover{background:var(--회색-2)}
@@ -26,6 +26,8 @@ const boxCss = css`
 .fi-r{box-sizing:border-box;width:100%;min-height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .fi-r[aria-selected="true"]{background:var(--강조-연한바탕)}
 .fi-r svg{flex:none;color:var(--회색-6)}
+.fi-m{width:var(--크기-24);height:var(--크기-24);flex:none;border-radius:var(--모서리-4);background:var(--bg);display:flex;align-items:center;justify-content:center}
+.fi-m>svg{color:var(--ink)}
 .fi-r>b,.fi-r small{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fi-r>b{flex:0 1 auto;font-weight:inherit}
 .fi-r small{flex:0 4 auto;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
@@ -40,6 +42,8 @@ const boxCss = css`
 [data-vw="phone"] .fi-r{min-height:var(--크기-44)}
 [data-vw="phone"] .fi-k{display:none}
 `;
+/* 줄 아이콘 = 그 메뉴의 아이콘과 색(대표 261230 "검색창 아이콘에는 아이콘 색깔도") — 색을 안 정한 메뉴는 강조색 */
+const TONE0 = ["강조-연함", "강조-진함"], mark = (r) => { const t = r.tone || TONE0; return '<span class="fi-m" style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')">' + icon(r.icon, 14, 2) + "</span>"; };
 const WAIT = 250, FIRST = 5, MORE = 20, LONG = 30;   /* 치기를 멈춘 뒤 찾기까지(ms) · 묶음마다 처음 줄 수 · 더 보기 줄 수(서버 끝) · 서버가 받는 글자 수 */
 export const findBtn = () => '<button type="button" class="fi-b" data-part="전체 검색" data-act="find" aria-haspopup="dialog" aria-label="전체 검색" title="전체 검색 (Ctrl+K)">' + icon("search", 16, 2) + "<span>전체 검색</span></button>";
 export function finder(o) {
@@ -54,7 +58,7 @@ export function finder(o) {
     const word = (t) => marks(t, q).map(([x, on]) => (on ? "<mark>" + esc(x) + "</mark>" : esc(x))).join("");
     function draw(keep) {
       let n = 0; const line = (cls, body) => '<button type="button" role="option" tabindex="-1" class="fi-r' + cls + '" id="fi-' + n + '" data-n="' + n + '" aria-selected="' + (n++ === at) + '">' + body + "</button>"; if (!keep) at = 0;
-      put(list, (msg ? '<div class="fi-s" role="status">' + esc(msg) + "</div>" : "") + G.map((g) => '<div class="fi-h"><span>' + esc(g.label) + "</span>" + (g.kind ? "<span>" + g.total + "</span>" : "") + "</div>" + g.rows.map((r) => line("", (r.face ? avatar(r.face) : icon(r.icon, 16, 2)) + "<b>" + word(r.t) + "</b>" + (r.s ? "<small>" + word(r.s) + "</small>" : "") + (r.r ? '<small class="r">' + word(r.r) + "</small>" : ""))).join("") + (g.kind && g.total > g.rows.length && g.rows.length < MORE ? line(" more", icon("down", 16, 2) + "더 보기") : "")).join(""));
+      put(list, (msg ? '<div class="fi-s" role="status">' + esc(msg) + "</div>" : "") + G.map((g) => '<div class="fi-h"><span>' + esc(g.label) + "</span>" + (g.kind ? "<span>" + g.total + "</span>" : "") + "</div>" + g.rows.map((r) => line("", (r.face ? avatar(r.face) : mark(r)) + "<b>" + word(r.t) + "</b>" + (r.s ? "<small>" + word(r.s) + "</small>" : "") + (r.r ? '<small class="r">' + word(r.r) + "</small>" : ""))).join("") + (g.kind && g.total > g.rows.length && g.rows.length < MORE ? line(" more", icon("down", 16, 2) + "더 보기") : "")).join(""));
       const inp = el.querySelector("input"); if (items().length) inp.setAttribute("aria-activedescendant", "fi-" + at); else inp.removeAttribute("aria-activedescendant");
     }
     const move = (n) => { const L = items().length; if (!L) return; at = (n + L) % L; draw(true); list.querySelector("#fi-" + at).scrollIntoView({ block: "nearest" }); };

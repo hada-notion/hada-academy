@@ -3,11 +3,11 @@
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴) · ▼틀:css 69~80줄(좁은 꼴 서랍)
 // 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때)
-import { css, esc } from "../core/dom.js?v=b4e5693d";
-import { icon } from "../icons/icon.js?v=b4e5693d";
+import { css, esc } from "../core/dom.js?v=290d48e4";
+import { icon } from "../icons/icon.js?v=290d48e4";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
-.sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
+.sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-구분);overflow-y:auto}
 [data-root][data-side="fold"]:not([data-nar="1"]) .sd-rail{border-right:0}
 .sd-r{position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:var(--크기-56);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);border-radius:var(--모서리-4);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);font-weight:var(--굵기-500);color:var(--회색-8);background:transparent;white-space:nowrap}
 .sd-r[aria-current="page"]{font-weight:var(--굵기-700);color:var(--강조);background:var(--강조-연한바탕)}
@@ -29,6 +29,8 @@ export const sidebarCss = css`
 .sd-s[aria-current="page"] .sd-num{background:var(--강조);color:var(--회색-1)}
 .sd-mark{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);display:inline-flex;align-items:center}
 .sd-tip{flex:none;margin:var(--간격-칸여백) var(--간격-기본) 0 var(--간격-칸여백);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:1.5;color:var(--회색-5);white-space:nowrap;letter-spacing:var(--자간-좁힘)}
+.sd-edit{flex:none;margin:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;gap:var(--간격-기본);font:inherit;font-size:var(--글자-13);cursor:pointer}
+.sd-edit:hover{background:var(--회색-3);color:var(--회색-9)}
 .sd-out{display:none}
 [data-root][data-nar="1"] .sd{top:var(--틀-상단);bottom:0;background:var(--회색-1)}
 [data-root][data-nar="1"] .sd-sub{flex:1;min-width:0}
@@ -43,4 +45,5 @@ export const sidebar = (o) => '<button type="button" class="sd-out" data-part="�
   '<div class="sd-sub" aria-label="서브 메뉴"><div class="sd-head">' + esc(o.head) + "</div>" +
   (o.prog ? '<div class="sd-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.prog.max + '" aria-valuenow="' + o.prog.now + '" aria-label="' + esc(o.prog.text) + '"><div><i style="--w:' + (o.prog.max ? Math.round(o.prog.now / o.prog.max * 100) : 0) + '%"></i></div><span>' + esc(o.prog.text) + "</span></div>" : "") +
   '<div class="sd-list">' + o.subs.map(subBtn).join("") + (o.base ? '<div class="sd-tip">1번부터 순서대로 진행</div>' : "") + "</div>" +
+  (o.edit ? '<button type="button" class="sd-edit" data-act="menuedit">' + icon("sliders", 14, 2) + "메뉴 편집</button>" : "") +
   "</div></aside>";

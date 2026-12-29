@@ -8,14 +8,14 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=b4e5693d";
-import { READ } from "../info/modes.js?v=b4e5693d";
-import { stepIn } from "./sub-win.js?v=b4e5693d";
-import { MODE } from "../info/mode.mjs?v=b4e5693d";
-import { css, esc, put, style } from "../core/dom.js?v=b4e5693d";
-import { icon } from "../icons/icon.js?v=b4e5693d";
-import { pickCell } from "../inputs/pick-board/draw.js?v=b4e5693d";
-import { LATE, subWin } from "./sub-win.js?v=b4e5693d";
+import { stay } from "../core/stay.mjs?v=290d48e4";
+import { READ } from "../info/modes.js?v=290d48e4";
+import { stepIn } from "./sub-win.js?v=290d48e4";
+import { MODE } from "../info/mode.mjs?v=290d48e4";
+import { css, esc, put, style } from "../core/dom.js?v=290d48e4";
+import { icon } from "../icons/icon.js?v=290d48e4";
+import { pickCell } from "../inputs/pick-board/draw.js?v=290d48e4";
+import { LATE, subWin } from "./sub-win.js?v=290d48e4";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -84,7 +84,7 @@ export function subList(host, D, o) {
     const W = { twice: fresh ? null : () => jump(me.k) /* 가운데 창이 뒤를 가려도 줄을 두 번 누른 것은 그대로 */, start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => { const h = fresh ? undefined : heldOf(me.k, c); return h === undefined ? m.value(me.k, c) : h; }, rows: (m.cols && m.cols(me.k) || D.cols).filter((c) => fresh || (look || c.ro ? filled(c) : true) /* 못 고치는 빈 칸은 편집 모드에서도 숨김 */).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {}, look || c.ro ? { ro: c.ro || READ, hush: true, edit: null } : {})),
       edit: look && !D.lock && (m.cols && m.cols(me.k) || D.cols).some((c) => !c.ro) ? () => { const at = me.k; PEND = { hid, k: at, t: Date.now() }; me.w.close(); MODE.set(true); setTimeout(() => { if (!dead && m.rows().includes(at)) { PEND = null; open(at, start, true); } }, 0); } : null,
       shows: m.shows && ((c) => m.shows(me.k, c)),
-      done: fresh && m.put ? { label: "추가", up: true, run: () => { const why = m.put(me.k, o.run); if (why) o.notice(why); else me.w.close(); } } : null,   /* 새 줄 창의 「추가」 단추 — 다 적고 눌러야 들어감(대표 261229) */
+      done: fresh && m.put ? { label: "추가", up: true, run: () => { if (me.busy) return; me.busy = true; Promise.resolve(m.put(me.k, o.run)).then((why) => { me.busy = false; if (why === false) { if (!dead && win === me) me.w.refresh(); } else if (why) o.notice(why); else me.w.close(); }); } } : null,   /* 새 줄 창의 「추가」 단추 — 다 적고 눌러야 들어감(대표 261229) */
       save: (c, v) => { if (!fresh && MODE.on() && !MODE.saving()) { hold(me.k, c, v); setTimeout(() => { if (!dead) { draw(); if (win === me) me.w.refresh(); } }, 0); return; }   /* 편집 모드 = 모아 둠 */ if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       side: { title: D.noun, note: "지금 적힌 것", plain: true /* 상자 · 회색 바탕 없이(대표 261227) */, draw(at) { const l = Object.assign(document.createElement("div"), { className: box.className, inert: true }), re = () => { const R = m.rows(); put(l, R.length ? R.map((r) => rowHtml(r, m.line(r), r === me.k, m.out)).join("") : m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : ""); }; at.append(l); re(); return { refresh: re }; } },   /* 오른쪽 = 더하는 목록의 지금 모습(대표 261226) */
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
