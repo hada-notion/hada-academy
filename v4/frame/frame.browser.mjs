@@ -11,7 +11,7 @@ const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base h
 import { style } from "/v4/core/dom.js"; import { iconBtnCss } from "/v4/core/iconbtn.js"; import { layout, layoutCss, place } from "/v4/frame/layout.js"; import { academy, academyCss } from "/v4/frame/academy.js"; import { sidebar, sidebarCss } from "/v4/frame/sidebar.js"; import { chat, chatCss } from "/v4/frame/chat.js";
 [iconBtnCss, layoutCss, academyCss, sidebarCss, chatCss].forEach(style); const app = document.getElementById("app"); app.innerHTML = layout();
 window.go = (o) => place(app, { side: o.side, chat: o.chat, nar: !!o.nar, drawer: false, chatW: o.nar ? 0 : o.chat ? 380 : 64, parts: { academy: academy({ name: "예시 1관" }), topbar: "", bottombar: "", over: "",
-  sidebar: sidebar({ head: "학생", rail: [{ i: 0, label: "학생", icon: "users", cur: true }], subs: [{ j: 0, label: "학생 목록", icon: "user", cur: true }] }), chat: chat({ open: o.chat, nar: o.nar, name: "학생 목록", path: "학생", icon: "user" }) } });
+  sidebar: sidebar({ head: "학생", rail: [{ i: 0, label: "학생", icon: "users", cur: true }], subs: [{ j: 0, label: "학생 목록", icon: "user", cur: true }] }), chat: chat({ open: o.chat, nar: o.nar, name: "학생 목록", path: "학생", icon: "user", room: "예시 방" /* 방을 연 꼴(방이 없으면 채팅 목록) */ }) } });
 go({ side: true, chat: false }); window.READY = true;
 </script></body></html>`;
 const srv = http.createServer(async (q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') return r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(HTML); try { const b = await readFile(path.join(ROOT, path.normalize(u))); r.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'text/plain' }).end(b); } catch (e) { r.writeHead(404).end(); } });
@@ -30,7 +30,7 @@ await t('처음 놓을 때는 움직이지 않음', async () => assert.equal(awa
 await t('서브 메뉴: 접으면 사본이 들어가고 본문은 바로 넓어짐 · 펴면 밀려 나옴 · 끝나면 아무것도 안 남음', async () => {
   assert.deepEqual(await act({ side: false, chat: false }, 'side-out'), [['mv-l 사본', 'mv-w 사본'], 1400 - 81 - 64, 0]); assert.deepEqual(await act({ side: true, chat: false }, 'side-in'), [['mv-l', 'mv-w'], 1400 - 281 - 64, 0]); });
 await t('채팅: 펴면 오른쪽에서 나오고 접으면 들어감 · 적던 글 · 입력창 자리도 사본에 그대로', async () => {
-  assert.deepEqual(await act({ side: true, chat: true }, 'chat-in'), [['mv-r'], 1400 - 281 - 380, 0]); await page.fill('.ch-in', '적던 글');
+  assert.deepEqual(await act({ side: true, chat: true }, 'chat-in'), [['mv-r'], 1400 - 281 - 380, 0]); await page.evaluate(() => { document.querySelector('.ch-room').innerHTML = '<div class="ch-write"><textarea class="ch-in"></textarea></div>'; });   /* 쓰는 칸은 이제 댓글 부품(talk/draw.js)의 것 — 여기서는 방 자리에 입력창 하나를 놓아 사본이 글 · 자리를 지키는지만 봄 */ await page.fill('.ch-in', '적던 글');
   assert.equal(await page.evaluate(() => { const at = (e) => Math.round(e.getBoundingClientRect().top), was = at(document.querySelector('.ch-write')); go({ side: true, chat: false }); const g = document.querySelector('.mv-out'); return [g.querySelector('.ch-in').value, at(g.querySelector('.ch-write')) - was]; }).then((x) => x.join(' ')), '적던 글 0'); await page.waitForTimeout(400); assert.equal(await page.locator('.ch-in').count(), 0); });
 await t('같은 상태로 다시 그리거나 좁은 꼴로 바뀔 때는 움직이지 않음 · 좁은 꼴의 채팅은 움직임', async () => {
   assert.deepEqual((await act({ side: true, chat: false }, 'same'))[0], []); assert.deepEqual((await act({ side: false, chat: false, nar: true }, 'nar'))[0].filter((x) => /^mv/.test(x)), []); assert.deepEqual((await act({ side: false, chat: true, nar: true }, 'nar-chat'))[0], ['mv-r']); });

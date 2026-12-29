@@ -525,7 +525,7 @@ await t('그룹화: 이름 열 빼고 모두 · 다시 고르면 풂 · 묶은 �
   await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (고른 순서대로 1~2단계)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }
   await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, ['grade']); eq(new Set(await colVals('grade', 200)).size, 3, '학년 값마다 한 묶음'); await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, []);
   await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); const S = await vs(); eq(S.group, ['gender']); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
-  eq(await vp('.vp-gb[aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['gender', '1단계']]); eq(await hc(0).innerText(), '성별');
+  eq(await vp('.vp-gb[data-vp="group"][aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['gender', '1단계']]); eq(await hc(0).innerText(), '성별');
   eq([...new Set(await colVals('gender', 200))], ['남학생', '여학생', ''], '옵션 순서대로 · 빈 값은 맨 뒤'); eq(S.rows.slice(0, 3), ['s1', 's3', 's7'], '묶음 안은 앞 차례 그대로');
   yes(await cell(0, 0).evaluate((e) => e.classList.contains('gf')), '묶음 첫 줄'); eq(await cell(0, 0).locator('.pk-chip').innerText(), '남학생');
   eq(await cell(1, 0).evaluate((e) => [e.classList.contains('gh'), getComputedStyle(e.querySelector('.tb-t')).visibility]), [true, 'hidden'], '다음 줄은 값을 비움');
@@ -547,7 +547,7 @@ const toRow = async (n) => { await page.locator(M + '.tbx').evaluate((e, y) => {
 await t('그룹화 2단계: 고른 순서대로 1 · 2단계 · 셋째는 알림 · 묶은 열 둘이 맨 앞 · 단계마다 첫 줄에만 값 · 선은 바뀌는 단계의 열부터 · 칩은 기준마다 하나', async () => {
   await tool('settings').click(); await wait(); await vb('group').click(); await wait(); await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait();
   let S = await vs(); eq(S.group, ['grade', 'gender']); eq(S.order.slice(0, 3), ['grade', 'gender', 'name']); eq(await chips(), ['그룹화 · 학년', '그룹화 · 성별']);
-  eq(await vp('.vp-gb[aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['grade', '1단계'], ['gender', '2단계']]); await g2Shot('pop');
+  eq(await vp('.vp-gb[data-vp="group"][aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['grade', '1단계'], ['gender', '2단계']]); await g2Shot('pop');
   await vp('.vp-gb').filter({ hasText: '상태' }).first().click(); await page.waitForFunction(() => /그룹화는 2단계까지입니다/.test((document.querySelector('.toast') || {}).textContent)); eq((await vs()).group, ['grade', 'gender']);
   await key('Escape'); await wait(); eq(await vpOn(), 0); eq([await hc(0).innerText(), await hc(1).innerText()], ['학년', '성별']); await g2Shot('chips');
   const D = await page.evaluate(() => { const s = hadaTable.tbl.state(), d = hadaTable.data; return { n1: s.rows.findIndex((r) => d[r].gender !== d[s.rows[0]].gender), n0: s.rows.findIndex((r) => d[r].grade !== d[s.rows[0]].grade), pairs: s.rows.map((r) => d[r].grade + '/' + d[r].gender) }; });
