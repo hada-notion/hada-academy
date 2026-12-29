@@ -60,7 +60,7 @@ export function logs(title, reports) {
 }
 /* 단원 줄 — 이름 목록이 있으면 전체(지금 단원까지 마침, 기록에 나온 것은 배우는 중), 없으면 기록에 나온 단원 */
 export function units(b, L) {
-  const seen = [...new Set(L.filter((e) => e.t === "학습" && e.x.content).map((e) => e.x.content).reverse())];
+  const seen = [...new Set(L.filter((e) => e.t === "학습" && (e.x.class_content || e.x.content)).map((e) => e.x.class_content || e.x.content).reverse())];
   if (!b.names || !b.names.length) return { all: 0, list: seen.map((name) => ({ name, at: 2 })) };
   return { all: b.names.length, list: b.names.map((n, i) => ({ name: n || withUnit(i + 1, b.unit), at: b.report || (b.cur != null && i < b.cur) ? 2 : seen.some((s) => n && (s === n || s.includes(n) || n.includes(s))) ? 1 : 0 })) };
 }
