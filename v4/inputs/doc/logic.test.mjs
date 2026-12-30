@@ -6,6 +6,13 @@ import * as L from './logic.mjs';
 const K = (key, code, o = {}) => ({ key, code, ctrl: !!o.ctrl, shift: !!o.shift, alt: !!o.alt });
 const chip = L.chipHtml;
 
+test('표: 저장 글로 갔다 와도 같음 · 머리줄 없음 · 칸 안의 | 와 줄바꿈 · 엑셀에서 붙임', () => {
+  const A = { t: 'table', r: [['과목', '교재'], ['<b>영어</b>', '가 | 나<br>둘째 <span data-fc="red">줄</span>'], ['', '']], e: 1 }, md = L.toMd([{ t: 'p', h: '앞' }, A, { t: 'p', h: '뒤' }]);
+  assert.deepEqual(L.fromMd(md), [{ t: 'p', h: '앞' }, A, { t: 'p', h: '뒤' }]);
+  const B = { t: 'table', r: [['하나', '둘']] }; assert.deepEqual(L.fromMd(L.toMd([B])), [B]);
+  assert.deepEqual(L.fromMd('| 표 아님 |').map((b) => b.t), ['p']); assert.deepEqual(L.fromMd('| 가 | 나 |\n| 다 | 라 |').map((b) => b.t), ['p', 'p']);
+  assert.deepEqual(L.pasteParts('과목\t교재\n영어\t<문법>', []).blocks, [{ t: 'table', r: [['과목', '교재'], ['영어', '&lt;문법&gt;']], e: 1 }]);
+});
 test('줄임: 본문 줄 맨 앞 글자가 블록으로', () => {
   assert.equal(L.shortcut('# '), 'h1'); assert.equal(L.shortcut('## '), 'h2'); assert.equal(L.shortcut('- '), 'ul'); assert.equal(L.shortcut('* '), 'ul');
   assert.equal(L.shortcut('1. '), 'ol'); assert.equal(L.shortcut('1) '), 'ol'); assert.equal(L.shortcut('[] '), 'todo'); assert.equal(L.shortcut('[ ] '), 'todo');
@@ -20,8 +27,8 @@ test("'/' · '{' 메뉴: 커서 앞 글에서 거를 글자를 찾음", () => {
   assert.equal(L.trigger('https://example.com/a', 'block'), null); assert.equal(L.trigger('보기 https:/', 'block'), null); assert.equal(L.trigger('https://example.com /', 'block'), '');
   assert.equal(L.trigger('{학생', 'fill'), '학생'); assert.equal(L.trigger('{a}', 'fill'), null); assert.equal(L.trigger('{a b', 'fill'), null); assert.equal(L.trigger('/1234567890123', 'block'), null);
 });
-test('블록 메뉴: 아홉 종류 · 한글 · 영어로 거름 · 칸 목록이 있으면 채움 칸 줄', () => {
-  assert.deepEqual(L.menuItems('block', '', []).map((x) => x.k), ['p', 'h1', 'h2', 'ul', 'ol', 'todo', 'quote', 'call', 'hr']);
+test('블록 메뉴: 열 종류 · 한글 · 영어로 거름 · 칸 목록이 있으면 채움 칸 줄', () => {
+  assert.deepEqual(L.menuItems('block', '', []).map((x) => x.k), ['p', 'h1', 'h2', 'ul', 'ol', 'todo', 'quote', 'call', 'table', 'hr']);
   assert.deepEqual(L.menuItems('block', '제목', []).map((x) => x.k), ['h1', 'h2']); assert.deepEqual(L.menuItems('block', 'quo', []).map((x) => x.k), ['quote']);
   assert.equal(L.menuItems('block', '', ['학생이름']).at(-1).k, '#fill'); assert.deepEqual(L.menuItems('block', '채움', ['학생이름']).map((x) => x.k), ['#fill']); assert.deepEqual(L.menuItems('block', '없는것', ['a']), []);
 });
@@ -78,7 +85,7 @@ test('블록 종류 수정 · 번호 매김 · 끌어 놓을 자리', () => {
   assert.equal(L.dropMoves(1, 1), false); assert.equal(L.dropMoves(1, 2), false); assert.equal(L.dropMoves(1, 0), true); assert.equal(L.dropMoves(1, 3), true);
 });
 test('Enter · 줄 맨 앞 지우기 · 체크 칸 · 알림 상자 아이콘 누름', () => {
-  for (const t of ['ul', 'ol', 'todo', 'quote', 'call']) assert.deepEqual(L.enterRule(t, true), { exit: true }, t);
+  assert.deepEqual(L.enterRule('call', false), { line: true }); for (const t of ['ul', 'ol', 'todo', 'quote', 'call']) assert.deepEqual(L.enterRule(t, true), { exit: true }, t);
   assert.deepEqual(L.enterRule('h1', false), { split: true }); assert.deepEqual(L.enterRule('h2', true), { split: true });
   assert.deepEqual(L.enterRule('ul', false), { next: 'ul' }); assert.deepEqual(L.enterRule('todo', false), { next: 'todo' }); assert.deepEqual(L.enterRule('quote', false), { next: 'p' }); assert.deepEqual(L.enterRule('p', true), { next: 'p' });
   assert.equal(L.backToText('ul', ''), true); assert.equal(L.backToText('p', ''), false); assert.equal(L.backToText('ul', '가'), false);
@@ -137,4 +144,9 @@ test('주소 하나만 적은 글 · 유튜브 주소 여러 꼴 · 넣기 메�
   for (const u of ['https://www.youtube.com/watch?v=abcDEF12_-3&t=1m5s', 'https://youtu.be/abcDEF12_-3?t=65', 'https://m.youtube.com/shorts/abcDEF12_-3', 'https://www.youtube.com/live/abcDEF12_-3']) assert.equal((L.ytOf(u) || {}).id, 'abcDEF12_-3', u);
   assert.equal(L.ytOf('https://youtu.be/abcDEF12_-3?t=1m5s').at, 65); assert.equal(L.ytOf('https://example.test/watch?v=abcDEF12_-3'), null);
   assert.deepEqual(L.menuItems('block', '사진', [], null, true).map((x) => x.k), ['#img']); assert.equal(L.menuItems('block', '사진', []).length, 0); assert.equal(L.turnTo('img', 'p'), 'img');
+});
+test('알림 상자의 여러 줄 · 아이콘이 저장 글을 오가도 남음 · 노션 글 꼴(<aside>)', () => {
+  const md = '> [!red|📝] <b></b>첫 줄<br>**둘째**'.replace('<b></b>', ''), B = L.fromMd(md); assert.deepEqual(B, [{ t: 'call', k: 'red', i: '📝', h: '첫 줄<br><b>둘째</b>' }]); assert.equal(L.toMd(B), md); assert.equal(L.plain(md), '첫 줄\n둘째');
+  const A = L.pasteParts('<aside>\r\n⚠️\r\n\r\n**1월 1일** 휴원\r\n\r\n둘째 줄\r\n\r\n</aside>\r\n\r\n---\r\n\r\n<aside>\r\n아이콘 없음\r\n\r\n</aside>').blocks.filter((b) => b.h !== ''); assert.deepEqual(A.map((b) => [b.t, b.i, b.h]), [['call', '⚠️', '<b>1월 1일</b> 휴원<br>둘째 줄'], ['hr', undefined, undefined], ['call', '', '아이콘 없음']]);
+  for (const x of ['📢', '⚠️', '🗓️']) assert.ok(L.iconOk(x)); for (const x of ['', ']', '<b>', 'a b', '|']) assert.ok(!L.iconOk(x));
 });

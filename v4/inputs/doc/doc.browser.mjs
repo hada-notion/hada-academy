@@ -57,9 +57,9 @@ await T("줄임: '# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---' 가 �
   assert.deepEqual(await h.inEl((el) => [...el.shadowRoot.querySelectorAll('.ed li[data-t="ol"]')].map((x) => x.dataset.n)), ['1', '2'], '번호');
   await h.endOf(2); await h.key('Home'); await h.key('Backspace'); assert.equal((await h.types())[2], 'p');
 });
-await T("'/' 블록 메뉴: 아홉 줄 · 글자로 거름 · ↑↓ · Enter 로 바꿈 · Esc 닫음", async (page) => {
+await T("'/' 블록 메뉴: 열 줄 · 글자로 거름 · ↑↓ · Enter 로 바꿈 · Esc 닫음", async (page) => {
   const h = H(page, 'feed'); await h.ed.click(); await h.type('/');
-  assert.equal(await h.pop(), 'block'); assert.deepEqual(await h.items(), ['본문', '제목 1', '제목 2', '글머리 목록', '번호 목록', '체크 목록', '인용', '알림 상자', '구분선']);
+  assert.equal(await h.pop(), 'block'); assert.deepEqual(await h.items(), ['본문', '제목 1', '제목 2', '글머리 목록', '번호 목록', '체크 목록', '인용', '알림 상자', '표', '구분선']);
   await h.type('제목'); assert.deepEqual(await h.items(), ['제목 1', '제목 2']); await h.key('ArrowDown'); await h.key('Enter');
   assert.equal(await h.pop(), ''); assert.deepEqual(await h.types(), ['h2']); assert.deepEqual(await h.texts(), [''], "'/제목' 글자는 지워짐");
   await h.type('가 /'); assert.equal(await h.pop(), 'block'); await h.key('Escape'); assert.equal(await h.pop(), ''); await h.type('quo'); assert.equal(await h.pop(), 'block', '영어로도 거름'); assert.deepEqual(await h.items(), ['인용']);
@@ -142,11 +142,29 @@ await T('미리 보기: 받은 값으로 칩 자리를 바꿔 그림 · 쓰기 �
   await page.locator('#page .pv select').selectOption('1'); assert.deepEqual((await fv()).slice(1, 3), ['하다온', '중1 영어 B반']);
   await page.locator('#page [data-pv]').click(); assert.deepEqual(await fv(), []); assert.deepEqual(await h.blocks(), before); assert.equal(await h.inEl((el) => el.shadowRoot.querySelector('.ed').contentEditable), 'true');
 });
-await T('체크 칸 누르기 · 알림 상자 색 선택(아이콘 목록을 안 받으면 색만)', async (page) => {
+await T('체크 칸 누르기 · 알림 상자 색 · 아이콘 선택(빈 목록을 받으면 색만)', async (page) => {
   const h = H(page, 'aside'); await page.locator('#aside .ed div[data-t="todo"]').nth(1).click({ position: { x: 8, y: 12 } }); assert.equal((await h.blocks())[5].c, true);
-  const p = H(page, 'page'); await page.locator('#page .ed div[data-t="call"]').click({ position: { x: 4, y: 12 } }); assert.equal(await p.pop(), 'call');
+  const p = H(page, 'page'); await p.inEl((el) => el.setAttribute('icons', '[]')); await page.locator('#page .ed div[data-t="call"]').click({ position: { x: 4, y: 12 } }); assert.equal(await p.pop(), 'call');
   assert.equal(await page.locator('#page .cm .ic').count(), 0); assert.equal(await page.locator('#page .cm .sw').count(), 9); await page.locator('#page .cm .sw[data-k="blue"]').click(); assert.equal((await p.blocks())[4].k, 'blue');
   await p.inEl((el) => el.setAttribute('icons', '["가","나"]')); await page.locator('#page .ed div[data-t="call"]').click({ position: { x: 4, y: 12 } }); await page.locator('#page .cm .ic').nth(1).click(); assert.equal((await p.blocks())[4].i, '나');
+  await p.inEl((el) => el.removeAttribute('icons')); await page.locator('#page .ed div[data-t="call"]').click({ position: { x: 20, y: 20 } }); assert.equal(await page.locator('#page .cm .ic').count(), 24); await page.locator('#page .cm .own').fill('🐣'); assert.equal((await p.blocks())[4].i, '🐣');
+});
+await T('알림 상자: Enter = 상자 안 다음 줄 · 빈 줄에서 한 번 더 = 상자 밖 · 줄바꿈이 저장된 글에도 남음', async (page) => {
+  const h = H(page, 'feed'); await h.ed.click(); await h.key('Control+Shift+Digit8'); await h.type('첫 줄'); await h.key('Enter'); await h.type('둘째 줄'); await h.key('Enter'); await h.type('셋째'); assert.equal(P(await h.blocks()), 'call:첫 줄<br>둘째 줄<br>셋째');
+  await h.key('Enter'); await h.key('Enter'); await h.type('밖'); assert.equal(P(await h.blocks()), 'call:첫 줄<br>둘째 줄<br>셋째|p:밖');
+});
+await T('노션에서 복사한 글: 상자 · 아이콘 · 색 · 굵게 · 구분선이 그대로', async (page) => {
+  const h = H(page, 'feed'), v = (id, type, title, format, content) => ({ [id]: { value: { id, type, properties: title ? { title } : {}, format, content, alive: true } } }), top = (id, ...L) => ({ blockId: id, blockSubtree: { block: Object.assign({}, ...L) } });
+  const N = { blocks: [top('a', v('a', 'callout', null, { page_icon: '📢', block_color: 'blue_background' }, ['b', 'c']), v('b', 'text', [['1월 특강', [['b']]]]), v('c', 'text', [['오후 2시', [['h', 'red']]], [' 등원']])), top('d', v('d', 'divider')), top('e', v('e', 'sub_header', [['1. 안내']]))] };
+  await h.ed.click(); await h.inEl((el, N) => { const dt = new DataTransfer(); dt.setData('text/plain', '글'); dt.setData('text/_notion-blocks-v3-production', JSON.stringify(N)); el.shadowRoot.querySelector('.ed').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, N);
+  const B = await h.blocks(); assert.equal(P(B), 'call:<b>1월 특강</b><br><span data-fc="red">오후 2시</span> 등원|hr|h2:1. 안내'); assert.equal(B[0].k, 'blue'); assert.equal(B[0].i, '📢');
+});
+await T('표: /표 로 넣음 · Tab 다음 칸 · 끝 칸 Tab = 줄 더함 · 막대로 칸 · 머리줄 · 굵게 · Esc 고름 · 지우기', async (page) => {
+  const h = H(page, 'feed'), R = async () => (await h.blocks()).find((b) => b.t === 'table'), hit = (k) => page.locator('#feed hada-table [data-do="' + k + '"]').click();
+  await h.ed.click(); await h.type('/표'); await h.key('Enter'); await h.type('과목'); await h.key('Tab'); await h.type('교재'); await h.key('Enter'); await h.type('둘째 줄'); let t = await R(); assert.deepEqual(t.r, [['과목', '교재<br>둘째 줄', ''], ['', '', ''], ['', '', '']]); assert.equal(t.e, 1);
+  await hit('colOff'); await hit('col'); await h.type('새 칸'); assert.deepEqual((await R()).r[0], ['과목', '', '새 칸']); for (let i = 0; i < 3; i++) await h.key('Tab'); await h.type('굵게'); await h.key('Shift+Home'); await hit('bold'); assert.equal((await R()).r[1][2], '<b>굵게</b>');
+  for (let i = 0; i < 4; i++) await h.key('Tab'); await h.type('끝'); t = await R(); assert.equal(t.r.length, 4); assert.equal(t.r[3][0], '끝'); await hit('rowOff'); assert.equal((await R()).r.length, 3); await hit('head'); assert.equal((await R()).e, undefined);
+  await h.key('Escape'); assert.match(await h.picked(), /1/); await page.locator('#feed hada-table td').first().click(); await hit('off'); assert.equal(await R(), undefined);
 });
 await T('손잡이: 블록에 올리면 보임 · 끌어 놓으면 그 자리로 · 손잡이 없는 겉(피드)에서는 안 보임', async (page) => {
   const h = H(page, 'aside'), box = (i) => page.evaluate((i) => { const r = document.getElementById('aside').shadowRoot.querySelector('.ed').children[i].getBoundingClientRect(); return { x: r.left, y: r.top, h: r.height, w: r.width }; }, i);

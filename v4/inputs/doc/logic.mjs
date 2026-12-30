@@ -6,16 +6,19 @@
 export const BLOCKS = [
   ['p', '본문', '그냥 글', 'docText'], ['h1', '제목 1', '큰 제목', 'docH1'], ['h2', '제목 2', '중간 제목', 'docH2'],
   ['ul', '글머리 목록', '점으로 나열', 'docDots'], ['ol', '번호 목록', '1 · 2 · 3', 'docNums'], ['todo', '체크 목록', '할 일 · 준비물', 'docTodo'],
-  ['quote', '인용', '옮긴 말 · 강조', 'docQuote'], ['call', '알림 상자', '눈에 띄게', 'docCall'], ['hr', '구분선', '가로줄', 'docLine'],
+  ['quote', '인용', '옮긴 말 · 강조', 'docQuote'], ['call', '알림 상자', '눈에 띄게', 'docCall'], ['table', '표', '줄과 칸', 'docTable'], ['hr', '구분선', '가로줄', 'docLine'],
 ];
 /* 카드 — 글이 아니라 덩어리 하나. img · file = { f 파일 id, n 이름 } · embed = { u 주소, n 제목, d 설명, g 그림 주소 } */
 export const PUTS = [['img', '사진', '끌어다 놓아도 됩니다', 'image'], ['file', '파일', '끌어다 놓아도 됩니다', 'file'], ['embed', '링크 카드', '유튜브 · 웹 주소', 'docLink']];
 const CARDS = PUTS.map((x) => x[0]);
-export const isCard = (t) => CARDS.includes(t), solid = (t) => t === 'hr' || isCard(t);   /* solid = 커서가 들어가지 않는 블록 */
-export const TAG = { img: 'hada-card', file: 'hada-card', embed: 'hada-card', p: 'p', h1: 'h1', h2: 'h2', ul: 'li', ol: 'li', todo: 'div', quote: 'blockquote', call: 'div', hr: 'hr' };
+export const isCard = (t) => CARDS.includes(t), solid = (t) => t === 'hr' || t === 'table' || isCard(t);   /* solid = 커서가 들어가지 않는 블록 */
+export const TAG = { img: 'hada-card', file: 'hada-card', embed: 'hada-card', table: 'hada-table', p: 'p', h1: 'h1', h2: 'h2', ul: 'li', ol: 'li', todo: 'div', quote: 'blockquote', call: 'div', hr: 'hr' };
 export const COLORS = [['gray', '회색'], ['brown', '갈색'], ['orange', '주황'], ['yellow', '노랑'], ['green', '초록'], ['blue', '파랑'], ['purple', '보라'], ['pink', '분홍'], ['red', '빨강']];
 /* 글자색 · 배경색 모양 — 편집기 밖에서 같은 색을 쓰는 자리(읽기 · 도구 단추) */
 export const inkCss = (at) => COLORS.map(([k, n]) => at + '[data-fc="' + k + '"]{color:var(--편집기-글-' + n + ')}' + at + '[data-bc="' + k + '"]{background:var(--편집기-바탕-' + n + ')}').join('\n');
+/* 알림 상자에 고르는 아이콘 — 안내 글에 자주 쓰는 것. 다른 것은 「직접」 칸에 넣음 */
+export const ICONS = ['📢', '📌', '💡', '⚠️', '✅', '📝', '🗓️', '⏰', '📚', '✏️', '💯', '🏆', '🎉', '🎒', '🚌', '✈️', '🌏', '☎️', '💳', '🍱', '🌸', '☀️', '🍁', '❄️'];
+export const iconOk = (x) => /^[^\s|\]<>&"]{1,12}$/.test(x || '');
 export const colorOk = (k) => COLORS.some((c) => c[0] === k);
 export const linkOk = (h) => /^(https?:|mailto:)/i.test(h || '');
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -94,7 +97,8 @@ export const afterRemove = (lo) => Math.max(0, lo - 1);   /* 지운 뒤 고를 �
 export const turnTo = (from, to) => (solid(to) || solid(from) ? from : to);   /* 구분선은 종류를 안 바꿈 */
 export function numbers(types) { let n = 0; return types.map((t) => (t === 'ol' ? ++n : (n = 0))); }   /* 번호 목록 번호(이어진 줄끼리) */
 // Enter: 빈 목록 · 인용 · 알림 줄 = 본문으로(목록 끝) · 제목 = 아래에 본문 · 그 밖 = 목록 종류만 이어 감
-export function enterRule(t, empty) { if (['ul', 'ol', 'todo', 'quote', 'call'].includes(t) && empty) return { exit: true }; if (t === 'h1' || t === 'h2') return { split: true }; return { next: ['ul', 'ol', 'todo'].includes(t) ? t : 'p' }; }
+/* 알림 상자 안의 Enter = 상자 안 다음 줄, 빈 끝 줄에서 한 번 더 = 상자 밖(대표 261231 노션 가정통신문처럼) */
+export function enterRule(t, empty) { if (['ul', 'ol', 'todo', 'quote', 'call'].includes(t) && empty) return { exit: true }; if (t === 'call') return { line: true }; if (t === 'h1' || t === 'h2') return { split: true }; return { next: ['ul', 'ol', 'todo'].includes(t) ? t : 'p' }; }
 export const backToText = (t, before) => t !== 'p' && before === '';   /* 줄 맨 앞 지우기 = 본문으로 */
 export const todoHit = (x) => x <= 26;   /* 체크 칸 누름(줄 왼쪽에서 잰 가로 자리) */
 export const callHit = (x, y, noIcon) => x < (noIcon ? 14 : 38) && y < 36;   /* 알림 상자 아이콘 자리 누름 */
@@ -109,10 +113,10 @@ export const previewHtml = (h, vals) => String(h || '').replace(CHIP, (m, k) => 
 
 // ── 마크다운 ↔ 블록(줄 머리: # ## - 1. [] [x] > --- · 굵게 ** · 기울임 · 밑줄 · 취소선 · 색은 꼬리표 그대로 · 칩 = {이름}) ──
 const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&');
-const KEEP = /<\/?(?:i|u|s)>|<span data-fc="\w+"(?: data-bc="\w+")?>|<span data-bc="\w+">|<\/span>/g;
+const KEEP = /<br>|<\/?(?:i|u|s)>|<span data-fc="\w+"(?: data-bc="\w+")?>|<span data-bc="\w+">|<\/span>/g;
 export const inMd = (h) => unesc(String(h || '').replace(/<a [^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, u, t) => (t ? '[' + t + '](' + u.replace(/\(/g, '%28').replace(/\)/g, '%29') + ')' : '')).replace(CHIP, '{$1}').replace(/<\/?b>/g, '**').replace(KEEP, (m) => '\u0001' + m.slice(1, -1) + '\u0002').replace(/<[^>]+>/g, '')).replace(/\u0001/g, '<').replace(/\u0002/g, '>').replace(/\*\*\*\*/g, '');
 export function inHtml(s, fields) {
-  let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/&lt;(\/?(?:i|u|s)|\/span|span data-fc=&quot;\w+&quot;(?: data-bc=&quot;\w+&quot;)?|span data-bc=&quot;\w+&quot;)&gt;/g, (m, x) => '<' + x.replace(/&quot;/g, '"') + '>');
+  let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/&lt;(br|\/?(?:i|u|s)|\/span|span data-fc=&quot;\w+&quot;(?: data-bc=&quot;\w+&quot;)?|span data-bc=&quot;\w+&quot;)&gt;/g, (m, x) => '<' + x.replace(/&quot;/g, '"') + '>');
   h = h.replace(/\[([^\[\]]+)\]\(((?:https?:|mailto:)[^\s()]+)\)/gi, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   if (fields && fields.length) h = h.replace(/\{([^{}]+)\}/g, (m, k) => (fields.includes(unesc(k)) ? chipHtml(unesc(k)) : m));   /* 자리가 준 칸 이름만 칩으로 */
   return h;
@@ -124,19 +128,29 @@ export function cardOf(line) {
   let m; if ((m = /^(!?)\[([^\[\]]*)\]\(file:([0-9a-f-]{36})\)$/i.exec(line))) return { t: m[1] ? 'img' : 'file', f: m[3], n: m[2] };
   if (!(m = /^!\[([^\[\]]*)\]\((https?:[^\s()"<>]+)(?: "([^"]*)")?\)$/i.exec(line))) return null; const [d = '', g = ''] = (m[3] || '').split(' | '), lone = webOk(d) && !g; return Object.assign({ t: 'embed', u: m[2], n: m[1] }, d && !lone ? { d: d.trim() } : {}, webOk(g) ? { g } : {});
 }
-export function toMd(B) { return (B || []).filter((b) => !isCard(b.t) || cardMd(b)).map((b) => { if (isCard(b.t)) return cardMd(b); const x = inMd(b.h); switch (b.t) { case 'h1': return '# ' + x; case 'h2': return '## ' + x; case 'ul': return '- ' + x; case 'ol': return '1. ' + x; case 'todo': return (b.c ? '[x] ' : '[] ') + x; case 'quote': return '> ' + x; case 'call': return '> [!' + (b.k || '') + '|' + (b.i == null ? '' : b.i) + '] ' + x; case 'hr': return '---'; default: return x; } }).join('\n').replace(/\s+$/, ''); }
+/* 표 = 줄마다 | 칸 | 칸 | , 머리줄 아래(머리줄이 없으면 맨 위)에 |---|---| · 칸 안의 | 는 \\| · 블록 = { t: 'table', r: 줄마다 칸 글, e: 1 머리줄 } */
+export function tableFit(r) { const R = (Array.isArray(r) ? r : []).filter(Array.isArray), n = Math.max(1, ...R.map((x) => x.length)); return (R.length ? R : [[]]).map((x) => Array.from({ length: n }, (_, i) => String(x[i] == null ? '' : x[i]))); }
+const tableMd = (b) => { const R = tableFit(b.r), L = R.map((x) => '| ' + x.map((h) => inMd(h).replace(/\n/g, ' ').replace(/\|/g, '\\|')).join(' | ') + ' |'); L.splice(b.e ? 1 : 0, 0, '|' + '---|'.repeat(R[0].length)); return L.join('\n'); };
+const BAR = /^\|.*\|$/, RULE = /^\|(\s*:?-{3,}:?\s*\|)+$/, cut = (l) => l.slice(1, -1).split(/(?<!\\)\|/).map((x) => x.trim().replace(/\\\|/g, '|'));
+export function toMd(B) { return (B || []).filter((b) => !isCard(b.t) || cardMd(b)).map((b) => { if (isCard(b.t)) return cardMd(b); if (b.t === 'table') return tableMd(b); const x = inMd(b.h); switch (b.t) { case 'h1': return '# ' + x; case 'h2': return '## ' + x; case 'ul': return '- ' + x; case 'ol': return '1. ' + x; case 'todo': return (b.c ? '[x] ' : '[] ') + x; case 'quote': return '> ' + x; case 'call': return '> [!' + (b.k || '') + '|' + (b.i == null ? '' : b.i) + '] ' + x; case 'hr': return '---'; default: return x; } }).join('\n').replace(/\s+$/, ''); }
 export function fromMd(md, fields) {
   const H = (s) => inHtml(s, fields);
-  const B = String(md || '').split('\n').map((ln) => { let m; const t = ln.replace(/\s+$/, ''), card = cardOf(t); if (card) return card;
+  const L = String(md || '').split('\n').map((x) => x.replace(/\s+$/, '')), G = [];
+  for (let i = 0; i < L.length; i++) { let n = i; while (n < L.length && BAR.test(L[n])) n++; const at = RULE.test(L[i]) ? 0 : n - i > 1 && RULE.test(L[i + 1]) ? 1 : -1; if (n - i < 2 || at < 0) { G.push(L[i]); continue; } G.push(Object.assign({ t: 'table', r: tableFit(L.slice(i, n).filter((_, k) => k !== at).map((l) => cut(l).map(H))) }, at ? { e: 1 } : {})); i = n - 1; }
+  const B = G.map((t) => { let m; if (typeof t !== 'string') return t; const card = cardOf(t); if (card) return card;
     if (/^---+$/.test(t.trim())) return { t: 'hr' }; if ((m = /^### (.*)$/.exec(t)) || (m = /^## (.*)$/.exec(t))) return { t: 'h2', h: H(m[1]) }; if ((m = /^# (.*)$/.exec(t))) return { t: 'h1', h: H(m[1]) };
     if ((m = /^[-*] (.*)$/.exec(t))) return { t: 'ul', h: H(m[1]) }; if ((m = /^\d+[.)] (.*)$/.exec(t))) return { t: 'ol', h: H(m[1]) }; if ((m = /^\[( |x|X)?\] (.*)$/.exec(t))) return { t: 'todo', h: H(m[2]), c: !!(m[1] && m[1].trim()) };
     if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) return { t: 'call', k: m[1], i: m[2], h: H(m[3]) }; if ((m = /^> (.*)$/.exec(t))) return { t: 'quote', h: H(m[1]) }; return { t: 'p', h: H(t) }; });
   return B.length ? B : [{ t: 'p', h: '' }];
 }
 /* 꾸밈을 뺀 글 — 표 · 목록 · 캘린더처럼 한 줄로 보이는 자리 */
-export const plain = (md) => (md == null || md === '' ? '' : fromMd(md).map((b) => (isCard(b.t) ? b.n || PUTS.find((x) => x[0] === b.t)[1] : null) ?? unesc(String(b.h || '').replace(/<[^>]+>/g, ''))).join('\n'));
+export const plain = (md) => (md == null || md === '' ? '' : fromMd(md).map((b) => (b.t === 'table' ? plain(b.r.map((x) => x.map(inMd).join(' · ')).join('\n')) : isCard(b.t) ? b.n || PUTS.find((x) => x[0] === b.t)[1] : null) ?? unesc(String(b.h || '').replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''))).join('\n'));
 // 붙여넣기: 한 줄 본문이면 그 줄 안쪽 글만(커서 자리에), 여러 줄 · 블록 줄이면 블록으로
-export function pasteParts(text, fields) { const B = fromMd(String(text || '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''), fields); return B.length === 1 && B[0].t === 'p' ? { inline: B[0].h } : { blocks: B }; }
+/* 노션이 글로 내주는 상자(<aside> 아이콘 … </aside>) → 알림 상자 한 줄 */
+const asides = (s) => s.replace(/^<aside>\n([\s\S]*?)\n?^<\/aside>$/gm, (m, x) => { const L = x.split('\n').map((l) => l.trim()).filter(Boolean), i = L[0] && iconOk(L[0]) && !/[\p{L}\p{N}*]/u.test(L[0]) ? L.shift() : ''; return '> [!|' + i + '] ' + L.join('<br>'); });
+/* 엑셀 · 시트에서 복사한 칸(탭으로 나뉜 줄) → 표 */
+const sheet = (s) => { const L = s.replace(/\n+$/, '').split('\n'), n = L[0].split('\t').length; return n > 1 && L.every((l) => l.split('\t').length === n) ? { blocks: [{ t: 'table', r: L.map((l) => l.split('\t').map((x) => esc(x.trim()))), e: L.length > 1 ? 1 : undefined }] } : null; };
+export function pasteParts(text, fields) { const S = sheet(String(text || '').replace(/\r\n?/g, '\n')); if (S) return S; const B = fromMd(asides(String(text || '').replace(/\r\n?/g, '\n')).replace(/\n+$/, ''), fields); return B.length === 1 && B[0].t === 'p' ? { inline: B[0].h } : { blocks: B }; }
 
 // ── 값 읽기(자리가 준 글 → 블록) ──
 export function parseValue(s) { let v; try { v = typeof s === 'string' && s ? JSON.parse(s) : []; } catch (e) { v = [{ t: 'p', h: esc(s) }]; } return Array.isArray(v) && v.length ? v : [{ t: 'p', h: '' }]; }

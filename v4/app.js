@@ -39,6 +39,7 @@ import { setHands } from "./inputs/doc/hands.mjs";
 import { docFiles } from "./server/doc-files.js";
 import { josa } from "./core/josa.mjs";
 import { env } from "./frame/env.js";
+import { newsDays } from "./cal/news.mjs";
 import { skin } from "./frame/skin.js";
 import { ask } from "./core/ask.js";
 import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js";
@@ -269,5 +270,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; if (!app) { ONLINE.enter([]); SPOTS.enter(""); FIND.close(); if (!G.user) RECENT.clear(); } },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); bellRead(); PREFS.enter(v < 0 ? "all" : (window.hadaMe.branches[v] || {}).id);   /* 전체 관도 자기 자리(all) */ if (fresh) { const stay = S.stay && R.see(S.stay) ? S.stay : R.home(); S.stay = ""; history.replaceState(null, "", stay ? R.url(stay) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; ONLINE.enter(v < 0 ? brOf().map((b) => b.id) : brOf()[v] ? [brOf()[v].id] : [], { name: who().name, role: (window.hadaMe || {}).role || "" }); fromHash(true); syncMenus(); FACES.load(SRV.call); LOGOS.load(SRV.call); skin.read(SRV.call); env.read(SRV.call).then((r) => { if (r.moved && view && !view.left() && !view.editing()) fromHash(true); }); },
+  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); bellRead(); PREFS.enter(v < 0 ? "all" : (window.hadaMe.branches[v] || {}).id);   /* 전체 관도 자기 자리(all) */ if (fresh) { const stay = S.stay && R.see(S.stay) ? S.stay : R.home(); S.stay = ""; history.replaceState(null, "", stay ? R.url(stay) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; ONLINE.enter(v < 0 ? brOf().map((b) => b.id) : brOf()[v] ? [brOf()[v].id] : [], { name: who().name, role: (window.hadaMe || {}).role || "" }); fromHash(true); syncMenus(); FACES.load(SRV.call); LOGOS.load(SRV.call); skin.read(SRV.call); Promise.all([env.read(SRV.call), fresh && newsDays()]).then(([r, days]) => { if ((r.moved || days) && view && !view.left() && !view.editing()) fromHash(true); }); },
 });

@@ -18,7 +18,8 @@ const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* serve
 const BATCH = 10;   /* create 한 번에 보낼 줄 */
 const MAX = 20;   /* edits 한 번에 보낼 칸 */
 const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "바꿀 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
-export const say = (why) => (why === "net" ? NET : why || FAIL);
+const PLAIN = { "발송한 보고서의 근거 출석 — 삭제할 수 없음(결과 수정은 됨, 이력에 남음)": "이미 보낸 보고서에 들어간 출석이라 취소하거나 삭제할 수 없습니다 · 출결 결과는 수정할 수 있습니다" };   /* 서버 글이 누른 단추(배정 취소)와 안 맞는 것만 화면 말로 */
+export const say = (why) => (why === "net" ? NET : PLAIN[why] || why || FAIL);
 
 const one = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
 /* 서버 칸 → 글(tools/srv-rows.js srvT): 여러 값은 쉼표로 한 줄 */

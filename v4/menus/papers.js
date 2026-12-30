@@ -77,14 +77,15 @@ export const cashSheet = (g, span) => { const n = (v) => (v == null ? "" : Numbe
   return '<div class="lp-h">금전출납부</div><div class="lp-top"><span>' + esc(String(g.head || "").replace(/^[^(]*\(|\)$/g, "")) + "</span><span>기간:<b>" + esc(span) + '</b></span></div><table class="lp-r"><colgroup><col class="d"><col class="t"><col class="m"><col class="m"><col class="m"><col class="m"></colgroup><thead><tr><th>날짜</th><th>내용</th><th>수입</th><th>지출</th><th>잔액</th><th>수단</th></tr></thead><tbody>' +
     (g.rows || []).map((r) => "<tr><td>" + dot(r.date) + "</td><td>" + esc(r.title || "") + '</td><td class="v">' + n(r.in) + '</td><td class="v">' + n(r.out) + '</td><td class="v">' + n(r.balance) + "</td><td>" + esc(r.method || "") + "</td></tr>").join("") +
     '<tr class="s"><td colspan="2">합계</td><td class="v">' + n(S.in) + '</td><td class="v">' + n(S.out) + '</td><td class="v">' + n(S.end) + "</td><td></td></tr></tbody></table>"; };
+export const isCash = (m) => m.view === "장부" && m.name === "금전출납부", cashAsk = (branch) => { const now = new Date(); return { op: "legalDoc", doc: "cashbook", branch, from: now.getFullYear() + "-01-01", to: iso(now) }; };   /* 금전출납부 탭인가 · 서버에 묻는 말(목록 cash-list.js 와 인쇄가 같은 답) */
 /* 그 탭의 서식: 보기 이름으로 찾되, 장부 보기는 법정서류의 금전출납부 탭에서만(재무의 장부 목록은 표 그대로 인쇄) */
-export const paperOf = (m, h) => { const k = m.view === "장부" ? (m.name === "금전출납부" ? "금전출납부" : "") : m.view; return PAPERS[k] ? PAPERS[k](h) : null; };
+export const paperOf = (m, h) => { const k = isCash(m) ? "금전출납부" : m.view === "장부" ? "" : m.view; return PAPERS[k] ? PAPERS[k](h) : null; };
 
 export const PAPERS = {
   "금전출납부": (h) => async () => {
-    style(paperCss); const now = new Date(), from = now.getFullYear() + "-01-01", to = iso(now), r = await Promise.resolve(h.call({ op: "legalDoc", doc: "cashbook", branch: h.branch(), from, to })).catch(() => null);
+    style(paperCss); const Q = cashAsk(h.branch()), r = await Promise.resolve(h.call(Q)).catch(() => null);
     if (!r || !r.ok) return { why: (r && r.why) || "금전출납부를 읽지 못했습니다" };
-    return { bare: true, sheets: (r.groups || []).map((g) => ({ name: "금전출납부", title: "", html: cashSheet(g, dot(from) + " ~ " + dot(to)) })) };
+    return { bare: true, sheets: (r.groups || []).map((g) => ({ name: "금전출납부", title: "", html: cashSheet(g, dot(Q.from) + " ~ " + dot(Q.to)) })) };
   },
   /* 화면에 보이는 반만 · 올해 1월 1일 ~ 오늘 사이에 다닌 수강생(서버 계산 legalDoc — 전화는 학생 번호가 비면 보호자 번호) */
   "수강생대장": (h) => async (rows) => {

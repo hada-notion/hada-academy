@@ -13,7 +13,8 @@ import { dayList } from "./day-list.js";
 import { openLink } from "./open-link.js";
 import { daysOn, linked, weekly } from "./weekly.mjs";
 import { FACE, GRIDS, LINK, PICKS } from "./grids.js";
-import { paperOf } from "./papers.js";
+import { cashList } from "./cash-list.js";
+import { isCash, paperOf } from "./papers.js";
 import { BRANCH } from "../server/branch.js";
 import { issuer } from "./issue.js";
 import { FOUND, finder } from "./found.js";
@@ -61,9 +62,11 @@ export const rowRoom = (table, id, count = 0) => ({ key: table + "|" + id, count
 const at = (x, k) => cellText(x.cells[k]);
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
 
+/* 금전출납부 탭 = 인쇄와 같은 서버 답을 보이는 목록 */
+const cashOf = (m) => { const branch = () => ((window.hadaMe.branches || [])[BRANCH.cur()] || {}).id; return cashList(m, { call, branch, paper: paperOf(m, { call, branch }) }); };
 /* 탭마다 표가 따로인 메뉴 */
 export function sheetSet(m, parts, SPEC) {
-  const tone = m.tone || TONE, S = parts.filter((t) => SPEC.all || !t.wait).map((t) => Object.assign({ key: t.key, label: t.label }, TABLE, t.wait ? { wait: true } : { spec: t.home ? Object.assign({}, serverList(t.menu, null, SPEC), { homeView: t.home }) : serverList(t.menu, null, SPEC) }));
+  const tone = m.tone || TONE, S = parts.filter((t) => SPEC.all || !t.wait).map((t) => Object.assign({ key: t.key, label: t.label }, TABLE, t.wait ? { wait: true } : { spec: isCash(t.menu) ? cashOf(t.menu) : t.home ? Object.assign({}, serverList(t.menu, null, SPEC), { homeView: t.home }) : serverList(t.menu, null, SPEC) }));
   return { key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, tabs: S, expand: () => false, item: { tabs: [], groups: [], hide: [], acts: {} } };
 }
 /* 줄 하나만 읽을 수 있는 보기 → 그 id 열. 저장 전 수업도 이 길로 옴(목록에는 저장된 것만) */

@@ -45,13 +45,14 @@ const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json"
 const walk = (d, base, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), r = path.relative(base, f).split(path.sep).join("/");
   if (e.isDirectory()) walk(f, base, out); else out.push(r); } return out; };
 const src = walk(V4, V4, []).filter((r) => !SKIP.has(r) && !/(\.test\.mjs|\.sample\.json|\.browser\.mjs|README\.md)$/.test(r)), dst = fs.existsSync(OUT) ? walk(OUT, OUT, []) : [];
+// 학원 설정 파일(hada-config.js)에는 도장을 붙이지 않는다 — 학원이 이 파일만 고쳐도 늘 같은 주소로 새로 확인하게(납품 묶음의 _headers no-cache)
 // 판 도장: 원본 전체에서 낸 여덟 글자. 배포물이 서로를 부르는 길(import · @import · href)에 ?v=도장 을 붙인다 —
 // 브라우저가 파일마다 따로 기억해 새 파일과 옛 파일이 섞여 도는 일이 없게(판이 바뀌면 길이 모두 같이 바뀜)
 const STAMP = (() => { const h = require("crypto").createHash("sha1"); for (const r of src.slice().sort()) { h.update(r + "\0"); h.update(fs.readFileSync(path.join(V4, r))); } return h.digest("hex").slice(0, 8); })();
 const stamp = (r, buf) => { if (!/\.(js|mjs|html|css)$/.test(r)) return buf;
   return Buffer.from(buf.toString("utf8")
     .replace(/(\bfrom\s*|\bimport\s*)(["'])(\.{1,2}\/[^"'?]+\.(?:mjs|js))\2/g, (m, a, q, f) => a + q + f + "?v=" + STAMP + q)
-    .replace(/(url\(["']?|href=["']|<script[^>]*\ssrc=["'])((?!https?:)[^"')?#]+\.(?:css|mjs|js))/g, (m, a, f) => a + f + "?v=" + STAMP)); };
+    .replace(/(url\(["']?|href=["']|<script[^>]*\ssrc=["'])((?!https?:|(?:\.\.\/)*hada-config\.js)[^"')?#]+\.(?:css|mjs|js))/g, (m, a, f) => a + f + "?v=" + STAMP)); };
 // 묶음: 브라우저가 처음 부르는 두 파일. .map = 오류가 난 줄을 원본 파일 · 줄로 찾는 표(원본 글은 저장소에 있어 안 넣음)
 const ENTRY = ["app.js", "report/main.js"], made = new Map();
 for (const r of ENTRY) pack({ entryPoints: [r], absWorkingDir: V4, bundle: true, minify: true, format: "esm", target: "es2022", charset: "utf8", legalComments: "none", sourcemap: true, sourcesContent: false, outfile: path.join(OUT, r), write: false, logLevel: "error" }).outputFiles.forEach((f) => made.set(path.relative(OUT, f.path).split(path.sep).join("/"), Buffer.from(f.contents)));

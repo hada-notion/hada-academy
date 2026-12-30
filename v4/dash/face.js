@@ -130,7 +130,7 @@ export function faces(o, D, all = () => o.rows) {
     if (c.agg === RATIO) return numBody(all().length ? percent(rows.length / all().length) : "–", { t: o.noun + " " + all().length.toLocaleString("ko-KR") + o.unit + " 중 " + rows.length.toLocaleString("ko-KR") + o.unit }, !i);
     if (c.on) { const m = monthly(rows, c, o.value, today()), d = Math.round((m.now - m.was) * 100) / 100; return numBody(say(c, m.now), { t: (d > 0 ? "▲ " : d < 0 ? "▼ " : "- ") + (c.term === YEAR ? "전년" : "전월") + " 대비 " + (d > 0 ? "+" : "") + say(c, d), up: d }, !i); }
     const st = !c.agg && D.find((x) => x.key === o.hint.state && x.by), S = st ? tally(rows, { by: st.key }, o.value, st).filter((x) => x.k) : [];   /* 줄 수 = 상태마다 몇, 합계 · 평균 = 몇 줄에서 */
-    return numBody(say(c, calc(rows, c, o.value)), { t: c.agg ? o.noun + " " + rows.length.toLocaleString("ko-KR") + o.unit : S.length > 1 ? S.slice(0, 3).map((x) => x.k + " " + x.n).join(" · ") : "" }, !i);
+    return numBody(say(c, calc(rows, c, o.value)), { t: c.agg ? o.noun + " " + (c.agg === "합계" ? rows.filter((r) => Number(String(o.value(r, c.num) || 0).replace(/,/g, ""))) /* 합계에 든 줄만 — 0원인 줄은 세지 않음 */ : rows).length.toLocaleString("ko-KR") + o.unit : S.length > 1 ? S.slice(0, 3).map((x) => x.k + " " + x.n).join(" · ") : "" }, !i);
   }
   const keyName = (c, k) => (k === null ? "그 밖" : k === "" ? label(c.by) + " 없음" : k);
   function chart(c, rows) {

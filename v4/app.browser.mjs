@@ -906,6 +906,14 @@ await t('찾아서 추가: 추가 = 찾는 창 · 이미 있는 것은 그 줄�
   await page.click('.sw-go'); await wait(700); eq(sent('registerBook').map(({ branch, ...q }) => q), [{ op: 'registerBook', found: { isbn13: '2' }, charge: true, unit_names: ['1. 가', '2. 나'], price: 15000 }]); eq(await page.locator('.sw').count(), 0); assert.match(await page.innerText('.as'), /예시 교재 나/); assert.match((await txt('.toast')).join(), /교재를 추가했습니다/);
   await add(); await page.waitForSelector('.fw-i input'); await seek('없는책'); assert.match(await page.innerText('.sw'), /찾은 것이 없습니다/); await page.click('.sw-go'); await wait(400); eq(await page.locator('.sw').count(), 0); eq(await page.locator(M + '.tb-row').count(), 3); eq(sent('create').length, 0); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); delete VIEW['라이브러리목록']; delete COLS.books;
 });
+await t('금전출납부: 탭 = 인쇄와 같은 서버 답(이월 · 수강료 한 줄 · 지출 · 잔액) · 읽기만 · 이월만 0 이면 빈 목록 한 줄', async () => {
+  const row = (date, title, i, o, balance, method) => ({ date, title, in: i, out: o, balance, method }), first = row('2026-01-01', '전기 이월', null, null, 0, null); let L = [first, row('2026-12-03', '수강료 3건', 900000, 0, 900000, '카드'), row('2026-12-05', '교재 구입', 0, 120000, 780000, '계좌이체')]; const asked = [];
+  F.OPS = { legalDoc: (q) => { asked.push(q); return { ok: true, groups: [{ head: '예시', rows: L, sum: { in: 900000, out: 120000, end: 780000 } }] }; } };
+  const tab = (name) => ({ key: 'list:' + name, at: 'list', name, view: '장부', cols: ['내용'] }); F.spec.push({ key: '서류', name: '서류', icon: 'M3 3h7v7H3z', menus: [{ key: '서류/법정', name: '법정', icon: 'M3 3h7v7H3z', nav: 'tab', pages: [], sections: [], fields: [], tabs: [tab('금전출납부')] }] });
+  const open = async () => { await enter('?menus=all' + at('서류', '법정')); await ready(); await wait(300); }, seen = async () => (await page.locator(M + '.tb-row').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  await open(); eq(await seen(), ['전기 이월 2026.01.01 0원', '수강료 3건 2026.12.03 900,000원 900,000원 카드', '교재 구입 2026.12.05 120,000원 780,000원 계좌이체']); eq([asked[0].doc, /-01-01$/.test(asked[0].from)], ['cashbook', true]);
+  L = [first]; await open(); eq(await seen(), []); assert.match((await txt(M + '.st')).join(), /금전출납 내역이 없습니다/); F.OPS = null;
+});
 await t('시험표: 줄 하나 = 학교 × 학년 × 회차 · 보조창에서 학생 × 과목 점수 · 등급 · Enter 로 이어 적기 · 등급은 1~5 · 듣지 않는 과목은 못 적음 · 되돌리기', async () => {
   const ex = (area, scored, x) => Object.assign({ event_id: 'e1', grade_id: 'g1', area_id: area, school: '예시중학교', grade: '중2', area, year: 2026, kind: '지필고사', round: '2학기 중간고사', starts_on: '2020-10-01', ends_on: '2020-10-03', takers: 2, scored }, x), tk = (student_id, name) => ({ student_id, name, score: null, grade_rank: null });
   F.EXAMS = [ex('수학', 2), ex('영어', 0, { takers: 1 }), ex('수학', 0, { event_id: 'e2', starts_on: '2999-10-01', ends_on: '2999-10-01', kind: '모의고사', round: '10월 모의고사' })]; F.TAKERS = { 수학: [tk('s1', '예시 가'), tk('s2', '예시 나')], 영어: [tk('s1', '예시 가')] };
