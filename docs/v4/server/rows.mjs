@@ -9,16 +9,17 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=6abdeedc";
-import { cond, whereOf } from "../core/cond.mjs?v=6abdeedc";
-import { dayOf, pieces } from "../core/span.mjs?v=6abdeedc";
+import { EST } from "../paste/own.mjs?v=87e322b2";
+import { cond, whereOf } from "../core/cond.mjs?v=87e322b2";
+import { dayOf, pieces } from "../core/span.mjs?v=87e322b2";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
 const BATCH = 10;   /* create 한 번에 보낼 줄 */
 const MAX = 20;   /* edits 한 번에 보낼 칸 */
 const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "바꿀 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
-export const say = (why) => (why === "net" ? NET : why || FAIL);
+const PLAIN = { "발송한 보고서의 근거 출석 — 삭제할 수 없음(결과 수정은 됨, 이력에 남음)": "이미 보낸 보고서에 들어간 출석이라 취소하거나 삭제할 수 없습니다 · 출결 결과는 수정할 수 있습니다" };   /* 서버 글이 누른 단추(배정 취소)와 안 맞는 것만 화면 말로 */
+export const say = (why) => (why === "net" ? NET : PLAIN[why] || why || FAIL);
 
 const one = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
 /* 서버 칸 → 글(tools/srv-rows.js srvT): 여러 값은 쉼표로 한 줄 */

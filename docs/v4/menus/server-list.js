@@ -2,52 +2,53 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { imageLine } from "../server/image-line.mjs?v=6abdeedc";
-import { SLOW } from "../server/reads.mjs?v=6abdeedc";
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=6abdeedc";
-import { josa } from "../core/josa.mjs?v=6abdeedc";
-import { once } from "../core/once.mjs?v=6abdeedc";
-import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=6abdeedc";
-import { STUDENT, hues, needsOf, ownerOf } from "./hues.mjs?v=6abdeedc";
-import { dayList } from "./day-list.js?v=6abdeedc";
-import { openLink } from "./open-link.js?v=6abdeedc";
-import { daysOn, linked, weekly } from "./weekly.mjs?v=6abdeedc";
-import { FACE, GRIDS, LINK, PICKS } from "./grids.js?v=6abdeedc";
-import { paperOf } from "./papers.js?v=6abdeedc";
-import { BRANCH } from "../server/branch.js?v=6abdeedc";
-import { issuer } from "./issue.js?v=6abdeedc";
-import { FOUND, finder } from "./found.js?v=6abdeedc";
-import { mapEdit } from "./map-edit.js?v=6abdeedc";
-import { optionLists, shut } from "../server/options.mjs?v=6abdeedc";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=6abdeedc";
-import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=6abdeedc";
-import { withUnit } from "../inputs/text/logic.mjs?v=6abdeedc";
-import { photos } from "../server/photos.js?v=6abdeedc";
-import { FACES } from "../icons/faces.js?v=6abdeedc";
-import { linkMark } from "../icons/rowicon.js?v=6abdeedc";
-import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=6abdeedc";
-import { iconPop } from "../inputs/icon-board/draw.js?v=6abdeedc";
-import { SRV } from "../server/server.js?v=6abdeedc";
-import { withExtra } from "./extra-cols.mjs?v=6abdeedc";
-import { threads } from "../server/thread.mjs?v=6abdeedc";
-import { talk } from "../talk/draw.js?v=6abdeedc";
-import { actJobs } from "./acts.js?v=6abdeedc";
-import { cellParts } from "./cell-parts.js?v=6abdeedc";
-import { noticeParts } from "./notice-part.js?v=6abdeedc";
-import { askForm, startOf } from "./form.js?v=6abdeedc";
-import { ask } from "../core/ask.js?v=6abdeedc";
-import { manyNew, manyParts } from "./many-pick.js?v=6abdeedc";
-import { STUDENTS, twins, said } from "./twins.mjs?v=6abdeedc";
-import { partList } from "./part-list.js?v=6abdeedc";
-import { noticeLook } from "./notice-look.js?v=6abdeedc";
-import { bulkSend, noticeJob, sendJob } from "./bulk-send.js?v=6abdeedc";
-import { inlineRows, withFolds } from "./folds.mjs?v=6abdeedc";
-import { counts } from "./counts.mjs?v=6abdeedc";
-import { condOf } from "../core/cond.mjs?v=6abdeedc";
-import { frame, lookOf, turn } from "../cal/look.mjs?v=6abdeedc";
-import { editor } from "../cal/source.mjs?v=6abdeedc";
-import { rowLooks } from "../server/row-looks.mjs?v=6abdeedc";
-import { columns, cuts, every, frozen, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=6abdeedc";
+import { imageLine } from "../server/image-line.mjs?v=87e322b2";
+import { SLOW } from "../server/reads.mjs?v=87e322b2";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=87e322b2";
+import { josa } from "../core/josa.mjs?v=87e322b2";
+import { once } from "../core/once.mjs?v=87e322b2";
+import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=87e322b2";
+import { STUDENT, hues, needsOf, ownerOf } from "./hues.mjs?v=87e322b2";
+import { dayList } from "./day-list.js?v=87e322b2";
+import { openLink } from "./open-link.js?v=87e322b2";
+import { daysOn, linked, weekly } from "./weekly.mjs?v=87e322b2";
+import { FACE, GRIDS, LINK, PICKS } from "./grids.js?v=87e322b2";
+import { cashList } from "./cash-list.js?v=87e322b2";
+import { isCash, paperOf } from "./papers.js?v=87e322b2";
+import { BRANCH } from "../server/branch.js?v=87e322b2";
+import { issuer } from "./issue.js?v=87e322b2";
+import { FOUND, finder } from "./found.js?v=87e322b2";
+import { mapEdit } from "./map-edit.js?v=87e322b2";
+import { optionLists, shut } from "../server/options.mjs?v=87e322b2";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=87e322b2";
+import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=87e322b2";
+import { withUnit } from "../inputs/text/logic.mjs?v=87e322b2";
+import { photos } from "../server/photos.js?v=87e322b2";
+import { FACES } from "../icons/faces.js?v=87e322b2";
+import { linkMark } from "../icons/rowicon.js?v=87e322b2";
+import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=87e322b2";
+import { iconPop } from "../inputs/icon-board/draw.js?v=87e322b2";
+import { SRV } from "../server/server.js?v=87e322b2";
+import { withExtra } from "./extra-cols.mjs?v=87e322b2";
+import { threads } from "../server/thread.mjs?v=87e322b2";
+import { talk } from "../talk/draw.js?v=87e322b2";
+import { actJobs } from "./acts.js?v=87e322b2";
+import { cellParts } from "./cell-parts.js?v=87e322b2";
+import { noticeParts } from "./notice-part.js?v=87e322b2";
+import { askForm, startOf } from "./form.js?v=87e322b2";
+import { ask } from "../core/ask.js?v=87e322b2";
+import { manyNew, manyParts } from "./many-pick.js?v=87e322b2";
+import { STUDENTS, twins, said } from "./twins.mjs?v=87e322b2";
+import { partList } from "./part-list.js?v=87e322b2";
+import { noticeLook } from "./notice-look.js?v=87e322b2";
+import { bulkSend, noticeJob, sendJob } from "./bulk-send.js?v=87e322b2";
+import { inlineRows, withFolds } from "./folds.mjs?v=87e322b2";
+import { counts } from "./counts.mjs?v=87e322b2";
+import { condOf } from "../core/cond.mjs?v=87e322b2";
+import { frame, lookOf, turn } from "../cal/look.mjs?v=87e322b2";
+import { editor } from "../cal/source.mjs?v=87e322b2";
+import { rowLooks } from "../server/row-looks.mjs?v=87e322b2";
+import { columns, cuts, every, frozen, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=87e322b2";
 
 const SCH = "학교목록", BR = ["관목록", "전체관"];   /* 한 줄이 관 하나인 보기 = 표지가 그 관의 로고 */
 const LOCK = () => ((window.hadaMe || {}).open ? { ro: "아직 화면에서 바꿀 수 없습니다" } : { ro: "권한이 없습니다", roKind: "권한" }) /* 서버가 고칠 자리를 주지 않은 칸 — 권한 구분이 없는 학원이면 권한 탓이 아님 */, TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -61,9 +62,11 @@ export const rowRoom = (table, id, count = 0) => ({ key: table + "|" + id, count
 const at = (x, k) => cellText(x.cells[k]);
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
 
+/* 금전출납부 탭 = 인쇄와 같은 서버 답을 보이는 목록 */
+const cashOf = (m) => { const branch = () => ((window.hadaMe.branches || [])[BRANCH.cur()] || {}).id; return cashList(m, { call, branch, paper: paperOf(m, { call, branch }) }); };
 /* 탭마다 표가 따로인 메뉴 */
 export function sheetSet(m, parts, SPEC) {
-  const tone = m.tone || TONE, S = parts.filter((t) => SPEC.all || !t.wait).map((t) => Object.assign({ key: t.key, label: t.label }, TABLE, t.wait ? { wait: true } : { spec: t.home ? Object.assign({}, serverList(t.menu, null, SPEC), { homeView: t.home }) : serverList(t.menu, null, SPEC) }));
+  const tone = m.tone || TONE, S = parts.filter((t) => SPEC.all || !t.wait).map((t) => Object.assign({ key: t.key, label: t.label }, TABLE, t.wait ? { wait: true } : { spec: isCash(t.menu) ? cashOf(t.menu) : t.home ? Object.assign({}, serverList(t.menu, null, SPEC), { homeView: t.home }) : serverList(t.menu, null, SPEC) }));
   return { key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, tabs: S, expand: () => false, item: { tabs: [], groups: [], hide: [], acts: {} } };
 }
 /* 줄 하나만 읽을 수 있는 보기 → 그 id 열. 저장 전 수업도 이 길로 옴(목록에는 저장된 것만) */

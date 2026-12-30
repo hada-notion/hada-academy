@@ -2,8 +2,8 @@
 //   h = { id(줄, 열) 서버가 준 값, call 창구 }. 종이는 인쇄 부품(view/print.js)이 그린다 — 여기는 서식 한 장의 글만
 //   영수증원부 = 학원법 시행규칙 [별지 제24호서식] 교습비등 영수증 원부 · 교습비등 영수증 한 쌍(A4 세로 한 장에 두 건 = 위아래 두 쌍 네 장, 자르는 선) — 대표 261230 "실제 법이 요구하는 것과 동일한 양식" · "도장이 필요한 곳에는 도장"
 //   값은 서버가 결제 때 담아 둔 원부 줄 그대로(receiptPrint) · 도장 = 관 정보의 도장 그림(없으면 서식의 (서명 또는 인) 글만)
-import { css, esc, style } from "../core/dom.js?v=6abdeedc";
-import { imageLine } from "../server/image-line.mjs?v=6abdeedc";
+import { css, esc, style } from "../core/dom.js?v=87e322b2";
+import { imageLine } from "../server/image-line.mjs?v=87e322b2";
 
 const paperCss = css`
 .lp-law{font-size:var(--글자-10);color:var(--회색-7)}
@@ -77,14 +77,15 @@ export const cashSheet = (g, span) => { const n = (v) => (v == null ? "" : Numbe
   return '<div class="lp-h">금전출납부</div><div class="lp-top"><span>' + esc(String(g.head || "").replace(/^[^(]*\(|\)$/g, "")) + "</span><span>기간:<b>" + esc(span) + '</b></span></div><table class="lp-r"><colgroup><col class="d"><col class="t"><col class="m"><col class="m"><col class="m"><col class="m"></colgroup><thead><tr><th>날짜</th><th>내용</th><th>수입</th><th>지출</th><th>잔액</th><th>수단</th></tr></thead><tbody>' +
     (g.rows || []).map((r) => "<tr><td>" + dot(r.date) + "</td><td>" + esc(r.title || "") + '</td><td class="v">' + n(r.in) + '</td><td class="v">' + n(r.out) + '</td><td class="v">' + n(r.balance) + "</td><td>" + esc(r.method || "") + "</td></tr>").join("") +
     '<tr class="s"><td colspan="2">합계</td><td class="v">' + n(S.in) + '</td><td class="v">' + n(S.out) + '</td><td class="v">' + n(S.end) + "</td><td></td></tr></tbody></table>"; };
+export const isCash = (m) => m.view === "장부" && m.name === "금전출납부", cashAsk = (branch) => { const now = new Date(); return { op: "legalDoc", doc: "cashbook", branch, from: now.getFullYear() + "-01-01", to: iso(now) }; };   /* 금전출납부 탭인가 · 서버에 묻는 말(목록 cash-list.js 와 인쇄가 같은 답) */
 /* 그 탭의 서식: 보기 이름으로 찾되, 장부 보기는 법정서류의 금전출납부 탭에서만(재무의 장부 목록은 표 그대로 인쇄) */
-export const paperOf = (m, h) => { const k = m.view === "장부" ? (m.name === "금전출납부" ? "금전출납부" : "") : m.view; return PAPERS[k] ? PAPERS[k](h) : null; };
+export const paperOf = (m, h) => { const k = isCash(m) ? "금전출납부" : m.view === "장부" ? "" : m.view; return PAPERS[k] ? PAPERS[k](h) : null; };
 
 export const PAPERS = {
   "금전출납부": (h) => async () => {
-    style(paperCss); const now = new Date(), from = now.getFullYear() + "-01-01", to = iso(now), r = await Promise.resolve(h.call({ op: "legalDoc", doc: "cashbook", branch: h.branch(), from, to })).catch(() => null);
+    style(paperCss); const Q = cashAsk(h.branch()), r = await Promise.resolve(h.call(Q)).catch(() => null);
     if (!r || !r.ok) return { why: (r && r.why) || "금전출납부를 읽지 못했습니다" };
-    return { bare: true, sheets: (r.groups || []).map((g) => ({ name: "금전출납부", title: "", html: cashSheet(g, dot(from) + " ~ " + dot(to)) })) };
+    return { bare: true, sheets: (r.groups || []).map((g) => ({ name: "금전출납부", title: "", html: cashSheet(g, dot(Q.from) + " ~ " + dot(Q.to)) })) };
   },
   /* 화면에 보이는 반만 · 올해 1월 1일 ~ 오늘 사이에 다닌 수강생(서버 계산 legalDoc — 전화는 학생 번호가 비면 보호자 번호) */
   "수강생대장": (h) => async (rows) => {

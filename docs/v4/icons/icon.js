@@ -1,6 +1,6 @@
 // 아이콘 부품 — 선 아이콘(svg)은 이 파일만 그린다. icon(길, 크기, 굵기) · 길은 PATH 이름 또는 path d 글.
 // 원본: 틀(project/Full.dc.html ▼틀:위 · ▼틀:채팅)과 입구(tools/build-app.cjs SI · I_LOCK · I_BOOK · I_BACK, tools/app/gate-parts.js)의 아이콘 길
-import { esc } from "../core/dom.js?v=6abdeedc";
+import { esc } from "../core/dom.js?v=87e322b2";
 export const PATH = {
   side: "M3 3h18v18H3zM9 3v18", back: "M19 12H5M12 19l-7-7 7-7", fwd: "M5 12h14M12 5l7 7-7 7",
   undo: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11", redo: "m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13",
@@ -37,7 +37,7 @@ export const PATH = {
   /* 공용 편집기(v4/inputs/doc) — 원본: tools/editor/hada-doc.js 의 블록 메뉴 · 서식 막대 · 손잡이 아이콘 길 */
   docText: "M4 6h16M4 12h16M4 18h10", docH1: "M4 6v12M12 6v12M4 12h8M17 10l3-2v10", docH2: "M4 6v12M12 6v12M4 12h8M16 10a2 2 0 1 1 4 0c0 2-4 3-4 6h4",
   docDots: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", docNums: "M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1", docTodo: "M3 5h4v4H3zM3 15h4v4H3zM10 7h11M10 17h11",
-  docQuote: "M6 17h3l2-4V7H5v6h3zM14 17h3l2-4V7h-6v6h3z", docCall: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", docLine: "M3 12h18",
+  docQuote: "M6 17h3l2-4V7H5v6h3zM14 17h3l2-4V7h-6v6h3z", docCall: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", docLine: "M3 12h18", docTable: "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16",
   docBraces: "M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1",
   docBold: "M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z", docItalic: "M19 4h-9M14 20H5M15 4 9 20", docUnder: "M6 3v7a6 6 0 0 0 12 0V3M4 21h16", docStrike: "M16 4H9a3 3 0 0 0-2.8 4M14 12a4 4 0 0 1 0 8H6M4 12h16",
   docLink: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", docColor: "M6 16 12 4l6 12M8.5 11h7", docColorBar: "M5.25 20.25h13.5",

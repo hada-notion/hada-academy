@@ -4,10 +4,10 @@
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 선택) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
 //   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=6abdeedc";
-import { askCss } from "../core/ask.js?v=6abdeedc";
-import { infoRows } from "./rows.js?v=6abdeedc";
-import { MODE } from "./mode.mjs?v=6abdeedc";
+import { css, style } from "../core/dom.js?v=87e322b2";
+import { askCss } from "../core/ask.js?v=87e322b2";
+import { infoRows } from "./rows.js?v=87e322b2";
+import { MODE } from "./mode.mjs?v=87e322b2";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}

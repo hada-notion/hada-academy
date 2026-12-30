@@ -4,14 +4,14 @@
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 선택) · 값 = tools/menus/parts/core/06-js.txt(fRows)
 //   원본과 다르게 한 곳: 조건 수를 막지 않음(대표 261224)
-import { css, esc, on, style } from "../core/dom.js?v=6abdeedc";
-import { viewPopCss, vpPick } from "../page/viewpop.js?v=6abdeedc";
-import { pickInput } from "../inputs/pick-board/draw.js?v=6abdeedc";
-import { icon } from "../icons/icon.js?v=6abdeedc";
-import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=6abdeedc";
-import { check } from "../inputs/text/logic.mjs?v=6abdeedc";
-import { inputOf } from "./inputs.js?v=6abdeedc";
-import { propFind } from "./prop-find.js?v=6abdeedc";
+import { css, esc, on, style } from "../core/dom.js?v=87e322b2";
+import { viewPopCss, vpPick } from "../page/viewpop.js?v=87e322b2";
+import { pickInput } from "../inputs/pick-board/draw.js?v=87e322b2";
+import { icon } from "../icons/icon.js?v=87e322b2";
+import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=87e322b2";
+import { check } from "../inputs/text/logic.mjs?v=87e322b2";
+import { inputOf } from "./inputs.js?v=87e322b2";
+import { propFind } from "./prop-find.js?v=87e322b2";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-256)}
