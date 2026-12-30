@@ -1,6 +1,6 @@
 // 학부모 보고서의 화면 — PAGES[이름](C, 길) → Promise(글을 돌려주는 함수). 읽기는 C 로만, 그리기는 look.js 로만.
-//   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 , fee 수강료 화면이 있나 }
-//   길 = home · feed { cls } 비교과만 · report { id · 받은 것이 없으면 cls } · cal { cls, m } · book { cls } · record { cls, title } · plan { cls } · letter { m }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서 · 비교과는 소식) · fee(수강료) · rep(앞뒤) · pick · tog · month · book · letter · print
+//   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , fee(달) 수강료 , receipt(id) 납부 확인서 , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 }
+//   길 = home · feed { cls } 비교과만 · report { id · 받은 것이 없으면 cls } · cal { cls, m } · book { cls } · record { cls, title } · plan { cls } · letter { m } · fee { m } · receipt { id }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서 · 비교과는 소식) · fee(수강료) · receipt(납부 확인서) · rep(앞뒤) · pick · tog · month · book · letter · print
 import { esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { step, weekday } from "../core/span.mjs";
@@ -9,8 +9,9 @@ import { lanes, monthWeeks } from "../cal/logic.mjs";
 import { docHtml } from "./doc.js";
 import { chart } from "./chart.js";
 import * as D from "./data.mjs";
-import { withUnit } from "../inputs/text/logic.mjs";
+import { comma, withUnit } from "../inputs/text/logic.mjs";
 import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js";
+const printBtn = '<button type="button" class="rp-bt" data-a="print">' + icon("print", 18, 1.8) + "인쇄 · PDF 저장</button>";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
 const KIN = { 학습: ["book", "blue"], 과제: ["check", "late"], 테스트: ["edit", "good"] }, kin = (k) => ({ icon: KIN[k][0], tone: KIN[k][1] });
@@ -75,7 +76,7 @@ async function report(C, R) {
   const got = r.cycle === "일일" || r.cycle === "수료" ? [] : await C.some([prev].concat(six).filter(Boolean).map((x) => x.id)), of = (x) => x && got.find((g) => g.id === x.id), trend = D.trendOf(tr), hw = six.map((x, i) => { const g = of(x), s = (g && g.summary) || {}; return { label: Number(step("month", r.from, i - 5).slice(5, 7)) + "월", n: D.rate(s.과제이행률, s.과제) }; });
   C.at(r.class); const mine = D.classes(list).find((c) => c.name === r.class) || { cycles: [] };
   return () => '<div class="rp-pr"><b>학습 보고서</b>' + esc([r.student || C.student(), r.class, D.KIND[r.cycle] + " " + D.period(r)].join(" · ")) + "</div>" + (r.cycle === "수료" ? head("수료 보고서", "한 과정을 마친 기록이에요") : head(...TOP) + pickTabs("cycle", ["일일", "주간", "월간"].map((k) => ({ k, label: D.KIND[k], off: !mine.cycles.includes(k) })), r.cycle, "cycle")) + pager(D.period(r), prev && prev.id, next && next.id, "open") + '<p class="rp-at">' + esc(D.sentAt(r.sent_at)) + "에 받았어요</p>" +
-    (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend, hw)) + '<button type="button" class="rp-bt" data-a="print">' + icon("print", 18, 1.8) + "인쇄 · PDF 저장</button>";
+    (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend, hw)) + printBtn;
 }
 
 /* 대문 — 학원 이름 · 다니는 클래스마다 한 줄(누르면 그 클래스의 최근 보고서 · 비교과는 소식, 받은 것이 없으면 학습계획) · 다녔던 클래스 · 가정통신문 · 수강료. 학생 이름과 다니는 클래스 = letterView 의 student · classes(판 184), 못 읽으면 보고서에 있는 것 */
@@ -85,7 +86,7 @@ async function home(C) {
   const row = (c) => { const n = K.includes(c) && D.newest(list, c); return li({ icon: "book", tone: n ? "blue" : "plain", title: c, sub: n ? "최근 " + D.KIND[n.cycle] + " 보고서 · " + D.period(n) : "아직 받은 보고서가 없어요", act: "class", v: c }); };
   return () => '<div class="rp-hm">' + (name ? "<small>" + esc(name) + "</small>" : "") + "<h1>" + (C.student() ? esc(C.student()) + " 학생의<br>" : "") + "학습 보고서</h1><p>클래스를 누르면 보고서와 학습계획을 볼 수 있어요</p></div>" + '<div class="rp-2">' +
     "<div>" + sec("클래스", now.length ? now.length + "개" : "", now.map(row).join("") || blank("지금 다니는 클래스가 없어요", past.length ? "" : "수강이 시작되면 여기에 나와요")) + (past.length ? sec("다녔던 클래스", "", past.map(row).join("")) : "") +
-    "</div><div>" + sec("가정통신문", "", x ? li({ icon: "mail", tone: "violet", title: D.monthName(L.month) + " 가정통신문", sub: ((L.letters || []).length > 1 ? L.letters.length + "건 · " : "") + (x.memo || "이달 안내와 일정을 볼 수 있어요"), act: "letter", v: L.month }) : blank("아직 받은 가정통신문이 없어요")) + (C.fee ? sec("수강료", "", li({ icon: "card", tone: "good", title: "수강료 보기", sub: "청구와 영수증을 볼 수 있어요", act: "fee", v: "" })) : "") + "</div></div>";
+    "</div><div>" + sec("가정통신문", "", x ? li({ icon: "mail", tone: "violet", title: D.monthName(L.month) + " 가정통신문", sub: ((L.letters || []).length > 1 ? L.letters.length + "건 · " : "") + (x.memo || "이달 안내와 일정을 볼 수 있어요"), act: "letter", v: L.month }) : blank("아직 받은 가정통신문이 없어요")) + sec("수강료", "", li({ icon: "card", tone: "good", title: "수강료 보기", sub: "청구와 납부 내역을 볼 수 있어요", act: "fee", v: "" })) + "</div></div>";
 }
 
 const WEEK = "월화수목금토일", dayCls = (d) => (weekday(d) === 0 ? " sun" : weekday(d) === 6 ? " sat" : ""), weekHead = '<div class="rp-c7 h">' + [...WEEK].map((w, i) => "<span" + (i === 6 ? ' class="sun"' : i === 5 ? ' class="sat"' : "") + ">" + w + "</span>").join("") + "</div>";
@@ -139,4 +140,21 @@ async function letter(C, R) {
       (L ? sec("일정", E.length + "건", E.length ? legend(Object.keys(EVENT).filter((k) => E.some((e) => e.kind === k)).map((k) => [k, EVENT[k][1]])) + weekHead + monthWeeks(j.month + "-01").map((W) => '<div class="rp-wk"><div class="rp-c7">' + W.map((d) => '<span class="rp-c' + dayCls(d) + (d.startsWith(j.month) ? "" : " out") + (d === C.day ? " now" : "") + '"><b>' + Number(d.slice(8)) + "</b></span>").join("") + "</div>" + rowsOf(lanes(E, W, 9).bars) + "</div>").join("") + E.map((e) => li({ icon: "cal", tone: EVENT[e.kind][0], title: e.title, sub: e.open ? D.day(e.from) + "부터" : D.range(e.from, e.to), right: mark(EVENT[e.kind][0], "", e.kind) })).join("") : blank("이달 일정이 없어요")) : "");
 }
 const rowsOf = (B) => { const n = Math.max(-1, ...B.map((b) => b.r)); return Array.from({ length: n + 1 }, (_, r) => '<div class="rp-c7">' + B.filter((b) => b.r === r).map((b) => '<div class="rp-br"' + tone(EVENT[b.e.kind][0], ";--s:" + (b.c + 1) + ";--n:" + b.n) + ' title="' + esc(b.e.title) + '">' + esc(b.e.title) + "</div>").join("") + "</div>").join(""); };
-export const PAGES = { home, feed, report, cal, book, record, plan, letter };
+/* 수강료 — 납부할 금액 · 달마다 한 줄(누르면 그 자리에서 펼침: 클래스마다 청구 줄 · 납부 내역 · 입금 안내). 처음 펼친 달 = 링크가 가리킨 달 → 남은 금액이 있는 가장 최근 달 → 맨 위. 결제 줄을 누르면 납부 확인서 */
+const won = (n) => comma(Math.round(Number(n) || 0)) + "원", PAY = { 완납: ["good", "완납"], "부분 납부": ["late", "부분 납부"], 미납: ["bad", "미납"], 과오납: ["plain", "환불 예정"], "돌려받을 돈": ["plain", "환불 예정"] };
+async function fee(C, R) {
+  const j = await C.fee(R.m), M = j.months || [], first = j.open || (M.find((m) => m.left > 0) || M[0] || {}).month, tel = j.branch && j.branch.phone;
+  const paid = (x) => li({ icon: "card", tone: x.canceled ? "plain" : "good", title: [x.what, x.method].filter(Boolean).join(" · "), sub: [D.day(x.on), x.class, x.canceled ? "취소된 결제" : x.receipt ? "납부 확인서 보기" : ""].filter(Boolean).join(" · "), right: "<strong>" + won(x.amount) + "</strong>", act: !x.canceled && x.receipt ? "receipt" : "", v: x.receipt });
+  const inner = (m) => (m.classes || []).map((c) => li({ title: c.class, more: (c.lines || []).map((l) => "<span>· " + esc(l.what) + " " + won(l.amount) + "</span>").join(""), right: "<strong>" + won(c.total) + "</strong>" })).join("") + ((m.payments || []).length ? '<div class="rp-d">납부 내역</div>' + m.payments.map(paid).join("") : "") + say("입금 안내", m.memo);
+  return () => head("수강료", "청구된 수강료와 납부 내역을 볼 수 있어요") + nums([{ label: "납부할 금액", text: comma(j.left || 0), unit: "원" }].concat(j.back > 0 ? [{ label: "환불 예정 금액", text: comma(j.back), unit: "원" }] : [])) +
+    sec("달별 수강료", M.length ? M.length + "달" : "", M.map((m) => { const key = "달:" + m.month, open = C.on(key) !== (m.month === first), st = PAY[m.state]; return li({ icon: "card", tone: st ? st[0] : "plain", title: D.monthName(m.month), sub: (m.left > 0 ? "미납 금액 " + won(m.left) : m.back > 0 ? "환불 예정 금액 " + won(m.back) : "청구 금액 " + won(m.due)) + (m.note ? " · " + m.note : m.due_on && m.left > 0 ? " · " + D.day(m.due_on) + "까지" : ""), right: st ? mark(st[0], "", st[1]) : "", act: "tog", v: key, open }) + (open ? inner(m) : ""); }).join("") || blank("아직 청구된 수강료가 없어요")) +
+    (tel ? '<a class="rp-bt" href="tel:' + esc(String(tel).replace(/[^0-9+]/g, "")) + '">학원에 전화 ' + esc(tel) + "</a>" : "");
+}
+/* 납부 확인서 — 저장된 원부 값 그대로 · 취소된 결제는 표시만 · 인쇄는 브라우저 인쇄 */
+async function receipt(C, R) {
+  const r = await C.receipt(R.id), b = r.branch || {}, row = (t, v) => (v ? li({ title: t, right: esc(v) }) : ""), seal = /^https:\/\//.test(r.seal_url || "") ? '<span class="rp-sl"><img src="' + esc(r.seal_url) + '" alt="도장"></span>' : "";
+  return () => '<div class="rp-pr"><b>교습비 납부 확인서</b></div>' + head("교습비 납부 확인서", "학원에서 받은 교습비 납부 내역이에요") + (r.canceled ? blank([r.note || "취소된 결제", r.receipt_no].filter(Boolean).join(" · "), "취소된 결제는 납부 확인서를 볼 수 없어요") :
+    row("영수증 번호", r.receipt_no) + row("받은 날", r.paid_on && D.day(r.paid_on)) + row("학생", r.student) + row("클래스", [r.subject, r.class].filter(Boolean).join(" · ")) + row("교습 기간", r.period_from ? D.range(r.period_from, r.period_to || r.period_from) : r.month && D.monthName(String(r.month).slice(0, 7))) + row("교습비", won(r.tuition)) + row("기타경비", won(r.others)) + row("합계", won(r.total)) + row("결제 수단", r.method) + (r.outside ? blank(r.outside) : "") +
+    '<div class="rp-w">' + seal + [[r.academy, b.name].filter(Boolean).join(" "), b.owner_name && "대표 " + b.owner_name, b.biz_no && "사업자 " + b.biz_no, b.address, b.phone].filter(Boolean).map(esc).join("<br>") + "</div>" + say("안내", "이 화면은 결제한 금액을 확인하는 용도예요. 연말정산 같은 세금 증빙은 현금영수증이나 카드 결제 내역으로 확인해 주세요. 영수증 서류가 필요하면 학원에 문의해 주세요.") + printBtn);
+}
+export const PAGES = { home, feed, report, cal, book, record, plan, letter, fee, receipt };

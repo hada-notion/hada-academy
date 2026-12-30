@@ -28,10 +28,15 @@ for (const width of [390, 1280]) {
   await p.goto(at + "demo.html?t=edge"); await tap('[data-a="class"]'); ok(width + " 숨긴 평가는 없음", (await has("과제 검사")) && !(await p.getByText("테스트 결과").count())); await p.goto(at + "demo.html?t=edge&open=letter-2026-12"); ok(width + " 위험한 글은 글자로", (await has("좋은 링크")) && !(await p.locator('.rp-m img, .rd a[href^="javascript"]').count()));
   await p.goto(at + "demo.html?open=class-" + encodeURIComponent("중2 수학 A반")); ok(width + " 클래스로 바로 = 그 클래스의 최근 보고서", await has("선생님이 보낸 학습 기록")); await p.goBack(); ok(width + " 뒤로 = 대문", await has("12월 가정통신문"));
   await p.goto(at + "demo.html?t=new&open=class-" + encodeURIComponent("중2 수학 A반")); ok(width + " 클래스로 바로: 받은 것이 없으면 학습계획", await has("무엇을 배우는지")); await p.goto(at + "demo.html?t=gone&open=class-a"); ok(width + " 클래스로 바로: 꺼진 링크는 안내", await has("링크가 꺼졌습니다"));
-  /* 서버 길 — 보내는 꼴과 수강료로 넘기기 */
+  /* 수강료 — 대문에서 들어감 · 남은 금액이 있는 달이 펼쳐져 있음 · 결제 줄 → 납부 확인서 · 취소된 결제는 줄만 · 링크로 바로 */
+  await p.goto(at + "demo.html"); await tap('[data-a="fee"]'); ok(width + " 수강료: 납부할 금액 · 펼친 달", (await has("245,000")) && (await has("교재 개념 수학 2-2 15,000원")) && (await has("예시은행")) && (await p.locator('[data-a="tog"][aria-expanded="true"]').count()) === 1); await fits("수강료");
+  await tap('[data-v="달:2026-11"]'); ok(width + " 수강료: 다른 달 펼침 · 취소된 결제는 못 누름", (await has("취소된 결제")) && (await p.locator('[data-a="receipt"]').count()) === 2); await tap('[data-a="receipt"]');
+  ok(width + " 납부 확인서", (await has("2026-0012")) && (await has("100,000원")) && (await has("영수증 밖")) && (await has("000-00-00000"))); await fits("납부 확인서"); await tap('.rp-hd [data-a="fee"]'); ok(width + " 납부 확인서에서 뒤로 = 수강료", await has("달별 수강료"));
+  await p.goto(at + "demo.html?open=fee-2026-11"); ok(width + " 수강료 링크: 그 달이 펼쳐짐", (await has("계좌이체")) && (await p.locator('[data-v="달:2026-11"][aria-expanded="true"]').count()) === 1); await tap('[data-a="receipt"]'); await has("2026-0008"); await tap('.rp-hd [data-a="fee"]'); await has("달별 수강료"); ok(width + " 확인서에서 돌아와도 그 달이 펼쳐짐", (await p.locator('[data-v="달:2026-11"][aria-expanded="true"]').count()) === 1); await p.goto(at + "demo.html?t=soon&open=fee-2026-12"); ok(width + " 수강료: 청구가 없으면 안내", await has("아직 청구된 수강료가 없어요"));
+  /* 서버 길 — 보내는 꼴 · 수강료도 이 화면에서 */
   const sent = []; await p.route("**/functions/v1/academy-guardian", (r) => { sent.push(r.request().postDataJSON()); r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, why: "링크가 꺼졌습니다 — 학원에 문의" }) }); });
   await p.goto(at + "index.html?t=example&open=report-a1"); ok(width + " 서버가 준 글", await has("학원에 문의")); ok(width + " 요청 꼴", JSON.stringify(sent[0]) === JSON.stringify({ t: "example", op: "reportLive", report: "a1" }));
-  await p.goto(at + "index.html?t=example&open=fee-2026-12").catch(() => 0); await p.waitForURL(/\/report\/\?t=example&open=fee-2026-12$/).then(() => ok("", true), () => ok(width + " 수강료는 먼저 있던 화면으로", false));
+  sent.length = 0; await p.goto(at + "index.html?t=example&open=fee-2026-12"); ok(width + " 수강료 요청 꼴 · 이 화면에 머묾", (await has("학원에 문의")) && JSON.stringify(sent[0]) === JSON.stringify({ t: "example", op: "feeView", month: "2026-12" }) && /\/v4\/report\/index\.html\?/.test(p.url()));
   ok(width + " 오류 없음 " + errs.join(" / "), !errs.length); await p.close();
 }
 console.log(bad ? "✗ 실패 " + bad + " / " + n : "✓ 통과 " + n); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

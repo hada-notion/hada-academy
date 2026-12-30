@@ -74,6 +74,9 @@ button.rp-l{cursor:pointer}
 .rp-e>small{display:block;font-size:var(--글자-14);color:var(--회색-6)}
 .rp-go{min-height:var(--크기-44);padding:0;border:0;background:transparent;display:flex;align-items:center;gap:var(--간격-2);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--강조)!important;cursor:pointer}
 .rp-bt{width:100%;height:var(--크기-48);margin-top:var(--간격-42);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:center;gap:var(--간격-기본);font-size:var(--글자-16);font-weight:var(--굵기-600);cursor:pointer}
+.rp-sl{float:right;margin-left:var(--간격-묶음)}
+.rp-sl>img{display:block;width:var(--크기-64);height:var(--크기-64);object-fit:contain}
+a.rp-bt{box-sizing:border-box;color:inherit;text-decoration:none}
 .rp-d{display:flex;align-items:center;justify-content:space-between;min-height:var(--크기-30);margin-top:var(--간격-틀);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-7);break-after:avoid}
 .rp-d+.rp-l,.rp-d+.rp-e{border-top:var(--선-구분);margin-top:var(--간격-기본)}
 .rp-ch{display:flex;flex-wrap:wrap;gap:var(--간격-기본);padding:var(--간격-칸여백) 0}
