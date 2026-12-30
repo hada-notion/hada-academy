@@ -7,11 +7,11 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help · 큰 메뉴 마디(up)는 data-up — 그 묶음의 첫 메뉴로(app.js 한 곳에서 받음, 대표 261224)
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=2452c13b";
-import { place } from "../core/pop.js?v=2452c13b";
-import { avatar } from "../icons/avatar.js?v=2452c13b";
-import { icon } from "../icons/icon.js?v=2452c13b";
-import { picOf } from "../icons/rowicon.js?v=2452c13b";
+import { css, esc } from "../core/dom.js?v=6abdeedc";
+import { place } from "../core/pop.js?v=6abdeedc";
+import { avatar } from "../icons/avatar.js?v=6abdeedc";
+import { icon } from "../icons/icon.js?v=6abdeedc";
+import { picOf } from "../icons/rowicon.js?v=6abdeedc";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -48,6 +48,7 @@ button:hover>.pg-ed{background:var(--강조);color:var(--회색-1);box-shadow:no
 .pg-head>:is(.pg-path,.pg-title):last-child{margin-bottom:var(--간격-칸여백)}   /* 탭 · 도구가 없는 화면은 그 줄이 없음 */
 [data-vw="phone"] .pg-title:has(>.sg){flex-wrap:wrap}
 .pg-row{container-type:inline-size;display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
+.pg-row>:is(.sg,.sg-c){margin-bottom:calc(var(--간격-붙임) + var(--간격-2))}   /* 보기 칩이 줄의 바로 아래에 놓일 때(보조창 캘린더 머리)도 기간 전환 · 「오늘」과 같은 줄에 — 기간 전환 묶음(.pd)의 아래 여백 + 단추 36 안의 32 차이만큼 띄움 */
 /* 휴대폰: 도구 단추가 윗줄 · 탭이 아랫줄(머리 선에 붙음). 탭이 넘치면 옆으로 밀어 봄 */
 html:not([data-vw="phone"]) .pg-row>.pt{flex-shrink:99;min-width:var(--크기-200)}   /* 자리가 모자라면 탭부터 줄어듦(옆으로 밀어 봄) — 칩 · 단추는 겹치지 않게 */
 html:not([data-vw="phone"]) .one .pg-row>.pt{flex-shrink:0;min-width:0}   /* 하나로 접힌 탭 */

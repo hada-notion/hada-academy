@@ -1,18 +1,18 @@
 // 메뉴 key → 그 화면의 명세. 목록 메뉴는 서버 구성만으로 열리고(server-list.js), 여기에는 그 메뉴만 가진 부품이 있는 것만 적는다.
 //   cal.form(메뉴 key) → 그 메뉴의 줄을 더하고 고칠 명세(캘린더의 [추가] · 고치기) 또는 null
 //   screenOf(메뉴 구성, 큰 메뉴 이름, SPEC(server/menu-spec.mjs — 다른 메뉴를 끼우고 · ⤢ 로 옮겨 갈 때)) → 명세 또는 null(아직 그릴 수 없는 메뉴 — fields.mjs drawable). 같은 구성이면 같은 명세. cal 이 있으면 캘린더 메뉴(view/cal.js) · cards 가 있으면 요약 화면(view/cards.js) · across 가 있으면 관마다의 숫자(view/across.js) · doc 이 있으면 글 한 장(view/doc.js) · skin 이 있으면 환경 설정(view/skin.js)
-import { calViews, drawable, sheets, sums } from "./fields.mjs?v=2452c13b";
-import { CLASS } from "./hues.mjs?v=2452c13b";
-import { DASH } from "../dash/logic.mjs?v=2452c13b";
-import { span, step, ymd } from "../core/span.mjs?v=2452c13b";
-import { boxes, serverList, sheetSet } from "./server-list.js?v=2452c13b";
-import { acrossStudents } from "./first-contact.js?v=2452c13b";
-import { studentParts } from "./student-list.js?v=2452c13b";
-import { examList } from "./exam-list.js?v=2452c13b";
-import { keyList } from "./key-list.js?v=2452c13b";
-import { optionList } from "./option-list.js?v=2452c13b";
-import { trashList } from "./trash-list.js?v=2452c13b";
-import { SRV } from "../server/server.js?v=2452c13b";
+import { calViews, drawable, sheets, sums } from "./fields.mjs?v=6abdeedc";
+import { CLASS } from "./hues.mjs?v=6abdeedc";
+import { DASH } from "../dash/logic.mjs?v=6abdeedc";
+import { span, step, ymd } from "../core/span.mjs?v=6abdeedc";
+import { boxes, serverList, sheetSet } from "./server-list.js?v=6abdeedc";
+import { acrossStudents } from "./first-contact.js?v=6abdeedc";
+import { studentParts } from "./student-list.js?v=6abdeedc";
+import { examList } from "./exam-list.js?v=6abdeedc";
+import { keyList } from "./key-list.js?v=6abdeedc";
+import { optionList } from "./option-list.js?v=6abdeedc";
+import { trashList } from "./trash-list.js?v=6abdeedc";
+import { SRV } from "../server/server.js?v=6abdeedc";
 
 const OWN = { student: studentParts, acrossStudent: acrossStudents } /* 명세의 parts = 그 메뉴만의 화면 부품 */, KEEP = new Map(), PART = { "휴지통": trashList, "옵션표": optionList, "시험표": examList, "연동": keyList };   /* 보기(slice) 하나로 그리지 않는 메뉴 */
 export function screenOf(m, group, SPEC) {

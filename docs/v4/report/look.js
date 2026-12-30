@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), post({ av, title, sub, big 크게 보일 글, body 이어지는 글, facts [작은 줄], id }) 소식의 게시물 하나 · 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=2452c13b";
-import { icon } from "../icons/icon.js?v=2452c13b";
-import { segCss } from "../page/seg.js?v=2452c13b";
-import { tabsCss } from "../page/tabs.js?v=2452c13b";
-import { stateCss } from "../page/state.js?v=2452c13b";
-import { docCss } from "./doc.js?v=2452c13b";
-import { chartCss } from "./chart.js?v=2452c13b";
+import { css, esc } from "../core/dom.js?v=6abdeedc";
+import { icon } from "../icons/icon.js?v=6abdeedc";
+import { segCss } from "../page/seg.js?v=6abdeedc";
+import { tabsCss } from "../page/tabs.js?v=6abdeedc";
+import { stateCss } from "../page/state.js?v=6abdeedc";
+import { docCss } from "./doc.js?v=6abdeedc";
+import { chartCss } from "./chart.js?v=6abdeedc";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -74,6 +74,9 @@ button.rp-l{cursor:pointer}
 .rp-e>small{display:block;font-size:var(--글자-14);color:var(--회색-6)}
 .rp-go{min-height:var(--크기-44);padding:0;border:0;background:transparent;display:flex;align-items:center;gap:var(--간격-2);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--강조)!important;cursor:pointer}
 .rp-bt{width:100%;height:var(--크기-48);margin-top:var(--간격-42);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:center;gap:var(--간격-기본);font-size:var(--글자-16);font-weight:var(--굵기-600);cursor:pointer}
+.rp-sl{float:right;margin-left:var(--간격-묶음)}
+.rp-sl>img{display:block;width:var(--크기-64);height:var(--크기-64);object-fit:contain}
+a.rp-bt{box-sizing:border-box;color:inherit;text-decoration:none}
 .rp-d{display:flex;align-items:center;justify-content:space-between;min-height:var(--크기-30);margin-top:var(--간격-틀);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-7);break-after:avoid}
 .rp-d+.rp-l,.rp-d+.rp-e{border-top:var(--선-구분);margin-top:var(--간격-기본)}
 .rp-ch{display:flex;flex-wrap:wrap;gap:var(--간격-기본);padding:var(--간격-칸여백) 0}

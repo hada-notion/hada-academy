@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>학습 리포트 시험판</title>
-<style>@import url("../values/values.css?v=2452c13b");</style>
+<style>@import url("../values/values.css?v=6abdeedc");</style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 // 학부모 보고서 시험판 — 서버 없이 지어낸 값으로 같은 화면을 봄(실제 학원 · 학생 아님). 답의 꼴은 서버 academy-guardian 과 같음.
 //   ?open=report-<id> · letter-YYYY-MM · ?t=gone(꺼진 링크) · busy(요청 많음) · edge(숨김 · 꺾쇠 · 겹치는 일정) · old(옛 보고서 — 새 키 없음) · new(보고서가 아직 없는 학생) · soon(수강 시작 전) · art(비교과 클래스 하나)
-import { start } from "./app.js?v=2452c13b";
+import { start } from "./app.js?v=6abdeedc";
 let answer;
 (function () {
   var n = 0;
@@ -171,6 +171,20 @@ let answer;
       var months = Object.keys(LETTERS).sort().reverse(), mo = q.month || months[0];
       if (q.month && !LETTERS[mo] && !PLANS[mo]) return GONE;
       return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: q.t === 'soon' ? [] : q.t === 'edge' ? [A] : q.t === 'new' ? [A] : [A, B], month: mo, letter: LETTERS[mo] || null, letters: mo === '2026-12' ? [Object.assign({ title: '기말 대비 안내' }, LETTERS[mo]), MORE] : LETTERS[mo] ? [LETTERS[mo]] : [], plans: PLANS[mo] || [], months: months } };
+    }
+    // 수강료 — 12월은 남은 금액이 있고, 11월은 다 냄(결제 하나는 취소됨)
+    if (q.op === 'feeView') {
+      if (q.t === 'soon') return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, left: 0, back: 0, open: null, months: [] } };
+      var FEES = [
+        { month: '2026-12', due: 345000, got: 100000, left: 245000, back: 0, state: '부분 납부', due_on: '2026-12-10', note: null, memo: '예시은행 000-000-000000 하다학원(예시)', classes: [{ class: A, total: 345000, paid: 100000, left: 245000, lines: [{ what: '교습비', amount: 330000 }, { what: '교재 개념 수학 2-2', amount: 15000 }] }], payments: [{ on: '2026-12-03', class: A, what: '결제', amount: 100000, method: '카드', receipt_no: '2026-0012', receipt: 'rc-12' }] },
+        { month: '2026-11', due: 330000, got: 330000, left: 0, back: 0, state: '완납', due_on: '2026-11-10', note: null, memo: null, classes: [{ class: A, total: 330000, paid: 330000, left: 0, lines: [{ what: '교습비', amount: 330000 }] }], payments: [{ on: '2026-11-05', class: A, what: '결제', amount: 330000, method: '계좌이체', receipt_no: '2026-0007', receipt: 'rc-07', canceled: true }, { on: '2026-11-05', class: A, what: '결제 취소', amount: -330000 }, { on: '2026-11-06', class: A, what: '결제', amount: 330000, method: '카드', receipt_no: '2026-0008', receipt: 'rc-08' }] }];
+      return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, left: 245000, back: 0, open: FEES.some(function (m) { return m.month === q.month; }) ? q.month : null, months: FEES } };
+    }
+    if (q.op === 'receiptView') {
+      if (q.receipt === 'rc-07') return { status: 200, body: { ok: true, canceled: true, note: '취소된 결제', receipt_no: '2026-0007', paid_on: '2026-11-05', student: S } };
+      if (q.receipt !== 'rc-12' && q.receipt !== 'rc-08') return GONE;
+      var dec = q.receipt === 'rc-12';
+      return { status: 200, body: { ok: true, canceled: false, receipt_no: dec ? '2026-0012' : '2026-0008', paid_on: dec ? '2026-12-03' : '2026-11-06', method: '카드', student: S, subject: '수학', class: A, month: dec ? '2026-12-01' : '2026-11-01', period_from: dec ? '2026-12-01' : '2026-11-01', period_to: dec ? '2026-12-31' : '2026-11-30', tuition: dec ? 100000 : 330000, others: 0, total: dec ? 100000 : 330000, outside: dec ? '교재비 15,000원은 영수증 밖(학원 확인서)' : null, academy: '하다학원(예시)', branch: BR, seal_url: null } };
     }
     return GONE;
   };

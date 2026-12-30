@@ -1,7 +1,7 @@
 // 수정 제안 카드 — Claude 가 제안한 칸 수정을 보이고, 사람이 「적용」을 눌러야 칸 수정 창구(edits)로 저장한다(대표 261230 "확인 뒤 고치기"). Claude 방과 방 안의 @클로드 답글이 같이 씀.
 //   P = { rows [{ title, column, from, to, src, expect }], st "" 기다림 · busy · ok 적용됨 · no 안 함, why }
 //   planCard(P, 열쇠) → 카드 글(단추 data-tk = apply · undo · skip, data-i = 열쇠) · planDo(창구, P, 단추 이름, 다시 그리기, 저장 뒤) → 눌린 단추의 일
-import { css, esc } from "../core/dom.js?v=2452c13b";
+import { css, esc } from "../core/dom.js?v=6abdeedc";
 export const planCss = css`
 .tk-pl{display:flex;flex-direction:column;gap:var(--간격-기본);margin-top:var(--간격-기본);padding:var(--간격-칸여백);border:var(--선-1) solid var(--주황-5);border-radius:var(--모서리-4);background:var(--회색-1)}
 .tk-pl>b{font-size:var(--글자-13);font-weight:var(--굵기-700);color:var(--회색-9)}
