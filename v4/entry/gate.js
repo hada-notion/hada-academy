@@ -1,6 +1,6 @@
 // 입구 — 로그인 → (처음 설정) → 관 선택 → 앱. 흐름 · 문구 · 저장 이름은 원본 그대로 옮김.
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
-// 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
+// 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진을 올리고 바꾸는 창(올리기는 설정 › 관 정보 — 왼쪽 판에 보이는 것은 SHOT 으로 다시 둠, 대표 261230) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
 import { style, on, esc } from "../core/dom.js";
 import { SRV } from "../server/server.js";
@@ -80,8 +80,10 @@ function paint() {
   // 관 선택
   gEl.innerHTML = GP.page(heroB(),
     GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?') + bList())) + profHtml();
+  shotStart();
   if (!gEl.contains(document.activeElement)) { gEl.tabIndex = -1; gEl.focus({ preventScroll: true }); }
 }
+export function toGate() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.br = null; save(); paint(); }   /* 로그인은 그대로 두고 관 선택 화면으로(대표 261230) */
 export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.user = null; G.br = null; save(); SRV.logout(); window.hadaMe = null; paint(); }
 // 관 수정(앱 안 학원 칸): 고른 관을 저장하고 첫 화면으로 — enterBr 과 같은 길
 export const switchBr = enterBr;
@@ -102,7 +104,7 @@ function srvBoot() {
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
-      ACA.read(); if (names.length) { LOGOS.load(SRV.call); FACES.load(SRV.call); }   /* 입구의 내 얼굴 = 직원 사진 */
+      ACA.read(); if (names.length) { LOGOS.load(SRV.call).then(() => { SHOT.of = {}; if (gEl && !gEl.hidden && gEl.querySelector('.g-brows')) shotStart(); }); FACES.load(SRV.call); }   /* 입구의 내 얼굴 = 직원 사진 */
       // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 선택 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
       if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
@@ -111,6 +113,17 @@ function srvBoot() {
     });
   });
 }
+/* 왼쪽 판의 바탕 = 가리킨 관(처음엔 마지막으로 쓴 관)이 올린 외관 사진. 여러 장이면 5초마다 넘김 · 없으면 바탕 그대로(대표 261230) */
+const SHOT = { of: {}, v: null, n: 0, tick: 0 };
+function shotDraw() { const h = gEl && gEl.querySelector('.g-hero'), L = SHOT.of[SHOT.v] || []; if (!h) return; h.classList.toggle('shot', !!L.length);
+  let ph = [...h.querySelectorAll('.g-ph')]; if (!ph.length) { h.insertAdjacentHTML('afterbegin', '<div class="g-ph"></div><div class="g-ph"></div><div class="g-shade"></div>'); ph = [...h.querySelectorAll('.g-ph')]; }   /* 두 장을 겹쳐 두고 번갈아 보임 = 부드럽게 넘어감 */
+  const on = ph.findIndex((x) => x.classList.contains('on')), nx = ph[on === 0 ? 1 : 0];
+  if (L.length) { nx.style.setProperty('--bg', 'url(' + JSON.stringify(L[SHOT.n % L.length]) + ')'); nx.classList.add('on'); if (on >= 0) ph[on].classList.remove('on'); } else ph.forEach((x) => x.classList.remove('on'));
+  const bot = h.querySelector('.g-bot'); let tag = h.querySelector('.g-shot'); if (!tag && bot) { tag = document.createElement('span'); tag.className = 'g-shot'; bot.appendChild(tag); }   /* 오른쪽 아래: 어느 관의 몇 번째 사진인지 */
+  if (tag) tag.textContent = L.length ? (((BRS.find((b) => b[0] === SHOT.v) || [])[1]) || '') + (L.length > 1 ? ' ' + (SHOT.n % L.length + 1) + '/' + L.length : '') : ''; }
+function shotOf(v) { const b = ((window.hadaMe || {}).branches || [])[v]; if (!b || v === SHOT.v && SHOT.of[v]) return; SHOT.v = v; SHOT.n = 0; shotDraw(); if (SHOT.of[v]) return;
+  LOGOS.shots(SRV.call, b.id).then((L) => { SHOT.of[v] = L; if (SHOT.v === v) shotDraw(); }); }
+function shotStart() { SHOT.v = null; shotOf(lastOne()); clearInterval(SHOT.tick); SHOT.tick = setInterval(() => { if (!gEl || gEl.hidden || !gEl.querySelector('.g-brows')) { clearInterval(SHOT.tick); return; } SHOT.n++; shotDraw(); }, 5000); }
 function heroB() { return GP.bhero({ logo: esc(ACA.logo() || ''), hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원') }); }
 /* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때)은 점 아래 고정 */
 const BPN = 5;
@@ -137,6 +150,7 @@ export function startGate(el, h) {
     'login-back': () => { S.view = ''; paint(); },
     copyurl: () => { const u = gEl.querySelector('#su-url'); navigator.clipboard.writeText(location.origin + location.pathname).then(() => toast('접속 주소를 복사했습니다'), () => { u.focus(); u.select(); toast('주소를 선택했습니다 — Ctrl+C로 복사하세요'); }); },
   });
+  ['mouseover', 'focusin'].forEach((ev) => gEl.addEventListener(ev, (e) => { const t = e.target.closest && e.target.closest('.g-aca[data-act="br"]'); if (t) shotOf(+t.dataset.v); }));
   on(gEl, 'input', 'data-in', {
     find: (t) => { S.bq = t.value; S.bpg = 0; bRefresh(); },
     code: (t) => { SU.code = t.value; }, name: (t) => { SU.name = t.value; }, owner: (t) => { SU.owner = t.value; },

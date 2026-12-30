@@ -16,11 +16,13 @@ function book(kind, t, view, pre, box) {
     if (text === sig) return; sig = text; if (!el.isConnected) document.head.appendChild(el); el.textContent = text; eyes.forEach((f) => f());
   }
   function take(call, rows) {
-    WHO.clear(); rows.forEach((x) => WHO.set(bare(x.row), { name: txt(x, "관이름") || txt(x, "이름"), path: txt(x, "로고") }));
+    WHO.clear(); rows.forEach((x) => WHO.set(bare(x.row), { name: txt(x, "관이름") || txt(x, "이름"), path: txt(x, "로고"), shots: ["사진1", "사진2", "사진3"].map((k, n) => (txt(x, k) ? "photo_" + (n + 1) : "")).filter(Boolean) }));
     const jobs = []; WHO.forEach((w, id) => { if (w.path && !GOT.has(w.path)) { GOT.set(w.path, ""); jobs.push(file(call, id).then((u) => (u ? GOT.set(w.path, u) : GOT.delete(w.path)), () => GOT.delete(w.path))); } });
     draw(); Promise.all(jobs).then(() => { draw(); save(); });
   }
   (recall(kind) || []).forEach(([id, w, url]) => { WHO.set(id, w); GOT.set(w.path, url); }); draw();   /* 지난번에 본 로고부터 */
-  return { take, load: (call) => call({ op: "slice", name: view }).then((r) => { if (r && r.ok) take(call, r.rows); }, () => {}), of: (id) => { const w = WHO.get(bare(id)); return (w && GOT.get(w.path)) || ""; }, watch: (f) => { eyes.add(f); return () => eyes.delete(f); } };
+  return { take, load: (call) => call({ op: "slice", name: view }).then((r) => { if (r && r.ok) take(call, r.rows); }, () => {}), of: (id) => { const w = WHO.get(bare(id)); return (w && GOT.get(w.path)) || ""; }, watch: (f) => { eyes.add(f); return () => eyes.delete(f); },
+    /* 올린 사진들의 주소(관의 외관 사진 — 입구 왼쪽, 대표 261230). 주소는 잠깐만 쓰여 적어 두지 않음 */
+    shots: (call, id) => { const w = WHO.get(bare(id)); return Promise.all(((w && w.shots) || []).map((col) => imageLine(call)({ t, id: bare(id), col }).then((r) => (r.ok ? r.url : ""), () => ""))).then((L) => L.filter(Boolean)); } };
 }
 export const LOGOS = book("관", "branches", "관목록", "", ""), SCHOOLS = book("학교", "schools", "학교목록", SCHOOL, "width:var(--크기-20);height:var(--크기-20);border-radius:var(--모서리-4);");   /* 학교는 로고를 올린 곳만 상자 20 */

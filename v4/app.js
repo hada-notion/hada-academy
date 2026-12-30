@@ -17,7 +17,7 @@ import { rollTo, rolled } from "./core/roll.js";
 import { peerHtml } from "./icons/peer.js";
 import { ROLE } from "./server/role.js";
 import { LOGOS } from "./icons/logos.js";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js";
+import { startGate, logout, toGate, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js";
 import { routes } from "./route.js";
 import { layout, place, layoutCss, fit } from "./frame/layout.js";
 import { academy, academyMenu, academyCss } from "./frame/academy.js";
@@ -222,6 +222,7 @@ on(appEl, "click", "data-act", {
   brinfo: () => go(SPEC.homeOf(BRANCHES)),
   /* 외관 사진 = 관 정보의 「사진」 묶음으로(화면이 그려지면 그 묶음까지 내려감) · 관 순서 · 숨김 = 전체 관의 「관」 메뉴(순서대로 놓인 표 — 줄을 누르면 보조창에서 순서 · 숨김을 고침) */
   brphoto: () => { go(SPEC.homeOf(BRANCHES)); let n = 0; const seek = () => { const h = [...appEl.querySelectorAll('[data-part="페이지 본문"] .if-h')].find((x) => x.textContent.trim() === "사진"); if (h) h.scrollIntoView({ block: "start" }); else if (++n < 30) setTimeout(seek, 150); }; setTimeout(seek, 150); },
+  brgate: () => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) toGate(); else paint(); }); },
   brorder: () => { S.aca = false; S.drawer = false; leave().then((ok) => { if (!ok) return paint(); BRANCH.set(-1); const m = SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); if (m) go(m.key); else paint(); }); },
   acainfo: () => { S.aca = false; paint(); inPane({ title: "학원 정보", sub: "모든 관에 똑같이 보입니다" }, (b) => ACA.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }, b))); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) { S.stay = S.m; switchBr(+t.dataset.v); } else paint(); }); },   /* 관을 옮겨도 보던 메뉴 그대로(대표 261229) — 그 관에 없는 메뉴면 첫 화면 */

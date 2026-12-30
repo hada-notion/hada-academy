@@ -1,7 +1,7 @@
 // 학원 칸(왼쪽 위) · 학원 · 관 전환 메뉴. academy({ name, open, fold }) · academyMenu({ list, cur, all }) → 글
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호 · 전체 관 -1) · addbr(관 추가)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
-//   brphoto('<관> 외관 사진' → 관 정보의 사진 묶음 · 전체 관일 때는 없음) · brorder(관 순서 · 숨김 관리 → 전체 관의 관 메뉴 · 관이 둘 이상일 때만)
+//   brphoto('<관> 외관 사진' → 관 정보의 사진 묶음 · 전체 관일 때는 없음) · brorder(관 순서 · 숨김 관리 → 전체 관의 관 메뉴 · 관이 둘 이상일 때만) · brgate(관 선택으로 → 입구의 관 선택 화면 · 관이 둘 이상일 때만)
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { picOf } from "../icons/rowicon.js";
@@ -49,4 +49,5 @@ export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div
   (o.admin ? row("info", "학원 정보", "이름 · 로고", "acainfo") : "") +
   (o.all || o.noInfo ? "" : row("flag", "관 정보", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " · 전화 · 주소", "brinfo")) +
   (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "신청서 표지 · 세 장", "brphoto")) +
+  (o.list.length > 1 ? row("grid", "관 선택으로", "처음 화면", "brgate") : "") +   /* 로그인 뒤 처음 나오는 관 선택 화면으로 돌아감(대표 261230) */
   (o.total > 1 ? row("list", "관 순서 · 숨김 관리", o.total > o.list.length ? "숨긴 관 " + (o.total - o.list.length) + "개" : "", "brorder") : ""), "ac-menu");

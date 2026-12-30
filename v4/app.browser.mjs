@@ -125,7 +125,7 @@ await t('칩을 빼면 모두 · 다시 누르면 걸림 · 탭을 옮기면 다
   await enter(); await ready(); await page.click(M + '.pl-c.cut'); await wait(); eq((await names()).length, 4); eq(await chip(), ['상태전체']); await shot('all');
   await page.click(M + '.pl-c.cut'); await wait(); eq(await names(), ['예시 둘']); await page.click(M + '.pl-c.cut'); await page.locator(M + '.pt-b').nth(3).click(); await wait(); eq(await names(), ['예시 하나', '예시 넷']); eq(await chip(), ['상태등록']);
   await page.locator(M + '.pt-b').nth(0).click(); await wait(); eq(await names(), ['예시 둘']); await page.locator(M + '.pt-b').nth(3).click(); await wait(); await page.reload(); await ready(); await wait(); eq(await names(), ['예시 하나', '예시 넷']);
-  await page.locator(M + '.pt-b').nth(1).click(); await wait(); eq([await page.locator(M + '.st:visible').count(), await page.locator(M + '.tb-add').count()], [0, 1], '빈 목록 = 안내 없이 추가 단추만(대표 261225)'); await shot('none');
+  await page.locator(M + '.pt-b').nth(1).click(); await wait(); eq([await page.locator(M + '.st:visible').count(), await page.locator(M + '.tb-add').count()], [1, 1], '빈 목록 = 읽기 모드에서 한 줄(대표 261230) · 추가 단추는 편집 모드에서'); await shot('none');
 });
 await t('채팅 칸 폭: 왼쪽 끝을 끌면 넓어지고 이 브라우저에 기억 · 두 번 누르면 기본(대표 261229)', async () => {
   await enter(); await ready(); await page.click('[data-slot="chat"] [data-act="chat"]'); await wait();
