@@ -3,7 +3,7 @@
 //   채널 얼굴 = 보내는 채널 이름이 관 이름이면 그 관이 올린 로고(icons/logos.js 가 이름으로 입힘 — 대표 261228), 없으면 첫 글자
 //   서식의 꼴 = 서버 notice_templates 의 body · buttons(서버 저장소 supabase/functions/_shared/design.mjs)
 // 모양: 카카오톡 알림톡 말풍선 — 대화방 바탕 · 채널 프로필 · 노란 머리 「알림톡 도착」 · 본문 · 회색 버튼 · 말풍선 옆 시각. 색은 카카오톡의 것이라 값 사전(values.css)의 알림톡 값만 쓴다
-import { css, esc, style } from "../core/dom.js?v=4d81e166";
+import { css, esc, style } from "../core/dom.js?v=2452c13b";
 
 const alimCss = css`
 .al{box-sizing:border-box;width:100%;height:100%;overflow-y:auto;scrollbar-gutter:stable both-edges;padding:var(--간격-틀) var(--간격-묶음);background:var(--알림톡-방);font-family:var(--글꼴-기본);color:var(--알림톡-글)}

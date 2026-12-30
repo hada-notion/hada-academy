@@ -6,21 +6,21 @@
 //     kids { 이름: 딸린 목록 구성 } = 줄을 열면 작은 창 안, 칸 아래에 놓이는 목록(그 줄이 주인)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=4d81e166";
-import { plain } from "../inputs/doc/logic.mjs?v=4d81e166";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=4d81e166";
-import { sizeText } from "../inputs/file/logic.mjs?v=4d81e166";
-import { openFile, pickFile, putFile } from "../server/files.js?v=4d81e166";
-import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=4d81e166";
-import { shared, sideRows } from "../server/side-rows.mjs?v=4d81e166";
-import { columns } from "./fields.mjs?v=4d81e166";
-import { askForm } from "./form.js?v=4d81e166";
-import { josa } from "../core/josa.mjs?v=4d81e166";
-import { crewOf } from "./crew.js?v=4d81e166";
-import { kindsOf } from "./kinds.mjs?v=4d81e166";
-import { matesOf } from "./mates.js?v=4d81e166";
-import { twins } from "./twins.mjs?v=4d81e166";
-import { enterNew } from "../view/sub-list.js?v=4d81e166";
+import { dayOf } from "../core/span.mjs?v=2452c13b";
+import { plain } from "../inputs/doc/logic.mjs?v=2452c13b";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=2452c13b";
+import { sizeText } from "../inputs/file/logic.mjs?v=2452c13b";
+import { openFile, pickFile, putFile } from "../server/files.js?v=2452c13b";
+import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=2452c13b";
+import { shared, sideRows } from "../server/side-rows.mjs?v=2452c13b";
+import { columns } from "./fields.mjs?v=2452c13b";
+import { askForm } from "./form.js?v=2452c13b";
+import { josa } from "../core/josa.mjs?v=2452c13b";
+import { crewOf } from "./crew.js?v=2452c13b";
+import { kindsOf } from "./kinds.mjs?v=2452c13b";
+import { matesOf } from "./mates.js?v=2452c13b";
+import { twins } from "./twins.mjs?v=2452c13b";
+import { enterNew } from "../view/sub-list.js?v=2452c13b";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
