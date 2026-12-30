@@ -5,12 +5,12 @@
 //     cb(효과) = 자리가 받을 것: upload{files, ids, photo, shrink} · cancelUpload{id} · save{v} · notice{text}(못 고치는 칸의 이유만) · fit{src}(올려 둔 사진을 다시 맞춤 — 자르기 창은 자리가 엶) · 표 칸이면 cancel · next · prev · drop. browse(고르기 창)는 여기서 바로 처리한다
 //     이 층은 올리지 않는다 — 자리가 upload 를 받아 올리고 send({type:'progress', id, pct}) · send({type:'uploaded', id, file}) · send({type:'failed', id, text?}) 로 돌려준다(사진은 file.src = 그림 주소)
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
-//   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
-// 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 바꾸기 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
-import { css, style, esc, put, on } from "../../core/dom.js?v=290d48e4";
-import { place } from "../../core/pop.js?v=290d48e4";
-import { icon } from "../../icons/icon.js?v=290d48e4";
-import * as L from "./logic.mjs?v=290d48e4";
+//   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 선택만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
+// 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 수정 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
+import { css, style, esc, put, on } from "../../core/dom.js?v=51a11026";
+import { place } from "../../core/pop.js?v=51a11026";
+import { icon } from "../../icons/icon.js?v=51a11026";
+import * as L from "./logic.mjs?v=51a11026";
 
 export const fileCss = css`
 .in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;padding:var(--간격-붙임) 0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
@@ -58,7 +58,7 @@ export const fileCss = css`
 const ref = (name) => (name === "없음" ? "transparent" : "var(--" + String(name).split(".").join("-") + ")");
 const ICON = { "image": "image", "file-text": "doc", "file": "file" };   /* 작동 층의 아이콘 이름 → 아이콘 부품 이름 */
 const RO = { "계산": "calc", "자물쇠": "lock" };
-const T = { up: "사진 업로드", swap: "사진 바꾸기", fit: "위치 · 크기 조정", del: "사진 지우기", noPic: "사진 없음", noFile: "파일 없음", out: " 빼기", doing: "올리는 중" };
+const T = { up: "사진 업로드", swap: "사진 수정", fit: "위치 · 크기 조정", del: "사진 지우기", noPic: "사진 없음", noFile: "파일 없음", out: " 빼기", doing: "올리는 중" };
 const bar = (x) => '<span class="in-f-bar" role="progressbar" aria-label="' + T.doing + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + x.up + '"><i style="--w:' + x.up + "%;--bg:" + ref(x.bar) + '"></i></span>';
 
 /* 표 칸의 닫힌 모습: 사진 = 작은 그림 · 파일 = 아이콘 + 첫 파일 이름 + '외 몇 개'(빈 칸은 비워 둠). fileSay = 파일 이름들(찾기 · 복사가 봄) */

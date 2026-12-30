@@ -3,10 +3,10 @@
 //   iconPop(누른 요소, 같은 o, 고름) → 그 옆에 띄움(고름 · 바깥 · Esc = 닫힘)
 //   키: Enter = 첫 결과 · Esc = 찾기 글 비움 → 닫힘
 // 그림 원본: icons/glyphs.mjs(이름만 저장). 어느 자료의 아이콘인지는 부르는 쪽이 안다
-import { css, esc, style } from "../../core/dom.js?v=290d48e4";
-import { place } from "../../core/pop.js?v=290d48e4";
-import { icon } from "../../icons/icon.js?v=290d48e4";
-import { GLYPHS } from "../../icons/glyphs.mjs?v=290d48e4";
+import { css, esc, style } from "../../core/dom.js?v=51a11026";
+import { place } from "../../core/pop.js?v=51a11026";
+import { icon } from "../../icons/icon.js?v=51a11026";
+import { GLYPHS } from "../../icons/glyphs.mjs?v=51a11026";
 const boardCss = css`
 .ib{box-sizing:border-box;width:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-기본);padding:var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .ib-q{box-sizing:border-box;width:100%;height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);outline:none;background:var(--회색-2);font:inherit;color:inherit}
@@ -22,8 +22,8 @@ const boardCss = css`
 `;
 const NAMES = Object.keys(GLYPHS), word = (k) => (k + " " + GLYPHS[k][1]).toLowerCase(), first = (k) => GLYPHS[k][1].split(" ")[0];
 export function iconBoard(host, o, pick, close) {
-  style(boardCss); const el = document.createElement("div"); el.className = "ib"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "아이콘 고르기");
-  el.innerHTML = '<input class="ib-q" type="text" autocomplete="off" spellcheck="false" placeholder="아이콘 찾기 · 한글 · 영어" aria-label="아이콘 찾기"><div class="ib-n" role="status"></div><div class="ib-g"></div><button type="button" class="ib-0" data-ib=""' + (o.v ? "" : " disabled") + ">" + esc(o.none || "아이콘 없음") + "</button>";
+  style(boardCss); const el = document.createElement("div"); el.className = "ib"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "아이콘 선택");
+  el.innerHTML = '<input class="ib-q" type="text" autocomplete="off" spellcheck="false" placeholder="아이콘 검색 · 한글 · 영어" aria-label="아이콘 찾기"><div class="ib-n" role="status"></div><div class="ib-g"></div><button type="button" class="ib-0" data-ib=""' + (o.v ? "" : " disabled") + ">" + esc(o.none || "아이콘 없음") + "</button>";
   const q = el.firstChild, n = q.nextSibling, g = n.nextSibling; let hit = NAMES;
   function draw() {
     const W = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); hit = NAMES.filter((k) => W.every((w) => word(k).includes(w))); n.textContent = hit.length ? "아이콘 " + hit.length + "개" : "찾는 아이콘이 없습니다"; g.scrollTop = 0;

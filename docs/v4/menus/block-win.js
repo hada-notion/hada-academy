@@ -2,15 +2,15 @@
 //   blockWin(X { call 창구, branch() 지금 관 }, o { home, at, notice, id 수강 id, of(칸) 그 수강 줄의 글, cfg 구성의 blocks { op, by, list 블록 보기, mine 수강의 블록 보기, eq 그 보기를 거를 칸, cls 수강 줄의 클래스 id 칸, name 클래스 이름 칸, who 학생 칸, from 시작일 칸 }, done(답) 저장된 뒤 }) → 가운데 창(view/sub-win.js)
 //   왼쪽 = 학생 · 클래스 · 수업 요일(고른 것) · 시작일(보기만) + [저장] · 오른쪽 = 날짜 없는 한 주(cal/draw.js — 시간표와 같은 그림)
 //   그 클래스의 블록 = 또렷하게, 누르면 고름 · 다른 클래스의 블록 = 흐리게(겹침만 보임) · 빈 칸을 끌면 새 시간(점선 — 다시 누르면 없어짐). 저장 = 창구 말 하나(cfg.op)로 한 번에
-import { css, style } from "../core/dom.js?v=290d48e4";
-import { calCss, weekHtml } from "../cal/draw.js?v=290d48e4";
-import { DEF, WEEK } from "../cal/look.mjs?v=290d48e4";
-import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=290d48e4";
-import { weekday, ymd } from "../core/span.mjs?v=290d48e4";
-import { blockTone } from "../inputs/pick-board/draw.js?v=290d48e4";
-import { cellText, say } from "../server/rows.mjs?v=290d48e4";
-import { ask } from "../core/ask.js?v=290d48e4";
-import { stepIn, subWin } from "../view/sub-win.js?v=290d48e4";
+import { css, style } from "../core/dom.js?v=51a11026";
+import { calCss, weekHtml } from "../cal/draw.js?v=51a11026";
+import { DEF, WEEK } from "../cal/look.mjs?v=51a11026";
+import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=51a11026";
+import { weekday, ymd } from "../core/span.mjs?v=51a11026";
+import { blockTone } from "../inputs/pick-board/draw.js?v=51a11026";
+import { cellText, say } from "../server/rows.mjs?v=51a11026";
+import { ask } from "../core/ask.js?v=51a11026";
+import { stepIn, subWin } from "../view/sub-win.js?v=51a11026";
 
 const winCss = css`
 .bw{display:flex;flex-direction:column}
@@ -21,6 +21,7 @@ const winCss = css`
 .bw .cx-x{cursor:crosshair}
 .bw-a{display:flex;flex-direction:column;gap:var(--간격-기본);min-height:100%}
 .bw-a>.bw{flex:1;min-height:var(--크기-420)}
+.bw-a>.sw-go{position:sticky;bottom:0;flex:none}
 .bw-s{color:var(--회색-6);font-size:var(--글자-12)}
 .bw-s>b{display:block;padding-top:var(--간격-붙임);color:var(--회색-9);font-size:var(--글자꼴-본문-크기);font-weight:var(--굵기-500)}
 .bw-g{position:absolute;left:var(--간격-2);right:var(--간격-2);top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100%);border-radius:var(--모서리-4);padding:var(--간격-2) var(--간격-붙임);font-size:var(--글자-12);pointer-events:none}

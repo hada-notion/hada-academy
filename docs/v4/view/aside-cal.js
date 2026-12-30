@@ -1,11 +1,11 @@
 // 보조창의 정보 옆 탭 — 본문 자리에 얹는 것 둘. 둘 다 { back() 안에서 한 단계 물러났으면 true, adds() 여기서 추가해 되돌릴 수 있는 것들, pull() 다시 읽음, day() 보던 날, hist(), undo(k), save(), editing(), left(), destroy() } 를 돌려줌. 어느 메뉴인지 모른다.
 //   asidePart(body, D, o) = 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)
-//   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 바꾸기만 — 추가는 그 보기의 빈자리에서)
+//   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 수정만 — 추가는 그 보기의 빈자리에서)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
-import { css, style } from "../core/dom.js?v=290d48e4";
-import { docInput, docState } from "../inputs/doc/draw.js?v=290d48e4";
-import { subList } from "./sub-list.js?v=290d48e4";
+import { css, style } from "../core/dom.js?v=51a11026";
+import { docInput, docState } from "../inputs/doc/draw.js?v=51a11026";
+import { subList } from "./sub-list.js?v=51a11026";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}

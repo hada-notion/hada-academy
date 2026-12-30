@@ -3,9 +3,9 @@
 //   고른 것은 입력 칸에 「@이름 」으로 들어가고, 보낼 때: 직원 = mentions 로 + 글 안에 @[이름](@) · 페이지 = 글 안의 누르는 링크 @[제목](주소) 로 · Claude = 글에 @클로드 가 있으면 부름
 //   rich(글) → 댓글에 보일 글(링크는 단추 data-tk="go" data-u) · plain(글) → 목록의 한 줄(링크 꼴을 벗김) · CALL = Claude 를 부르는 말
 //   키: ↑ ↓ 고르기 · Enter · Tab 넣기 · Esc 닫기(목록이 열려 있을 때만 — 닫혀 있으면 Enter 는 보내기)
-import { css, esc, style } from "../core/dom.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { filePlain } from "./files.js?v=290d48e4";
+import { css, esc, style } from "../core/dom.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { filePlain } from "./files.js?v=51a11026";
 export const CALL = "@클로드";
 const LINK = /@\[([^\]\n]{1,80})\]\((#[^)\s]{1,400}|@)\)/g, MAX = 8, WORD = /(^|\s)@([^\s@]{0,20})$/;
 export const plain = (s) => filePlain(String(s == null ? "" : s).replace(LINK, "@$1"));
@@ -27,7 +27,7 @@ const atCss = css`
 export function atPop(inp, o) {
   style(atCss); const staff = new Map(), pages = new Map(); let pop = null, items = [], on = 0, seq = 0, q = null;
   const shut = () => { if (pop) pop.remove(); pop = null; items = []; q = null; };
-  const draw = (wait) => { if (!pop) { pop = document.createElement("div"); pop.className = "tk-ap2"; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-label", "@ 넣을 것 고르기"); inp.parentNode.appendChild(pop); pop.addEventListener("mousedown", (e) => { e.preventDefault(); const b = e.target.closest("[data-n]"); if (b) pick(+b.dataset.n); }); }
+  const draw = (wait) => { if (!pop) { pop = document.createElement("div"); pop.className = "tk-ap2"; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-label", "@ 넣을 것 선택"); inp.parentNode.appendChild(pop); pop.addEventListener("mousedown", (e) => { e.preventDefault(); const b = e.target.closest("[data-n]"); if (b) pick(+b.dataset.n); }); }
     pop.innerHTML = items.map((x, n) => '<button type="button" class="tk-ar' + (x.kind === "claude" ? " ai" : "") + (n === on ? " on" : "") + '" role="option" aria-selected="' + (n === on) + '" data-n="' + n + '">' + icon(x.kind === "claude" ? "spark" : x.kind === "staff" ? "user" : "doc", 16) + "<span>" + esc(x.t) + "</span>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</button>").join("") + (wait ? "<small>찾는 중…</small>" : !q ? "<small>이름을 적으면 직원 · 페이지를 찾습니다</small>" : items.length ? "" : "<small>찾은 것이 없습니다</small>"); };
   const word = () => { const m = WORD.exec(inp.value.slice(0, inp.selectionStart)); return m ? m[2] : null; };
   const me = (w) => (!w || "클로드".startsWith(w) || "claude".startsWith(w.toLowerCase()) ? [{ kind: "claude", t: "클로드", s: "자료를 읽어 답합니다" }] : []);

@@ -3,13 +3,13 @@
 //   o.axes { x, y } = 다른 표의 축(보드 — view/page.js kanbanOf): { t 표, name 말, own() 새 줄의 처음 값 | null, mine() → [{ id, name, ord, cells }], keep 든 것이 있으면 못 뺌 }. 없으면 과목 지도의 코스 · 단계
 //   하나하나 바로 저장하고 알림의 [되돌리기]로 되돌림. 교재가 든 코스 · 단계를 뺄 때만 고른 클래스 수를 보이고 한 번 물음
 // 정한 것: 서버 저장소 docs/결정/제품/커리큘럼-축-고치기.md · docs/결정/화면/커리큘럼-지도-배치.md(대표 261221) · 창구 = docs/화면-창구-연결.md 판 118
-import { ask } from "../core/ask.js?v=290d48e4";
-import { css, style } from "../core/dom.js?v=290d48e4";
-import { josa } from "../core/josa.mjs?v=290d48e4";
-import { popMenu } from "../core/menu.js?v=290d48e4";
-import { say } from "../server/rows.mjs?v=290d48e4";
-import { askForm } from "./form.js?v=290d48e4";
-import { textInput } from "../inputs/text/draw.js?v=290d48e4";
+import { ask } from "../core/ask.js?v=51a11026";
+import { css, style } from "../core/dom.js?v=51a11026";
+import { josa } from "../core/josa.mjs?v=51a11026";
+import { popMenu } from "../core/menu.js?v=51a11026";
+import { say } from "../server/rows.mjs?v=51a11026";
+import { askForm } from "./form.js?v=51a11026";
+import { textInput } from "../inputs/text/draw.js?v=51a11026";
 
 const mapCss = css`
 :is(.cr,.kb) [data-ax]{cursor:pointer;touch-action:none;user-select:none}
@@ -35,9 +35,9 @@ export const mapEdit = (H) => (box, o) => {
   /* 일 하나 = 보내고 · 다시 읽고 · 되돌리는 일을 알림에 */
   async function act(op, text, back) { const r = await send(op); if (!r.ok) o.notice(r.why); else { o.pull(); o.notice(text, async () => { const b = await send(back(r)); o.pull(); if (!b.ok) o.notice(b.why); }); } return r; }
   const made = (t) => (r) => ({ op: "trash", items: [{ t, id: r.made[0].id }] }), edits = (t, c, L, k) => ({ op: "edits", items: L.map((x) => ({ src: { t, id: x.id, c }, value: String(x[k]), expect: String(x[k === "v" ? "was" : "v"]) })) });
-  const win = (at, title, label, f, run, adds) => { const go = (b) => askForm(H.form, Object.assign({ home: o.home, at, notice: o.notice, title, label, of: () => "", fields: [Object.assign({ key: "v", need: true }, f)], run: ({ v }) => run(v.v) }, b)); return adds && o.pane ? o.pane({ title }, go) : go(); };   /* 추가 = 보조창 · 이름 바꾸기 = 그 자리 */
+  const win = (at, title, label, f, run, adds) => { const go = (b) => askForm(H.form, Object.assign({ home: o.home, at, notice: o.notice, title, label, of: () => "", fields: [Object.assign({ key: "v", need: true }, f)], run: ({ v }) => run(v.v) }, b)); return adds && o.pane ? o.pane({ title }, go) : go(); };   /* 추가 = 보조창 · 이름 수정 = 그 자리 */
   const NAME = (v) => ({ name: "이름", input: "글", max: 50, start: { is: v } }), eul = (w) => josa(w, "을", "를");
-  /* 다른 표의 축(보드)은 그 자리에서 바로 이름을 적음(더하기 · 이름 바꾸기) — Enter · 다른 곳 누름 = 보냄(빈 이름 · 그대로면 그만둠) · Esc = 그만둠(대표 261226) */
+  /* 다른 표의 축(보드)은 그 자리에서 바로 이름을 적음(더하기 · 이름 수정) — Enter · 다른 곳 누름 = 보냄(빈 이름 · 그대로면 그만둠) · Esc = 그만둠(대표 261226) */
   function typeIn(cell, label, v0, done) {
     if (cell.dataset.on) return; cell.dataset.on = "1"; const was = cell.innerHTML; let over = false; cell.textContent = "";
     const esc = (e) => { if (e.key !== "Escape" || document.activeElement !== T.el) return; e.preventDefault(); e.stopImmediatePropagation(); end(false); };   /* 다른 겹(보조창 · 끼운 페이지)이 먼저 Esc 를 가져가도 그만둠 — 닫히며 blur 로 저장되지 않게 */
@@ -48,12 +48,12 @@ export const mapEdit = (H) => (box, o) => {
   function addIn(a, cell) { const A = AX[a], own = A.own(); if (!own) return o.notice("탭을 먼저 골라 주세요"); typeIn(cell, A.name + " 이름", "", (name) => act({ op: "create", items: [{ t: A.t, values: Object.assign({}, own, { name }) }] }, A.name + eul(A.name) + " 추가했습니다", made(A.t))); }
   function add(a, at) { const A = AX[a]; if (!A) return; if (A.own) return addIn(a, at); const subject_id = A.own ? "" : subject(), own = A.own ? A.own() : subject_id && { branch_id: H.branch(), subject_id }; if (!own) return o.notice(A.own ? "탭을 먼저 골라 주세요" : "과목을 찾지 못했습니다"); win(at, A.name + " 추가", "추가", NAME(""), (name) => act({ op: "create", items: [{ t: A.t, values: Object.assign({}, own, { name }) }] }, A.name + eul(A.name) + " 추가했습니다", made(A.t)), true); }
   const renameIn = (a, x, at) => typeIn(at, AX[a].name + " 이름", x.name, (name) => act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was")));
-  const rename = (a, x, at) => AX[a].own ? renameIn(a, x, at) : win(at, AX[a].name + " 이름 바꾸기", "바꾸기", NAME(x.name), (name) => (name === x.name ? { ok: true } : act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was"))));
+  const rename = (a, x, at) => AX[a].own ? renameIn(a, x, at) : win(at, AX[a].name + " 이름 수정", "수정", NAME(x.name), (name) => (name === x.name ? { ok: true } : act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was"))));
   function move(a, id, to) { const L = reord(mine(a), id, to); if (L.length) return act(edits(AX[a].t, "ord", L, "v"), "순서를 바꿨습니다", () => edits(AX[a].t, "ord", L, "was")); }
   async function drop(a, x) { const A = AX[a]; if (A.keep && x.cells) return o.notice("'" + x.name + "'에 놓인 것 " + x.cells + "개를 먼저 옮겨 주세요"); if (x.cells && !(await ask({ title: "'" + x.name + "' " + A.name + eul(A.name) + " 휴지통으로 옮길까요?", sub: "교재 " + x.cells + "권" + (x.uses ? "과, 이 교재를 고른 클래스 " + x.uses + "곳의 연결" : "") + "도 같이 옮깁니다. 학생의 진도는 그대로입니다", ok: "휴지통으로" }))) return; act({ op: "trash", items: [{ t: A.t, id: x.id }] }, "휴지통으로 옮겼습니다", () => ({ op: "restore", items: [{ t: A.t, id: x.id }] })); }
   const fill = (el) => { const [course_id, stage_id] = el.dataset.put.split("|"); win(el, "교재 넣기", "넣기", { name: "교재", input: "고르기", pick: "라이브러리목록" }, (book_id) => act({ op: "create", items: [{ t: "curriculum_cells", values: { course_id, stage_id, book_id } }] }, "교재를 넣었습니다", made("curriculum_cells")), true); };
   const headOf = (el) => { const h = el && el.closest && el.closest("[data-ax]"); return h && box.contains(h) && AX[h.dataset.ax] ? { el: h, a: h.dataset.ax, id: h.dataset.k } : null; }, clear = () => box.querySelectorAll("." + MARK.join(",.")).forEach((x) => x.classList.remove(...MARK));
-  function menu(h) { const L = mine(h.a), n = L.findIndex((x) => x.id === h.id), x = L[n], [up, down] = AX[h.a].to; if (!x) return; popMenu({ label: x.name, from: h.el, items: [{ k: "name", icon: "edit", label: "이름 바꾸기" }, { k: "up", icon: h.a === "x" ? "left" : "up", label: up, off: !n }, { k: "down", icon: h.a === "x" ? "right" : "down", label: down, off: n === L.length - 1 }, { k: "drop", icon: "trash", label: "휴지통으로", red: true, line: true }], pick: (k) => (k === "name" ? rename(h.a, x, h.el) : k === "drop" ? drop(h.a, x) : move(h.a, x.id, n + (k === "up" ? -1 : 1))) }); }
+  function menu(h) { const L = mine(h.a), n = L.findIndex((x) => x.id === h.id), x = L[n], [up, down] = AX[h.a].to; if (!x) return; popMenu({ label: x.name, from: h.el, items: [{ k: "name", icon: "edit", label: "이름 수정" }, { k: "up", icon: h.a === "x" ? "left" : "up", label: up, off: !n }, { k: "down", icon: h.a === "x" ? "right" : "down", label: down, off: n === L.length - 1 }, { k: "drop", icon: "trash", label: "휴지통으로", red: true, line: true }], pick: (k) => (k === "name" ? rename(h.a, x, h.el) : k === "drop" ? drop(h.a, x) : move(h.a, x.id, n + (k === "up" ? -1 : 1))) }); }
   const press = (h) => { const x = AX[h.a].own && mine(h.a).find((y) => y.id === h.id); if (x) rename(h.a, x, h.el); else menu(h); };
   const E = {
     click(e) { if (e.target.closest("[data-on]")) { e.stopPropagation(); return; } const m = e.target.closest("[data-more]"), p = e.target.closest("[data-put]"), h = headOf(e.target); if (!m && !p && !h) return; e.stopPropagation(); if (moved) { moved = false; return; } if (m) add(m.dataset.more, m); else if (p) fill(p); else press(h); },

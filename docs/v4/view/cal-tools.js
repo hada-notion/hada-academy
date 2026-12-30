@@ -1,12 +1,12 @@
 // 캘린더의 보기 설정 판 — 필터 · 정렬 · 그룹화 · 보이기 숨기기 · 레이아웃. 판 하나하나는 표와 같은 부품이고, 여기서는 캘린더의 속성(cal/props.mjs)을 잇기만 한다.
 //   calTools({ root 눌림을 듣는 곳, layer 판이 놓이는 머리 아래 층, anchor() 눌린 단추, look() · set(바뀐 설정) 보기 설정, filter() · sift(필터 값), cols() 거를 열, layout() 레이아웃 판 글, group 묶을 수 있는 보기인가(), tints 띠색 · 바탕색으로 고를 속성(cal/source.mjs tints), head() 머리 다시 그리기 })
 //     → { at() 열린 판 이름, open(이름 | null), draw() 머리를 다시 그린 뒤 판의 자리 · 글, clear(칩 이름, 몇째) 켜진 것 칩의 ×, destroy() }
-import { on, put, style } from "../core/dom.js?v=290d48e4";
-import { TINT_SLOTS, groupPop, hidePop, slotPop, sortPop, tintRows, viewPopCss } from "../page/viewpop.js?v=290d48e4";
-import { SORT_MAX } from "../table/logic.mjs?v=290d48e4";
-import { CARDS, SORTS, groupKeys, propName } from "../cal/props.mjs?v=290d48e4";
-import { filterPop } from "./filter-pop.js?v=290d48e4";
-import { propFind } from "./prop-find.js?v=290d48e4";
+import { on, put, style } from "../core/dom.js?v=51a11026";
+import { TINT_SLOTS, groupPop, hidePop, slotPop, sortPop, tintRows, viewPopCss } from "../page/viewpop.js?v=51a11026";
+import { SORT_MAX } from "../table/logic.mjs?v=51a11026";
+import { CARDS, SORTS, groupKeys, propName } from "../cal/props.mjs?v=51a11026";
+import { filterPop } from "./filter-pop.js?v=51a11026";
+import { propFind } from "./prop-find.js?v=51a11026";
 
 const NAME = { sort: "정렬", group: "그룹화", hide: "보이는 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: propName(k) });
 export function calTools(o) {
@@ -23,7 +23,7 @@ export function calTools(o) {
     const b = o.anchor().getBoundingClientRect(), h = o.layer.getBoundingClientRect(), s = o.layer.querySelector(".vp").style; s.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); s.setProperty("--pop-y", Math.round(h.bottom) + "px");
   }
   const step = (n) => { P.n = n; draw(); if (n != null) P.find.focus(); }, sort = (f) => { const L = o.look().sort.map((x) => x.slice()); P.n = null; o.set({ sort: f(L) || L }); };
-  /* 안쪽 겹(열 고르기 · 치던 글)부터 닫음 */
+  /* 안쪽 겹(열 선택 · 치던 글)부터 닫음 */
   const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); }, shut = () => open(null);
   const key = (e) => { if (e.key !== "Escape" || (F && F.inner()) || (e.target.closest(".vp-f") && (e.isComposing || (F || P.find).typed()))) return; e.preventDefault(); e.stopPropagation(); back(); };
   const away = (e) => { if (F) F.leave(e.target); if (!e.target.closest || !e.target.closest(".vp,.ps")) open(null); };

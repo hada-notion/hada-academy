@@ -10,11 +10,11 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 붙여넣기 = 블록으로
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=290d48e4';
-import { icon } from '../../icons/icon.js?v=290d48e4';
-import './card.js?v=290d48e4';
-import { HANDS } from './hands.mjs?v=290d48e4';
-import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=290d48e4';
+import { css } from '../../core/dom.js?v=51a11026';
+import { icon } from '../../icons/icon.js?v=51a11026';
+import './card.js?v=51a11026';
+import { HANDS } from './hands.mjs?v=51a11026';
+import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=51a11026';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -200,7 +200,7 @@ import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk,
       const F = this.fields, ro = this.readOnly; this.$w.classList.toggle('ro', ro || !!this._prev);
       if (!F.length) { this.$pv.innerHTML = ro ? '<span>읽기 전용</span>' : ''; return; }
       const names = this.preview, on = !!this._prev;
-      this.$pv.innerHTML = `<button type="button" data-pv aria-pressed="${on}">${on ? '미리 보기 끄기' : '미리 보기'}</button>` + (on && names.length > 1 ? `<select aria-label="견본 고르기">${names.map((x, i) => `<option value="${i}" ${i === this._pvI ? 'selected' : ''}>${esc(x[F[0]] || '견본 ' + (i + 1))}</option>`).join('')}</select>` : '') + (ro ? '<span>읽기 전용</span>' : '');
+      this.$pv.innerHTML = `<button type="button" data-pv aria-pressed="${on}">${on ? '미리 보기 끄기' : '미리 보기'}</button>` + (on && names.length > 1 ? `<select aria-label="견본 선택">${names.map((x, i) => `<option value="${i}" ${i === this._pvI ? 'selected' : ''}>${esc(x[F[0]] || '견본 ' + (i + 1))}</option>`).join('')}</select>` : '') + (ro ? '<span>읽기 전용</span>' : '');
       this.$pv.querySelector('[data-pv]').onclick = () => { this._prev = this._prev ? null : 1; this._pvI = this._pvI || 0; this._paintBar(); this._render(); };
       const sl = this.$pv.querySelector('select'); if (sl) sl.onchange = () => { this._pvI = Number(sl.value); this._render(); };
     }
@@ -384,7 +384,7 @@ import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk,
       const cb = e.target.closest('div[data-t="call"]'); if (cb) { const r = cb.getBoundingClientRect(); if (callHit(e.clientX - r.left, e.clientY - r.top, cb.dataset.i === '')) { e.preventDefault(); this._callMenu(cb); return; } }
       const el = e.target.closest('div[data-t="todo"]'); if (!el || !todoHit(e.clientX - el.getBoundingClientRect().left)) return; e.preventDefault(); el.dataset.c = el.dataset.c === '1' ? '0' : '1'; this._dirty();
     }
-    /* 알림 상자 색 · 아이콘 고르기 — 아이콘 없음도 됨(없으면 왼쪽 끝을 누르면 다시 열림) */
+    /* 알림 상자 색 · 아이콘 선택 — 아이콘 없음도 됨(없으면 왼쪽 끝을 누르면 다시 열림) */
     _callMenu(cb) {
       const IC = this.icons.map(String), k = cb.dataset.k || '', ic = cb.dataset.i || '', P = this._popup('cm', 'call', 'dialog', '알림 상자 꾸미기');
       P.innerHTML = (IC.length ? '<div class="hd">아이콘</div><div class="row">' + IC.map((x) => `<button type="button" class="ic" data-ic="${esc(x)}" data-on="${x === ic ? 1 : 0}" aria-label="${esc(x)}">${esc(x)}</button>`).join('') + `<button type="button" class="no" data-ic="" data-on="${ic === '' ? 1 : 0}">없음</button></div>` : '')

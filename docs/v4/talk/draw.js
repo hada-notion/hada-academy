@@ -2,15 +2,15 @@
 //   talk(host, { at { m 방, off() }(server/thread.mjs), count 읽기 전에 보일 수, me 내 이름, notice, full 모두 보임, dock 채팅 칸 꼴(쓰는 칸이 아래에 붙음 · 원본 Full.dc.html 채팅 입력창) }) → { editing(), destroy() }
 //   키: Enter 보내기 · Shift+Enter 줄바꿈 · Esc 답글 풀기 → 쓰는 칸 닫기
 // 모양 원본: 서버 저장소 docs/기준/화면/시안/보기-시안-41판.html 피드(cm2 · cmBox) · 규칙: 보기-어긋남-261219.md 19장
-import { ask } from "../core/ask.js?v=290d48e4";
-import { css, esc, put, style } from "../core/dom.js?v=290d48e4";
-import { avatar } from "../icons/avatar.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { RX, tree } from "../server/thread.mjs?v=290d48e4";
-import { CALL, atPop, rich } from "./at.js?v=290d48e4";
-import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=290d48e4";
-import { HOOK } from "./hooks.mjs?v=290d48e4";
-import { planCard, planCss, planDo } from "./plan.js?v=290d48e4";
+import { ask } from "../core/ask.js?v=51a11026";
+import { css, esc, put, style } from "../core/dom.js?v=51a11026";
+import { avatar } from "../icons/avatar.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { RX, tree } from "../server/thread.mjs?v=51a11026";
+import { CALL, atPop, rich } from "./at.js?v=51a11026";
+import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=51a11026";
+import { HOOK } from "./hooks.mjs?v=51a11026";
+import { planCard, planCss, planDo } from "./plan.js?v=51a11026";
 const MARK = "[Claude] ", AI = "Claude";   /* 방에서 부른 Claude 의 답 = 부른 사람의 답글 · 글머리 MARK(서버 design.claude.mark) — Claude 의 글로 그림 */
 const talkCss = css`
 .tk{display:flex;flex-direction:column;gap:var(--간격-칸여백);cursor:default;font-size:var(--글자-14);color:var(--회색-9)}
@@ -87,7 +87,7 @@ function one(x, re, done, pick, plan) {
   const N = x.reactions || {}, mine = x.my_reactions || [];
   const chips = RX.filter((r) => N[r.kind]).map((r) => { const on = mine.includes(r.kind), say = r.kind + " " + N[r.kind] + "명" + (on ? " (나 포함 · 누르면 취소)" : ""); return btn("pick", icon(r.icon, 14, 2) + N[r.kind], "tk-rx t-" + r.tone, ' data-k="' + r.kind + '" aria-pressed="' + on + '" aria-label="' + say + '" title="' + say + '"'); }).join("");
   return '<div class="tk-c' + (re ? " re" : "") + (done ? " ok" : "") + (isAi(x) ? " ai" : x.mine ? " me" : "") + '" data-id="' + esc(x.id) + '">' + avatar(nameOf(x), true) + '<div class="tk-m"><div class="tk-h"><b>' + esc(nameOf(x)) + "</b><span>" + when(x.at) + (x.edited_at ? " · 수정됨" : "") + "</span>" + (done && !re ? '<span class="tk-ok">해결됨</span>' : "") + '</div>' + (B.text ? '<div class="tk-t">' + rich(B.text) + "</div>" : "") + filesHtml(B.files) + (plan ? planCard(plan, x.id) : "") + (chips ? '<div class="tk-x">' + chips + "</div>" : "") + '<div class="tk-a">' +
-    btn("rx", icon("smile", 14), "", ' aria-haspopup="menu" aria-expanded="' + pick + '" aria-label="리액션" title="리액션"') + (pick ? '<span class="tk-pk" role="menu" aria-label="리액션 고르기">' + RX.map((r) => btn("pick", icon(r.icon, 18, 2), "tk-pb t-" + r.tone + (mine.includes(r.kind) ? " on" : ""), ' role="menuitem" data-k="' + r.kind + '" aria-label="' + r.kind + '" title="' + r.kind + '"')).join("") + "</span>" : "") +
+    btn("rx", icon("smile", 14), "", ' aria-haspopup="menu" aria-expanded="' + pick + '" aria-label="리액션" title="리액션"') + (pick ? '<span class="tk-pk" role="menu" aria-label="리액션 선택">' + RX.map((r) => btn("pick", icon(r.icon, 18, 2), "tk-pb t-" + r.tone + (mine.includes(r.kind) ? " on" : ""), ' role="menuitem" data-k="' + r.kind + '" aria-label="' + r.kind + '" title="' + r.kind + '"')).join("") + "</span>" : "") +
     (done ? "" : btn("reply", "답글")) + (re ? "" : btn("done", done ? "해결 취소" : "해결", done ? "" : "tk-ok")) + (x.mine && !isAi(x) ? btn("edit", "수정") : "") + (x.can_delete ? btn("drop", "삭제") : "") + "</div></div></div>";
 }
 export const field = (say) => '<div class="tk-in"><span></span><textarea rows="1" maxlength="2000" aria-label="' + say + '" placeholder="' + say + '" title="Enter 보내기 · Shift+Enter 줄바꿈"></textarea></div>';

@@ -1,13 +1,13 @@
-// 키오스크 등 · 하원 화면(태블릿 · 손가락) — 번호 뒷 4자리 → (학생 고르기) → (수강 고르기) → 기록 → 결과를 잠깐 보이고 처음으로.
+// 키오스크 등 · 하원 화면(태블릿 · 손가락) — 번호 뒷 4자리 → (학생 선택) → (수강 선택) → 기록 → 결과를 잠깐 보이고 처음으로.
 //   지금은 시험판(demo.html)으로만 열린다 — 서버의 키오스크 창구(명단 읽기 · 등하원 기록 · 등하원 알림)가 생기면 그 창구를 source 로 잇는 index.html · main.js 를 둔다.
 //   서버와 이을 때는 명단 전체 대신 source { head() → Promise<{ academy, closed }>, find(번호) → Promise<{ rows, why }> } — 누른 번호에 맞는 학생만 받음(이름은 서버가 가려 줌)
 //   start({ box, source { roster() → Promise<{ academy, roster }>, mark({ student, lesson, type "in" | "out" }) → Promise<{ ok, done, at, why }> }, now() → "HH:MM" })
 //   흐름 계산은 flow.mjs. 명단은 화면 메모리에만 두고 5분마다 다시 받는다. 약속 원본: 서버 저장소 docs/결정/화면/키오스크-뒷-4자리와-수업마다-체크.md
-import { css, esc, style } from "../core/dom.js?v=290d48e4";
-import { avatar } from "../icons/avatar.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { LOGO } from "../icons/logo.js?v=290d48e4";
-import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=290d48e4";
+import { css, esc, style } from "../core/dom.js?v=51a11026";
+import { avatar } from "../icons/avatar.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { LOGO } from "../icons/logo.js?v=51a11026";
+import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=51a11026";
 
 const kCss = css`
 html,body{margin:0;height:100%;background:var(--바탕-종이);font-family:var(--글꼴-기본);color:var(--회색-9);-webkit-tap-highlight-color:transparent;user-select:none}

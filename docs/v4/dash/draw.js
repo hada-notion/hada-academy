@@ -1,22 +1,22 @@
 // 대시보드 — 격자 카드에 보기 여럿(그릇 하나). 표(table/draw.js) · 줄 보기(board/draw.js)와 같은 이음새라 페이지는 어느 쪽인지 몰라도 된다.
 //   dash(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태는 표의 작동 층(table/logic.mjs), 카드 목록은 그 slots.cards(보기 설정과 같이 저장)
 //     o = { rows, cols(표에 넘기는 열 + by · num · won · time), noun, unit, hint, value(줄, 열), say(줄, 열), sayNum(열, 수) → 글, opts(열), icon 메뉴 아이콘 { icon, tone },
-//       sift(줄들, 필터, 정렬) → 줄들, board(놓을 자리, 종류, 줄들, 고르면) → 줄 보기, slotsOf 자리 고르기 판 글(종류, 자리들, 고르는 자리), filters() 필터에 쓸 열, input(놓을 자리, 열, cb) 입력기, more() 데이터베이스로, none(), onSel, fx, pick({ label, when }, 카드의 필터) 그 줄만 표로 }
+//       sift(줄들, 필터, 정렬) → 줄들, board(놓을 자리, 종류, 줄들, 고르면) → 줄 보기, slotsOf 자리 선택 판 글(종류, 자리들, 고르는 자리), filters() 필터에 쓸 열, input(놓을 자리, 열, cb) 입력기, more() 데이터베이스로, none(), onSel, fx, pick({ label, when }, 카드의 필터) 그 줄만 표로 }
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { N } from "../values/values.js?v=290d48e4";
-import { boardCss } from "../board/draw.js?v=290d48e4";
-import { place as slotPut, slotsOf } from "../board/logic.mjs?v=290d48e4";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=290d48e4";
-import { filterPop } from "../view/filter-pop.js?v=290d48e4";
-import * as T from "../table/logic.mjs?v=290d48e4";
-import { numCss } from "./num.js?v=290d48e4";
-import { faceCss, faces, pieceOf } from "./face.js?v=290d48e4";
-import { clean, firstCards, fits, gridOf, HEIGHTS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=290d48e4";
-import { addBtn, card as popCard, cardPop, foot, popCss, seg, setBtn, sizes } from "./pop.js?v=290d48e4";
+import { css, style } from "../core/dom.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { N } from "../values/values.js?v=51a11026";
+import { boardCss } from "../board/draw.js?v=51a11026";
+import { place as slotPut, slotsOf } from "../board/logic.mjs?v=51a11026";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=51a11026";
+import { filterPop } from "../view/filter-pop.js?v=51a11026";
+import * as T from "../table/logic.mjs?v=51a11026";
+import { numCss } from "./num.js?v=51a11026";
+import { faceCss, faces, pieceOf } from "./face.js?v=51a11026";
+import { clean, firstCards, fits, gridOf, HEIGHTS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=51a11026";
+import { addBtn, card as popCard, cardPop, foot, popCss, seg, setBtn, sizes } from "./pop.js?v=51a11026";
 
 const dashCss = faceCss + css`
 .ds-nm{flex:1;height:var(--크기-32)}
@@ -73,7 +73,7 @@ export function dash(box, o) {
   const CP = cardPop(box, { at: (i) => els[i].el.querySelector(".ds-set"), now: (p) => { pop = p; }, panel: () => panel(), leave: (t) => { if (FP) FP.leave(t); }, shut: (p) => { if (FP) { FP.destroy(); FP = null; } if (p.name) p.name.destroy(); },
     busy: () => (FP && FP.inner()) || (pop.name && pop.name.view().mode === "edit"), back: () => { if (FP && FP.back()) return true; if (!pop.at) return false; back(); return true; } });
   const close = () => CP.close(), open = (i) => CP.open(i), inView = () => CP.inView();
-  const PICK = {   /* 판 안의 고르기: [안내, 고를 것들, 고르면 바뀌는 것] */
+  const PICK = {   /* 판 안의 선택: [안내, 고를 것들, 고르면 바뀌는 것] */
     kind: () => ["종류", Object.keys(TYPES).filter((t) => (isChart(t) ? D.some((c) => c.by) : !isCal(t) || o.dated)).map((k) => ({ key: k, label: typeName(k) })), (k) => ({ t: k, w: TYPES[k].w, h: TYPES[k].h, slots: undefined })],
     by: () => ["나눌 항목", D.filter((c) => c.by), (k) => ({ by: k })],
     agg: () => ["무엇을 셀까요", [{ key: "", label: o.noun + " 수" }].concat(D.filter((c) => c.num).flatMap((c) => AGG.map((a) => ({ key: a + "|" + c.key, label: c.label + " " + a })))).concat(cards()[pop.i].t === "숫자" ? { key: RATIO + "|", label: SHARE } : []), (k) => (k ? { agg: k.split("|")[0], num: k.slice(k.indexOf("|") + 1) || undefined } : { agg: undefined, num: undefined })],

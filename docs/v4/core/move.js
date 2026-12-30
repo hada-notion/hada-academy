@@ -1,12 +1,13 @@
 // 밀려 나오고 들어가는 움직임 한 곳(대표 261223) — 보조창 · 서브 메뉴 · 학원 칸 · 채팅이 같이 씀
 //   slideIn(칸, 쪽) = 이미 놓인 칸이 제자리로 밀려 나옴 · slideOut(칸, 바탕 상자, 쪽) = 칸을 지우기 직전에 부름: 그 모습의 사본이 들어가고 사라짐(나머지 화면은 바로 넓어짐)
-//   쪽 = 'r' 오른쪽 끝 · 'l' 왼쪽 끝 · 'w' 제자리에서 오른쪽부터 가려짐(서브 메뉴 폭만큼 — 학원 칸). 늘 자기 자리 안에서만 보임(옆 칸을 덮지 않음). 움직임 줄이기를 켠 기기에서는 없음(still)
-import { css, style } from "./dom.js?v=290d48e4";
+//   쪽 = 'x' 넓은 꼴의 채팅: 자리만 옮김(가리지 않음 — 틀이 화면 밖을 가림). 본문은 넓은 채로 한 번만 바뀌고 패널만 그 위를 미끄러짐(틀 frame/layout.js, 대표 261230 "본문 전체가 흔들리는 게 보여" → 새로 짬) · 'r' 오른쪽 끝 · 'l' 왼쪽 끝 · 'w' 제자리에서 오른쪽부터 가려짐(서브 메뉴 폭만큼 — 학원 칸). 늘 자기 자리 안에서만 보임(옆 칸을 덮지 않음). 움직임 줄이기를 켠 기기에서는 없음(still)
+import { css, style } from "./dom.js?v=51a11026";
 const moveCss = css`
 .mv-in{animation:var(--시간-서랍) var(--시간-곡선)}
 .mv-out{z-index:var(--층-팝오버-밑);pointer-events:none;animation:var(--시간-서랍) var(--시간-곡선) reverse forwards}
-.mv-r{animation-name:mv-r}.mv-l{animation-name:mv-l}.mv-w{animation-name:mv-w}
+.mv-r{animation-name:mv-r}.mv-x{animation-name:mv-x}.mv-out.mv-x{z-index:var(--층-팝오버)}.mv-l{animation-name:mv-l}.mv-w{animation-name:mv-w}
 @keyframes mv-r{from{transform:translateX(100%);clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes mv-x{from{transform:translateX(100%)}}
 @keyframes mv-l{from{transform:translateX(-100%);clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
 @keyframes mv-w{from{clip-path:inset(0 var(--크기-200) 0 0)}to{clip-path:inset(0)}}
 `;

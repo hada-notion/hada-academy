@@ -4,22 +4,22 @@
 //       lines [카드] 달마다 견주는 선 여럿(menu 대신 — 모두 on 이 있는 카드), months 몇 달(없으면 여섯) · 목록 카드: sort [열, "asc" | "desc"] · show [오른쪽에 보일 열] } }
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { inputOf } from "./inputs.js?v=290d48e4";
-import { condOf } from "../core/cond.mjs?v=290d48e4";
-import { css, esc, on, put, style } from "../core/dom.js?v=290d48e4";
-import { span, step, ymd } from "../core/span.mjs?v=290d48e4";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=290d48e4";
-import { calc, COLS, fits, gridOf, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=290d48e4";
-import { boardCss } from "../board/draw.js?v=290d48e4";
-import { numBody, numCss } from "../dash/num.js?v=290d48e4";
-import { addBtn, card as popCard, cardPop, foot, popCss, setBtn, sizes } from "../dash/pop.js?v=290d48e4";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=290d48e4";
-import { toolRow, toolsCss } from "../page/tools.js?v=290d48e4";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=290d48e4";
-import { spanCss, spanNav } from "../page/span.js?v=290d48e4";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=290d48e4";
-import { N } from "../values/values.js?v=290d48e4";
-import { init as tableState } from "../table/logic.mjs?v=290d48e4";
+import { inputOf } from "./inputs.js?v=51a11026";
+import { condOf } from "../core/cond.mjs?v=51a11026";
+import { css, esc, on, put, style } from "../core/dom.js?v=51a11026";
+import { span, step, ymd } from "../core/span.mjs?v=51a11026";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=51a11026";
+import { calc, COLS, fits, gridOf, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=51a11026";
+import { boardCss } from "../board/draw.js?v=51a11026";
+import { numBody, numCss } from "../dash/num.js?v=51a11026";
+import { addBtn, card as popCard, cardPop, foot, popCss, setBtn, sizes } from "../dash/pop.js?v=51a11026";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=51a11026";
+import { toolRow, toolsCss } from "../page/tools.js?v=51a11026";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=51a11026";
+import { spanCss, spanNav } from "../page/span.js?v=51a11026";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=51a11026";
+import { N } from "../values/values.js?v=51a11026";
+import { init as tableState } from "../table/logic.mjs?v=51a11026";
 
 const cardsCss = css`
 .ds.sum .ds-in{padding:var(--간격-묶음) var(--간격-틀)}
@@ -43,7 +43,7 @@ export function cardsView(host, spec, env) {
   head(); return { show: D.show, save: D.save, left: () => 0, editing: () => false, back() {}, destroy() { D.destroy(); host.innerHTML = ""; } };
 }
 /* 요약 격자 — 대시보드(dash/draw.js)와 같은 이음새(el · send · redraw · focus · show · state · slots · chips · first · destroy)라 페이지 틀의 대시보드 자리에도 그대로 놓임.
-   sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 바꾸기 · save() */
+   sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 수정 · save() */
 export function sumDash(body, { m, listOf, now, env, nav, day, navTold, part, menus }) {   /* part({ title, key 그 메뉴, groups [{ name, rows [{ id, t, s }] }] }) = 그림의 한 부분을 누르면 그 줄들을 보조창에(놓인 페이지가 줌 — 없으면 그 메뉴를 엶) */   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
   [spanCss, stateCss, viewPopCss, toolsCss, boardCss, faceCss, numCss, popCss, cardsCss].forEach(style);
   const S0 = tableState({ rows: [], cols: [], groupMax: 0 });   /* 페이지 틀이 읽는 보기 상태 — 줄 · 열이 없는 빈 것 */
@@ -53,7 +53,7 @@ export function sumDash(body, { m, listOf, now, env, nav, day, navTold, part, me
   /* 더한 카드 · 바꾼 카드: 구성 줄에 c { menu 데이터베이스, t 레이아웃, by 기준 … } 를 같이 저장 — 있으면 메뉴 구성의 세는 법 대신 그것으로(대표 261230 "DB도 선택할수 있고 레이아웃도 선택하고") */
   const MENUS = () => (menus ? menus() : []), menuName = (key) => (MENUS().find((x) => x.key === key) || {}).label || key || "", layName = (t) => (KIND.includes(t) ? t + " 차트" : t);
   const syncIs = () => { Object.keys(IS).forEach((k) => { if (!IS0[k]) delete IS[k]; }); Object.assign(IS, IS0); (look || []).forEach((x) => { if (x.c) IS[x.k] = x.c; }); };
-  const byCols = (key) => { const x = last && last[key]; return x && x.r.ok ? x.r.cols.filter((q) => ["고르기", "상태", "여러 고르기"].includes(q.input) || (q.input === "날짜" && !x.L.span)) : []; };
+  const byCols = (key) => { const x = last && last[key]; return x && x.r.ok ? x.r.cols.filter((q) => ["고르기", "상태", "여러 선택"].includes(q.input) || (q.input === "날짜" && !x.L.span)) : []; };
   const nameOf = (k) => { const c = IS[k] || {}; if (IS0[k] || names.includes(k)) return k; const by = isChart(c.t) && byCols(c.menu).find((q) => q.key === c.by); return menuName(c.menu).split(" › ").pop() + (by ? " · " + by.label : ""); };
   const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x)).map((x) => Object.assign({ k: x.k }, own(x.c) ? { c: x.c } : {}, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {})) : null; return L && L.length ? L : null; };
   const list = () => look || names.map((k) => ({ k })), moved = () => JSON.stringify(look) !== kept || grid !== grid0 || off !== off0, spare = () => [...new Set(names.concat(Object.keys(IS0)))].filter((k) => !list().some((x) => x.k === k));

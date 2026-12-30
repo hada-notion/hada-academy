@@ -2,9 +2,9 @@
 //   docInput(host, o, cb) → 다른 입력기와 같은 약속 { send, value, view, el, destroy } — 치다가 멈추면 · 벗어나면 저장(save), Ctrl+Enter = enter
 //     o = { v 글, ph 자리 글, label, ro 보기만 }
 //   docCell(값) → 표 · 목록에 보이는 글(꾸밈 기호를 뺌)
-import { css, style } from "../../core/dom.js?v=290d48e4";
-import { fromMd, plain, toMd } from "./logic.mjs?v=290d48e4";
-import "./hada-doc.js?v=290d48e4";
+import { css, style } from "../../core/dom.js?v=51a11026";
+import { fromMd, plain, toMd } from "./logic.mjs?v=51a11026";
+import "./hada-doc.js?v=51a11026";
 const docInCss = css`
 hada-doc{display:block;min-width:0;cursor:text}
 hada-doc[readonly]{cursor:auto}
@@ -31,7 +31,7 @@ export function docState(host, o) {
 }
 export function docInput(host, o, cb) {
   style(docInCss); const el = document.createElement("hada-doc"), md = () => toMd(el.value).replace(/\s+$/, ""), mine = () => document.activeElement === el; let was = String(o.v == null ? "" : o.v), dead = false;
-  el.setAttribute("bare", ""); el.setAttribute("grip", "") /* 블록 앞 :: 손잡이 — 잡고 옮김(대표 261228 "노션처럼") */; el.setAttribute("placeholder", o.ph && o.ph !== "비어 있음" ? o.ph : "내용을 입력하세요 · / 로 블록 고르기"); if (o.label) el.setAttribute("aria-label", o.label); if (o.ro) el.setAttribute("readonly", ""); host.append(el); el.value = fromMd(was);
+  el.setAttribute("bare", ""); el.setAttribute("grip", "") /* 블록 앞 :: 손잡이 — 잡고 옮김(대표 261228 "노션처럼") */; el.setAttribute("placeholder", o.ph && o.ph !== "비어 있음" ? o.ph : "내용을 입력하세요 · / 로 블록 선택"); if (o.label) el.setAttribute("aria-label", o.label); if (o.ro) el.setAttribute("readonly", ""); host.append(el); el.value = fromMd(was);
   let base = md(); const save = () => { const v = md(); if (v === base) return; base = was = v; cb({ t: "save", v }); };   /* base = 읽은 글을 편집기가 다시 적은 꼴 — 손대지 않았으면 저장하지 않음 */
   el.addEventListener("doc-change", save); el.addEventListener("focusout", () => el.flush()); el.addEventListener("doc-submit", () => { save(); cb({ t: "enter" }); });
   el.addEventListener("keydown", (e) => { if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation(); });   /* 글을 쓰는 키(Enter · 화살표 …)는 여기서만 */

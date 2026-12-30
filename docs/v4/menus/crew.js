@@ -1,14 +1,14 @@
 // 추가 창에서 주인 줄에 든 여럿에게 한 번에 적기 — 메뉴 구성의 add.crew. 어느 메뉴인지 모른다(고를 보기 · 주인 열 · 이미 적은 것을 셀 보기가 모두 구성에 있음).
-//   crewOf(C 구성, { id 주인 줄(수업), day 그 줄의 날짜, read(보기, 기간, 더 보낼 것) → Promise({ ok, rows }) }) → Promise(null 못 읽음 | { fields 추가 창에 끼울 칸, after 그 칸을 끼울 자리(이 칸 뒤), out 고르기에서 뺄 것, rows(적은 값) → 적을 줄 id들, items(적은 값) → 저장할 값들 })
+//   crewOf(C 구성, { id 주인 줄(수업), day 그 줄의 날짜, read(보기, 기간, 더 보낼 것) → Promise({ ok, rows }) }) → Promise(null 못 읽음 | { fields 추가 창에 끼울 칸, after 그 칸을 끼울 자리(이 칸 뒤), out 선택에서 뺄 것, rows(적은 값) → 적을 줄 id들, items(적은 값) → 저장할 값들 })
 //     o.me = 한 사람 줄(출석)에서 열었을 때 그 줄 — 주인 줄(수업)은 C.at 열에서 읽음. 창은 같고 처음 골라진 사람만 다름
 //     C = { name 고르는 칸의 이름, ask 묶을지 묻는 체크의 이름, at 한 사람 줄에서 주인 줄을 읽을 열, unit, view 고를 보기, face 표지를 가져올 보기, day 날짜 열, label 보일 열, of 주인 열(이 값이 주인 줄인 것만), to 저장할 때 그 줄을 적을 칸, where 조건,
 //           own { field 추가 칸, view 그 칸이 고르는 보기, same 열, mine [열], where } = 그 칸을 골랐으면 같은 것을 가진 줄만 · 저장할 때 저마다 제 것으로 · 고르는 것은 주인 줄에 든 사람들의 것만(같은 것은 하나), done { view, by 줄 열, id 열 } = 이미 적은 것은 뺌, last { view, days, who 사람 열, same 열, day 날짜 열, show [열] } = 그 사람이 지난번에 적은 것을 이름 옆에(같은 것을 골랐으면 그것만 — 대표 261226 "이전에 어디까지 했는지"),
 //           parts { name, view, of 열(고른 것과 같은 것), ord 차례 열, label 보일 열, to 적을 칸 } = 고른 것에 딸린 줄(교재의 단원)을 골라 그 이름을 to 칸에 — to 칸을 직접 적었으면 그대로 }
 //   학생을 먼저 고르지 않는다 — 교재를 고르면 그 교재를 쓰는 학생이 모두 골라져 나오고 뺄 학생만 뺀다(mates.js와 같은 규칙 · 출발점만 주인 줄)
 // 정한 것: 서버 저장소 docs/결정/화면/수업에서-학습기록-적기.md
-import { condOf } from "../core/cond.mjs?v=290d48e4";
-import { dayOf, step } from "../core/span.mjs?v=290d48e4";
-import { cellText, idsOf } from "../server/rows.mjs?v=290d48e4";
+import { condOf } from "../core/cond.mjs?v=51a11026";
+import { dayOf, step } from "../core/span.mjs?v=51a11026";
+import { cellText, idsOf } from "../server/rows.mjs?v=51a11026";
 
 const at = (x, k) => cellText(x.cells[k]), CREW = "crew", PARTS = "parts", TOGETHER = "together", on = (x) => x === true || x === "true";
 export async function crewOf(C, o) {

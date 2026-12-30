@@ -1,33 +1,34 @@
 // 법정 서식으로 인쇄하는 탭 — PAPERS[보기 이름](h) → (줄들) → Promise{ sheets [{ name, html }], tall 세로, bare 머리글 없이 } 또는 { why 까닭 }
 //   h = { id(줄, 열) 서버가 준 값, call 창구 }. 종이는 인쇄 부품(view/print.js)이 그린다 — 여기는 서식 한 장의 글만
-//   영수증원부 = 학원법 시행규칙 [별지 제24호서식] 교습비등 영수증 원부 · 교습비등 영수증 한 쌍(A4 세로 한 장에 한 쌍, 가운데 자르는 선) — 대표 261230 "실제 법이 요구하는 것과 동일한 양식" · "도장이 필요한 곳에는 도장"
+//   영수증원부 = 학원법 시행규칙 [별지 제24호서식] 교습비등 영수증 원부 · 교습비등 영수증 한 쌍(A4 세로 한 장에 두 건 = 위아래 두 쌍 네 장, 자르는 선) — 대표 261230 "실제 법이 요구하는 것과 동일한 양식" · "도장이 필요한 곳에는 도장"
 //   값은 서버가 결제 때 담아 둔 원부 줄 그대로(receiptPrint) · 도장 = 관 정보의 도장 그림(없으면 서식의 (서명 또는 인) 글만)
-import { css, esc, style } from "../core/dom.js?v=290d48e4";
-import { imageLine } from "../server/image-line.mjs?v=290d48e4";
+import { css, esc, style } from "../core/dom.js?v=51a11026";
+import { imageLine } from "../server/image-line.mjs?v=51a11026";
 
 const paperCss = css`
 .lp-law{font-size:var(--글자-10);color:var(--회색-7)}
-.lp-pair{display:flex;margin-top:28mm}
+.lp-pair{display:flex;margin-top:4mm}
+.lp-pair+.lp-pair{margin-top:4mm;padding-top:4mm;border-top:var(--선-점선)}
 .lp-c{flex:1;min-width:0}
 .lp-c+.lp-c{margin-left:5mm;padding-left:5mm;border-left:var(--선-점선)}
-.lp-h{padding:4mm 0;border:var(--선-강조);text-align:center;font-size:var(--글자-18);font-weight:var(--굵기-700);letter-spacing:.1em}
-.pr-p .lp-t{margin-top:5mm;table-layout:fixed;font-size:var(--글자-12)}
-.pr-p .lp-t :is(th,td){height:13mm;padding:var(--간격-붙임) var(--간격-6);border:var(--선-강조);background:transparent;font-weight:var(--굵기-500);vertical-align:middle;white-space:normal}
+.lp-h{padding:2mm 0;border:var(--선-강조);text-align:center;font-size:var(--글자-18);font-weight:var(--굵기-700);letter-spacing:.1em}
+.pr-p .lp-t{margin-top:3mm;table-layout:fixed;font-size:var(--글자-12)}
+.pr-p .lp-t :is(th,td){height:9mm;padding:var(--간격-붙임) var(--간격-6);border:var(--선-강조);background:transparent;font-weight:var(--굵기-500);vertical-align:middle;white-space:normal}
 .lp-t col{width:21%}
 .lp-t col.lp-a{width:16%}
 .pr-p .lp-t th,.pr-p .lp-t .m{text-align:center}
-.pr-p .lp-t .k{height:9mm;text-align:center;font-size:var(--글자-11)}
+.pr-p .lp-t .k{height:6mm;text-align:center;font-size:var(--글자-11)}
 .pr-p .lp-t .v{text-align:right}
 .pr-p .lp-t b{margin-left:var(--간격-6);font-weight:var(--굵기-700)}
 .pr-p .lp-t .f{height:auto;padding:3mm 2mm 2mm;vertical-align:top}
 .lp-ok{text-align:center}
 .lp-nt{margin-top:2mm;padding-left:1.2em;text-indent:-1.2em;font-size:var(--글자-10)}
-.lp-d{margin:5mm 2mm 4mm;text-align:right;word-spacing:.5em}
-.lp-w{display:flex;align-items:flex-end;justify-content:space-between;gap:2mm;min-height:18mm}
+.lp-d{margin:2mm 2mm 2mm;text-align:right;word-spacing:.5em}
+.lp-w{display:flex;align-items:flex-end;justify-content:space-between;gap:2mm;min-height:14mm}
 .lp-w>span:first-child{padding-left:3mm;line-height:1.7}
 .lp-s{position:relative;flex:none;display:flex;align-items:flex-end;gap:2mm;white-space:nowrap}
 .lp-s>i{font-style:normal;font-size:var(--글자-10);color:var(--회색-6)}
-.lp-s>img{position:absolute;right:0;bottom:0;width:16mm;height:16mm;object-fit:contain;mix-blend-mode:multiply}
+.lp-s>img{position:absolute;right:0;bottom:0;width:14mm;height:14mm;object-fit:contain;mix-blend-mode:multiply}
 .lp-law+.lp-h{margin-top:5mm}
 .lp-top{display:flex;gap:12mm;margin:8mm 0 3mm;font-size:var(--글자-13)}
 .lp-top b{margin-left:var(--간격-6);font-weight:var(--굵기-700)}
@@ -60,7 +61,8 @@ const copy = (title, r, B, seal) => { const O = others(r, B.books_in_others), sl
     '<tr><td class="v">' + won(r.tuition) + "</td>" + slot(([, n]) => '<td class="v">' + won(n) + "</td>") + "</tr>" +
     '<tr><td colspan="5" class="f"><div class="lp-ok">위와 같이 영수하였음을 증명합니다.</div><div class="lp-nt">※ 본 서식 외 교육감이 지정한 영수증을 사용할 수 있습니다.</div><div class="lp-d">' + dayText(r.paid_on) + '</div>' +
     '<div class="lp-w"><span>학원설립ㆍ운영자, 교습자<br>또는 개인과외교습자</span><span class="lp-s"><b>' + esc(B.owner_name || "") + "</b><i>(서명 또는 인)</i>" + (seal ? '<img src="' + esc(seal) + '" alt="도장">' : "") + "</span></div></td></tr></tbody></table></div>"; };
-export const receiptSheet = (r, B, seal) => '<div class="lp-law">■ 학원의 설립ㆍ운영 및 과외교습에 관한 법률 시행규칙 [별지 제24호서식]</div><div class="lp-pair">' + copy("교습비등 영수증 원부", r, B, seal) + copy("교습비등 영수증", r, B, seal) + '</div><div class="lp-size">210mm×297mm</div>';
+/* 한 쪽 = 두 건(위아래 두 줄 × 원부 · 영수증 = 네 장, 대표 261230 "4장씩 인쇄되게") — L = [{ r 원부 줄, B 관, seal 도장 }] */
+export const PER = 2, receiptSheet = (L) => '<div class="lp-law">■ 학원의 설립ㆍ운영 및 과외교습에 관한 법률 시행규칙 [별지 제24호서식]</div>' + L.map((x) => '<div class="lp-pair">' + copy("교습비등 영수증 원부", x.r, x.B, x.seal) + copy("교습비등 영수증", x.r, x.B, x.seal) + "</div>").join("") + '<div class="lp-size">210mm×297mm</div>';
 
 /* 수강생 대장 한 장 = 반 하나: [별지 제25호서식] 반명 · 교습과목 + 등록번호 · 성명 · 주소 · 전화번호 · 입원 연월일 · 퇴원 연월일(A4 가로). 줄이 적으면 빈 줄로 채움 */
 const FILL = 12, dot = (d) => String(d || "").slice(0, 10).replace(/-/g, ".");
@@ -97,6 +99,7 @@ export const PAPERS = {
     for (let i = 0; i < ids.length; i += MAX) { const r = await Promise.resolve(h.call({ op: "receiptPrint", payments: ids.slice(i, i + MAX) })).catch(() => null); if (!r || !r.ok) return { why: (r && r.why) || "영수증을 읽지 못했습니다" }; R.push(...r.rows.filter((x) => x.no)); (r.branches || []).forEach((b) => B.set(b.id, b)); }
     if (!R.length) return { why: "인쇄할 영수증이 없습니다 · 영수증은 결제 줄마다 한 장입니다" };
     const seals = new Map(await Promise.all([...B.values()].map(async (b) => [b.id, b.seal ? ((await imageLine(h.call)({ t: "branches", id: b.id, col: "seal_file" })) || {}).url || "" : ""])));
-    return { tall: true, bare: true, sheets: R.map((r) => ({ name: [r.no, r.student_name].filter(Boolean).join(" · "), title: "", html: receiptSheet(r, B.get(r.branch_id) || {}, seals.get(r.branch_id)) })) };
+    const pages = []; for (let i = 0; i < R.length; i += PER) pages.push(R.slice(i, i + PER));
+    return { tall: true, bare: true, sheets: pages.map((P) => ({ name: P.map((r) => [r.no, r.student_name].filter(Boolean).join(" · ")).join(" / "), title: "", html: receiptSheet(P.map((r) => ({ r, B: B.get(r.branch_id) || {}, seal: seals.get(r.branch_id) }))) })) };
   },
 };

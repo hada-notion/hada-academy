@@ -123,7 +123,7 @@
     if (!R.stages.some(function (z) { return z.short === g; })) return false;
     return g !== String(schoolLevel || '').slice(0, 1) || !schoolLevel;
   }
-  // 학년 고르기(no: 초1 = 1, 비우면 null): 저장할 칸은 학년 기준 해 하나 — 생년월일은 안 건드림
+  // 학년 선택(no: 초1 = 1, 비우면 null): 저장할 칸은 학년 기준 해 하나 — 생년월일은 안 건드림
   function pickGrade(no, today) { return { grade_from: no == null || no === '' ? null : schoolYear(today) - Number(no) }; }
   // 생년월일 입력: 연도만 적으면 그 해 1월 1일 + 추정, 날짜까지 적으면 정확한 값. 읽지 못하면 null
   function parseBirth(text) {

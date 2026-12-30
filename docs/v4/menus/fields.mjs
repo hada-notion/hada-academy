@@ -1,17 +1,17 @@
 // 서버가 준 메뉴 구성 → 열 선언 · 정보 묶음 · 탭(계산만 — 그리기 · 창구 없음).
-//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, linked(항목) → 누르면 갈 메뉴를 볼 수 있는가, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
+//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, linked(항목) → 누르면 갈 메뉴를 볼 수 있는가, pick(보기, 열) → 줄 선택 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
 //   groups(m, 자리, subs) → { groups, hide } 정보 줄의 묶음과 거기 두지 않는 열. 자리 = panel(보조창) | page(개별 페이지) · subs { 부품 이름: 딸린 목록 선언 }
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=290d48e4";
-import { KINDS } from "../board/logic.mjs?v=290d48e4";
-import { snapDay } from "../core/span.mjs?v=290d48e4";
-import { glyph } from "../icons/glyphs.mjs?v=290d48e4";
-import { byName } from "../inputs/color/own.mjs?v=290d48e4";
-import { listCodec } from "../server/rows.mjs?v=290d48e4";
-import { seen } from "../server/menu-spec.mjs?v=290d48e4";
-import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=290d48e4";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=51a11026";
+import { KINDS } from "../board/logic.mjs?v=51a11026";
+import { snapDay } from "../core/span.mjs?v=51a11026";
+import { glyph } from "../icons/glyphs.mjs?v=51a11026";
+import { byName } from "../inputs/color/own.mjs?v=51a11026";
+import { listCodec } from "../server/rows.mjs?v=51a11026";
+import { seen } from "../server/menu-spec.mjs?v=51a11026";
+import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=51a11026";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -23,12 +23,12 @@ const INPUT = {
   "긴글": () => ({}), "색": (f) => Object.assign({ as: byName }, f.no && { no: f.no }), "체크": () => ({ as: "bool" }),
   "날짜": (f) => (SHAPES[f.kind] ? { input: "글", kind: "글", as: SHAPES[f.kind] } : DATE(f)),
   "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square, round: !!f.round } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
-  /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
+  /* 못 고치는 선택 = 서버가 준 이름 글 그대로 */
   "고르기": (f, o) => (f.tags ? { opts: () => (o.tags ? o.tags(f) : []), make: { kind: f.name || "태그" } } /* 적힌 값에서 고르고 없으면 그 자리에서 더함 */ : f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? free(f, o, fixed(f.opts, !!f.many, f.tone, f.dot, f.blank)) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? Object.assign({ input: "글" }, o.had && { sift: () => o.had(f) }) : null),   /* 거를 때는 지금 줄에 있는 값에서 고름(sift) */
 };
 const DATE = (f) => (!f.kind || f.kind === "날짜" ? { input: "날짜", kind: "날짜", as: "day" } : f.kind === "달" ? { input: "날짜", kind: f.kind, as: "month" } : f.kind === "날짜시각" ? { input: "날짜", kind: f.kind, as: "stamp", w: STAMP_W } : null);
 function tied(f, o) { const t = tieOf(f); if (!t || !f.pick) return { input: "글", multi: undefined, as: undefined }; const p = o.pick(f.pick, f.key, true); return { opts: p.opts, edit: p.edit, as: undefined, tie: Object.assign({}, t, p.by) }; }
-/* 값이 정해진 고르기. 요일은 차례(0 일 ~ 6 토)가 저장 값 */
+/* 값이 정해진 선택. 요일은 차례(0 일 ~ 6 토)가 저장 값 */
 const DAYS = "일월화수목금토";
 /* 값은 고정이어도 색 · 순서는 옵션 목록(colors)에서 읽고 고침 — 시스템이 색을 정하는 것은 상태(dot)뿐(대표 261224). 요일은 차례가 저장 값이라 색만 */
 const call = (x) => (typeof x === "function" ? x() : x);
@@ -84,7 +84,7 @@ export function groups(m, place, subs) {
 }
 /* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기. self(지금 관 한 줄)는 목록을 그리지 않아 볼 것이 없음 */
 const CALS = ["월간", "주간", "일정목록", "연간"];   /* 줄을 날짜에 놓는 보기(view/cal-part.js) — 날짜 열이 있는 메뉴만 */
-const GRID = { "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
+const GRID = { "과목지도": "격자" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
 /* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(과목 지도 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
 export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).includes("표");
 export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || v === "보드" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && (m.weekly ? v === "주간" : !!m.date) && m.fields.length > 0));
@@ -152,10 +152,4 @@ export const sums = (m) => !!m.cardIs || ((m.views || []).includes("요약") && 
 /* 월간 · 주간으로 그릴 메뉴 */
 export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => ["월간", "주간", "연간", "일정목록"].includes(v)) : []);
 /* 탭마다 보기가 따로인 메뉴(법정서류) → 탭 [{ key, label, menu | wait }] */
-/* 출석부 = 한 달의 출결을 학생 × 날짜로. 결과의 이름 · 색은 출결 메뉴의 그 항목 그대로 */
-const BOOK = ["학생", "날짜", "수업", "결과"];
-function book(m, p, x) {
-  const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
-  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
-}
-export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => (t.view && t.cols) || t.open) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.home ? { home: t.home } /* 처음 레이아웃(더한 탭 — 대시보드) */ : {}, t.open ? (at && at(t.open) && drawable(at(t.open)) ? { menu: at(t.open) } : { wait: true }) /* 탭이 다른 메뉴를 그대로 엶(학습기록 = 학습 · 과제 · 테스트, 대표 261228) */ : t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at(t.of)) } : { wait: true })) : null);
+export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => (t.view && t.cols) || t.open) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.home ? { home: t.home } /* 처음 레이아웃(더한 탭 — 대시보드) */ : {}, t.open ? (at && at(t.open) && drawable(at(t.open)) ? { menu: t.as ? Object.assign({}, at(t.open), t.as, t.as.look && { look: Object.assign({}, at(t.open).look, t.as.look) }) : at(t.open) } : { wait: true }) /* 탭이 다른 메뉴를 그대로 엶(학습기록 = 학습 · 과제 · 테스트, 대표 261228) · as = 처음 모양만 덮어씀(법정서류의 출석부 = 출결을 한 달 · 교차 · 클래스로 묶어, 대표 261230 "출결 탭을 변형시켜서") */ : t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : { wait: true })) : null);

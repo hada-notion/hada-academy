@@ -9,11 +9,11 @@
  *         range-hold(틀린 글인 채 Enter · Tab · 밖 누름 · [확인] — 닫지 않고 오류 글을 보이며 초점을 붙잡음. e.detail = { text }. Esc 로만 버림)
  * 키: ↑↓←→ · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비우기(종료 줄 = 종료일 빼기) · 숫자 YYYYMMDD · HHmm
  * 원본 동작 = tools/range/hada-range.js */
-import { css } from '../../core/dom.js?v=290d48e4';
-import { place } from '../../core/pop.js?v=290d48e4';
-import { fromTo, span as term, weekday } from '../../core/span.mjs?v=290d48e4';
-import { icon } from '../../icons/icon.js?v=290d48e4';
-import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=290d48e4';
+import { css } from '../../core/dom.js?v=51a11026';
+import { place } from '../../core/pop.js?v=51a11026';
+import { fromTo, span as term, weekday } from '../../core/span.mjs?v=51a11026';
+import { icon } from '../../icons/icon.js?v=51a11026';
+import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=51a11026';
 (function () {
   if (customElements.get('hada-range')) return;
   const CSS = css`
@@ -106,7 +106,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=290d48e4';
       const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + (WEEK ? 23 : max) + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
       const HINT = { i1: MONTH ? '달 입력 · 202701' : TIME ? '20270104' : '날짜 입력 · 20270104', i2: '20270104', t1: TONLY ? '시각 입력 · 1430' : '1430', t2: '1430' };
       const NAME = ['시작', '종료'], PEER = PAIR ? '<div class="row"><button type="button" class="ig' + (GO ? ' go' : '') + '" id="mt" tabindex="-1"><span class="lb">' + NAME[+!END] + '</span><span id="mv"></span><span class="wd" id="mw"></span></button></div>' : '';
-      SR.innerHTML = '<style>' + CSS + '</style><div class="pop" id="pop" role="dialog" aria-label="날짜 고르기"><div class="rows" id="rows">' + (END ? PEER : '') + '<div class="row">' + (TONLY ? '' : MONTH ? box('i1', '달', 7, PAIR ? NAME[+END] : '') : box('i1', PAIR ? NAME[+END] + '일' : '시작일', 10, NAME[+END])) + (TIME ? box('t1', '시각', 5) : '') + '</div>'
+      SR.innerHTML = '<style>' + CSS + '</style><div class="pop" id="pop" role="dialog" aria-label="날짜 선택"><div class="rows" id="rows">' + (END ? PEER : '') + '<div class="row">' + (TONLY ? '' : MONTH ? box('i1', '달', 7, PAIR ? NAME[+END] : '') : box('i1', PAIR ? NAME[+END] + '일' : '시작일', 10, NAME[+END])) + (TIME ? box('t1', '시각', 5) : '') + '</div>'
         + (CAN ? '<div class="row" id="r2">' + box('i2', '종료일', 10, '종료') + (TIME ? box('t2', '종료 시각', 5) : '') + '<button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료일 빼기" title="종료일 빼기 (Shift+Delete)">' + icon('x', 12, 2) + '</button></div>' : '')
         + (END ? '' : PEER) + '</div><div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전">' + icon('left', 16, 2) + '</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음">' + icon('right', 16, 2) + '</button></div>'
         + (MONTH ? '' : '<div class="pw">' + ORDER.map((n) => '<div class="' + (HUE[n] || '') + '">' + W[n] + '</div>').join('') + '</div>') + '<div class="pd' + (MONTH ? ' mg' : '') + '" id="pd"></div></div>'

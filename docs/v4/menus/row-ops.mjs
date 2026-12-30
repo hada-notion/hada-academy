@@ -1,12 +1,12 @@
 // 표의 칸이 아니라 서버 동작으로 저장하는 칸 — 메뉴 구성의 항목에 save(동작 이름)가 있는 칸. 수강료의 수업 · 청구기간 · 확정
-//   ROW_OPS[이름](줄 id "수강 id|달", 서버로 보낼 값, get(서버 칸 이름) 그 줄의 값) → 창구에 보낼 말(못 보내면 { why }) · SHAPES[종류] = 그 칸을 글로 적을 때의 바꾸기(server/rows.mjs 의 as · to)
+//   ROW_OPS[이름](줄 id "수강 id|달", 서버로 보낼 값, get(서버 칸 이름) 그 줄의 값) → 창구에 보낼 말(못 보내면 { why }) · SHAPES[종류] = 그 칸을 글로 적을 때의 수정(server/rows.mjs 의 as · to)
 //   저장한 줄은 server/rows.mjs 가 다시 읽음(같이 바뀌는 금액 칸들). 규칙: 서버 저장소 docs/화면-창구-연결.md(판 153 · 155 · 158)
 const at = (id) => { const n = id.lastIndexOf("|"); return { enrollment: id.slice(0, n), month: id.slice(n + 1) }; };
 export const ROW_OPS = {
   setBillLessons: (id, v) => Object.assign({ op: "setBillLessons", n: v == null ? null : v }, at(id)),   /* 비우면 자동 값 */
   setBillPeriod: (id, v) => Object.assign({ op: "setBillPeriod", from: v ? v[0] : null, to: v ? v[1] : null }, at(id)),   /* 비우면 자동 기간 */
   setHomeworkDue: (id, v) => (v ? { op: "setHomeworkDue", homework: id, day: v } : { why: "마감일을 비울 수는 없습니다" }),   /* 과제 한 건의 마감일 = 낸 학생 모두의 제출일(서버 설계 236) */
-  copyRecord: (id, v) => (v ? { op: "copyRecord", id, to: v, move: true } : { why: "구분을 비울 수는 없습니다" }),   /* 학습기록의 구분을 고르면 그 구분의 기록으로 옮김(줄 오른쪽 클릭 메뉴의 「구분 바꾸기」와 같은 일 — 대표 261228) */
+  copyRecord: (id, v) => (v ? { op: "copyRecord", id, to: v, move: true } : { why: "구분을 비울 수는 없습니다" }),   /* 학습기록의 구분을 고르면 그 구분의 기록으로 옮김(줄 오른쪽 클릭 메뉴의 「구분 수정」와 같은 일 — 대표 261228) */
   setRecordBook: (id, v) => ({ op: "setRecordBook", id, book: v || null }),   /* 학습기록의 교재 칸: 고르면 교재 기록 · 비우면 주제 기록(교재 이름이 주제로) — 교재와 주제는 함께 있지 않음(서버 설계 252, 대표 261228) */
   confirmFees: (id, v) => ({ op: "confirmFees", on: v === "true", items: [at(id)] }),
 };

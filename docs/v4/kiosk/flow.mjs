@@ -1,5 +1,5 @@
 // 키오스크 등 · 하원의 흐름(화면 없이 — 순수 계산). 대표 261228:
-//   번호 뒷 4자리 → 학생 고르기(같은 번호를 쓰는 형제 · 끝 번호가 겹친 학생이 있으면) → 오늘 수업이 둘 이상이면 수강 고르기 → 등원 = 출석 + 등원 시각 · 하원 = 하원 시각. 수업마다 따로 체크.
+//   번호 뒷 4자리 → 학생 선택(같은 번호를 쓰는 형제 · 끝 번호가 겹친 학생이 있으면) → 오늘 수업이 둘 이상이면 수강 선택 → 등원 = 출석 + 등원 시각 · 하원 = 하원 시각. 수업마다 따로 체크.
 //   명단 roster = [{ student, name, tails ["1234", …] 학생 · 보호자 번호의 끝 4자리, lessons [{ id 출결 줄, enrollment, class, start "16:00", end "17:30", in "16:02" | null, out | null }] }]
 export const DIGITS = 4;
 export const tail = (v) => String(v == null ? "" : v).replace(/\D/g, "").slice(-DIGITS);
@@ -18,7 +18,7 @@ export function nearest(L, type, now) {
   for (const x of P) { const a = mins(type === "in" ? x.start : x.end), g = a == null || n == null ? Infinity : Math.abs(a - n); if (g < gap) { gap = g; best = x; } }
   return L.indexOf(best);
 }
-/* 다음에 보일 것: { step: "none" 번호 없음 | "student" 학생 고르기 | "empty" 오늘 수업 없음 | "lesson" 수강 고르기 | "go" 바로 기록, … } */
+/* 다음에 보일 것: { step: "none" 번호 없음 | "student" 학생 선택 | "empty" 오늘 수업 없음 | "lesson" 수강 선택 | "go" 바로 기록, … } */
 export function next(roster, digits, type, picked = {}, now = "") {
   const M = matches(roster, digits);
   if (!M.length) return { step: "none" };

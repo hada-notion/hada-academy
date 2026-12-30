@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { LOGO } from "../icons/logo.js?v=290d48e4";
+import { css, esc } from "../core/dom.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { LOGO } from "../icons/logo.js?v=51a11026";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -111,7 +111,7 @@ export const GP = {
   // 왼쪽 소개 겉틀 하나: 로고 · 내용(pitch) · 아래. 로그인 소개(hero)와 관 선택 소개(bhero)가 같이 씀
   heroBox: (o) => '<aside class="g-hero"><div class="g-logo">' + (o.logo ? '<img src="' + o.logo + '" alt="">' : LOGO) + '</div><div class="g-pitch">' + o.pitch + "</div>" + o.bot + "</aside>",
   hfoot: () => '<div class="g-foot">하다랩 · 학원관리</div>',
-  hero: () => GP.heroBox({ pitch: '<div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat">' + GP.feat("cal", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에") + GP.feat("pages", "수업 · 학습", "클래스별 시간표와 진도 · 학습기록") + GP.feat("chat", "학부모 안내", "알림톡 · 리포트는 담당자가 확인하고 보냅니다") + "</ul>", bot: GP.hfoot() }),
+  hero: () => GP.heroBox({ pitch: '<div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat">' + GP.feat("cal", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에") + GP.feat("pages", "수업 · 학습", "클래스별 시간표와 진도 · 학습기록") + GP.feat("chat", "학부모 안내", "알림톡 · 보고서는 담당자가 확인하고 보냅니다") + "</ul>", bot: GP.hfoot() }),
   feat: (d, b, t) => '<li><span class="g-fi">' + icon(d, 20) + "</span><span><b>" + b + "</b><span>" + t + "</span></span></li>",
   // 내용 기둥: 기본 = 가운데 380, wide = 처음 설정 440(위아래 여백)
   col: (inner, wide) => '<div class="g-col' + (wide ? " g-w" : "") + '">' + inner + "</div>",
@@ -137,7 +137,7 @@ export const GP = {
   // 작은 로고(좁은 폭에서만 보임)
   rlogo: () => '<div class="g-rlogo">' + LOGO + "</div>",
   // 여러 칸 입력(관 이름 등): 칸마다 지우기 단추(2칸 이상일 때) + 추가 단추. o = {id,label,vals,name,max,empty,del,add,addLabel,help}
-  multi: (o) => '<div class="g-fld"><span id="' + o.id + '">' + o.label + '</span><div class="g-brs" role="group" aria-labelledby="' + o.id + '">' + o.vals.map((b, i) => '<span class="g-br">' + GP.input({ look: "bare", max: o.max, label: o.label + " " + (i + 1), value: b, name: o.name, i }) + (o.vals.length > 1 ? '<button type="button" aria-label="' + esc(b || o.empty) + ' 제거" data-act="' + o.del + '" data-i="' + i + '">×</button>' : "") + "</span>").join("") + '<button type="button" class="g-add" data-act="' + o.add + '">' + o.addLabel + "</button></div>" + (o.help ? GP.help(o.help) : "") + "</div>",
+  multi: (o) => '<div class="g-fld"><span id="' + o.id + '">' + o.label + '</span><div class="g-brs" role="group" aria-labelledby="' + o.id + '">' + o.vals.map((b, i) => '<span class="g-br">' + GP.input({ look: "bare", max: o.max, label: o.label + " " + (i + 1), value: b, name: o.name, i }) + (o.vals.length > 1 ? '<button type="button" aria-label="' + esc(b || o.empty) + ' 삭제" data-act="' + o.del + '" data-i="' + i + '">×</button>' : "") + "</span>").join("") + '<button type="button" class="g-add" data-act="' + o.add + '">' + o.addLabel + "</button></div>" + (o.help ? GP.help(o.help) : "") + "</div>",
   // 불러오는 중: 로고 + 상태 글. logo = 늘 로고(첫 껍데기), 아니면 좁은 폭에서만(서버 확인 중)
   loading: (t, logo) => '<div class="g-load"><div class="' + (logo ? "g-blogo" : "g-rlogo") + '">' + LOGO + '</div><div role="status" class="g-load-t">' + t + "</div></div>",
   // 맞이 칸 숫자 칸들: list = [[숫자, 이름], …] — 모르는 숫자는 부르는 쪽이 빼고 넘김
@@ -154,7 +154,7 @@ export const GP = {
   blist: (rows, extra) => '<div class="g-blist"><div class="g-brows">' + rows + "</div>" + (extra || "") + "</div>",
   // 쪽 넘기기: ‹ · 점(누르면 그 쪽) · ›  — ←/→ 키는 입구가 받음
   pager: (n, cur) => '<div class="g-bpgw"><div class="g-pg" role="group" aria-label="관 목록 쪽 ' + (cur + 1) + "/" + n + '"><button type="button" data-act="bpv" aria-label="이전 쪽"' + (cur <= 0 ? " disabled" : "") + '>‹</button><span class="g-dots">' + Array.from({ length: n }, (_, k) => '<i class="' + (k === cur ? "on" : "") + '" data-act="bpg" data-p="' + k + '" title="' + (k + 1) + '쪽"></i>').join("") + '</span><button type="button" data-act="bnx" aria-label="다음 쪽"' + (cur >= n - 1 ? " disabled" : "") + ">›</button></div></div>",
-  bfind: (q) => GP.input({ look: "find", type: "search", ph: "관 이름 찾기", label: "관 이름 찾기", value: q, name: "find" }),
+  bfind: (q) => GP.input({ look: "find", type: "search", ph: "관 이름 검색", label: "관 이름 검색", value: q, name: "find" }),
   bnone: (t) => '<div class="g-bnone">' + t + "</div>",
   // 머리줄 오른쪽 자리(프로필 단추를 놓는 곳)
   top: (inner) => '<div class="g-top">' + inner + "</div>",

@@ -2,28 +2,28 @@
 //   board(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태(정렬 · 필터 · 묶음 · 자리 · 고른 줄)는 표의 작동 층(table/logic.mjs)
 //     o = { kind 보기 이름(logic.mjs KINDS), rows, cols(표에 넘기는 것과 같은 꼴 + 열 선언), noun, unit 세는 말, hint 처음 자리의 힌트(logic.mjs slotsOf),
 //       links(줄, 열) → 그 칸의 이름마다 갈 자리, go(자리) 그리로 감, title(줄), badge(줄) → 이름 옆 배지(그린 글, 없으면 빈 글), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
-//       set([줄], 열, 값) 값 바꾸기, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), talk(놓을 자리, 줄) → { destroy } | null 피드의 글 밑 댓글(댓글이 있는 자료만 · 저장 안 된 줄은 null), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
+//       set([줄], 열, 값) 값 수정, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), talk(놓을 자리, 줄) → { destroy } | null 피드의 글 밑 댓글(댓글이 있는 자료만 · 저장 안 된 줄은 null), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
 //   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴 · 숫자 = 뒷 칸 1 의 단추를 차례대로(0 = 비움) · Esc = 고른 줄 풀기
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=290d48e4";
-import { css, esc, put, style } from "../core/dom.js?v=290d48e4";
-import { docCss, docHtml } from "../report/doc.js?v=290d48e4";
-import "../inputs/doc/card.js?v=290d48e4";
-import { docInput, docState } from "../inputs/doc/draw.js?v=290d48e4";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=290d48e4";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=51a11026";
+import { css, esc, put, style } from "../core/dom.js?v=51a11026";
+import { docCss, docHtml } from "../report/doc.js?v=51a11026";
+import "../inputs/doc/card.js?v=51a11026";
+import { docInput, docState } from "../inputs/doc/draw.js?v=51a11026";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=51a11026";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=290d48e4";
-import { icon } from "../icons/icon.js?v=290d48e4";
-import { people } from "../icons/avatar.js?v=290d48e4";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=290d48e4";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=290d48e4";
-import { unitOf } from "../inputs/text/logic.mjs?v=290d48e4";
-import { checkCell } from "../inputs/check/draw.js?v=290d48e4";
-import * as T from "../table/logic.mjs?v=290d48e4";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=290d48e4";
+import { linkAt, linkWords } from "../core/links.js?v=51a11026";
+import { icon } from "../icons/icon.js?v=51a11026";
+import { people } from "../icons/avatar.js?v=51a11026";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=51a11026";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=51a11026";
+import { unitOf } from "../inputs/text/logic.mjs?v=51a11026";
+import { checkCell } from "../inputs/check/draw.js?v=51a11026";
+import * as T from "../table/logic.mjs?v=51a11026";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=51a11026";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -52,7 +52,7 @@ export const boardCss = css`
 .bd-ab{all:unset;box-sizing:border-box;cursor:pointer;height:var(--크기-24);padding:0 var(--간격-기본);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-6);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-8);background:var(--바탕-종이)}
 .bd-ab:hover{background:var(--회색-1)}
 .bd-v{position:relative;display:flex;align-items:center;gap:var(--간격-6);min-height:var(--크기-24);max-width:var(--크기-200);font-size:var(--글자-13);white-space:nowrap}
-.bd-v.ed{width:var(--크기-240);height:var(--크기-32)}   /* 열린 상자 = 아래 고르기 창과 같은 폭 — 양 끝이 한 선(대표 261228) */
+.bd-v.ed{width:var(--크기-240);height:var(--크기-32)}   /* 열린 상자 = 아래 선택 창과 같은 폭 — 양 끝이 한 선(대표 261228) */
 .bd-v.ed.num{width:var(--크기-96)}   /* 숫자를 적는 칸은 좁게 — 좁은 보조창에서 줄의 이름을 덮지 않게 */
 .bd-v.ed>.bd-vv{visibility:hidden}
 .bd-vv{min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden;text-overflow:ellipsis}
@@ -248,7 +248,7 @@ export function board(box, o) {
       return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + people(who, true) + "</span>" : "") + "</span>" + line(d && d.d ? [esc([d.d, d.t].filter(Boolean).join(" "))] : []) +
         line(meta.concat(X.map((k) => esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : name(row, k) || "–") + "</b>"))) + (o.note(row) ? info(row, []) : "") + (text ? '<div class="bd-body' + (C[H.body].doc ? ' doc">' + docHtml(fromMd(text).filter((b) => !isCard(b.t))) : '">' + esc(text)) + "</div>" + cardsOf(C[H.body].doc ? fromMd(text).filter((b) => isCard(b.t)) : []) : "") + "</span>"; },
   };
-  /* 묶음 머리: 모두 바꾸기는 바로 바꿀 수 있는 뒷 칸 1 에만 */
+  /* 묶음 머리: 모두 수정는 바로 바꿀 수 있는 뒷 칸 1 에만 */
   function headHtml(rows, P) {
     const g = s.group[0], k = P.b1, f = k && !C[k].ro && o.kind !== "갤러리" ? form(k) : "", all = (v) => rows.every((row) => o.value(row, k) === v), same = f && optsOf(k).find((x) => all(x.v));
     return '<span title="' + esc(C[g].label) + '">' + (face(rows[0], g) || esc(C[g].label + " 없음")) + "</span><small>· " + rows.length + esc(o.unit) + "</small>" + (f === "단추" ? (chipped() ? "" /* 칩일 때 묶음 머리에는 단추가 없음 */ : seg(k, same ? same.v : null, "all")) : f === "체크" ? tick(k, all(true), "alltick") : "");

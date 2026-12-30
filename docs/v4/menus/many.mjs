@@ -1,4 +1,4 @@
-// 많이 고르기의 계산 — 줄 하나에 이어진 것을 수십 개까지 고름(시간표의 학생). 묶음으로 나눈 체크 목록 + 묶음이나 하나를 찾아 넣기. 무엇을 고르는지 모른다(모두 구성의 many).
+// 많이 선택의 계산 — 줄 하나에 이어진 것을 수십 개까지 고름(시간표의 학생). 묶음으로 나눈 체크 목록 + 묶음이나 하나를 찾아 넣기. 무엇을 고르는지 모른다(모두 구성의 many).
 //   P(구성) = { name, unit, from { view 고를 자료, id, name, end 이 날까지만(없어도 됨), branch 관 열(group 이 없을 때), tag { 열: 덧붙일 글 } 값이 참이면 }, group { by 고를 자료의 열, view, name, branch }(없으면 묶지 않음), … }
 //   R(읽은 값) = { list [{ k, name, g 묶음 id }], groups Map(id → 고르기 선택지), on Set 고른 것, seen Set 고르지 않았어도 보일 것, own Set 먼저 놓을 묶음(없어도 됨), lock }
 //   pool(P, 줄들, { groups, at(줄, 열), day, branch, face }) → list · cells(R) → 칸(cells/draw.js) · adds(P, R, 칸들) → 찾기 선택지 · took(R, 고른 값) → 켤 k 들(보이게도 함) · regrow(R, 칸들) → 다시 센 칸(켜고 끈 것은 그대로) · edits(칸들, k 들) → 켤 것만 · apply(칸들, 바뀐 것) · picked(칸들) → k 들
