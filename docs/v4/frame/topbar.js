@@ -1,13 +1,13 @@
 // 상단바 — 사이드 메뉴 접기 · 뒤로 · 앞으로 · 되돌리기 · 전체 검색 · (좁은 꼴) 채팅 아이콘 · 알림 종(안 읽은 대화 수 — bell) · 접속한 사람 · 프로필 단추. topbar({ sideOn, sideLabel, prof, bell 종의 숫자 글(없으면 빈 글), on { list 접속한 사람들, open }, hist { undo, redo } 되돌릴 것 · 다시 할 것이 있음 }) → 글
 //   눌림 이름(data-act): side · back · fwd · undo · redo · chat · bell · find(frame/find.js) · online(frame/online.js) · prof(프로필 부품)
 // 원본: project/Full.dc.html ▼틀:위 114~123줄(상단 바) · 아이콘 단추(.tbn) 모양은 core/iconbtn.js
-import { css } from "../core/dom.js?v=51a11026";
-import { icon } from "../icons/icon.js?v=51a11026";
-import { profileBtn } from "./profile.js?v=51a11026";
-import { findBtn } from "./find.js?v=51a11026";
-import { onlineBtn } from "./online.js?v=51a11026";
+import { css } from "../core/dom.js?v=4d81e166";
+import { icon } from "../icons/icon.js?v=4d81e166";
+import { profileBtn } from "./profile.js?v=4d81e166";
+import { findBtn } from "./find.js?v=4d81e166";
+import { onlineBtn } from "./online.js?v=4d81e166";
 export const topbarCss = css`
-.tb{grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-틀) 0 var(--간격-칸여백);border-bottom:var(--선-구분);background:var(--회색-1)}
+.tb{grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-틀) 0 var(--간격-칸여백);border-bottom:var(--선-테두리);background:var(--회색-1)}
 .tb-grp{display:flex;align-items:center;gap:var(--간격-붙임);flex:none}
 .tb-bar{width:var(--선-1);height:var(--크기-20);flex:none;background:var(--회색-2-2);margin:0 var(--간격-붙임)}
 .tb-bar.tall{flex:0 1 auto;height:var(--크기-24);margin:0;background:var(--틀-고리)}

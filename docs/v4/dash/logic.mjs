@@ -4,7 +4,7 @@
 //   tally(줄들, 카드, 값(줄, 열), 열, 이 날의 달까지만) → [{ k 값, n }] · calc(줄들, 카드, 값) → 수(셀 것이 없으면 null) · monthly(줄들, 카드, 값, 오늘) → { now, was } 이번 달 · 지난달(올해 · 지난해) · scale(가장 큰 값, 정수인가, 가장 작은 값) → 눈금들(작은 값이 음수면 0 아래로도) · tones(값들, 옵션들, 색 이름 → 값 이름) → { 값: 색 값 이름 }
 //   열 = { key, label, by 나눌 수 있음, num 숫자, time 날짜, opts 선택 }
 // 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { KINDS } from "../board/logic.mjs?v=51a11026";
+import { KINDS } from "../board/logic.mjs?v=4d81e166";
 export const RATIO = "비율", YEAR = "올해";
 export const gridOf = (n) => (+n === 3 ? 3 : 4);   /* 격자 칸 수: 3칸 · 4칸 가운데 고름, 처음은 4칸(대표 261229) */
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];

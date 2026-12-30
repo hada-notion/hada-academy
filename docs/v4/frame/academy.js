@@ -2,12 +2,12 @@
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호 · 전체 관 -1) · addbr(관 추가)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
 //   brphoto('<관> 외관 사진' → 관 정보의 사진 묶음 · 전체 관일 때는 없음) · brorder(관 순서 · 숨김 관리 → 전체 관의 관 메뉴 · 관이 둘 이상일 때만)
-import { css, esc } from "../core/dom.js?v=51a11026";
-import { icon } from "../icons/icon.js?v=51a11026";
-import { picOf } from "../icons/rowicon.js?v=51a11026";
-import { shut, box, line } from "./popover.js?v=51a11026";
+import { css, esc } from "../core/dom.js?v=4d81e166";
+import { icon } from "../icons/icon.js?v=4d81e166";
+import { picOf } from "../icons/rowicon.js?v=4d81e166";
+import { shut, box, line } from "./popover.js?v=4d81e166";
 export const academyCss = css`
-.ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
+.ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-테두리);justify-content:flex-start}
 .ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1)}
 .ac-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .ac-txt b{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}

@@ -4,18 +4,14 @@
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 선택) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
 //   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=51a11026";
-import { askCss } from "../core/ask.js?v=51a11026";
-import { infoRows } from "./rows.js?v=51a11026";
-import { MODE } from "./mode.mjs?v=51a11026";
+import { css, style } from "../core/dom.js?v=4d81e166";
+import { askCss } from "../core/ask.js?v=4d81e166";
+import { infoRows } from "./rows.js?v=4d81e166";
+import { MODE } from "./mode.mjs?v=4d81e166";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
 .im-in{flex:1 0 auto}
-.im-b{position:sticky;z-index:var(--층-겹침);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-기본);min-height:var(--크기-28);margin:var(--간격-기본) 0 calc(-1 * var(--간격-틀));bottom:calc(-1 * var(--간격-틀));padding:var(--간격-기본) 0 var(--간격-틀);border-top:var(--선-구분);background:var(--회색-1)}   /* 맨 아래에 고정 — 정보가 길어 굴려도 늘 보임(대표 261227 "하단 바로 옮기기") */
-.im-b[hidden]{display:none}
-.im-n{margin-right:auto;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
-.im-b .ak-b{height:var(--크기-28);padding:0 var(--간격-칸여백)}
 `;
 export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */

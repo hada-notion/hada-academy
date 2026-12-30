@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex">
 <title>등 · 하원 체크 시험판</title>
-<style>@import url("../values/values.css?v=51a11026");</style>
+<style>@import url("../values/values.css?v=4d81e166");</style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 // 키오스크 시험판 — 서버 없이 지어낸 명단으로 같은 화면을 눌러 봄(실제 학원 · 학생 아님 · 번호는 010-0000-000n 꼴). 기록은 이 탭의 메모리에만 남는다.
 //   눌러 볼 번호: 0002 한 명 · 수업 하나 / 0004 형제 둘(보호자 번호가 같음) / 0006 오늘 수업 둘 / 0007 오늘 수업 없음 / 그 밖 = 번호 없음
-import { stamp, tail } from "./flow.mjs?v=51a11026";
-import { start } from "./kiosk.js?v=51a11026";
+import { stamp, tail } from "./flow.mjs?v=4d81e166";
+import { start } from "./kiosk.js?v=4d81e166";
 const hm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 function made() {
   const L = (id, c, start, end) => ({ id, class: c, start, end, in: null, out: null });

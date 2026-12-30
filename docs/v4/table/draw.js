@@ -1,6 +1,6 @@
 // 빈 표 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 표로 그리고, DOM 일(누름 · 키 · 끌기 · 열 구분선 · 열 머리 · 굴림)을 이벤트로 넣고, 효과를 처리한다.
 //   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state(), chips() 켜진 것 칩(정렬 · 필터 · 그룹화 · 숨김) }
-//     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
+//     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(눌러 여는 칸)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       peer(줄 열쇠, 열 열쇠) → 그 칸에 있는 다른 직원 표시(HTML — icons/peer.js. 없으면 표시 없음), none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, keep(누른 요소) → 표 밖이어도 고름을 풀지 않을 자리인가(보조창 · 떠 있는 판), fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
@@ -12,12 +12,12 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=51a11026";
-import { together } from "../core/once.mjs?v=51a11026";
-import { menuCss, menuHtml } from "../core/menu.js?v=51a11026";
-import { icon } from "../icons/icon.js?v=51a11026";
-import { N } from "../values/values.js?v=51a11026";
-import * as L from "./logic.mjs?v=51a11026";
+import { css, esc, style } from "../core/dom.js?v=4d81e166";
+import { together } from "../core/once.mjs?v=4d81e166";
+import { menuCss, menuHtml } from "../core/menu.js?v=4d81e166";
+import { icon } from "../icons/icon.js?v=4d81e166";
+import { N } from "../values/values.js?v=4d81e166";
+import * as L from "./logic.mjs?v=4d81e166";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -59,13 +59,13 @@ export const tableCss = css`
 .tb-t:has(>.pk-note)>.lk{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tb-hl{display:inline-block;vertical-align:top}
 .tb-c.right{justify-content:flex-end}
-.tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
+.tb-c.lead{line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
 .tb-c.pin{position:sticky;z-index:var(--층-고정);background-color:inherit}
 .tb-row.gl{border-bottom-color:var(--회색-3)}
 .tb-row.go{border-bottom-color:var(--회색-4)}
 .tb-c.gm{margin-bottom:calc(var(--선-1) * -1);background-color:inherit}
 .tb-c.gn{border-bottom:var(--선-구분)}
-.tb-c.gf,.tb-c.ga,.tb-row:hover .tb-c.gx{font-weight:var(--굵기-600);color:var(--회색-8)}
+.tb-c.gf,.tb-c.ga,.tb-row:hover .tb-c.gx{color:var(--회색-8)}   /* 표 본문은 굵기 없음 — 이름 칸도 묶음 머리도 보통(대표 261230: 메뉴마다 굵기가 달라 기준이 안 읽힘). 묶음은 선으로 가름 */
 .tb-c.gh>.tb-t{visibility:hidden}
 .tb-row:hover .tb-c.gh>.tb-t{visibility:visible}
 .tb-c.gx>.tb-t{opacity:.45}

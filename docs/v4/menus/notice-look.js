@@ -1,9 +1,9 @@
 // 알림톡 설정 줄의 「미리 보기」 탭 — 받는 분에게 보이는 알림톡 그대로(view/alim.js). 그 구분이 쓰는 서식의 글에 변수마다 예시 값을 채워 보인다. 읽기만 — 여기서는 아무것도 보내지 않는다(대표 261228).
 //   noticeLook({ call }) → 딸린 부품 { key, draw(자리, { row 줄 }) → { destroy, editing } } — 구성의 side { part: "알림톡미리보기" } 가 이 부품(menus/server-list.js)
 //   창구: { op: "noticeLook", id } → { ok, kind, channel 관 이름, body 서식 글(없으면 null), buttons, vars { 변수: 예시 값 } }
-import { css, style } from "../core/dom.js?v=51a11026";
-import { stateBox, stateCss } from "../page/state.js?v=51a11026";
-import { alimHtml } from "../view/alim.js?v=51a11026";
+import { css, style } from "../core/dom.js?v=4d81e166";
+import { stateBox, stateCss } from "../page/state.js?v=4d81e166";
+import { alimHtml } from "../view/alim.js?v=4d81e166";
 const lookCss = css`
 .nsm{min-height:var(--크기-320);border-radius:var(--모서리-8);overflow:hidden}
 `;

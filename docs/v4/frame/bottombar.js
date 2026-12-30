@@ -1,8 +1,8 @@
 // 하단바 — 본문 맨 아래 한 줄, 그 자리에서 쓰는 키 안내만(단추 없음). bottombar(keys) → 글 · keys = [[키, 하는 일], …]
 // 원본: project/Full.dc.html ▼틀:본문 209줄(하단바 — 기본 묶음 data-bbs="g"). 무엇을 보일지는 지금 누른 자리가 정함(frame/keys.mjs)
-import { css, esc } from "../core/dom.js?v=51a11026";
+import { css, esc } from "../core/dom.js?v=4d81e166";
 export const bottombarCss = css`
-.bb{flex:none;height:var(--크기-48);box-sizing:border-box;background:var(--회색-1);padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-start;gap:var(--간격-묶음);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);white-space:nowrap;overflow:hidden}
+.bb{flex:none;height:var(--크기-48);box-sizing:border-box;background:var(--회색-1);padding:0 var(--간격-틀);border-top:var(--선-테두리);display:flex;align-items:center;justify-content:flex-start;gap:var(--간격-묶음);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);white-space:nowrap;overflow:hidden}
 [data-vw="phone"] .bb>span{display:none}   /* 휴대폰에는 자판이 없어 키 안내를 안 둠(대표 261224) — 편집 단추는 남음 */
 .bb>span:first-of-type{margin-left:auto}   /* 키 안내는 오른쪽 — 넘치면 오른쪽 끝이 잘림(편집 단추가 밀려 가려지지 않게) */
 .bb-m{flex:none;margin-right:auto;display:flex;align-items:center;gap:var(--간격-기본)}
