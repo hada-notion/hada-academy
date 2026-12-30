@@ -29,7 +29,7 @@ import { popoverCss } from "./frame/popover.js";
 import { tipOn } from "./core/tip.js";
 import { menuEdit } from "./menus/menu-edit.js";
 import { sidebar, sidebarCss } from "./frame/sidebar.js";
-import { chat, chatCss } from "./frame/chat.js";
+import { chat, chatCss, railFit } from "./frame/chat.js";
 import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
 import { MODE } from "./info/mode.mjs";
@@ -124,27 +124,29 @@ function paint() {
     sidebar: sidebar({ head: g, base: false, prog: null, edit: !BRANCH.isAll() /* 메뉴 편집(대표 261230) — 관 하나의 메뉴만 */,
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
-    chat: chat(Object.assign({ rail: railRows().map(roomLine) }, S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } })),
+    chat: chat(Object.assign({ rail: railRows().map(roomLine), railMore: railRest() }, S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } })),
     bottombar: bottombar(KEYS[whereOf(document)], { on: MODE.on(), n: MODE.count() }),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, total: BRANCH.total(), list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
+  railFit(appEl);
   roomPut();
 }
 /* 채팅 칸에 열어 둔 줄의 방 — 자리가 새로 그려졌을 때만 다시 놓음(같은 글이면 그대로 둠) */
 let roomAt = null, roomEl = null;
 function roomPut() {
-  const el = S.room ? appEl.querySelector(".ch-room") : null; if (el === roomEl) return;
+  const el = S.room ? appEl.querySelector(".ch-open:not(.mv-out) .ch-room") : null; if (el === roomEl) return;   /* 접을 때 미끄러져 나가는 사본(.mv-out)의 방 자리는 잡지 않음 — 잡으면 사본에 방을 새로 올려 나가는 동안 내용이 비었다가 다시 참(대표 261230 "채팅방 안에 들어가 있을때 닫을때") */
   if (roomAt) roomAt.destroy(); roomAt = null; roomEl = el;
   if (el) roomAt = S.room.mount(el, { me: who().name, notice: toast });
 }
-const chatRoom = (room) => { S.room = room; S.chat = true; S.cuser = true; paint(); setTimeout(bellRead, 2000);   /* 방을 열면 읽음 — 종의 숫자를 다시 셈 */ };
+const chatRoom = (room) => { S.room = room; if (!room.menu) room.menu = S.m;   /* 줄의 말풍선으로 연 방 = 지금 메뉴의 줄 — 방 머리의 이름을 누르면 그 줄로(chatgo) */ S.chat = true; S.cuser = true; paint(); setTimeout(bellRead, 2000);   /* 방을 열면 읽음 — 종의 숫자를 다시 셈 */ };
 /* 채팅 목록(대표 261229): 글이 달린 줄의 방을 최근 순으로. 서버가 방마다 그 줄의 이름 · 집 메뉴를 붙여 줌 — 이름이 없으면(못 읽는 줄) 메뉴 이름으로. 화면 방(줄이 아닌 방)은 여는 자리가 아직 없어 뺌 */
 const two = (n) => String(n).padStart(2, "0"), whenOf = (at) => { const d = new Date(at), n = new Date(); return isNaN(d) ? "" : d.toDateString() === n.toDateString() ? two(d.getHours()) + ":" + two(d.getMinutes()) : two(d.getMonth() + 1) + "." + two(d.getDate()); };
-const roomLine = (r) => { const m = (r.menu && SPEC.at(r.menu)) || {}, G1 = r.menu && R.group(r.menu); return { icon: m.icon || "chat", name: r.title || m.name || "대화", path: [G1 && G1.name, m.name].filter(Boolean).join(" › "), type: m.name || "", body: talkPlain(r.last_body).replace(/<[^>]*>/g, " ").trim(), when: whenOf(r.last_at), unread: r.unread > 99 ? "99+" : r.unread ? String(r.unread) : "" }; };
+const roomLine = (r) => { const m = (r.menu && SPEC.at(r.menu)) || {}, G1 = r.menu && R.group(r.menu); return { icon: m.icon || "chat", name: r.title || m.name || "대화", path: [G1 && G1.name, m.name].filter(Boolean).join(" › "), type: m.name || "", body: talkPlain(r.last_body).replace(/<[^>]*>/g, " ").trim(), when: whenOf(r.last_at), unread: r.unread > 99 ? "99+" : r.unread ? String(r.unread) : "", un: +r.unread || 0 }; };
 /* 목록 탭(원본 채팅 틀): 이 화면 = 지금 메뉴의 줄에 달린 대화 · 전체 · 내 멘션 = 나를 부른 글이 있는 방 */
 const CTABS = [["이 화면", "이 화면의 대화가 없습니다", "줄을 열고 말풍선을 누르면 그 줄의 대화가 시작됩니다."], ["전체", "아직 스레드가 없습니다", "학생 · 수업 · 일정 항목에서 댓글을 남기면 여기에 모입니다."], ["내 멘션", "나를 부른 글이 없습니다", ""], ["안 읽음", "안 읽은 대화가 없습니다", "새 글이 오면 여기에 모입니다."]];   /* 안 읽음 = 알림 모음(상단 바의 종이 여는 탭 — 대표 261230) */
 /* 접힌 채팅 바에 쌓이는 방(대표 261230): 안 읽은 방 먼저 · 그다음 최근 순 · RAIL_MAX 개 — 누르면 그 방 */
-const RAIL_MAX = 8, railRows = () => S.rooms.rows.filter((r) => r.unread > 0).concat(S.rooms.rows.filter((r) => !(r.unread > 0))).slice(0, RAIL_MAX);
+const RAIL_MAX = 8, railAll = () => S.rooms.rows.filter((r) => r.unread > 0).concat(S.rooms.rows.filter((r) => !(r.unread > 0))), railRows = () => railAll().slice(0, RAIL_MAX);
+const railRest = () => { const L = railAll().slice(RAIL_MAX); return { n: L.length, un: L.reduce((a, r) => a + (+r.unread || 0), 0) }; };   /* 여덟 개 밖의 방 — 접힌 바 맨 아래 「+N」 알약으로(대표 261230) */
 const roomsShown = () => S.rooms.rows.filter((r) => S.ctab === 0 ? r.menu === S.m : S.ctab === 2 ? r.mentioned : S.ctab === 3 ? r.unread > 0 : true);
 let roomsSeq = 0, BELL = 0;
 /* Claude 방(대표 261230): 채팅 목록 맨 위 — 지금 관의 자료를 읽어 답함(읽기만). 키가 없으면 서버가 알려 준 곳(설정 › 연동)으로 */
@@ -208,7 +210,9 @@ const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.
 style(css`.app-wait{padding:var(--간격-틀)}`); style(stateCss); style(iconBtnCss); style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(findBtnCss); style(onlineCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
 env.start(); vwTag(); skin.start(); put(appEl, layout());
 on(appEl, "click", "data-act", {
-  side: sideTog, chat: chatTog, menuedit: () => menuEdit(appEl, { all: SPEC.all, call: (op) => SRV.call(op), notice: (t) => toast(t), done: syncMenus }), chatlist: chatList, chatclaude: () => chatRoom(CLAUDE), bell: () => { S.ctab = 3; S.aca = S.prof = S.on = false; chatList(); }, chattab: (t) => { S.ctab = +t.dataset.i; const here = S.ctab === 0 && [...appEl.querySelectorAll('[data-pg="asidetalk"],[data-pg="talk"]')].find((e) => e.offsetWidth);   /* 이 화면 = 지금 연 줄(보조창 먼저 · 없으면 개별 페이지)의 댓글 방을 바로(대표 261230) — 연 줄이 없으면 이 메뉴의 방 목록 */ if (here) return here.click(); paint(); }, chatroom: (t) => { const r = (t.dataset.rail ? railRows() : roomsShown())[+t.dataset.i], L = r && roomLine(r); if (r) chatRoom(Object.assign(rowRoom(r.table, r.id), { name: L.name, path: L.path, icon: L.icon })); }, drawerx: () => { S.drawer = false; paint(); },
+  side: sideTog, chat: chatTog, menuedit: () => menuEdit(appEl, { all: SPEC.all, call: (op) => SRV.call(op), notice: (t) => toast(t), done: syncMenus }), chatlist: chatList, chatclaude: () => chatRoom(CLAUDE), bell: () => { S.ctab = 3; S.aca = S.prof = S.on = false; chatList(); }, chattab: (t) => { S.ctab = +t.dataset.i; const here = S.ctab === 0 && [...appEl.querySelectorAll('[data-pg="asidetalk"],[data-pg="talk"]')].find((e) => e.offsetWidth);   /* 이 화면 = 지금 연 줄(보조창 먼저 · 없으면 개별 페이지)의 댓글 방을 바로(대표 261230) — 연 줄이 없으면 이 메뉴의 방 목록 */ if (here) return here.click(); paint(); }, chatroom: (t) => { const r = (t.dataset.rail ? railRows() : roomsShown())[+t.dataset.i], L = r && roomLine(r); if (r) chatRoom(Object.assign(rowRoom(r.table, r.id), { name: L.name, path: L.path, icon: L.icon, menu: r.menu })); },
+  /* 방 머리의 이름(대표 261230 "이 링크 제대로 작동 안 해"): 그 방의 줄을 엶 — 개별 페이지가 있는 메뉴는 페이지로, 없으면 그 메뉴에서 보조창으로 */
+  chatgo: () => { const r = S.room, m = r && r !== CLAUDE && r.menu && SPEC.at(r.menu), row = m && "srv:" + String(r.key).split("|")[1]; if (m) jump((m.pages || []).length ? { key: r.menu, row } : { key: r.menu, open: row }); }, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
   back: goBack, fwd: () => { mark(); history.forward(); },
   rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i]), f.nar); },   /* 휴대폰 서랍은 열린 채 — PC처럼 하위 메뉴가 이어서 보임 */

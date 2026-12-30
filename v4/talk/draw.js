@@ -7,7 +7,7 @@ import { css, esc, put, style } from "../core/dom.js";
 import { avatar } from "../icons/avatar.js";
 import { icon } from "../icons/icon.js";
 import { RX, tree } from "../server/thread.mjs";
-import { CALL, atPop, rich } from "./at.js";
+import { atPop, rich } from "./at.js";
 import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js";
 import { HOOK } from "./hooks.mjs";
 import { planCard, planCss, planDo } from "./plan.js";
@@ -101,7 +101,7 @@ export function talk(host, o) {
     if (tgl) { put(tgl, icon("talk", 18, 1.8) + (n ? "<span>" + n + "</span>" : "") + (R.length ? '<span class="tk-p">' + [...new Set(R.map(nameOf))].slice(0, 3).map((x) => avatar(x, true)).join("") + "</span>" : "")); tgl.setAttribute("aria-label", n ? "댓글 " + n : "댓글 달기"); tgl.setAttribute("aria-expanded", String(open)); }
     put(list, m.state() === "no" ? '<div class="tk-h" role="status">' + esc(m.why() || "댓글을 읽지 못했습니다") + "</div>" : (o.dock && ok && !R.length ? '<div class="tk-h" role="status">아직 대화가 없습니다 · 첫 댓글을 남겨 보세요</div>' : "") + (hid ? btn("all", "이전 댓글 " + hid + "개 더 보기", "tk-more") : "") + show.map((q) => { const done = !!q.x.resolved_at; return one(q.x, false, done, pick === q.x.id, plans.get(q.x.id)) + q.re.map((x) => one(x, true, done, pick === x.id, plans.get(x.id))).join(""); }).join("") + (calling ? '<div class="tk-h" role="status">Claude 가 자료를 읽고 답하는 중입니다…</div>' : ""));
     pad.hidden = !open; put(chip, ed ? '<span class="tk-re">내 글 수정' + btn("noed", icon("x", 12, 2), "", ' aria-label="수정 취소"') + "</span>" : re ? '<span class="tk-re">' + esc(nameOf(re)) + "에게 답글" + btn("nore", icon("x", 12, 2), "", ' aria-label="답글 취소"') + "</span>" : ""); go.disabled = !can(); if (pf) put(pf, pendHtml(att)); fill(list, HOOK.files && HOOK.files.look);
-    if (o.dock && ok && seen !== R.length + (calling ? 0.5 : 0)) { seen = R.length + (calling ? 0.5 : 0); const end = list.lastElementChild; if (end) end.scrollIntoView({ block: "end" }); }   /* 글이 늘면 맨 아래(쓰는 칸)로 */
+    if (o.dock && ok && seen !== R.length + (calling ? 0.5 : 0)) { seen = R.length + (calling ? 0.5 : 0); const end = list.lastElementChild; if (end) end.scrollIntoView({ block: "end", inline: "nearest" }); }   /* 글이 늘면 맨 아래(쓰는 칸)로 */
   }
   const fit = () => { inp.style.setProperty("--h", "auto"); inp.style.setProperty("--h", inp.scrollHeight + "px"); };
   const tell = (r) => { if (!r.ok && !dead) o.notice(r.why); return r.ok; };
@@ -134,5 +134,6 @@ export function talk(host, o) {
     else if (e.key === "Escape" && (ed || re || (open && !o.full))) { e.preventDefault(); e.stopPropagation(); if (ed) ACT.noed(); else if (re) ACT.nore(); else { set(false); tgl.focus(); } }
   });
   const off = m.watch(draw), eye = new IntersectionObserver((L) => { if (L.some((x) => x.isIntersecting) && (o.full || o.count)) { eye.disconnect(); m.load(); } }); eye.observe(host); draw();   /* 보이는 방만 읽음 */
+  if (o.dock) { eye.disconnect(); m.load(); }   /* 채팅 칸의 방은 바로 읽음 — 패널이 밀려 나오는 동안은 화면 밖이라 "보임"을 기다리면 다 나온 뒤에야 내용이 참(대표 261230 "아이콘을 클릭해서 열거나") */
   return { editing: () => box.contains(document.activeElement) || !!inp.value.trim() || att.length > 0, destroy() { dead = true; eye.disconnect(); off(); o.at.off(); } };
 }

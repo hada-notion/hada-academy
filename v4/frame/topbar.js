@@ -7,7 +7,7 @@ import { profileBtn } from "./profile.js";
 import { findBtn } from "./find.js";
 import { onlineBtn } from "./online.js";
 export const topbarCss = css`
-.tb{grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-틀) 0 var(--간격-칸여백);border-bottom:var(--선-구분);background:var(--회색-1)}
+.tb{grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-틀) 0 var(--간격-칸여백);border-bottom:var(--선-테두리);background:var(--회색-1)}
 .tb-grp{display:flex;align-items:center;gap:var(--간격-붙임);flex:none}
 .tb-bar{width:var(--선-1);height:var(--크기-20);flex:none;background:var(--회색-2-2);margin:0 var(--간격-붙임)}
 .tb-bar.tall{flex:0 1 auto;height:var(--크기-24);margin:0;background:var(--틀-고리)}

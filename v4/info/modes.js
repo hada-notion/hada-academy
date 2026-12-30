@@ -12,10 +12,6 @@ import { MODE } from "./mode.mjs";
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
 .im-in{flex:1 0 auto}
-.im-b{position:sticky;z-index:var(--층-겹침);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-기본);min-height:var(--크기-28);margin:var(--간격-기본) 0 calc(-1 * var(--간격-틀));bottom:calc(-1 * var(--간격-틀));padding:var(--간격-기본) 0 var(--간격-틀);border-top:var(--선-구분);background:var(--회색-1)}   /* 맨 아래에 고정 — 정보가 길어 굴려도 늘 보임(대표 261227 "하단 바로 옮기기") */
-.im-b[hidden]{display:none}
-.im-n{margin-right:auto;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
-.im-b .ak-b{height:var(--크기-28);padding:0 var(--간격-칸여백)}
 `;
 export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */

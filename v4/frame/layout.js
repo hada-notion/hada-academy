@@ -6,7 +6,7 @@
 // 좁은 꼴 서랍: class="drawer" 를 단 칸(학원 칸 · 사이드 칸)이 왼쪽에서 밀려 나온다 — 서랍 규칙은 여기 한 곳
 // 본문 자리(.fr-body)에는 부르는 쪽(app.js)이 메뉴 화면을 놓는다. 본문 자리는 여백 없이 가득(머리 · 표의 여백은 화면 부품 몫 — 원본 화면 머리 · 표가 틀 가장자리까지 닿음)
 import { css, put } from "../core/dom.js";
-import { slideIn, slideMs, slideOut, still } from "../core/move.js";
+import { glide, slideIn, slideMs, slideOut, spots } from "../core/move.js";
 import { N } from "../values/values.js";
 export const layoutCss = css`
 html,body{margin:0;height:100%}
@@ -18,11 +18,10 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *::-webkit-scrollbar-thumb{background:transparent;border-radius:var(--모서리-작은)}
 *:hover::-webkit-scrollbar-thumb{background:var(--회색-3)}
 button{font-family:inherit}
-[data-root]{width:100%;max-width:var(--틀-최대폭);height:calc(100vh / var(--hz,1));box-sizing:border-box;display:grid;grid-template-columns:var(--틀-사이드-펼침) minmax(0,1fr) var(--chat-w);grid-template-rows:var(--틀-상단) minmax(0,1fr);position:relative;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:hidden}
+/* 선의 진하기(대표 261230 "외부가 진하고 내부가 연해야"): 틀의 바깥 경계(사이드바 · 채팅 칸 · 상단 바 · 하단 바 · 학원 칸)는 --선-테두리, 그 안을 나누는 선과 표 줄은 --선-구분 */
+[data-root]{width:100%;max-width:var(--틀-최대폭);height:calc(100vh / var(--hz,1));box-sizing:border-box;display:grid;grid-template-columns:var(--틀-사이드-펼침) minmax(0,1fr) var(--chat-w);grid-template-rows:var(--틀-상단) minmax(0,1fr);position:relative;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:hidden;overflow:clip}   /* clip = 코드로도 굴릴 수 없음(대표 261230 "본문이 흔들려") — 화면 밖에서 밀려 나오는 패널 안의 scrollIntoView 가 틀 전체를 가로로 굴려 화면이 통째로 밀렸다 돌아왔다 */
 [data-root][data-side="fold"]{grid-template-columns:var(--틀-사이드-접힘) minmax(0,1fr) var(--chat-w)}
 [data-root][data-nar="1"]{grid-template-columns:0 minmax(0,1fr) 0}
-[data-root][data-cm="1"] .ch{position:relative;z-index:var(--층-팝오버);justify-content:flex-end}   /* 채팅을 펴는 동안만: 자리는 아직 접힌 폭 — 패널이 본문 위로 미끄러져 들어온 뒤 본문이 한 번에 좁아짐 */
-[data-root][data-cm="1"] .ch-open{width:var(--cm-w)}
 .fr-wrap{grid-column:2;grid-row:2;min-width:0;min-height:0;display:flex}
 .fr-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
 .fr-body{position:relative;flex:1;min-height:0}
@@ -55,20 +54,17 @@ export function place(el, o) {
   const r = el.firstElementChild, d = r.dataset, side = o.side ? "open" : "fold", chat = o.chat ? "open" : "fold", nar = o.nar ? "1" : "0";
   /* 펴고 접을 때: 바탕은 바로 넓어지거나 좁아지고 칸만 밀려 나오거나 들어감(대표 261223 — 보조창과 같게). 좁은 꼴의 메뉴는 서랍이 맡음 */
   const same = d.nar === nar, chatMove = same && d.chat !== chat, sideMove = same && !o.nar && d.side !== side;
-  /* 넓은 꼴의 채팅: 본문은 한 번만 바뀜 — 접을 때는 바로 넓어지고 사본이 그 위를 미끄러져 나감, 펼 때는 패널이 본문 위로 다 들어온 뒤 좁아짐(움직이는 동안 본문을 다시 놓지 않음) */
-  const way = o.nar ? "r" : "x", W = o.chatW + "px", ms = slideMs(r);
-  if (chatMove && !o.chat) slideOut(r.querySelector(".ch-open"), r, way);
-  if (!o.chat || o.nar || still()) { clearTimeout(r.cmT); r.cmEnd = 0; }
-  else if (chatMove) { clearTimeout(r.cmT); r.cmEnd = performance.now() + ms; r.cmT = setTimeout(() => { r.cmEnd = 0; delete d.cm; r.style.setProperty("--chat-w", r.cmW); }, ms); }
-  const held = r.cmEnd > performance.now(); r.cmW = W;
-  if (held) { d.cm = "1"; r.style.setProperty("--cm-w", W); } else delete d.cm;
+  /* 채팅도 보조창과 같은 움직임(대표 261230 "보조창과 동일하게"): 바탕은 바로 바뀌고 패널만 자기 자리 안에서 오른쪽으로 밀려 나오고 들어감 */
+  const was = chatMove && !o.nar ? spots(r, ".ch,.pg-body,.mv-out") : null;   /* 폭이 바뀌어 자리만 옮겨지는 것들(머리의 도구 · 하단 바 안내)은 패널과 같이 미끄러짐 — 본문이 한 번에 튀어 보이지 않게 */
+  if (chatMove && !o.chat) slideOut(r.querySelector(".ch-open"), r, "r");
   if (sideMove && !o.side) { slideOut(r.querySelector(".sd-sub"), r, "l"); slideOut(r.querySelector(".ac"), r, "w"); }
   d.side = side; d.chat = chat; d.nar = nar; d.drawer = o.drawer ? "1" : "0";
-  r.style.setProperty("--chat-w", held ? "var(--틀-채팅-접힘)" : W);
+  r.style.setProperty("--chat-w", o.chatW + "px");
   SLOTS.forEach((k) => put(r.querySelector('[data-slot="' + k + '"]'), o.parts[k]));
   /* 채팅을 펴는 사이 방 목록을 읽어 다시 그려도 움직임이 끊기지 않게: 편 때를 적어 두고, 새로 그려진 칸은 지난 만큼 건너뛰어 이어 감 */
-  if (chatMove && o.chat) { r.chatIn = performance.now(); slideIn(r.querySelector(".ch-open"), way); }
-  else if (o.chat && r.chatIn) { const el = r.querySelector(".ch-open"), t = performance.now() - r.chatIn; if (el && t < ms) slideIn(el, way, t); else r.chatIn = 0; }
+  if (chatMove && o.chat) { r.chatIn = performance.now(); slideIn(r.querySelector(".ch-open"), "r"); }
+  else if (o.chat && r.chatIn) { const el = r.querySelector(".ch-open"), t = performance.now() - r.chatIn; if (el && t < slideMs(r)) slideIn(el, "r", t); else r.chatIn = 0; }
   if (!o.chat) r.chatIn = 0;
+  glide(r, was);
   if (sideMove && o.side) { slideIn(r.querySelector(".sd-sub"), "l"); slideIn(r.querySelector(".ac"), "w"); }
 }

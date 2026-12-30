@@ -6,7 +6,7 @@
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const sidebarCss = css`
-.sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
+.sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-테두리);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-구분);overflow-y:auto}
 [data-root][data-side="fold"]:not([data-nar="1"]) .sd-rail{border-right:0}
 .sd-r{position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:var(--크기-56);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);border-radius:var(--모서리-4);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);font-weight:var(--굵기-500);color:var(--회색-8);background:transparent;white-space:nowrap}
