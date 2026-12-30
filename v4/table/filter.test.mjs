@@ -12,7 +12,7 @@ const D = {
 };
 const got = (rules, any) => { const f = filterTest({ any: !!any, rules }, kind, (r, c) => D[r][c], '20261222'); return f ? Object.keys(D).filter(f).join('') : null; };
 
-test('열 성격: 거를 수 없는 입력기는 빈 글 · 선택지가 있는 글 칸은 고르기', () => {
+test('열 성격: 거를 수 없는 입력기는 빈 글 · 선택지가 있는 글 칸은 선택', () => {
   assert.deepEqual([{}, { kind: '전화' }, { kind: '금액' }, { input: '날짜', kind: '날짜' }, { input: '날짜', kind: '시각' }, { input: '체크' }, { input: '고르기' }, { opts: [] }, { input: '긴글' }, { input: '파일' }].map(kindOf), ['text', 'text', 'num', 'date', '', 'check', 'sel', 'sel', 'text', '']);
 });
 test('글: 포함(줄표 빼고 쳐도) · 이다 · 아님 · 비어 있음 · 비어 있지 않음', () => {
@@ -34,7 +34,7 @@ test('여러 조건: 모두 · 하나라도 · 값이 빈 조건은 거르지 �
   const R = [['cls', 'is', ['기초반']], ['fee', 'ge', '1']];
   assert.equal(got(R), 'a'); assert.equal(got(R, true), 'abd'); assert.equal(got(R.concat([['name', 'has', '']]), true), 'abd'); assert.equal(got([['name', 'has', ''], ['cls', 'is', []], ['fee', 'mid', ['', '']]]), null);
 });
-test('처음 조건 · 조건 바꾸기(같은 꼴이면 값 그대로)', () => {
+test('처음 조건 · 조건 수정(같은 꼴이면 값 그대로)', () => {
   assert.deepEqual(Object.keys(K).map((k) => first(k, K[k])[1]), ['has', 'has', 'ge', 'ge', 'is', 'on']); assert.equal(live(first('name', 'text')), false); assert.equal(live(first('hold', 'check')), true);
   assert.deepEqual(withOp(['fee', 'ge', '5'], 'num', 'le'), ['fee', 'le', '5']); assert.deepEqual(withOp(['fee', 'ge', '5'], 'num', 'mid'), ['fee', 'mid', ['', '']]);
 });

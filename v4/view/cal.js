@@ -177,7 +177,7 @@ export function calView(host, spec, env) {
     if (SD && SD.v && SD.v.again) SD.v.again();
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead(Object.assign({ title: cur.title, sub: [], icon: m.icon, tone }, H, { state: H && H.state ? pickCell({ opts: [{ v: H.state.t, t: H.state.t, c: H.state.c, dot: true }] }, H.state.t) : "", back: LK.length > 0, talk: H && H.room && env.chat ? { n: H.room.count } : null, expand: v.paged, fix: v.fix, more: !!H, tab: ["정보"].concat(PN.map((p) => p.label)), cur: ON + 1 }))); return true;
   }
-  let AF = null; const formEnd = () => { const f = AF; AF = null; if (!f) return; if (f.w) f.w.close(); if (f.step) f.step.destroy(); if (f.free) f.free(); };   /* 보조창에서 적는 추가 { w 연 창, step 분류 · 세부 고르기, back() 앞 단계로, free 끈 자리의 잔상을 놓음 } — 일정을 누르면 닫히고 그 일정이 나옴 */
+  let AF = null; const formEnd = () => { const f = AF; AF = null; if (!f) return; if (f.w) f.w.close(); if (f.step) f.step.destroy(); if (f.free) f.free(); };   /* 보조창에서 적는 추가 { w 연 창, step 분류 · 세부 선택, back() 앞 단계로, free 끈 자리의 잔상을 놓음 } — 일정을 누르면 닫히고 그 일정이 나옴 */
   function aside() {
     if (AF) { if (!cur) return; formEnd(); }
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), to = here(); if (first) asideEl.innerHTML = asideFrame();

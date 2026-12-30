@@ -102,7 +102,7 @@ test('Tab: 흐린 줄(못 고름)을 가리킨 채면 고르지 않고 이유 �
   assert.equal(a.s.val, '학원');
 });
 
-test('Tab: 여럿 고르기는 가리킨 줄을 넣고 빼지 않고 그대로 닫은 뒤 다음 칸', () => {
+test('Tab: 여럿 선택는 가리킨 줄을 넣고 빼지 않고 그대로 닫은 뒤 다음 칸', () => {
   const a = run(init({ v: ['학원'], opts: FIVE, multi: true }), key('Enter'), key('ArrowDown'), key('Tab'));
   assert.deepEqual(a.fx, [{ t: 'close' }, { t: 'next' }]);
   assert.deepEqual(a.s.val, ['학원']);
@@ -118,7 +118,7 @@ test('Tab: 추가 · 새로 만들기 줄을 가리킨 채면 Enter와 같은 �
   assert.deepEqual(b.fx, [{ t: 'make', kind: '학교', text: '하다중' }, { t: 'close' }, { t: 'next' }]);
 });
 
-test('Shift+Tab = Tab과 같은 고르기 규칙, 가는 곳만 앞 칸', () => {
+test('Shift+Tab = Tab과 같은 선택 규칙, 가는 곳만 앞 칸', () => {
   const a = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('ArrowDown'), key('Tab', { shift: true }));
   assert.deepEqual(a.fx, [{ t: 'save', v: '업무' }, { t: 'close' }, { t: 'prev' }]);
   const b = run(init({ opts: FIVE }), key('Enter'), key('Tab', { shift: true }));
@@ -200,7 +200,7 @@ test('열린 채 찾기 칸 밖에서 친 글자: 짧은 목록은 그 글자로
   assert.equal(view(run(a.s, key('학')).s).act, 'o:학사');
 });
 
-test('여럿 고르기 = 넣고 빼며 열린 채, 누를 때마다 저장', () => {
+test('여럿 선택 = 넣고 빼며 열린 채, 누를 때마다 저장', () => {
   const a = run(init({ v: ['학원'], opts: FIVE, multi: true }), { type: 'open' }, { type: 'pick', v: '근무' });
   assert.deepEqual(a.fx, [{ t: 'save', v: ['학원', '근무'] }]);
   assert.equal(a.s.open, true);
@@ -210,7 +210,7 @@ test('여럿 고르기 = 넣고 빼며 열린 채, 누를 때마다 저장', () 
   assert.deepEqual(view(b.s).rows.filter((r) => r.on).map((r) => r.t), ['근무']);
 });
 
-test('여럿 고르기: 찾아서 고르면 찾던 글은 비우고 초점은 찾기 칸에', () => {
+test('여럿 선택: 찾아서 고르면 찾던 글은 비우고 초점은 찾기 칸에', () => {
   const { s, fx } = run(init({ v: 'a, b', opts: MANY, multi: true }), { type: 'open' }, { type: 'input', text: '다솜' }, key('Enter'));
   assert.deepEqual(fx, [{ t: 'save', v: ['a', 'b', '다솜반'] }, { t: 'focus', to: 'find' }]);
   assert.equal(view(s).find.text, '');
@@ -247,7 +247,7 @@ test('흐린 줄 = 방향키는 건너뛰고, 누르면 고르지 않고 이유�
 test('옵션 칸: 찾기 · 없으면 Enter로 추가(새 값을 더하고 바로 저장)', () => {
   const a = run(init({ v: '', opts: FIVE, add: true, find: true }), { type: 'open' }, { type: 'input', text: '행사' });
   const V = view(a.s);
-  assert.equal(V.find.ph, '찾기 · 없으면 Enter로 추가');
+  assert.equal(V.find.ph, '검색 · 없으면 Enter로 추가');
   assert.deepEqual(V.rows.map((r) => [r.type, r.t]), [['add', "'행사' 추가"]]);
   const b = run(a.s, key('Enter'));
   assert.deepEqual(b.fx, [{ t: 'add', text: '행사' }, { t: 'save', v: '행사' }, { t: 'close' }, { t: 'focus', to: 'trigger' }]);
@@ -375,7 +375,7 @@ test('시스템이 정한 목록(상태): 손잡이 · ⋯ 는 보이되 끌거�
   for (const [ev, text] of [[{ type: 'move', v: '신규', to: '등록' }, '순서는 시스템이 정한 대로 따릅니다'], [{ type: 'menu', v: '신규' }, '색은 시스템이 정한 대로 따릅니다']]) { const r = on(S, ev); assert.deepEqual(r.fx, [{ t: 'notice', text }]); assert.equal(r.s, S); }
 });
 
-test('위쪽의 값 누름 = 그 값만 빠지고 판은 열린 채 · 하나 고르기 · 못 고치는 칸 · 닫힌 칸 · 흐린 값은 그대로(대표 261224)', () => {
+test('위쪽의 값 누름 = 그 값만 빠지고 판은 열린 채 · 하나 선택 · 못 고치는 칸 · 닫힌 칸 · 흐린 값은 그대로(대표 261224)', () => {
   const o = { v: ['학원', '없어진 값', '업무'], opts: FIVE, multi: true }, a = run(init(o), { type: 'open' }, { type: 'drop', i: 1 });
   assert.deepEqual([a.s.val, a.s.open, a.fx.at(-1) && a.fx.find((f) => f.t === 'save').v], [['학원', '업무'], true, ['학원', '업무']]);
   assert.deepEqual(on(init(o), { type: 'drop', i: 0 }).fx, []); assert.deepEqual(on(on(init(o), { type: 'open' }).s, { type: 'drop', i: 9 }).fx, []);

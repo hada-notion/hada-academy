@@ -1,4 +1,4 @@
-// 입력기 ③ 고르기 판 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/pick-board/board.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
+// 입력기 ③ 선택 판 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/pick-board/board.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
 // 작은 시험 쪽(keys/demo.html)을 열어 닫힌 모습(칩 · 밑줄 글) · 열기 · 키(↑↓ Enter Esc Tab) · 찾기 · 여럿 · 새 값 더하기 · 흐린 줄 · 못 고치는 칸 · 판 자리를 확인한다. v4 폴더를 뿌리로 연다(값 한 장 · 아이콘 부품을 읽음).
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';

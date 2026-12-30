@@ -135,7 +135,7 @@ test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이�
   assert.ok(has(v.form.errInk), 'errInk = ' + v.form.errInk);
 });
 
-test('직접 고르기: 값 = 색코드 · 열면 바로 색 영역 · 꼴이 틀리면 붙잡음 · 같은 색이면 저장 없이 닫음', () => {
+test('직접 선택: 값 = 색코드 · 열면 바로 색 영역 · 꼴이 틀리면 붙잡음 · 같은 색이면 저장 없이 닫음', () => {
   const s0 = init({ kind: '직접', v: '#2e8b57' }); assert.equal(view(s0).hex, '#2E8B57');
   const a = on(s0, { type: 'open' }).s; assert.deepEqual([view(a).form.on, view(a).form.direct, view(a).form.hex], [true, true, '#2E8B57']);
   assert.deepEqual(run(a, { type: 'add' }).fx, [{ t: 'done' }]);
@@ -150,7 +150,7 @@ test('색코드 ↔ 색 영역이 서로 되돌아옴 · 더한 색의 바탕 ·
   assert.deepEqual(soft('#3CBFA0'), { bg: '#E2F5F1', ink: '#186251', calm: '#295148' });
 });
 
-test('직접 고르기의 이름: 저장은 색코드 · 보이기는 이름, 아는 이름을 적으면 그 색 · 새 이름은 학원 추가 색으로 · 겹치면 붙잡음(대표 261223)', () => {
+test('직접 선택의 이름: 저장은 색코드 · 보이기는 이름, 아는 이름을 적으면 그 색 · 새 이름은 학원 추가 색으로 · 겹치면 붙잡음(대표 261223)', () => {
   const O2 = { kind: '직접', v: '#3cbfa0', fixed: ['빨강'], fixedHex: ['#D23F31'], more: [{ n: '민트', hex: '#3CBFA0' }] }, s0 = init(O2), n = (text) => ({ type: 'input', field: 'n', text }), h = (text) => ({ type: 'input', field: 'hex', text });
   assert.deepEqual([view(s0).text, s0.val, view(init(Object.assign({}, O2, { v: '#111111' }))).text], ['민트', '#3CBFA0', '#111111']);
   const a = on(s0, { type: 'open' }).s; assert.equal(view(a).form.n, '민트'); assert.deepEqual([view(run(a, n('빨강')).s).form.hex, view(run(a, h('#D23F31')).s).form.n, view(run(a, h('#111111')).s).form.n], ['#D23F31', '빨강', '']);

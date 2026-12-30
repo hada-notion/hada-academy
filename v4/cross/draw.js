@@ -21,7 +21,7 @@ export const crossCss = css`
 .cr-m{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:var(--크기-20);height:var(--크기-20);padding:0 var(--간격-2);white-space:nowrap;margin:var(--간격-1);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-size:var(--글자-12);font-weight:var(--굵기-500)}
 .cr.full{width:100%;font-size:var(--글자-14)}
 .cr.full .x{width:calc(100% / var(--n));min-width:var(--크기-120);padding:var(--간격-기본);white-space:normal}
-.cr.full tbody .x:empty::after{content:"—";color:var(--회색-5)}
+.cr.full tbody .x:empty::after{content:"–";color:var(--회색-5)}
 .cr.full thead th{height:var(--크기-44);font-size:var(--글자-12)}
 .cr.full thead .x{font-size:var(--글자-14);font-weight:var(--굵기-700);color:var(--회색-8)}
 .cr.full thead .x small{width:fit-content;margin:0 auto;padding:0 var(--간격-붙임);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-400);line-height:var(--크기-24);color:var(--회색-6)}

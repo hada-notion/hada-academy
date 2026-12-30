@@ -63,13 +63,13 @@ export function noticeWin(home, o) {
     const n = sideEl.parentNode.querySelector(".sw-rh span"); if (n) n.textContent = [p ? p.who : "", o.sideNote || "받는 분에게 보이는 모습"].filter(Boolean).join(" · "); };
   const tail = (p) => (p.res ? '<span class="' + (p.res.ok ? "" : "bad") + '">' + esc(p.res.ok ? "보냄" : p.res.why || "못 보냄") + "</span>" : p.why ? "<span>" + esc(p.why) + "</span>" : long(p) ? '<span class="bad">1,000자 넘음</span>' : p.sub ? "<span>" + esc(p.sub) + "</span>" : "");
   const row = (p) => { const i = P.indexOf(p), can = !done && (!p.why || p.again);
-    return "<li>" + (many ? '<span role="checkbox" tabindex="' + (can ? 0 : -1) + '" data-nw-k="' + i + '" aria-checked="' + !!p.on + '" aria-disabled="' + !can + '" aria-label="' + esc(p.who) + ' 보내기">' + checkCell({}, !!p.on) + "</span>" : "") + '<button type="button" data-nw="' + i + '" aria-current="' + (i === cur) + '">' + esc(p.who) + tail(p) + "</button></li>"; };
+    return "<li>" + (many ? '<span role="checkbox" tabindex="' + (can ? 0 : -1) + '" data-nw-k="' + i + '" aria-checked="' + !!p.on + '" aria-disabled="' + !can + '" aria-label="' + esc(p.who) + ' 전송">' + checkCell({}, !!p.on) + "</span>" : "") + '<button type="button" data-nw="' + i + '" aria-current="' + (i === cur) + '">' + esc(p.who) + tail(p) + "</button></li>"; };
   const paintTo = () => { const go = P.filter((p) => !p.why), out = P.filter((p) => p.why), n = picked().length, el = box.querySelector('[data-nw-p="to"]');
     const all = go.length > 0 && go.every((p) => p.on);
     el.innerHTML = (go.length ? '<div class="nw-h">' + (many && !done && go.length > 1 ? '<span role="checkbox" tabindex="0" data-nw-all aria-checked="' + all + '" aria-label="모두 ' + (all ? "끄기" : "켜기") + '">' + checkCell({}, all) + "</span>" : "") + '받는 사람 ' + (many ? n + unit : go.length + "명") + "<small>" + esc(many ? o.hint || "체크한 사람에게만 나갑니다" : go.length > 1 ? "누르면 그 사람에게 나갈 글" : "") + '</small></div><ul class="nw-l">' + go.map(row).join("") + "</ul>" : '<div class="nw-none">보낼 사람이 없습니다</div>') +
       (out.length ? '<div class="nw-h">건너뜀 ' + out.length + unit + "<small>" + (out.some((p) => p.again) ? "체크하면 다시 보냅니다" : "이번에는 나가지 않습니다") + '</small></div><ul class="nw-l">' + out.map(row).join("") + "</ul>" : "");
     tabRow();
-    const b = box.closest(".sw").querySelector('[data-sw="done"]'); if (b) b.textContent = done ? "닫기" : many ? n + unit + " 보내기" : "보내기"; };
+    const b = box.closest(".sw").querySelector('[data-sw="done"]'); if (b) b.textContent = done ? "닫기" : many ? n + unit + " 전송" : "전송"; };
   const top = () => { const t = box.querySelector(".nw-top"); t.innerHTML = (o.why ? '<div class="nw-w">' + esc(o.why) + "</div>" : "") + (done ? '<div class="nw-d">' + esc(done) + "</div>" : ""); };
   const show = () => { for (const p of box.querySelectorAll("[data-nw-p]")) p.hidden = p.dataset.nwP !== tab; tabRow(); };
   const TABS = ["in", "to"], tabRow = () => { const n = many ? picked().length : P.filter((p) => !p.why).length; box.querySelector(".nw-tabs").innerHTML = tabs({ tabs: [{ label: "입력창" }, { label: "학생목록", num: n }], cur: TABS.indexOf(tab) }); };
@@ -100,9 +100,9 @@ export function noticeWin(home, o) {
       if (r.rows) for (const p of L) if (r.rows.has(p)) p.res = r.rows.get(p);
       o.notice(done); tab = "to"; top(); paintTo(); show(); });
   }
-  w = subWin(home, { title: o.title, note: "보내기를 눌러야 나갑니다 · 이미 나간 알림톡은 거둘 수 없습니다", stay: true, notice: o.notice, over() { dead = true; if (o.over) o.over(); }, value: () => "", save() {},
+  w = subWin(home, { title: o.title, note: "전송을 눌러야 나갑니다 · 이미 나간 알림톡은 거둘 수 없습니다", stay: true, notice: o.notice, over() { dead = true; if (o.over) o.over(); }, value: () => "", save() {},
     body: draw, side: { title: "미리 보기", note: "받는 분에게 보이는 모습", draw(host) { sideEl = host; right(); return { refresh: right, destroy() { sideEl = null; } }; } },
-    done: { label: "보내기", run } });
+    done: { label: "전송", run } });
   w.at(); paintTo();
   return { close: () => w.close() };
 }

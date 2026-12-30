@@ -1,4 +1,4 @@
-// 입구 — 로그인 → (처음 설정) → 관 고르기 → 앱. 흐름 · 문구 · 저장 이름은 원본 그대로 옮김.
+// 입구 — 로그인 → (처음 설정) → 관 선택 → 앱. 흐름 · 문구 · 저장 이름은 원본 그대로 옮김.
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
@@ -16,7 +16,7 @@ import { popoverCss } from "../frame/popover.js";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
-// 대문(관 고르기)은 열 때마다 거침: 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
+// 대문(관 선택)은 열 때마다 거침: 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
 try { if (!sessionStorage.getItem(INK)) G.br = null; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
 const LERR = { nouser: '이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.', closed: '로그인 창이 닫혔습니다. 다시 시도해 주세요.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' };
@@ -37,16 +37,16 @@ export const ACA = academyInfo(SRV.call);   // 학원 이름 · 로고 = 서버�
 ACA.watch(() => { if (gEl.hidden) BRANCH.fire(); else if (G.user) paint(); });
 FACES.watch(() => { if (gEl && !gEl.hidden && G.user) paint(); });   // 직원 사진을 읽음 = 입구의 내 얼굴도
 LOGOS.watch(() => { if (gEl && !gEl.hidden && G.user && gEl.querySelector('.g-brows')) bRefresh(); });   // 관이 올린 로고 — 받는 대로 글자 자리에
-// 프로필(입구 머리줄): 틀과 같은 부품 — 관을 고르기 전이라 관 글은 "관을 고르기 전"
+// 프로필(입구 머리줄): 틀과 같은 부품 — 관을 선택 전이라 관 글은 "관을 선택 전"
 function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강사' ? '강사' : '관리자';
-  const me = window.hadaMe || {}, v = { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(me.staff || [])[0]) || me.avatar || '' /* 틀의 프로필과 같은 사진(대표 261227) */, mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
+  const me = window.hadaMe || {}, v = { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(me.staff || [])[0]) || me.avatar || '' /* 틀의 프로필과 같은 사진(대표 261227) */, mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 선택 전', open: S.prof };
   return GP.top(profileBtn(v)) + (S.prof ? profileMenu(v) : ''); }
 // 로그인 · 관 고른 뒤 = 늘 첫 화면 — 지난 주소로 가지 않음
 //   keep = 주소가 가리키는 자리로 들어감(전체 관에서 그 관의 자료를 누름 · 뒤로)
 function enterBr(v, keep) { try { sessionStorage.setItem(INK, '1'); } catch (e) {} S.prof = false; S.view = ''; G.br = v; G.lastBr = v; if (v >= 0) G.lastOne = v; G.seenBr = G.seenBr || {}; G.seenBr[v] = TODAY; save(); BRANCH.set(v); paint(); if (hooks.onEnter) hooks.onEnter(v, !keep); }
 export function inApp() { return !!G.user && G.br != null; }
 function paint() {
-  // 관이 하나여도 관 고르기를 거침. 전체 관 줄은 관이 2개 이상일 때만
+  // 관이 하나여도 관 선택를 거침. 전체 관 줄은 관이 2개 이상일 때만
   const app = inApp();
   gEl.hidden = app; if (hooks.onShow) hooks.onShow(app);
   if (app) { gEl.innerHTML = ''; return; }
@@ -83,7 +83,7 @@ function paint() {
   if (!gEl.contains(document.activeElement)) { gEl.tabIndex = -1; gEl.focus({ preventScroll: true }); }
 }
 export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.user = null; G.br = null; save(); SRV.logout(); window.hadaMe = null; paint(); }
-// 관 바꾸기(앱 안 학원 칸): 고른 관을 저장하고 첫 화면으로 — enterBr 과 같은 길
+// 관 수정(앱 안 학원 칸): 고른 관을 저장하고 첫 화면으로 — enterBr 과 같은 길
 export const switchBr = enterBr;
 /* 관이 늘어난 뒤: 관 목록을 다시 읽음 — 번호가 밀려도 지금 관은 그대로 */
 export const reBranch = () => SRV.call({ op: 'me' }).then((m) => { if (!m || !m.ok || !window.hadaMe) return; const id = (window.hadaMe.branches[G.br] || {}).id; bring(m.branch_names || []); if (id) { G.br = G.lastBr = G.lastOne = window.hadaMe.branches.findIndex((b) => b.id === id); save(); if (!BRANCH.isAll()) BRANCH.set(G.br);   /* 전체 관에서 고쳤으면(관 순서 · 숨김 관리) 전체 관에 그대로 */ } BRANCH.fire(); }, () => {});
@@ -103,7 +103,7 @@ function srvBoot() {
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
       ACA.read(); if (names.length) { LOGOS.load(SRV.call); FACES.load(SRV.call); }   /* 입구의 내 얼굴 = 직원 사진 */
-      // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 고르기 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
+      // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 선택 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
       if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
       paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false);

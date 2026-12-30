@@ -18,7 +18,7 @@ test("번호가 없으면 none · 네 자리가 아니면 찾지 않음", () => 
 test("한 명 · 수업 하나면 바로 기록", () => {
   const n = next(R, "0012", "in"); assert.equal(n.step, "go"); assert.equal(n.lesson.id, "a1");
 });
-test("같은 번호의 형제는 학생 고르기 → 수업이 둘이면 수강 고르기", () => {
+test("같은 번호의 형제는 학생 선택 → 수업이 둘이면 수강 선택", () => {
   const n = next(R, "0034", "in"); assert.equal(n.step, "student"); assert.deepEqual(n.students.map((s) => s.student), ["a", "b"]);
   const m = next(R, "0034", "in", { student: "b" }, "15:50"); assert.equal(m.step, "lesson"); assert.equal(m.lessons.length, 2); assert.equal(m.at, 1);
   assert.equal(next(R, "0034", "in", { student: "b", lesson: "b2" }).step, "go");

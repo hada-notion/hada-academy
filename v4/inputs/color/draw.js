@@ -6,9 +6,9 @@
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자. 색 판이 그 아래 · 자리가 없으면 위에 뜬다). o = 작동 층 init 에 넘기는 값 그대로 + label(칸 이름)
 //     cb(효과) = 자리가 받을 것: save{v} · addColor{n, hex} · notice{text} · enter(고르고 닫힘) · cancel(판만 닫힘) · drop(칸 밖 · 고름이 풀림) · next · prev(Tab). focus 는 여기서 바로 처리한다
 //   판을 여닫는 것은 이 층의 일이다: 고른 칸을 한 번 더 누르거나 Enter · Space = 열기(누름은 자리가 press 로 넣음 — 고르기 판과 같음), 색을 고르면(누름 · Enter · Space) 저장하고 닫힘, Esc · 칸 밖 누름 = 닫기만.
-//   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
+//   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 선택만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
-// 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
+// 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 선택 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
 import { css, style, esc, put, on } from "../../core/dom.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
@@ -59,7 +59,7 @@ export const colorCss = css`
 const ref = (name) => "var(--" + String(name).split(".").join("-") + ")";   /* 값 이름 → 변수(점은 - 로: 회색-2.2 → --회색-2-2) */
 const bgOf = (x, solid) => (solid ? x.hex : x.fixed ? ref(toneOf(x.tone)[0]) : L.soft(x.hex).bg);   /* 견본 = 칩의 연한 바탕 그대로(시안 Inputs ⑥) */
 const RO = { "계산": "calc", "자물쇠": "lock" };
-const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", head: "새 색", list: "색", pre: "추천 색", see: "미리 보기", add: "새 색", ok: "추가", pick: "선택", no: "취소", pop: "색 고르기" };
+const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", head: "새 색", list: "색", pre: "추천 색", see: "미리 보기", add: "새 색", ok: "추가", pick: "선택", no: "취소", pop: "색 선택" };
 
 /* 추천 색 = 값 표에 있는 이름 여덟(옛 화면의 견본) */
 const HINT = ["연두", "하늘", "라벤더", "자주", "살구", "베이지", "민트", "은색"];
@@ -142,13 +142,13 @@ export function colorInput(host, o, cb) {
     const back = how === "enter" || how === "cancel"; if (to) s = from(o, s.val);   /* 열 때마다 더한 색을 다시 읽음 */
      open = to; sel = back;
     if (!to) s = L.on(s, { type: "close" }).s;   /* 판이 닫히면 옮겨 둔 자리 · 색 추가를 걷는다 */
-    if (to && s.direct) s = L.on(s, { type: "open" }).s;   /* 직접 고르기 = 판이 바로 색 영역 */
+    if (to && s.direct) s = L.on(s, { type: "open" }).s;   /* 직접 선택 = 판이 바로 색 영역 */
     paint();
     if (to) { if (s.direct) form.querySelector(".in-c-in").focus({ preventScroll: true }); else if (!o.flat) focusAct(); } else { if (back) el.focus({ preventScroll: true }); if (cb) cb({ t: how }); }
   }
   function send(ev, e) {
     if (dead || !ev) return;
-    const E = ev.type;   /* 자리가 넣는 것(고르기 판과 같음): press 누름(한 번 = 고름 · 한 번 더 = 엶) · focus 고름 · blur 고름 풀기 */
+    const E = ev.type;   /* 자리가 넣는 것(고르기 판과 같음): press 누름(한 번 = 고름 · 한 번 더 = 엶) · focus 고름 · blur 선택 풀기 */
     if (E === "press") { if (open) return; if (!sel) { sel = true; el.focus({ preventScroll: true }); } else enter(); return; }
     if (E === "focus") { if (!open) sel = true; return; }
     if (E === "open" && !open) { sel = true; enter(); return; }

@@ -21,6 +21,7 @@ const winCss = css`
 .bw .cx-x{cursor:crosshair}
 .bw-a{display:flex;flex-direction:column;gap:var(--간격-기본);min-height:100%}
 .bw-a>.bw{flex:1;min-height:var(--크기-420)}
+.bw-a>.sw-go{position:sticky;bottom:0;flex:none}
 .bw-s{color:var(--회색-6);font-size:var(--글자-12)}
 .bw-s>b{display:block;padding-top:var(--간격-붙임);color:var(--회색-9);font-size:var(--글자꼴-본문-크기);font-weight:var(--굵기-500)}
 .bw-g{position:absolute;left:var(--간격-2);right:var(--간격-2);top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100%);border-radius:var(--모서리-4);padding:var(--간격-2) var(--간격-붙임);font-size:var(--글자-12);pointer-events:none}

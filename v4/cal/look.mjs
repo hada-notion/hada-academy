@@ -8,7 +8,7 @@ import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs";
 
 export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록", TIMES = "타임라인", TABLE = "표", ROW_MAX = 99, YEAR_MAX = 5;   /* 끝 둘 = 주간 종일 자리 · 연간 한 달에 보일 줄 수 */
 export const WAYS = [[TIMES, TIMES], [TABLE, TABLE]], isTable = (L) => L.cal === WEEK && L.way === TABLE;
-/* 보기 고르기에 놓이는 차례와 글자(서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md) */
+/* 보기 선택에 놓이는 차례와 글자(서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md) */
 export const VIEWS = [[AGENDA, "목록"], [WEEK, WEEK], [MONTH, MONTH], [YEAR, YEAR]];
 export const DEF = { cal: MONTH, wd: 7, gap: 60, way: TIMES, row: ROWS[1], md: 7, wk: 5, time: 2, term: 1, sort: [], group: "", hide: [], band: "", fill: "" };
 const TIME = [[0, "숨김"], [1, "시작만"], [2, "시작–끝"]], TERM = [[0, "숨김"], [1, "잘릴 때만"], [2, "항상"]], GAP = [60, 30, 20, 15, 10, 5].map((n) => [n, n + "분"]);

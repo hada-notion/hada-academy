@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { axesOf, ends, foot, put, ranked, short, solo, sums, tally, term } from './logic.mjs';
 const C = [{ key: '이름', lead: true }, { key: '학년', input: '고르기' }, { key: '상태', input: '고르기' }, { key: '문의일', input: '날짜' }, { key: '점수', kind: '숫자' }, { key: '메모', input: '긴글' }], H = { state: '상태', cal: { date: '문의일' } };
-test('처음 자리: 제목은 빼고 고르기 × 상태, 기간이 있으면 사람 × 날짜 · 값 = 상태', () => {
+test('처음 자리: 제목은 빼고 선택 × 상태, 기간이 있으면 사람 × 날짜 · 값 = 상태', () => {
   assert.deepEqual(axesOf(C, H, null, false), { y: '학년', x: '상태', v: '', unit: '일', blank: true, sum: 'cnt' });
   const D = C.map((c) => (c.lead ? { ...c, owner: true } : c)); assert.deepEqual(axesOf(D, H, null, true), { y: '이름', x: '문의일', v: '상태', unit: '일', blank: true, sum: 'opt' });
   assert.equal(axesOf(C.concat({ key: '학교', input: '고르기' }), { ...H, cut: '상태' }, null, false).x, '학교');
   assert.equal(axesOf(C.slice(0, 2), H, null, false), null); assert.equal(axesOf(C, H, { y: '없는 열', x: '문의일' }, false).y, '학년');
 });
-test('자리 고르기: 줄과 열은 맞바꿈, 축에 놓은 값은 칸에서 빠짐', () => {
+test('자리 선택: 줄과 열은 맞바꿈, 축에 놓은 값은 칸에서 빠짐', () => {
   assert.deepEqual(put({ y: 'a', x: 'b', v: '' }, 'y', 'b'), { y: 'b', x: 'a', v: '' }); assert.deepEqual(put({ y: 'a', x: 'b', v: 'c' }, 'x', 'c'), { y: 'a', x: 'c', v: '' });
 });
 const R = { 1: ['중1', '등록', '2026-12-01'], 2: ['중1', '등록', '2026-12-03'], 3: ['', '퇴원', ''] }, K = ['학년', '상태', '문의일'];

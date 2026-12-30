@@ -26,7 +26,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
                                 lead 이름 열(늘 보임 — 못 숨김), lock 못 숨기는 열, hidden 처음에 숨긴 열, group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 = 그 자료로(기본 끔 · Enter · F2 · 글자는 늘 입력창),
-         leadAside true = 보조창은 이름 열(lead, 없으면 첫 열)을 눌렀을 때만 · 다른 칸은 한 번에 입력(이어진 값 칸은 고르기만) — 보조창 안의 표(대표 261226),
+         leadAside true = 보조창은 이름 열(lead, 없으면 첫 열)을 눌렀을 때만 · 다른 칸은 한 번에 입력(이어진 값 칸은 선택만) — 보조창 안의 표(대표 261226),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {
   o = o || {};
@@ -146,7 +146,7 @@ function key(s, ev) {
   if (K === 'Enter' && sh) { const A = at(s, s.sel); return { s, fx: A.ri === s.rows.length - 1 ? [EAT, { t: 'addRow', after: s.sel.row }] : [EAT] }; }   /* 마지막 줄 = 새 줄 신호, 다른 줄은 아무 일 없음 */
   if (K === 'Enter') return open(s, 'enter');   /* 고른 칸에서 한 번 = 바로 입력창(대표 261222, 보조창은 Space · 누름). 범위를 잡았으면 한꺼번에 넣기 */
   if (K === 'F2') return sh ? none(s) : open(s, 'f2');   /* F2 = 늘 입력창(이동 없음) */
-  if (K === 'Escape') {   /* 한 겹씩: 범위 → 그 줄을 고름 → 고름 풀기(보조창이 열려 있으면 자리가 먼저 닫음) */
+  if (K === 'Escape') {   /* 한 겹씩: 범위 → 그 줄을 고름 → 선택 풀기(보조창이 열려 있으면 자리가 먼저 닫음) */
     if (s.end) return { s: up(s, { end: null, fd: null }), fx: [EAT] };
     return pickLines(s, s.sel.row, s.sel.row);
   }
@@ -154,7 +154,7 @@ function key(s, ev) {
   return none(s);
 }
 
-/* 줄을 고른 채의 키: ↑↓ 한 줄 옮김 · Shift+↑↓ 이어서 더 고름(줄임) · Delete 고른 줄 지우기 신호 · Esc 고름 풀기. 칸에 하는 키(글자 · Enter · F2 · ←→ …)는 하는 일 없음 */
+/* 줄을 고른 채의 키: ↑↓ 한 줄 옮김 · Shift+↑↓ 이어서 더 고름(줄임) · Delete 고른 줄 지우기 신호 · Esc 선택 풀기. 칸에 하는 키(글자 · Enter · F2 · ←→ …)는 하는 일 없음 */
 function lineKey(s, K, sh) {
   if (K === 'Escape') return { s: up(s, { sel: null, line: null }), fx: [EAT] };
   if (K === 'Delete') return { s, fx: [EAT, { t: 'rowDelete', rows: s.line.rows }] };
@@ -237,10 +237,10 @@ export function on(s, ev) {
   switch (ev.type) {
     case 'key': return key(s, ev);
     case 'press': return press(s, ev);
-    case 'pick': return s.rows.includes(ev.row) && s.order.includes(ev.col) ? (inRange(s, ev) || (s.line && s.line.rows.includes(ev.row)) ? none(s) : goTo(s, ev.row, ev.col, false)) : none(s);   /* 보조창 없이 고르기만(자리가 넣음). 고른 범위 안의 칸 · 고른 줄이면 그대로 */
+    case 'pick': return s.rows.includes(ev.row) && s.order.includes(ev.col) ? (inRange(s, ev) || (s.line && s.line.rows.includes(ev.row)) ? none(s) : goTo(s, ev.row, ev.col, false)) : none(s);   /* 보조창 없이 선택만(자리가 넣음). 고른 범위 안의 칸 · 고른 줄이면 그대로 */
     case 'compose': return s.sel && !s.line ? open(s, 'compose') : none(s);   /* 고른 칸에서 한글 조합이 시작됨(조합 중의 키는 키로 오지 않음) = 덮어쓰기로 입력창. 친 글은 입력기가 받음 */
     case 'asideClosed': return none(s.as ? up(s, { as: null }) : s);   /* 자리가 보조창을 닫음(닫기 단추 · Alt+] · Esc): 그 칸을 다시 누르면 다시 보조창부터 */
-    case 'away': return none(s.sel ? up(s, { sel: null, end: null, fd: null, line: null }) : s);   /* 표 밖 · 줄 없는 빈 곳을 누름 = 고름 풀기(대표 261223). 보조창은 열린 채 */
+    case 'away': return none(s.sel ? up(s, { sel: null, end: null, fd: null, line: null }) : s);   /* 표 밖 · 줄 없는 빈 곳을 누름 = 선택 풀기(대표 261223). 보조창은 열린 채 */
     case 'pressOut': return none(s.end || s.line ? up(s, { end: null, fd: null, line: null }) : s);   /* 범위 · 줄 고름에서 빈 곳을 누르면 칸 하나로 풀림 */
     case 'drag': { const A = at(s, ev.from), B = at(s, ev.to); return ok(A) && ok(B) ? none(up(setRange(s, A, B), { hold: null })) : none(s); }
     case 'fillDrag': {   /* 채우기 손잡이는 위 · 아래로만. 범위 안쪽으로 끌면 범위를 줄임 */

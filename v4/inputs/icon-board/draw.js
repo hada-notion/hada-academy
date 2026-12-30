@@ -22,8 +22,8 @@ const boardCss = css`
 `;
 const NAMES = Object.keys(GLYPHS), word = (k) => (k + " " + GLYPHS[k][1]).toLowerCase(), first = (k) => GLYPHS[k][1].split(" ")[0];
 export function iconBoard(host, o, pick, close) {
-  style(boardCss); const el = document.createElement("div"); el.className = "ib"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "아이콘 고르기");
-  el.innerHTML = '<input class="ib-q" type="text" autocomplete="off" spellcheck="false" placeholder="아이콘 찾기 · 한글 · 영어" aria-label="아이콘 찾기"><div class="ib-n" role="status"></div><div class="ib-g"></div><button type="button" class="ib-0" data-ib=""' + (o.v ? "" : " disabled") + ">" + esc(o.none || "아이콘 없음") + "</button>";
+  style(boardCss); const el = document.createElement("div"); el.className = "ib"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "아이콘 선택");
+  el.innerHTML = '<input class="ib-q" type="text" autocomplete="off" spellcheck="false" placeholder="아이콘 검색 · 한글 · 영어" aria-label="아이콘 찾기"><div class="ib-n" role="status"></div><div class="ib-g"></div><button type="button" class="ib-0" data-ib=""' + (o.v ? "" : " disabled") + ">" + esc(o.none || "아이콘 없음") + "</button>";
   const q = el.firstChild, n = q.nextSibling, g = n.nextSibling; let hit = NAMES;
   function draw() {
     const W = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); hit = NAMES.filter((k) => W.every((w) => word(k).includes(w))); n.textContent = hit.length ? "아이콘 " + hit.length + "개" : "찾는 아이콘이 없습니다"; g.scrollTop = 0;

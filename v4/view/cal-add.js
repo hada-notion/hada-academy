@@ -26,7 +26,7 @@ export function addSteps(host, o) {
   const box = host.firstChild, all = () => [...box.querySelectorAll("button")];
   box.addEventListener("click", (e) => { const b = e.target.closest(".ad-b"), m = e.target.closest("[data-more]"); if (b) return o.pick(o.rows[+b.dataset.n].v); if (m) edit(m); });
   box.addEventListener("keydown", (e) => { const n = { ArrowUp: -1, ArrowDown: 1 }[e.key], L = all(), i = L.indexOf(document.activeElement); if (!n || i < 0) return; e.preventDefault(); e.stopPropagation(); (L[i + n] || L[i]).focus(); });
-  /* 고르기 창을 그 자리에 펼침 — 다른 자리의 고르기 창과 같은 추가 · 이름 · 색 · 순서. 값을 고르면 그 세부로 넘어감 */
+  /* 고르기 창을 그 자리에 펼침 — 다른 자리의 선택 창과 같은 추가 · 이름 · 색 · 순서. 값을 고르면 그 세부로 넘어감 */
   function edit(from) {
     const el = document.createElement("div"); el.className = "ad-e"; from.replaceWith(el); let v = "";
     inp = pickInput(el, { v: "", opts: o.more.opts, edit: o.more.edit, find: true, size: "칸", ph: o.more.name, label: o.more.name }, (f) => { if (f.t === "save") v = f.v; else if (f.t !== "notice") setTimeout(() => { if (!inp) return; if (v) o.pick(v); else o.again(); }, 0); });

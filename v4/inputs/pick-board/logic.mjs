@@ -1,5 +1,5 @@
-// 입력기 ③ 고르기 판 — 작동 층(그리기와 무관한 순수 계산).
-//   하나 고르기 · 여럿 고르기 · 상태 · 이어진 값(사람 · 학교 · 반) · 필터가 모두 이 한 벌을 쓴다.
+// 입력기 ③ 선택 판 — 작동 층(그리기와 무관한 순수 계산).
+//   하나 선택 · 여럿 선택 · 상태 · 이어진 값(사람 · 학교 · 반) · 필터가 모두 이 한 벌을 쓴다.
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
@@ -10,7 +10,7 @@ const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
 const RECENT_MAX = 3;         // 최근 고른 값은 셋까지
 const T = {
   find: '찾기',
-  findAdd: '찾기 · 없으면 Enter로 추가',
+  findAdd: '검색 · 없으면 Enter로 추가',
   all: '전체',
   recent: '최근',
   none: '고를 값이 없습니다',
@@ -96,7 +96,7 @@ function rowsOf(s) {
 }
 const canOf = (R) => R.filter((r) => !(r.x && r.x.off));   // 방향키로 닿는 줄(흐린 줄은 건너뜀)
 
-/* 방향키 자리: 옮긴 적이 있으면 그 줄, 없으면 지금 값(하나 고르기 · 찾는 글 없을 때), 그것도 없으면 첫 줄 */
+/* 방향키 자리: 옮긴 적이 있으면 그 줄, 없으면 지금 값(하나 선택 · 찾는 글 없을 때), 그것도 없으면 첫 줄 */
 function actOf(s, R) {
   const C = canOf(R);
   if (!C.length) return null;
@@ -152,7 +152,7 @@ function pickRow(s, r) {
   return { s: shut(Object.assign({}, n, { val: x.v })), fx: fx.concat(FX_BACK) };
 }
 
-/* 열린 칸 위쪽의 값을 누름 = 그 값만 뺌(대표 261224). 여럿일 때만 — 하나 고르기는 다른 값을 고르면 바뀌고, 상태처럼 비울 수 없는 칸이 있음 */
+/* 열린 칸 위쪽의 값을 누름 = 그 값만 뺌(대표 261224). 여럿일 때만 — 하나 선택는 다른 값을 고르면 바뀌고, 상태처럼 비울 수 없는 칸이 있음 */
 function dropOne(s, i) {
   if (!s.open || !s.multi || s.ro || !(i in s.val)) return { s, fx: [] };
   const x = s.opts.find((y) => y.v === s.val[i]); if (x && x.off) return { s, fx: x.tip ? [{ t: 'notice', text: x.tip }] : [] };
@@ -161,7 +161,7 @@ function dropOne(s, i) {
 }
 
 const linkedOf = (s, v) => { const x = s.opts.find((y) => y.v === str(v)); return !!x && !!(x.kind || x.mark); };   /* 다른 자료를 가리키는 줄 */
-/* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다. group = 놓은 자리의 묶음 — 제 묶음과 다르면 그 묶음으로 옮김(자리가 edit.move 를 줄 때만 옴) */
+/* 끌어 순서 수정: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다. group = 놓은 자리의 묶음 — 제 묶음과 다르면 그 묶음으로 옮김(자리가 edit.move 를 줄 때만 옴) */
 function moveRow(s, v, to, group) {
   if (s.sys) return { s, fx: [{ t: 'notice', text: s.kind || linkedOf(s, v) ? T.sysLink : T.sysOrder }] };
   v = str(v); to = str(to);
@@ -196,7 +196,7 @@ function reopt(s, ev) {
 }
 
 /* Tab · Shift+Tab: 방향키 · 글자로 옮겨 둔 줄을 고르고 저장한 뒤 옆 칸으로. 옮긴 적이 없거나 줄이 없으면 고르지 않고 닫음.
-   여럿 고르기는 넣고 빼지 않고 그대로 닫음(고를 때마다 이미 저장됨). 추가 · 새로 만들기 줄은 Enter와 같은 효과 뒤 옆 칸 */
+   여럿 선택는 넣고 빼지 않고 그대로 닫음(고를 때마다 이미 저장됨). 추가 · 새로 만들기 줄은 Enter와 같은 효과 뒤 옆 칸 */
 function tabOut(s, R, go) {
   const r = s.act == null ? null : R.find((x) => x.key === s.act);
   if (r && r.x && r.x.off) return pickRow(s, r);   // 흐린 줄 = 못 고름 + 이유 알림, 닫지 않음

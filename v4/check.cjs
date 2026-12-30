@@ -14,7 +14,7 @@ const CODE = Object.fromEntries(SRC.map((f) => [f, code(f)]));
 const cssOf = (s) => (s.match(/css`[\s\S]*?`/g) || []).join("\n");
 const hits = (re, pick) => { const out = []; for (const f of SRC) { if (pick && !pick(f)) continue; const m = CODE[f].match(re); if (m) out.push(f + " → " + [...new Set(m)].slice(0, 4).join(" , ")); } return out; };
 const VARS = new Set((read("values/values.css").match(/--[^:;\s]+(?=:)/g) || []).map((x) => x.slice(2)));
-const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "as-w", "pop-x", "pop-y", "칸선", "칸-왼", "as-from", "칸선-위", "칸선-아래", "칸선-왼", "hue", "now", "pop-w", "c", "n", "r", "s", "e", "i", "h", "hz", "hours", "lines"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
+const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "cm-w", "as-w", "pop-x", "pop-y", "칸선", "칸-왼", "as-from", "칸선-위", "칸선-아래", "칸선-왼", "hue", "now", "pop-w", "c", "n", "r", "s", "e", "i", "h", "hz", "hours", "lines"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
 
 // 보기 이름("…목록" · "전체…")을 견주거나 메뉴 길("묶음/메뉴")을 글로 적은 곳 — 파일마다 지금 수. 늘면 걸린다
 const NAME_RE = /(?:[=!]==?\s*|includes\(|case\s+)"(?:[가-힣]+목록|전체[가-힣]+)"|"[가-힣][가-힣 ]*\/[가-힣][가-힣 ]*"/g;

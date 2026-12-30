@@ -97,7 +97,7 @@ await t('추정 값: 흐린 글 (추정)만, 테두리 없음 — 표 칸 · 보
   await c.click(); await page.keyboard.type('2009'); await key('Enter'); await wait(); eq(await c.innerText(), '2008(추정)', '읽기 모드: 안 바뀜'); await key('Escape');
   await editOn(); await c.click(); await page.keyboard.type('2009'); await key('Enter'); await wait(); eq(await c.innerText(), '2009');
 });
-await t('개별 페이지로 가면 보던 줄을 고른 채(테두리 없음) · 읽기 모드에서는 판이 안 열림 · 편집 모드의 고르기 판 열림 = 입력 중 파랑(옵션 · 이어진 값 같음)', async () => {
+await t('개별 페이지로 가면 보던 줄을 고른 채(테두리 없음) · 읽기 모드에서는 판이 안 열림 · 편집 모드의 선택 판 열림 = 입력 중 파랑(옵션 · 이어진 값 같음)', async () => {
   await (await cell(2, 'phone')).click(); await wait(); await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r');
   yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '보던 줄 고름'); await flat(line(I, '전화').locator('.if-v'));
   const open = async (n) => { await line(I, n).click(); await line(I, n).click(); await wait(300); const c = await css(page.locator(I + '.pk.on'), 'boxShadow'); await key('Escape'); return c; };

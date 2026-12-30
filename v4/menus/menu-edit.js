@@ -46,11 +46,11 @@ export function menuEdit(home, o) {
 
   /* 목록: 큰 메뉴마다 아래 메뉴 줄 — 기본은 순서 · 숨김만, 추가한 것은 아이콘 · 이름 · 탭 · 삭제 */
   const tabRow = (m, t) => '<div class="me-r tab" data-t="' + esc(t.key) + '">' + icon(t.home === DASH ? "grid" : "table", 14, 2) + "<b>" + esc(t.name) + "</b><small>" + esc(dbName(t.open) + (t.home === DASH ? " · " + DASH : "")) + "</small>" + btn("tedit", "edit", "탭 수정") + btn("tdel", "trash", "탭 삭제", m.tabs.length > 1 ? "" : " disabled") + "</div>";
-  const row = (g, m, i, n) => '<div data-m="' + esc(m.key) + '"><div class="me-r' + (m.hide ? " off" : "") + '">' + (m.custom ? btn("icon", m.icon || "doc", "아이콘 바꾸기") : icon(m.icon || "doc", 16, 2)) + "<b>" + esc(m.name) + "</b>" + (m.custom ? "<em>추가</em>" : "") +
+  const row = (g, m, i, n) => '<div data-m="' + esc(m.key) + '"><div class="me-r' + (m.hide ? " off" : "") + '">' + (m.custom ? btn("icon", m.icon || "doc", "아이콘 수정") : icon(m.icon || "doc", 16, 2)) + "<b>" + esc(m.name) + "</b>" + (m.custom ? "<em>추가</em>" : "") +
     btn("up", "chevup", "위로", i ? "" : " disabled") + btn("down", "down", "아래로", i < n - 1 ? "" : " disabled") + (m.custom ? btn("edit", "edit", "이름 수정") + btn("del", "trash", "메뉴 삭제") : (m.table && plain(m) ? btn("cols", "table", "칸 추가 · 삭제") : "") + btn("hide", m.hide ? "eyeoff" : "eye", m.hide ? "보이기" : "숨기기")) + "</div>" +
     (m.custom ? (m.tabs || []).map((t) => tabRow(m, t)).join("") + '<button type="button" class="me-a in" data-me="tadd">' + icon("plus", 14, 2) + "탭 추가</button>" : "") + "</div>";
   const list = () => '<div class="me-s">기본 메뉴는 숨기거나 순서만 바꿀 수 있습니다. 추가한 메뉴는 아이콘 · 이름 · 탭을 바꾸거나 삭제할 수 있고, 탭마다 데이터베이스나 대시보드를 고릅니다.</div>' +
-    tree.map((g) => '<div data-g="' + esc(g.key) + '"><div class="me-g">' + (g.custom ? btn("gicon", g.icon || "layers", "아이콘 바꾸기") : icon(g.icon || "layers", 14, 2)) + "<b>" + esc(g.name) + "</b>" + (g.custom ? btn("gedit", "edit", "이름 수정") + btn("gdel", "trash", "큰 메뉴 삭제") : "") + "</div>" +
+    tree.map((g) => '<div data-g="' + esc(g.key) + '"><div class="me-g">' + (g.custom ? btn("gicon", g.icon || "layers", "아이콘 수정") : icon(g.icon || "layers", 14, 2)) + "<b>" + esc(g.name) + "</b>" + (g.custom ? btn("gedit", "edit", "이름 수정") + btn("gdel", "trash", "큰 메뉴 삭제") : "") + "</div>" +
       g.menus.map((m, i) => row(g, m, i, g.menus.length)).join("") + '<button type="button" class="me-a" data-me="add">' + icon("plus", 14, 2) + "메뉴 추가</button></div>").join("") +
     '<button type="button" class="me-a" data-me="gadd">' + icon("plus", 14, 2) + "큰 메뉴 추가</button>";
   /* 칸 목록: 그 데이터베이스에 추가한 칸 — 같은 데이터베이스를 보는 모든 메뉴에 같이 보임 */
@@ -63,11 +63,11 @@ export function menuEdit(home, o) {
 
   /* 적는 창 = 작은 창의 정보 줄(공용 입력기) — 다 적고 맨 아래 단추를 누르면 저장하고 목록으로 */
   const LAY = [{ v: DB, t: DB, c: "없음" }, { v: DASH, t: DASH, c: "없음" }];
-  const colRows = (f) => [{ key: "name", label: "칸 이름", input: "글", lead: true, req: true, max: 40 }].concat(f.key ? [] : [{ key: "input", label: "종류", input: "고르기", opts: KIND_OPTS, req: true }], [{ key: "list", label: "고를 값", input: "글", when: true /* 종류가 고르기일 때만(shows) */ }]);
+  const colRows = (f) => [{ key: "name", label: "칸 이름", input: "글", lead: true, req: true, max: 40 }].concat(f.key ? [] : [{ key: "input", label: "종류", input: "고르기", opts: KIND_OPTS, req: true }], [{ key: "list", label: "고를 값", input: "글", when: true /* 종류가 선택일 때만(shows) */ }]);
   const rowsOf = (f) => f.col ? colRows(f) : [{ key: "name", label: f.tab ? "탭 이름" : f.top ? "큰 메뉴 이름" : "메뉴 이름", input: "글", lead: true, req: !f.tab, max: 40 }].concat(f.top || (f.key && !f.tab) ? [] : [{ key: "open", label: DB, input: "고르기", opts: dbs, req: true }, { key: "home", label: "레이아웃", input: "고르기", opts: LAY, req: true }]);
   function ask1(f, title) {
     form = f; if (w) { const x = w; w = null; x.close(); }
-    const fw = subWin(home, { title, note: f.col ? "고르기는 고를 값을 쉼표로 나눠 적습니다. 이 데이터베이스를 보는 모든 메뉴에 같이 보입니다" : f.top ? "" : f.key && !f.tab ? "" : "데이터베이스를 고르고, 대시보드로 하면 그 페이지에서 카드를 더해 꾸밉니다", stay: true, rows: rowsOf(f), shows: (c) => c.key !== "list" || f.input === "고르기", value: (k) => (k === "open" ? dbName(f.open) : k === "input" ? kindSay(f.input) : f[k] || ""), notice: o.notice,
+    const fw = subWin(home, { title, note: f.col ? "선택은 고를 값을 쉼표로 나눠 적습니다. 이 데이터베이스를 보는 모든 메뉴에 같이 보입니다" : f.top ? "" : f.key && !f.tab ? "" : "데이터베이스를 고르고, 대시보드로 하면 그 페이지에서 카드를 더해 꾸밉니다", stay: true, rows: rowsOf(f), shows: (c) => c.key !== "list" || f.input === "고르기", value: (k) => (k === "open" ? dbName(f.open) : k === "input" ? kindSay(f.input) : f[k] || ""), notice: o.notice,
       save: (k, v) => { f[k] = k === "open" ? (dbs().find((d) => d.v === v) || { key: "" }).key : k === "input" ? kindOf(v) : String(v || ""); fw.refresh(); },
       done: { label: f.key ? "저장" : "추가", run: async () => { if (await commit(f)) fw.close(); } }, over: () => { form = null; open(); } }); fw.at(home);
   }

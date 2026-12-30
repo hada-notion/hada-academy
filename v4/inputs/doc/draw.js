@@ -31,7 +31,7 @@ export function docState(host, o) {
 }
 export function docInput(host, o, cb) {
   style(docInCss); const el = document.createElement("hada-doc"), md = () => toMd(el.value).replace(/\s+$/, ""), mine = () => document.activeElement === el; let was = String(o.v == null ? "" : o.v), dead = false;
-  el.setAttribute("bare", ""); el.setAttribute("grip", "") /* 블록 앞 :: 손잡이 — 잡고 옮김(대표 261228 "노션처럼") */; el.setAttribute("placeholder", o.ph && o.ph !== "비어 있음" ? o.ph : "내용을 입력하세요 · / 로 블록 고르기"); if (o.label) el.setAttribute("aria-label", o.label); if (o.ro) el.setAttribute("readonly", ""); host.append(el); el.value = fromMd(was);
+  el.setAttribute("bare", ""); el.setAttribute("grip", "") /* 블록 앞 :: 손잡이 — 잡고 옮김(대표 261228 "노션처럼") */; el.setAttribute("placeholder", o.ph && o.ph !== "비어 있음" ? o.ph : "내용을 입력하세요 · / 로 블록 선택"); if (o.label) el.setAttribute("aria-label", o.label); if (o.ro) el.setAttribute("readonly", ""); host.append(el); el.value = fromMd(was);
   let base = md(); const save = () => { const v = md(); if (v === base) return; base = was = v; cb({ t: "save", v }); };   /* base = 읽은 글을 편집기가 다시 적은 꼴 — 손대지 않았으면 저장하지 않음 */
   el.addEventListener("doc-change", save); el.addEventListener("focusout", () => el.flush()); el.addEventListener("doc-submit", () => { save(); cb({ t: "enter" }); });
   el.addEventListener("keydown", (e) => { if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation(); });   /* 글을 쓰는 키(Enter · 화살표 …)는 여기서만 */

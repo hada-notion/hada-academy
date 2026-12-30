@@ -51,7 +51,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, home,
       const r = await STU.run((ids) => Object.assign({ op: "schoolSync", ids, by }, how ? { over: how === "alt" ? "all" : "school" } : {}), rows);
       if (r.need_over) {
         const birth = r.ask.some((a) => a.changes.some((x) => x.col === "birth"));
-        return { ask: { title: "적어 둔 값이 바뀝니다", lines: r.ask.flatMap((a) => a.changes.slice().sort((x, y) => LV.indexOf(x.level) - LV.indexOf(y.level)).map((x) => (rows.length > 1 ? STU.val(STU.rowOf(a.id), NAME) + " · " : "") + moved(x))), alt: birth ? "생년월일도 바꾸기" : "", ok: birth ? "학적만 맞추기" : "맞추기" } };
+        return { ask: { title: "적어 둔 값이 바뀝니다", lines: r.ask.flatMap((a) => a.changes.slice().sort((x, y) => LV.indexOf(x.level) - LV.indexOf(y.level)).map((x) => (rows.length > 1 ? STU.val(STU.rowOf(a.id), NAME) + " · " : "") + moved(x))), alt: birth ? "생년월일도 수정" : "", ok: birth ? "학적만 맞추기" : "맞추기" } };
       }
       return r.ok ? { ok: true, items: r.items, n: r.items.length, say: r.skipped.length ? col + "이 빈 학생 " + r.skipped.length + "명은 그대로" : "" } : r;
     },

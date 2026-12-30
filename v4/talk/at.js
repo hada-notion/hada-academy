@@ -27,7 +27,7 @@ const atCss = css`
 export function atPop(inp, o) {
   style(atCss); const staff = new Map(), pages = new Map(); let pop = null, items = [], on = 0, seq = 0, q = null;
   const shut = () => { if (pop) pop.remove(); pop = null; items = []; q = null; };
-  const draw = (wait) => { if (!pop) { pop = document.createElement("div"); pop.className = "tk-ap2"; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-label", "@ 넣을 것 고르기"); inp.parentNode.appendChild(pop); pop.addEventListener("mousedown", (e) => { e.preventDefault(); const b = e.target.closest("[data-n]"); if (b) pick(+b.dataset.n); }); }
+  const draw = (wait) => { if (!pop) { pop = document.createElement("div"); pop.className = "tk-ap2"; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-label", "@ 넣을 것 선택"); inp.parentNode.appendChild(pop); pop.addEventListener("mousedown", (e) => { e.preventDefault(); const b = e.target.closest("[data-n]"); if (b) pick(+b.dataset.n); }); }
     pop.innerHTML = items.map((x, n) => '<button type="button" class="tk-ar' + (x.kind === "claude" ? " ai" : "") + (n === on ? " on" : "") + '" role="option" aria-selected="' + (n === on) + '" data-n="' + n + '">' + icon(x.kind === "claude" ? "spark" : x.kind === "staff" ? "user" : "doc", 16) + "<span>" + esc(x.t) + "</span>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</button>").join("") + (wait ? "<small>찾는 중…</small>" : !q ? "<small>이름을 적으면 직원 · 페이지를 찾습니다</small>" : items.length ? "" : "<small>찾은 것이 없습니다</small>"); };
   const word = () => { const m = WORD.exec(inp.value.slice(0, inp.selectionStart)); return m ? m[2] : null; };
   const me = (w) => (!w || "클로드".startsWith(w) || "claude".startsWith(w.toLowerCase()) ? [{ kind: "claude", t: "클로드", s: "자료를 읽어 답합니다" }] : []);

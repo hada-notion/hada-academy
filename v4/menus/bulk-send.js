@@ -16,13 +16,13 @@ const parts = (L) => { const out = []; for (let i = 0; i < L.length; i += MAX) o
 /* 한 요청에 한 학생 한 장(서버 규칙 — 같은 학생이 두 번 들면 묶음 전체를 거절): 같은 학생의 둘째 장부터는 다음 요청으로 나눔. who(줄) = 학생을 가리는 값 */
 const once = (L, who) => { const R = [], n = new Map(); for (const x of L) { const k = who(x), i = n.get(k) || 0; n.set(k, i + 1); (R[i] = R[i] || []).push(x); } return R.flatMap(parts); };
 const won = (n) => (n == null ? "" : Number(n).toLocaleString("ko-KR") + "원");
-const BILL = { same: "이미 보낸 그대로", failed: "앞 전송 실패", wait: "확정 안 된 클래스 있음", none: "연락처 없음" };
+const BILL = { same: "이미 보낸 그대로", failed: "앞 발송 실패", wait: "확정 안 된 클래스 있음", none: "연락처 없음" };
 const DONE = "작성 완료인 글이 있고 아직 안 보낸 학생에게만 보냅니다";
 const KIND = {
   bill: {   /* 수강료 안내 — 서버가 보낼 사람(처음 · 금액이 바뀜)과 빠지는 까닭을 가려 줌(billNoticeCheck) */
     ask: (K, X) => ({ op: "billNoticeCheck", branch: X.here(), month: monthOf(X.span()) }),
     rows: (r) => [].concat(r.first.map((x) => Object.assign({ why: "" }, x)), r.again.map((x) => Object.assign({ why: "" }, x)), ...Object.keys(BILL).map((k) => r[k].map((x) => Object.assign({ why: BILL[k] }, x))), r.block.map((x) => Object.assign({}, x, { why: x.why || "보낼 수 없음" }))),
-    stop: (r) => (r.enabled ? "" : "알림톡 보내기가 꺼져 있거나 발신 번호가 없습니다"),
+    stop: (r) => (r.enabled ? "" : "알림톡 전송이 꺼져 있거나 발신 번호가 없습니다"),
     who: (r) => r.name || "", unit: "명", hint: "처음 보내거나 금액이 바뀐 학생에게만 보냅니다",
     send: (K, X, L) => parts(L).map((P) => ({ op: "sendBillNotices", branch: X.here(), month: monthOf(X.span()), students: P.map((r) => r.student) })),
     show: (r) => [["안내 금액", won(r.now)], ["앞서 안내한 금액", r.was != null && r.was !== r.now ? won(r.was) : ""]],
@@ -91,7 +91,7 @@ export function bulkSend(spec, X) {
       (stop || !see.length ? Promise.resolve(null) : withPreview(ask, K.send(spec, X, see.map((p) => p.raw)), P)).then((T) => {
         const P2 = P.map((p) => Object.assign({}, p));   /* 창이 받는 사람(복사) ↔ 원래 줄 */
         noticeWin(o.home, { title: spec.name || "일괄 전송", notice: o.notice, why: stop, many: true, unit: K.unit, hint: K.hint, from: (T && T.channel) || "", buttons: (T && T.buttons) || [],
-          sideNote: T ? (T.body ? "" : "서식 글을 고르기 전 — 변수만") : "나갈 값(서식 글은 알림톡 설정의 것)", people: P2,
+          sideNote: T ? (T.body ? "" : "서식 글을 선택 전 — 변수만") : "나갈 값(서식 글은 알림톡 설정의 것)", people: P2,
           send: (S) => K.send(spec, X, S.map((x) => x.raw)).reduce((q, body) => q.then((A) => ask(Object.assign({ request: crypto.randomUUID() }, body)).then((z) => A.concat(z))), Promise.resolve([])).then((A) => {
             const bad = A.find((z) => !z.ok), M = resultRows(A, S), sum = (k) => A.reduce((n, z) => n + (z.ok ? z[k] || 0 : 0), 0), hit = (ok) => [...M.values()].filter((r) => r.ok === ok).length;
             return { ok: A.some((z) => z.ok), sent: M.size ? hit(true) : sum("sent"), failed: M.size ? hit(false) : sum("failed"), why: bad ? bad.why : "", rows: M }; }) });   /* 사람별 결과가 오면 창의 줄 수로 셈 — 한 학생에게 두 장이 나가도 1명 */

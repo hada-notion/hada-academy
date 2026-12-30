@@ -1,6 +1,6 @@
 // 교차표로 세우기 — 줄 목록을 '줄 축 × 열 축'으로 모으는 계산만(그리기 없음). 어느 메뉴인지 모른다.
 //   열 선언 = 표의 열 { key, label, input, kind, multi, link, who, lead, owner(첫 열이 다른 자료인가) … }
-//   isDay(열) · canAxis(열) 줄 · 열에 놓을 수 있는가(고르기 · 이어진 값 · 사람 · 날짜, 글로 적는 제목은 뺌 — 첫 열이 이어진 값(출결의 학생)이면 됨) · canValue(열) 칸 값에 놓을 수 있는가(값 하나 고르기 · 숫자 · 체크)
+//   isDay(열) · canAxis(열) 줄 · 열에 놓을 수 있는가(고르기 · 이어진 값 · 사람 · 날짜, 글로 적는 제목은 뺌 — 첫 열이 이어진 값(출결의 학생)이면 됨) · canValue(열) 칸 값에 놓을 수 있는가(값 하나 선택 · 숫자 · 체크)
 //   axesOf(열들, 힌트(cut = 탭이 이미 거른 열 — 처음 값에서 뺌), 저장한 것, 기간이 있는가) → { y, x, v 칸 값(없으면 "" = 개수), unit 일 · 주 · 달, blank 빈 날도 보임, sum 합계 } — 저장한 것이 틀리면 처음 값. 줄 · 열이 될 것이 둘이 안 되면 null
 //   term(단위, 날, n) → { unit, from, to, label } 메뉴에 기간이 없을 때 스스로 넘기는 기간(n = 몇 기간 앞뒤)
 //   put(지금, 자리, 열) → 새 자리(줄 · 열에 같은 열을 고르면 서로 맞바꿈)
@@ -28,7 +28,7 @@ export function axesOf(cols, h, saved, term) {
   if (y === x) { const o = key(A.find((c) => c.key !== y && !isDay(c)) || A.find((c) => c.key !== y)); if (ok(S.x, A)) y = o; else x = o; }
   if (!y || !x) return null;   /* 축이 될 속성이 둘 있어도 열 축을 못 정하면(날짜 축인데 기간이 없음) 교차표 없음 */
   const V = cols.filter((c) => canValue(c) && c.key !== y && c.key !== x), v = S.v === "" || ok(S.v, V) ? S.v : key(isDay(A.find((c) => c.key === x)) && V.find((c) => c.key === h.state));
-  return { y, x, v, unit: UNITS.includes(S.unit) ? S.unit : "일", blank: S.blank !== false, sum: (sums(cols.find((c) => c.key === v)).find(([k]) => k === S.sum) || sums(cols.find((c) => c.key === v))[0])[0] };
+  return { y, x, v, unit: UNITS.includes(S.unit) ? S.unit : "일", blank: S.blank == null ? L0.blank !== false : S.blank !== false, sum: (sums(cols.find((c) => c.key === v)).find(([k]) => k === S.sum) || sums(cols.find((c) => c.key === v))[0])[0] };
 }
 export const put = (now, at, col) => { const o = { y: "x", x: "y" }[at], N = Object.assign({}, now, { [at]: col }); if (o && now[o] === col) N[o] = now[at]; if (at !== "v" && N.v === col) N.v = ""; return N; };
 const head = { "일": (d) => d, "주": (d) => span("week", d).from, "달": (d) => d.slice(0, 7) };

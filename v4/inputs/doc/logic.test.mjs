@@ -71,7 +71,7 @@ test('블록 고름: 범위 · 넘어가지 않음 · ↑↓ · Shift 넓히기 
   assert.deepEqual(L.selExtend(5, 2, 2, 1), { a: 2, f: 3 }); assert.deepEqual(L.selExtend(5, 2, 4, 1), { a: 2, f: 4 });
   assert.deepEqual(L.dupSel(1, 2), { a: 3, f: 4 }); assert.equal(L.afterRemove(0), 0); assert.equal(L.afterRemove(3), 2);
 });
-test('블록 종류 바꾸기 · 번호 매김 · 끌어 놓을 자리', () => {
+test('블록 종류 수정 · 번호 매김 · 끌어 놓을 자리', () => {
   assert.equal(L.turnTo('p', 'h1'), 'h1'); assert.equal(L.turnTo('hr', 'h1'), 'hr'); assert.equal(L.turnTo('p', 'hr'), 'p');
   assert.deepEqual(L.numbers(['ol', 'ol', 'p', 'ol', 'ul', 'ol', 'ol']), [1, 2, 0, 1, 0, 1, 2]);
   assert.equal(L.dropAt([10, 30, 50], 5), 0); assert.equal(L.dropAt([10, 30, 50], 31), 2); assert.equal(L.dropAt([10, 30, 50], 99), 3);

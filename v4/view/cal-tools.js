@@ -23,7 +23,7 @@ export function calTools(o) {
     const b = o.anchor().getBoundingClientRect(), h = o.layer.getBoundingClientRect(), s = o.layer.querySelector(".vp").style; s.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); s.setProperty("--pop-y", Math.round(h.bottom) + "px");
   }
   const step = (n) => { P.n = n; draw(); if (n != null) P.find.focus(); }, sort = (f) => { const L = o.look().sort.map((x) => x.slice()); P.n = null; o.set({ sort: f(L) || L }); };
-  /* 안쪽 겹(열 고르기 · 치던 글)부터 닫음 */
+  /* 안쪽 겹(열 선택 · 치던 글)부터 닫음 */
   const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); }, shut = () => open(null);
   const key = (e) => { if (e.key !== "Escape" || (F && F.inner()) || (e.target.closest(".vp-f") && (e.isComposing || (F || P.find).typed()))) return; e.preventDefault(); e.stopPropagation(); back(); };
   const away = (e) => { if (F) F.leave(e.target); if (!e.target.closest || !e.target.closest(".vp,.ps")) open(null); };

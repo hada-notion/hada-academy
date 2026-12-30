@@ -200,7 +200,7 @@ import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk,
       const F = this.fields, ro = this.readOnly; this.$w.classList.toggle('ro', ro || !!this._prev);
       if (!F.length) { this.$pv.innerHTML = ro ? '<span>읽기 전용</span>' : ''; return; }
       const names = this.preview, on = !!this._prev;
-      this.$pv.innerHTML = `<button type="button" data-pv aria-pressed="${on}">${on ? '미리 보기 끄기' : '미리 보기'}</button>` + (on && names.length > 1 ? `<select aria-label="견본 고르기">${names.map((x, i) => `<option value="${i}" ${i === this._pvI ? 'selected' : ''}>${esc(x[F[0]] || '견본 ' + (i + 1))}</option>`).join('')}</select>` : '') + (ro ? '<span>읽기 전용</span>' : '');
+      this.$pv.innerHTML = `<button type="button" data-pv aria-pressed="${on}">${on ? '미리 보기 끄기' : '미리 보기'}</button>` + (on && names.length > 1 ? `<select aria-label="견본 선택">${names.map((x, i) => `<option value="${i}" ${i === this._pvI ? 'selected' : ''}>${esc(x[F[0]] || '견본 ' + (i + 1))}</option>`).join('')}</select>` : '') + (ro ? '<span>읽기 전용</span>' : '');
       this.$pv.querySelector('[data-pv]').onclick = () => { this._prev = this._prev ? null : 1; this._pvI = this._pvI || 0; this._paintBar(); this._render(); };
       const sl = this.$pv.querySelector('select'); if (sl) sl.onchange = () => { this._pvI = Number(sl.value); this._render(); };
     }
@@ -384,7 +384,7 @@ import { isCard, onlyUrl, solid, webOk, TAG, COLORS, HELP, esc, colorOk, linkOk,
       const cb = e.target.closest('div[data-t="call"]'); if (cb) { const r = cb.getBoundingClientRect(); if (callHit(e.clientX - r.left, e.clientY - r.top, cb.dataset.i === '')) { e.preventDefault(); this._callMenu(cb); return; } }
       const el = e.target.closest('div[data-t="todo"]'); if (!el || !todoHit(e.clientX - el.getBoundingClientRect().left)) return; e.preventDefault(); el.dataset.c = el.dataset.c === '1' ? '0' : '1'; this._dirty();
     }
-    /* 알림 상자 색 · 아이콘 고르기 — 아이콘 없음도 됨(없으면 왼쪽 끝을 누르면 다시 열림) */
+    /* 알림 상자 색 · 아이콘 선택 — 아이콘 없음도 됨(없으면 왼쪽 끝을 누르면 다시 열림) */
     _callMenu(cb) {
       const IC = this.icons.map(String), k = cb.dataset.k || '', ic = cb.dataset.i || '', P = this._popup('cm', 'call', 'dialog', '알림 상자 꾸미기');
       P.innerHTML = (IC.length ? '<div class="hd">아이콘</div><div class="row">' + IC.map((x) => `<button type="button" class="ic" data-ic="${esc(x)}" data-on="${x === ic ? 1 : 0}" aria-label="${esc(x)}">${esc(x)}</button>`).join('') + `<button type="button" class="no" data-ic="" data-on="${ic === '' ? 1 : 0}">없음</button></div>` : '')

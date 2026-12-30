@@ -6,7 +6,7 @@ import { RO_ICON, roKindOf } from '../ro.mjs';
 const str = (x) => String(x == null ? '' : x);
 const MB = 1048576;
 const T = {
-  drop: '끌어다 놓거나 눌러서 고르기',
+  drop: '끌어다 놓거나 눌러서 선택',
   skipPhoto: (n) => '그림 파일이 아니거나 너무 큰 파일 ' + n + '개는 올리지 않았습니다',
   skipFile: (n) => '꼴이나 크기가 맞지 않는 파일 ' + n + '개는 올리지 않았습니다',
   fail: (n) => n + ' 파일을 올리지 못했습니다',

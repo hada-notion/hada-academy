@@ -1,4 +1,4 @@
-// 편집 도구 — 공용 편집기(hada-doc.js) 하나에 블록 고르기 · 글자 꾸미기 단추를 붙임. 누르는 동안 편집기의 커서는 그대로.
+// 편집 도구 — 공용 편집기(hada-doc.js) 하나에 블록 선택 · 글자 꾸미기 단추를 붙임. 누르는 동안 편집기의 커서는 그대로.
 //   docTools(host, ed <hada-doc>) → { destroy() } — 피드에서 쓰는 동안 보조창을 통째로 씀. 「기록」 탭에는 없음(/ 로 고름)
 // 규칙: 서버 저장소 docs/결정/화면/보조창이-편집-도구.md
 import { css, esc, on, style } from "../../core/dom.js";
@@ -23,7 +23,7 @@ export function docTools(host, ed) {
   style(toolCss); style(inkCss(".dk button"));
   const b = (k, v, ic, t, more = "") => '<button type="button" data-dk="' + k + '" data-v="' + v + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + more + ">" + (ic ? icon(ic, 16) : "A") + (k === "color" ? "" : esc(t)) + "</button>", w = ' class="w"';
   const turns = BLOCKS.map(([t, n, , ic]) => b("turn", t, ic, n, w)).join(""), marks = MARKS.map(([m, ic, n]) => b("mark", m, ic, n, w)).join("") + b("link", "", "docLink", "링크", w), ink = (kind, say) => [["", "기본"]].concat(COLORS).map(([k, n]) => b("color", k, "", say + " " + n, ' class="c" data-kind="' + kind + '"' + (k ? " data-" + kind + '="' + k + '"' : ""))).join("");
-  host.innerHTML = '<div class="dk" role="toolbar" aria-label="편집 도구">' + "<b>블록</b>" + turns + (HANDS.on() ? "<b>넣기</b>" + PUTS.map(([k, n, , ic]) => b("put", k, ic, n, w)).join("") : "") + "<b>글자</b>" + marks + "<b>글자색</b>" + ink("fc", "글자색") + "<b>배경색</b>" + ink("bc", "배경색") + "<p>글자를 고른 뒤 색 · 링크를 누릅니다<br>/ 블록 고르기 · Ctrl+/ 단축키 안내 · Ctrl+Enter 게시</p></div>";
+  host.innerHTML = '<div class="dk" role="toolbar" aria-label="편집 도구">' + "<b>블록</b>" + turns + (HANDS.on() ? "<b>넣기</b>" + PUTS.map(([k, n, , ic]) => b("put", k, ic, n, w)).join("") : "") + "<b>글자</b>" + marks + "<b>글자색</b>" + ink("fc", "글자색") + "<b>배경색</b>" + ink("bc", "배경색") + "<p>글자를 고른 뒤 색 · 링크를 누릅니다<br>/ 블록 선택 · Ctrl+/ 단축키 안내 · Ctrl+Enter 게시</p></div>";
   const el = host.lastElementChild, B = [...el.querySelectorAll("button")];
   el.addEventListener("mousedown", (e) => e.preventDefault());   /* 편집기의 커서 · 고른 글자를 그대로 둠 */
   on(el, "click", "data-dk", { turn: (x) => ed.run({ cmd: "turn", t: x.dataset.v }), put: (x) => ed.run({ cmd: "put", k: x.dataset.v }), mark: (x) => ed.run({ cmd: "mark", mark: x.dataset.v }), link: () => ed.run({ cmd: "link" }), color: (x) => ed.run({ cmd: "color", kind: x.dataset.kind, k: x.dataset.v }) });

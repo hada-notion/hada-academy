@@ -338,7 +338,7 @@ await t('묶음: 보조창 정보 줄 — 누름 = 고름 · 읽기 모드는 �
   eq(await val(2, 'school'), s0, '저장 전에는 안 보냄'); eq(await cell(2, 2).innerText(), s0); eq(await line(M + '.as ', '학교').locator('input').inputValue(), 'Hada School'); eq(await lineOn(M + '.as '), '학교'); eq(await lineEdit(M + '.as ', '학교'), 0); eq(await held(), 1, '모아 둔 값 1개(하단 바 = 저장)');
   await page.keyboard.type('x'); eq(await lineEdit(M + '.as ', '학교'), 1); eq(await typed(), 'x', '고른 줄에서 글자 = 덮어쓰기로 입력');
   await key('Escape'); eq(await line(M + '.as ', '학교').locator('input').inputValue(), 'Hada School'); eq(await lineOn(M + '.as '), '학교', 'Esc 한 번 = 버리고 고른 채');
-  await key('Escape'); eq(await lineOn(M + '.as '), '', 'Esc 한 번 더 = 고름 풀기'); eq(await page.locator(M + '.as').count(), 1); await line(M + '.as ', '학교').click();
+  await key('Escape'); eq(await lineOn(M + '.as '), '', 'Esc 한 번 더 = 선택 풀기'); eq(await page.locator(M + '.as').count(), 1); await line(M + '.as ', '학교').click();
   await save(); eq(await val(2, 'school'), 'Hada School'); eq(await cell(2, 2).innerText(), 'Hada School'); eq(await mode(), false, '저장 뒤 = 읽기 모드'); eq(await held(), 0); eq(await lineEdit(M + '.as ', '학교'), 0);
   await line(M + '.as ', '학교').click(); await key('Enter'); eq(await lineEdit(M + '.as ', '학교'), 0, '저장 뒤 = 다시 안 열림');
 });
@@ -406,7 +406,7 @@ await t('묶음: 개별 페이지 PageDown · PageUp = 표 순서의 앞 · 뒤 
   await edit(); await line(I, '학교').click(); await key('Enter'); eq(await lineEdit(I, '학교'), 1); await key('PageDown'); await wait(); eq(await h1(), await val(0, 'name')); await key('Escape');
   await key('PageDown'); await wait(); eq(await h1(), await val(1, 'name')); eq(await lineOn(I), '학교');
 });
-await t('묶음: 개별 페이지 탭 바꾸기(표가 있는 탭 = 도구 단추 · 보기 설정 줄 · 보조창) · PageDown 은 보던 탭 그대로', async () => {
+await t('묶음: 개별 페이지 탭 수정(표가 있는 탭 = 도구 단추 · 보기 설정 줄 · 보조창) · PageDown 은 보던 탭 그대로', async () => {
   await cell(1, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait();
   await page.locator(I + '.pt-b').nth(1).click(); await wait(); eq(await hash(), '#/학생/학생 목록/s2?tab=수강'); eq(await page.locator(I + '.tb-row').count(), 3);
   eq(await page.locator(I + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k || b.dataset.pg)), ['toolfold', 'search', 'settings', 'print', 'add', 'more', 'aside']);
@@ -492,7 +492,7 @@ await t('정렬: 고친 줄은 그 줄을 고르는 동안 그 자리 · 다른 
   eq(await rowKey(0), k, '고른 동안 그 자리'); eq(await sel(), [0, 6]);
   await key('ArrowDown'); await wait(); eq(await rowKey(199), k, '옮기면 정렬 자리(가장 큰 값 = 끝)'); eq(await sel(), [0, 6], '고른 칸은 옮겨 간 줄(둘째였던 줄)');
 });
-await t('보기 설정 줄: 정렬 판 — 칸 고르기 · 차례 바꾸기 · 정렬 추가(2단계까지) · 삭제 · Esc = 판만 닫음 · 초기화', async () => {
+await t('보기 설정 줄: 정렬 판 — 칸 선택 · 차례 수정 · 정렬 추가(2단계까지) · 삭제 · Esc = 판만 닫음 · 초기화', async () => {
   await cell(3, 1).click(); await wait();
   await tool('settings').click(); await wait(); eq(await vb('sort').getAttribute('aria-pressed'), 'false'); await vb('sort').click(); await wait(); eq(await vpOn(), 1); eq(await vb('sort').getAttribute('aria-pressed'), 'true');
   eq(await vp('.vp-h').innerText(), '정렬 기준 (고른 순서대로 1~2단계)'); eq(await vp('.vp-pb').count(), 22);
@@ -519,7 +519,7 @@ await t('판의 속성 찾기: 네 판 모두 · 열면 바로 침 · 초성 · 
   await key('Backspace'); await key('Backspace'); await type('학년'); await key('Enter'); await wait(); eq((await vs()).hidden, ['grade']); eq(await seen(), ['학년'], '누른 뒤에도 찾은 그대로'); await key('Enter'); await wait(); eq((await vs()).hidden, []);
   await type('없는것'); await wait(); eq(await say(), ['찾는 속성이 없습니다.']); await key('Enter'); await key('Escape'); await wait(); eq((await seen()).length, 22); await key('Escape'); await wait(); eq(await vpOn(), 0); await key('ArrowDown'); eq(await sel(), [4, 2], '닫으면 표로');
   await vb('group').click(); await type('문의경로'); await wait(); eq(await seen(), ['문의 경로']); await key('Enter'); await wait(); eq((await vs()).group, ['route']); await key('Enter'); await wait(); eq((await vs()).group, []);
-  await vb('sort').click(); await type('상태'); await key('Enter'); await wait(); eq((await vs()).sort, [['state', 'asc']]); await vb('filter').click(); await vp('[data-fp="adv"]').click(); await type('성별'); await key('Enter'); await wait(); eq(await vp('.fp-r').count(), 1); await vp('[data-fp="add"]').click(); await type('학년'); await wait(); eq(await seen(), ['학년']); await key('Escape'); await key('Escape'); await wait(); eq(await vp('.fp-r').count(), 1); await key('Escape'); await wait(); eq([await vp('.fp-r').count(), await vp('.pk-find').count()], [0, 1], '조건 줄 → 필터 칩 고르기'); await key('Escape'); await wait(); eq(await vpOn(), 0);
+  await vb('sort').click(); await type('상태'); await key('Enter'); await wait(); eq((await vs()).sort, [['state', 'asc']]); await vb('filter').click(); await vp('[data-fp="adv"]').click(); await type('성별'); await key('Enter'); await wait(); eq(await vp('.fp-r').count(), 1); await vp('[data-fp="add"]').click(); await type('학년'); await wait(); eq(await seen(), ['학년']); await key('Escape'); await key('Escape'); await wait(); eq(await vp('.fp-r').count(), 1); await key('Escape'); await wait(); eq([await vp('.fp-r').count(), await vp('.pk-find').count()], [0, 1], '조건 줄 → 필터 칩 선택'); await key('Escape'); await wait(); eq(await vpOn(), 0);
 });
 await t('그룹화: 이름 열 빼고 모두 · 다시 고르면 풂 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
   await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (고른 순서대로 1~2단계)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }
@@ -597,7 +597,7 @@ const again = async (b = '1') => { await page.evaluate((b) => hadaTable.open(b),
 const barB = (k) => page.locator(M + '.ps-t[data-k="' + k + '"]'), says = (x) => page.waitForFunction((x) => { const e = document.querySelector('.toast.on'); return !!e && e.textContent === x; }, x, { timeout: 2000 });
 const how = (x) => page.evaluate((x) => { hadaTable.FAKE.how = x; }, x), sent = () => page.evaluate(() => hadaTable.FAKE.sent.map((q) => q.op + ' ' + q.branch + (q.place ? ' ' + q.place : '')));
 const saveShot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'save-' + n + '.png') }); };
-/* 보기 바꾸기: 학년 묶음 · 수강료 내림 · 보호자 전화 숨김 · 학교를 뒤로 · 학년 너비 · 학년까지 고정 */
+/* 보기 수정: 학년 묶음 · 수강료 내림 · 보호자 전화 숨김 · 학교를 뒤로 · 학년 너비 · 학년까지 고정 */
 async function mess() { await page.evaluate(() => { const T = hadaTable.tbl; [{ type: 'colMove', col: 'school', to: 4 }, { type: 'colPin', col: 'grade' }, { type: 'colResize', col: 'grade', w: 133 }, { type: 'colHide', col: 'parent' }, { type: 'sort', list: [['fee', 'desc']] }, { type: 'group', col: 'gender' }].forEach((e) => T.send(e)); }); await wait(); }
 await t('저장: 바꿈 → [저장] → 알림 → 더 바꿈 → 새로 엶 = 저장한 꼴(기본 꼴이 먼저 보이지 않음)', async () => {
   const v0 = await viewV(); await tool('settings').click(); await mess(); const v1 = await viewV(); yes(JSON.stringify(v0) !== JSON.stringify(v1), '바뀜'); const rows = (await vs()).rows.slice(0, 5);

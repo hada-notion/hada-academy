@@ -43,7 +43,7 @@ export function cardsView(host, spec, env) {
   head(); return { show: D.show, save: D.save, left: () => 0, editing: () => false, back() {}, destroy() { D.destroy(); host.innerHTML = ""; } };
 }
 /* 요약 격자 — 대시보드(dash/draw.js)와 같은 이음새(el · send · redraw · focus · show · state · slots · chips · first · destroy)라 페이지 틀의 대시보드 자리에도 그대로 놓임.
-   sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 바꾸기 · save() */
+   sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 수정 · save() */
 export function sumDash(body, { m, listOf, now, env, nav, day, navTold, part, menus }) {   /* part({ title, key 그 메뉴, groups [{ name, rows [{ id, t, s }] }] }) = 그림의 한 부분을 누르면 그 줄들을 보조창에(놓인 페이지가 줌 — 없으면 그 메뉴를 엶) */   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
   [spanCss, stateCss, viewPopCss, toolsCss, boardCss, faceCss, numCss, popCss, cardsCss].forEach(style);
   const S0 = tableState({ rows: [], cols: [], groupMax: 0 });   /* 페이지 틀이 읽는 보기 상태 — 줄 · 열이 없는 빈 것 */
@@ -53,7 +53,7 @@ export function sumDash(body, { m, listOf, now, env, nav, day, navTold, part, me
   /* 더한 카드 · 바꾼 카드: 구성 줄에 c { menu 데이터베이스, t 레이아웃, by 기준 … } 를 같이 저장 — 있으면 메뉴 구성의 세는 법 대신 그것으로(대표 261230 "DB도 선택할수 있고 레이아웃도 선택하고") */
   const MENUS = () => (menus ? menus() : []), menuName = (key) => (MENUS().find((x) => x.key === key) || {}).label || key || "", layName = (t) => (KIND.includes(t) ? t + " 차트" : t);
   const syncIs = () => { Object.keys(IS).forEach((k) => { if (!IS0[k]) delete IS[k]; }); Object.assign(IS, IS0); (look || []).forEach((x) => { if (x.c) IS[x.k] = x.c; }); };
-  const byCols = (key) => { const x = last && last[key]; return x && x.r.ok ? x.r.cols.filter((q) => ["고르기", "상태", "여러 고르기"].includes(q.input) || (q.input === "날짜" && !x.L.span)) : []; };
+  const byCols = (key) => { const x = last && last[key]; return x && x.r.ok ? x.r.cols.filter((q) => ["고르기", "상태", "여러 선택"].includes(q.input) || (q.input === "날짜" && !x.L.span)) : []; };
   const nameOf = (k) => { const c = IS[k] || {}; if (IS0[k] || names.includes(k)) return k; const by = isChart(c.t) && byCols(c.menu).find((q) => q.key === c.by); return menuName(c.menu).split(" › ").pop() + (by ? " · " + by.label : ""); };
   const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x)).map((x) => Object.assign({ k: x.k }, own(x.c) ? { c: x.c } : {}, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {})) : null; return L && L.length ? L : null; };
   const list = () => look || names.map((k) => ({ k })), moved = () => JSON.stringify(look) !== kept || grid !== grid0 || off !== off0, spare = () => [...new Set(names.concat(Object.keys(IS0)))].filter((k) => !list().some((x) => x.k === k));

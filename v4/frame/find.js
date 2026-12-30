@@ -68,7 +68,7 @@ export function finder(o) {
     close = (focus) => { turn++; clearTimeout(timer); el.remove(); el = close = null; if (focus && back && back.isConnected) back.focus({ preventScroll: true }); };
     el.addEventListener("pointerdown", (e) => { out = e.target === el; }); el.addEventListener("click", (e) => { if (out && e.target === el) close(true); });   /* 어두운 바깥을 누르면 닫힘 — 뒤의 화면은 안 눌림 */
     el.addEventListener("cancel", (e) => e.preventDefault());   /* Esc 는 찾기 칸이 맡음(글 지움 → 닫음) */
-    const inp = findInput(el.firstChild, { v: "", label: "전체 검색", ph: "학생 · 클래스 · 직원 · 학교 · 기록 · 메뉴 찾기", bar: false }, (e) => { if (e.t === "close") return close(true); const v = e.v.trim().slice(0, LONG); if (v === q) return; q = v; turn++; clearTimeout(timer); busy = true; fast = false; if (q) timer = setTimeout(seek, WAIT); else { G = []; seek(); } });
+    const inp = findInput(el.firstChild, { v: "", label: "전체 검색", ph: "학생 · 클래스 · 직원 · 학교 · 기록 · 메뉴 검색", bar: false }, (e) => { if (e.t === "close") return close(true); const v = e.v.trim().slice(0, LONG); if (v === q) return; q = v; turn++; clearTimeout(timer); busy = true; fast = false; if (q) timer = setTimeout(seek, WAIT); else { G = []; seek(); } });
     el.firstChild.insertAdjacentHTML("afterbegin", icon("search", 16, 2)); el.firstChild.insertAdjacentHTML("beforeend", '<button type="button" class="fi-c">닫기</button>');
     el.querySelector(".fi-c").onclick = () => close(true);
     el.addEventListener("keydown", (e) => { if (e.isComposing || e.keyCode === 229) return; const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); move(at + d); } else if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); if (busy) fast = true; else pick(at); } });

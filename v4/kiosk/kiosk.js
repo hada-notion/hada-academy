@@ -1,4 +1,4 @@
-// 키오스크 등 · 하원 화면(태블릿 · 손가락) — 번호 뒷 4자리 → (학생 고르기) → (수강 고르기) → 기록 → 결과를 잠깐 보이고 처음으로.
+// 키오스크 등 · 하원 화면(태블릿 · 손가락) — 번호 뒷 4자리 → (학생 선택) → (수강 선택) → 기록 → 결과를 잠깐 보이고 처음으로.
 //   지금은 시험판(demo.html)으로만 열린다 — 서버의 키오스크 창구(명단 읽기 · 등하원 기록 · 등하원 알림)가 생기면 그 창구를 source 로 잇는 index.html · main.js 를 둔다.
 //   서버와 이을 때는 명단 전체 대신 source { head() → Promise<{ academy, closed }>, find(번호) → Promise<{ rows, why }> } — 누른 번호에 맞는 학생만 받음(이름은 서버가 가려 줌)
 //   start({ box, source { roster() → Promise<{ academy, roster }>, mark({ student, lesson, type "in" | "out" }) → Promise<{ ok, done, at, why }> }, now() → "HH:MM" })

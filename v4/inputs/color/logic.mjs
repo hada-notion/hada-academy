@@ -52,7 +52,7 @@ export function dup(s, n, h) {
 /* 이름이 있는 색 = 정해진 색(색코드를 받은 것만) + 학원이 더한 색. 색코드 → 이름(없으면 빈 글) */
 const named = (s) => s.fixed.map((n, i) => ({ n, hex: s.fixedHex[i] || '' })).concat(s.more).filter((x) => x.hex);
 const nameOf = (s, h) => (named(s).find((x) => x.hex === hex(h)) || { n: '' }).n;
-/* 직접 고르기의 이름 칸 ↔ 색코드(대표 261223 — 저장은 코드, 보이기는 이름): 아는 이름을 적으면 그 색으로, 색을 바꾸면 그 색의 이름으로. 새로 적은 이름은 색을 바꿔도 남음 */
+/* 직접 선택의 이름 칸 ↔ 색코드(대표 261223 — 저장은 코드, 보이기는 이름): 아는 이름을 적으면 그 색으로, 색을 바꾸면 그 색의 이름으로. 새로 적은 이름은 색을 바꿔도 남음 */
 function typed(s, F, k, t) {
   const G = Object.assign({}, F, { [k]: t, err: '' }); if (!s.direct) return G;
   if (k === 'n') { const x = named(s).concat(s.presets).find((y) => y.n === t.trim()); return x ? Object.assign(G, { hex: x.hex }) : G; }
@@ -98,7 +98,7 @@ function pick(s, v) {
 
 function addNow(s) {
   const F = s.form, n = F.n.trim(), h = hex(F.hex);
-  const known = s.direct && (!n || n === nameOf(s, h));   /* 직접 고르기: 이름은 안 적어도 됨 · 이미 있는 이름이면 더하지 않음 */
+  const known = s.direct && (!n || n === nameOf(s, h));   /* 직접 선택: 이름은 안 적어도 됨 · 이미 있는 이름이면 더하지 않음 */
   const why = known ? (h ? '' : T.hex) : !n ? T.name : n.length > NAME_MAX ? T.long : !h ? T.hex : dup(s, n, h);
   if (why) return { s: Object.assign({}, s, { form: Object.assign({}, F, { err: why }) }), fx: [] };   // 틀리면 붙잡고 이유를 보임
   if (F.wait) return { s, fx: [] };

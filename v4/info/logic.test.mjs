@@ -38,7 +38,7 @@ test('짝 칸으로: 넘어간 줄이 고른 줄이 되고 입력창이 열림',
   const r = on(mk('phone'), { type: 'fx', row: 'phone', f: { t: 'mate' }, to: 'grade' }); assert.equal(r.s.cur, 'grade');
   assert.deepEqual(r.fx, [{ t: 'unmark', row: 'phone' }, { t: 'show', row: 'grade' }, { t: 'open', row: 'grade' }]);
 });
-test('[1-6] Esc 한 번 = 버리고 고른 채 · [1-7] 한 번 더 = 고름 풀기', () => {
+test('[1-6] Esc 한 번 = 버리고 고른 채 · [1-7] 한 번 더 = 선택 풀기', () => {
   let r = fx(mk('grade'), 'grade', { t: 'cancel' }); assert.equal(r.s.cur, 'grade'); assert.deepEqual(r.fx, []);
   r = fx(r.s, 'grade', { t: 'drop' }); assert.equal(r.s.cur, null);
   assert.equal(fx(mk('grade'), 'name', { t: 'drop' }).s.cur, 'grade');   /* 다른 줄의 풀림은 고른 줄을 건드리지 않음 */

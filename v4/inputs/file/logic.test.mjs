@@ -11,7 +11,7 @@ const PDF = F('재학증명서.pdf', 120000, 'application/pdf'), PNG = F('증명
 test('올라와 있는 값은 줄로 보임(이름 · 크기 · 아이콘)', () => {
   const V = view(init({ v: [{ n: '재학증명서.pdf', s: 120000 }, { n: '성적표.xlsx', s: 2 * 1048576 }] }));
   assert.deepEqual(V.rows.map((r) => [r.t, r.size, r.icon, r.upOn]), [['재학증명서.pdf', '117KB', 'file-text', false], ['성적표.xlsx', '2MB', 'file-text', false]]);
-  assert.equal(V.drop.text, '끌어다 놓거나 눌러서 고르기');
+  assert.equal(V.drop.text, '끌어다 놓거나 눌러서 선택');
   assert.equal(view(init({})).empty, true);
 });
 
@@ -23,7 +23,7 @@ test('끌어다 놓기 = 올리는 중 줄이 생기고 올리기는 효과로 �
   assert.equal(view(s).drop.over, false);
 });
 
-test('고르기 = 자리를 누르거나 Enter · Space면 고르기 창을 열라는 효과, 고른 파일은 끌어 놓기와 같은 길', () => {
+test('고르기 = 자리를 누르거나 Enter · Space면 선택 창을 열라는 효과, 고른 파일은 끌어 놓기와 같은 길', () => {
   const s0 = init({ accept: ['pdf', 'hwp'], many: true });
   const want = [{ t: 'browse', accept: ['pdf', 'hwp'], multiple: true }];
   assert.deepEqual(run(s0, { type: 'open' }).fx, want);

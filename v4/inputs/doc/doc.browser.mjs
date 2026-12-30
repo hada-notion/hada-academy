@@ -89,7 +89,7 @@ await T('Ctrl+Shift+0–8: 블록 종류(본문 · 제목 1 · 제목 2 · 체�
   for (const [n, t] of [[1, 'h1'], [2, 'h2'], [4, 'todo'], [5, 'ul'], [6, 'ol'], [7, 'quote'], [8, 'call'], [0, 'p']]) { await h.key('Control+Shift+Digit' + n); assert.deepEqual(await h.types(), [t], 'Ctrl+Shift+' + n); }
   assert.deepEqual(await h.texts(), ['글']);
 });
-await T('Esc 블록 고름: ↑↓ 다른 블록 · Shift+↓ 여러 블록 · Enter 다시 쓰기(끝에 이어 씀) · Del 지우기 · 고른 채 종류 바꾸기', async (page) => {
+await T('Esc 블록 고름: ↑↓ 다른 블록 · Shift+↓ 여러 블록 · Enter 다시 쓰기(끝에 이어 씀) · Del 지우기 · 고른 채 종류 수정', async (page) => {
   const h = H(page, 'aside'); await h.endOf(1); await h.key('Escape'); assert.equal(await h.picked(), '010000');
   await h.key('ArrowDown'); assert.equal(await h.picked(), '001000'); await h.key('Shift+ArrowDown'); assert.equal(await h.picked(), '001100'); await h.key('ArrowUp'); assert.equal(await h.picked(), '010000');
   await h.key('Control+Shift+Digit7'); assert.equal((await h.types())[1], 'quote'); assert.equal(await h.picked(), '010000');
@@ -135,14 +135,14 @@ await T("채움 칸: '{' 메뉴 다섯 칸 + 받은 값 · 글자로 거름 · E
   assert.match(await h.out(), /\n\*\*\{학생이름\}\*\* 보호자님께\n/);
   assert.equal(await H(page, 'feed').pop(), ''); await H(page, 'feed').ed.click(); await page.keyboard.type('{'); assert.equal(await H(page, 'feed').pop(), '', '칸 목록이 없는 자리에서는 메뉴 없음');
 });
-await T('미리 보기: 받은 값으로 칩 자리를 바꿔 그림 · 쓰기 막음 · 다른 값 고르기 · 끄면 칩 그대로(값을 채워 저장하지 않음)', async (page) => {
+await T('미리 보기: 받은 값으로 칩 자리를 바꿔 그림 · 쓰기 막음 · 다른 값 선택 · 끄면 칩 그대로(값을 채워 저장하지 않음)', async (page) => {
   const h = H(page, 'page'), before = await h.blocks(); await page.locator('#page [data-pv]').click();
   const fv = () => h.inEl((el) => [...el.shadowRoot.querySelectorAll('.ed .fv')].map((x) => x.textContent));
   assert.deepEqual(await fv(), ['1월', '하다솜', '중2 수학 A반', '8회 중 8회', '1월 15일']); assert.equal(await h.inEl((el) => el.shadowRoot.querySelector('.ed').contentEditable), 'false');
   await page.locator('#page .pv select').selectOption('1'); assert.deepEqual((await fv()).slice(1, 3), ['하다온', '중1 영어 B반']);
   await page.locator('#page [data-pv]').click(); assert.deepEqual(await fv(), []); assert.deepEqual(await h.blocks(), before); assert.equal(await h.inEl((el) => el.shadowRoot.querySelector('.ed').contentEditable), 'true');
 });
-await T('체크 칸 누르기 · 알림 상자 색 고르기(아이콘 목록을 안 받으면 색만)', async (page) => {
+await T('체크 칸 누르기 · 알림 상자 색 선택(아이콘 목록을 안 받으면 색만)', async (page) => {
   const h = H(page, 'aside'); await page.locator('#aside .ed div[data-t="todo"]').nth(1).click({ position: { x: 8, y: 12 } }); assert.equal((await h.blocks())[5].c, true);
   const p = H(page, 'page'); await page.locator('#page .ed div[data-t="call"]').click({ position: { x: 4, y: 12 } }); assert.equal(await p.pop(), 'call');
   assert.equal(await page.locator('#page .cm .ic').count(), 0); assert.equal(await page.locator('#page .cm .sw').count(), 9); await page.locator('#page .cm .sw[data-k="blue"]').click(); assert.equal((await p.blocks())[4].k, 'blue');

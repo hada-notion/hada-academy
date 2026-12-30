@@ -44,7 +44,7 @@ const opt = (k) => page.locator('.pk-pop [data-pk="' + k + '"]'), none = () => p
 const kinds = async () => { const L = []; for (const k of ['filter', 'sort', 'group', 'hide']) L.push(await page.evaluate((k) => { const c = document.querySelector('[data-part="메뉴 페이지"] .ps-b[data-k="' + k + '"]').classList; return c.contains('dty') ? '주황' : c.contains('on') ? '강조' : '-'; }, k)); return L.concat(await page.evaluate(() => (document.querySelector('[data-part="메뉴 페이지"] [data-pg="tool"][data-k="settings"]').classList.contains('dty') ? '머리 주황' : '-'))); };
 const says = (x) => page.waitForFunction((x) => { const e = document.querySelector('.toast.on'); return !!e && e.textContent.includes(x); }, x, { timeout: 2000 });
 const F = (rules, any = false) => ({ type: 'filter', value: { any, rules } }), ime = async (fn) => { const c = await ctx.newCDPSession(page); await fn((text) => c.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }), (text) => c.send('Input.insertText', { text })); };
-const adv = () => page.locator('[data-fp="adv"]').click().then(() => wait()), openFilter = async () => { await tool('settings').click(); await vb('filter').click(); await wait(); await shot('3-filter-chips'); await adv(); };   /* 처음 = 필터 칩 고르기, 조건 줄은 「고급 필터 설정」(대표 261224) */
+const adv = () => page.locator('[data-fp="adv"]').click().then(() => wait()), openFilter = async () => { await tool('settings').click(); await vb('filter').click(); await wait(); await shot('3-filter-chips'); await adv(); };   /* 처음 = 필터 칩 선택, 조건 줄은 「고급 필터 설정」(대표 261224) */
 /* 편집 모드 한 곳(대표 261227): 표 · 보조창 · 개별 페이지가 같은 모드이고 단추는 화면 하단 바(frame/bottombar.js)에만 있다.
    시험판(demo.html)은 틀 없이 묶음만 여는 쪽이라 하단 바가 없다 — 틀(app.js)이 하는 그대로(하단 바를 그리고 · 단추를 받아 MODE 를 바꾸고 · <html data-mode>를 적음) 본문 아래에 붙여 그 단추로 모드를 바꾼다 */
 const bar = () => page.evaluate(async () => {
@@ -82,7 +82,7 @@ await t('찾기: 한글 조합 중에도 끊기지 않고 거름(머리를 다�
 });
 
 // ── 필터 판 ──
-await t('필터 판: 빈 필터 = 열 고르기 · 고르기 값의 차례 · 색은 원본 그대로 · 여러 값 · 조건 추가 · 하나라도 · 삭제 · 전체 해제', async () => {
+await t('필터 판: 빈 필터 = 열 선택 · 고르기 값의 차례 · 색은 원본 그대로 · 여러 값 · 조건 추가 · 하나라도 · 삭제 · 전체 해제', async () => {
   await openFilter(); await shot('3-filter-empty'); eq((await page.locator('[data-vp="filterpick"] .vp-el').allInnerTexts()).length, 19);
   await page.locator('[data-vp="filterpick"][data-k="route"]').click(); await wait(); eq((await st()).n, 200, '값이 비면 거르지 않음'); await slot(0, 2).click(); await wait();
   eq(await page.locator('.pk-list .pk-chip').allInnerTexts(), await page.evaluate(() => hadaTable.COLS.find((c) => c.key === 'route').opts().map((x) => x.v))); await shot('4-filter-options');

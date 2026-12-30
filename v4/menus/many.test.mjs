@@ -1,4 +1,4 @@
-// 많이 고르기의 계산 — 시간표의 학생(묶음 있음)과 다른 자료(묶음 없음)를 같은 함수로
+// 많이 선택의 계산 — 시간표의 학생(묶음 있음)과 다른 자료(묶음 없음)를 같은 함수로
 import assert from "node:assert/strict"; import { test } from "node:test"; import { adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs";
 const at = (x, k) => String(x[k] ?? ""), face = (view, x) => ({ c: x.색 || "", mark: view });
 const BLOCK = { name: "학생", unit: "명", from: { view: "수강목록", id: "수강id", name: "학생", end: "끝", tag: { 시간없음: "시간 없음" } }, group: { by: "클래스id", view: "클래스목록", name: "클래스" } };

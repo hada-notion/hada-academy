@@ -1,4 +1,4 @@
-// 우선연락처 고르기의 선택지 — 학생 한 명의 보호자들에서. contactsOf(서버 칸 읽기) → [{ v, t, meta, on 지금 우선, cell 켤 칸 }]
+// 우선연락처 선택의 선택지 — 학생 한 명의 보호자들에서. contactsOf(서버 칸 읽기) → [{ v, t, meta, on 지금 우선, cell 켤 칸 }]
 // 규칙: 서버 저장소 docs/결정/화면/학생-표-우선연락처.md
 import { cellText } from "../server/rows.mjs";
 

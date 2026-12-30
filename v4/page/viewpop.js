@@ -3,11 +3,11 @@
 //   groupPop({ cur [묶은 열 — 단계 차례], max 단계 수, cols [{ key, label }] 묶을 수 있는 열 }) → 글
 //   hidePop({ rows [{ key, label, on 보임, fixed 늘 보임 }] }) → 글
 //   optPop({ parts [{ k, title, note, list [[값, 이름]] }], now { k: 값 }, moved 저장한 꼴에서 바뀜 }) → 값마다 하나씩 고르는 판(캘린더의 레이아웃) · 눌림 data-vp="opt"(data-g 칸 · data-k 값)
-//   vpPick(목록 이름, 안내 글, [{ key, label, note 흐린 글 }], 눌림 이름) → 빈 판의 열 고르기 목록 글
+//   vpPick(목록 이름, 안내 글, [{ key, label, note 흐린 글 }], 눌림 이름) → 빈 판의 열 선택 목록 글
 //   자리 값(부르는 쪽이 넣음): --pop-x 오른쪽에서 뗄 거리 · --pop-y 판 위쪽 자리(창 기준 — 창 아래로 넘치지 않게 높이를 자름)
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
-// 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
-//   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
+// 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 선택 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
+//   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 수정)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { seg, segCss } from "./seg.js";
@@ -76,7 +76,7 @@ const DIR = { asc: "오름차순", desc: "내림차순" };
 export const sortPop = (o) => '<div class="vp-h">정렬 기준 (고른 순서대로 1~' + o.max + "단계)</div>" +
   (o.pick ? [] : o.rows).map((r, i) => '<div class="vp-sr"><span class="vp-n">' + (i + 1) + '</span><button type="button" class="vp-sb" data-vp="sortcol" data-i="' + i + '"><span class="vp-el">' + esc(r.label) + "</span>" + icon("down", 14, 2) + '</button><button type="button" class="vp-sb dir" data-vp="sortdir" data-i="' + i + '">' + DIR[r.dir] + '</button><button type="button" class="vp-del" data-vp="sortdel" data-i="' + i + '" aria-label="삭제">×</button></div>').join("") +
   (!o.pick ? '<div class="vp-foot">' + (o.rows.length < o.max ? '<button type="button" class="vp-fb add" data-vp="sortadd">+ 정렬 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-vp="sortclear">초기화</button></div>'
-    : vpPick("정렬할 칸 고르기", o.rows.length ? "정렬할 속성을 고르세요." : "기본 순서입니다.", o.cols, "sortpick"));
+    : vpPick("정렬할 칸 선택", o.rows.length ? "정렬할 속성을 고르세요." : "기본 순서입니다.", o.cols, "sortpick"));
 const radio = (k, label, on, lv, vp) => '<button type="button" class="vp-gb" ' + (k && !vp ? 'data-n="' + esc(label) + '"' : "data-nf") + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="' + (vp || "group") + '" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
 export const groupPop = (o) => !o.max ? '<div class="vp-say">' + esc(o.none) + "</div>" : '<div class="vp-h">그룹화 기준 ' + (o.max > 1 ? "(고른 순서대로 1~" + o.max + "단계)" : "(하나만)") + '</div>' + radio("", "그룹화 없음", !o.cur.length) + (o.cols.length ? "" : '<div class="vp-say">줄 하나에 값이 하나인 속성이 없습니다</div>') + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") +
   /* 묶음의 차례(대표 261229 — 묶을 수 있는 모든 보기에 공용): 묶은 값 오름 · 내림 · 정렬한 차례대로 */
@@ -88,7 +88,7 @@ export const groupPop = (o) => !o.max ? '<div class="vp-say">' + esc(o.none) + "
 export const hidePop = (o) => '<div class="vp-eh" data-nf><span class="vp-et">이 보기에만 적용</span><button type="button" class="vp-eb" data-vp="showall">모두 보이기</button><button type="button" class="vp-eb" data-vp="hideall">모두 숨기기</button></div>' +
   o.rows.map((r) => '<div class="vp-er' + (r.on ? "" : " off") + '" data-n="' + esc(r.label) + '" data-eid="' + esc(r.key) + '"><span class="vp-en">' + esc(r.label) + "</span>" + (r.fixed ? '<span class="vp-fix">항상 표시</span>'
     : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("");
-/* 줄 보기의 자리 고르기: 자리마다 놓인 항목 하나. 자리를 누르면 항목 목록(다른 자리에 있는 항목은 자리 이름을 붙임 — 고르면 옮겨 옴) */
+/* 줄 보기의 자리 선택: 자리마다 놓인 항목 하나. 자리를 누르면 항목 목록(다른 자리에 있는 항목은 자리 이름을 붙임 — 고르면 옮겨 옴) */
 export const slotLine = (label, say, k) => '<div class="vp-slot"><span>' + esc(label) + '</span><button type="button" class="vp-sb" data-vp="slot" data-k="' + k + '"><span class="vp-el">' + esc(say) + "</span>" + icon("down", 14) + "</button></div>";
 /* 달력 블록의 색 자리(대표 261224) — 두 캘린더가 같은 이름을 씀 */
 export const TINT_SLOTS = [{ k: "band", label: "띠색" }, { k: "fill", label: "바탕색" }];

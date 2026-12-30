@@ -129,7 +129,7 @@ export function tones(O, E) {
   return (e, top) => (top ? T[e.top] : e.off ? off : subList(e).length > 1 ? MIXED : of(e.top).get(e.sub).c);   /* 휴강 = 수업 구분 목록의 휴강 색(처음 값 회색) · 클래스가 섞이면 회색(대표 261224) */
 }
 const no = () => Promise.resolve({ ok: false, why: "순서와 색을 바꿀 수 없는 값입니다" });
-/* grow = 값도 추가 · 이름 바꾸기 · 사용 중지 · 삭제(새 값은 목록이 하나로 정해졌을 때만 — 어느 목록의 것인지 알 수 있어야 함) */
+/* grow = 값도 추가 · 이름 수정 · 사용 중지 · 삭제(새 값은 목록이 하나로 정해졌을 때만 — 어느 목록의 것인지 알 수 있어야 함) */
 export function editor(O, keys, done, grow) {
   const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
   const on = (v) => L.find((y) => y.all().includes(v)), pass = (k) => (v, ...a) => { const x = on(v); return x ? x.E[k](v, ...a) : no(); };

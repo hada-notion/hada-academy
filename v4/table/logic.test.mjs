@@ -107,7 +107,7 @@ test('[1-6] Esc 한 번(입력창이 esc 로 닫힘) = 고른 채', () => {
   assert.deepEqual(at(r.s), ['r1', 'grade']);
 });
 
-test('[1-7] Esc 한 번 더 = 그 줄을 고름 · 또 한 번 = 고름 풀기 · 고른 것이 없으면 먹지 않음(다음 겹)', () => {
+test('[1-7] Esc 한 번 더 = 그 줄을 고름 · 또 한 번 = 선택 풀기 · 고른 것이 없으면 먹지 않음(다음 겹)', () => {
   let r = on(mk(['r1', 'grade']), key('Escape')); assert.deepEqual(at(r.s), ['r1', 'grade']); assert.deepEqual(r.s.line.rows, ['r1']); assert.equal(r.fx[0].t, 'eat');
   r = on(r.s, key('Escape')); assert.equal(r.s.sel, null); assert.equal(r.s.line, null); assert.deepEqual(r.fx, [{ t: 'eat' }]);
   assert.deepEqual(on(r.s, key('Escape')).fx, []); assert.deepEqual(on(r.s, key('Delete')).fx, [], '고름 표시 없이 지워지지 않음');
@@ -638,7 +638,7 @@ test('정렬: 값이 여럿인 선택 칸도 옵션 순서(오름 · 내림 모�
   assert.deepEqual(go('asc'), ['b', 'c', 'a', 'e', 'd']); assert.deepEqual(go('desc'), ['e', 'a', 'c', 'b', 'd']);
 });
 
-test('보조창 안의 표(leadAside): 보조창은 첫 열(이름)에서만 · 값 칸은 한 번에 입력 · 이어진 값 칸은 고르기만', () => {
+test('보조창 안의 표(leadAside): 보조창은 첫 열(이름)에서만 · 값 칸은 한 번에 입력 · 이어진 값 칸은 선택만', () => {
   const s = init({ rows: ROWS, cols: COLS, leadAside: true, linkGo: true });
   assert.deepEqual(on(s, press('r1', 'name')).fx.filter((x) => x.t === 'aside'), [{ t: 'aside', row: 'r1', col: 'name' }]);
   const g = on(s, press('r1', 'grade'));

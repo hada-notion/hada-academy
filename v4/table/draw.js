@@ -253,7 +253,7 @@ export function table(box, o) {
     const a = s.sel, r = L.on(s, ev); s = r.s;
     if (ev.was) Object.keys(ev.was).forEach((k) => { const to = ev.was[k]; if (rowEls.has(k)) { rowEls.set(to, rowEls.get(k)); rowEls.delete(k); } if (edit && edit.row === k) edit.row = to; });   /* 줄 열쇠가 바뀜 = 그린 줄 · 입력 중인 칸은 그대로 */
     draw(); apply(r.fx, e);
-    if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel);   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 고르기) */
+    if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel);   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 선택) */
     return r.fx;
   }
 
@@ -265,7 +265,7 @@ export function table(box, o) {
   function track(mv, up) { const end = (ev) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); up(ev); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end); }
   function dragged() { noClick = true; setTimeout(() => { noClick = false; }, 0); focus(); }   /* 끈 직후의 누름(click)은 무시 */
 
-  box.addEventListener("mousedown", (e) => { if (!edit && e.button === 0 && e.target.closest && e.target.closest(".tb-row,.tb-hr")) e.preventDefault(); });   /* 키 받는 요소의 포커스 · 글자 고르기가 누름에 풀리지 않게 */
+  box.addEventListener("mousedown", (e) => { if (!edit && e.button === 0 && e.target.closest && e.target.closest(".tb-row,.tb-hr")) e.preventDefault(); });   /* 키 받는 요소의 포커스 · 글자 선택가 누름에 풀리지 않게 */
   box.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     const t = e.target, rs = t.closest(".tb-rs"), hc = t.closest(".tb-hc");
@@ -278,7 +278,7 @@ export function table(box, o) {
     if (!fill) { const fh = body.querySelector("[data-fh]"); if (fh && fh.offsetWidth) { const b = fh.parentElement.getBoundingClientRect(); fill = x >= b.right - HANDLE_HIT && x <= b.right + HANDLE_HIT && y >= b.bottom - HANDLE_HIT && y <= b.bottom + HANDLE_HIT; } }
     const st = hitAt(x, y);
     if (!fill && !st) { send({ type: "pressOut" }); return; }
-    if (!fill && e.pointerType === "touch") return;   /* 손가락으로 밀면 고르기가 아니라 굴림 */
+    if (!fill && e.pointerType === "touch") return;   /* 손가락으로 밀면 선택가 아니라 굴림 */
     cd = { kind: fill ? "fill" : "sel", st, on: false, last: "" };
     if (fill) { e.preventDefault(); e.stopPropagation(); }
     track((ev) => {
@@ -292,7 +292,7 @@ export function table(box, o) {
       dragged();
     });
   });
-  /* 줄 밖 아무 데나 누름 = 고름 풀기(대표 261223). 굴림 막대 · keep 자리는 그대로 · 입력 중이면 그 값이 저장되고 닫힌 다음에(틀린 글로 붙잡혀 있으면 안 풀림) */
+  /* 줄 밖 아무 데나 누름 = 선택 풀기(대표 261223). 굴림 막대 · keep 자리는 그대로 · 입력 중이면 그 값이 저장되고 닫힌 다음에(틀린 글로 붙잡혀 있으면 안 풀림) */
   let out = false;
   const offPress = (e) => {
     const t = e.target; out = false; if (e.button !== 0 || !s.sel || !box.checkVisibility({ visibilityProperty: true }) || !t.closest || t.closest(".tb-row,.mn") || (o.keep && o.keep(t))) return;

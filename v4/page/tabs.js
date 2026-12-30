@@ -25,7 +25,7 @@ export const tabsCss = css`
 [data-vw="phone"] .pt-b>svg{display:none}
 `;
 const num = (n) => (n == null ? "" : '<span class="pt-n' + (n ? "" : " zero") + '">' + n.toLocaleString("ko-KR") + "</span>");
-/* 탭 차례 끌어 바꾸기(대표 261228 "모든 탭들은 원하면 순서 드래그로") — ord = 그 탭 줄의 자리 글자. 차례는 이 브라우저에 탭 이름으로 저장하고, data-i(원래 번호)는 그대로라 누름 · 주소는 안 바뀜 */
+/* 탭 차례 끌어 수정(대표 261228 "모든 탭들은 원하면 순서 드래그로") — ord = 그 탭 줄의 자리 글자. 차례는 이 브라우저에 탭 이름으로 저장하고, data-i(원래 번호)는 그대로라 누름 · 주소는 안 바뀜 */
 const AT = "hada.tabs.", kept = (k) => { try { return JSON.parse(localStorage.getItem(AT + k)) || []; } catch (e) { return []; } };
 const inOrder = (o) => { const L = o.tabs.map((t, i) => [t, i]), K = o.ord ? kept(o.ord) : []; if (!K.length) return L; const at = (t) => { const n = K.indexOf(t.label); return n < 0 ? K.length : n; }; return L.slice().sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]); };
 /* 끄는 동안: 잡은 탭은 가로로만(탭 줄 안에서) 따라오고, 지나친 탭들은 잡은 탭 너비만큼 옆으로 비켜 줌. 놓으면 그 자리로. 조금도 안 끌었으면 그냥 누름 */
@@ -44,7 +44,7 @@ if (typeof document !== "undefined") {
     H.all.forEach((x, k) => { if (x !== H.b) x.style.transform = k >= to && k < H.n ? "translateX(" + H.step + "px)" : k <= to && k > H.n ? "translateX(" + -H.step + "px)" : ""; }); e.preventDefault(); });
   const drop = (e, keep) => { const H = held; if (!H || e.pointerId !== H.id) return; held = null; if (!H.on) return; clear(H);
     if (keep && H.to !== H.n) { const at = H.all[H.to]; H.box.insertBefore(H.b, H.to < H.n ? at : at.nextSibling); try { localStorage.setItem(AT + H.box.dataset.ord, JSON.stringify([...H.box.querySelectorAll(":scope>.pt-b")].map((x) => x.dataset.l))); } catch (x) {} }
-    const stop = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener("click", stop, true), 0); };   /* 끈 뒤의 누름은 탭 바꾸기가 아님 */
+    const stop = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener("click", stop, true), 0); };   /* 끈 뒤의 누름은 탭 수정가 아님 */
   document.addEventListener("pointerup", (e) => drop(e, true)); document.addEventListener("pointercancel", (e) => drop(e, false));
 }
 /* 탭을 안 고르고 열 때의 처음 탭 = 바꾼 차례의 맨 왼쪽(대표 261229) — firstOf(자리 글자, 탭 이름들) → 원래 번호 */

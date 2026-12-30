@@ -1,4 +1,4 @@
-// 많이 고르기 부품 — 구성의 many { 부품 이름: P } 를 읽어 딸린 목록 선언으로(그리기 = cells/draw.js, 계산 = many.mjs). 어느 메뉴인지 모른다.
+// 많이 선택 부품 — 구성의 many { 부품 이름: P } 를 읽어 딸린 목록 선언으로(그리기 = cells/draw.js, 계산 = many.mjs). 어느 메뉴인지 모른다.
 //   manyParts(many, X) → { 부품 이름: 선언 } 있는 줄의 것 — 누르면 바로 저장 · 되돌리기
 //   manyNew(P, X, 처음부터 고를 묶음 id(없어도 됨)) → { part 아직 없는 줄의 것(추가 창에 끼움), picked() → [id], save(줄의 칸 값) → 서버 답 }
 //     X = { call 창구, id(줄, 열) 서버가 준 값, sync(줄), branch(), lists(보기) → 읽어 둔 줄, face(보기, 줄) → { c, mark } }
