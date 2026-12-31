@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=146e3a19';
+import { clean, live, sayRule } from './filter.mjs?v=07ea50a0';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -226,7 +226,7 @@ function loadView(s, v) {
   const { cols: C, all } = s.base, W = v.width || {}, own = (L, ok) => [...new Set(list(L).filter((k) => isCol(C, k) && ok(C[k])))];
   const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
   const group = own(v.group, (c) => c.group).slice(0, s.groupMax), fix = (c) => c.lead || c.lock || group.includes(c.key), hidden = own(v.hidden, (c) => !fix(c)).concat(all.filter((k) => C[k].hidden && !fix(C[k]) && !list(v.order).includes(k))), end = order.indexOf(v.pinned), cols = {};
-  order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: c.extra || hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
+  order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: c.extra || (c.hidden && fix(c) && !group.includes(k)) /* 처음부터 숨긴 이름 칸 = 주인 칸(직원 페이지의 근무 › 직원) — 사람이 숨긴 것이 아니라 늘 숨음 */ || hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
   return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order, slots: v.slots && typeof v.slots === 'object' ? v.slots : null });
 }
 const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
@@ -239,7 +239,7 @@ export function on(s, ev) {
   switch (ev.type) {
     case 'key': return key(s, ev);
     case 'press': return press(s, ev);
-    case 'pick': return s.rows.includes(ev.row) && s.order.includes(ev.col) ? (inRange(s, ev) || (s.line && s.line.rows.includes(ev.row)) ? none(s) : goTo(s, ev.row, ev.col, false)) : none(s);   /* 보조창 없이 선택만(자리가 넣음). 고른 범위 안의 칸 · 고른 줄이면 그대로 */
+    case 'pick': { const col = s.order.includes(ev.col) ? ev.col : s.cols[ev.col] && s.cols[ev.col].lead ? s.order[0] : null;   /* 목록 · 피드는 이름 칸으로 고름 — 주인 것만 보는 자리(학생 페이지의 상담)는 그 칸이 숨어 있으니 첫 칸으로 */ return s.rows.includes(ev.row) && col ? (inRange(s, Object.assign({}, ev, { col })) || (s.line && s.line.rows.includes(ev.row)) ? none(s) : goTo(s, ev.row, col, false)) : none(s); }   /* 보조창 없이 선택만(자리가 넣음). 고른 범위 안의 칸 · 고른 줄이면 그대로 */
     case 'compose': return s.sel && !s.line ? open(s, 'compose') : none(s);   /* 고른 칸에서 한글 조합이 시작됨(조합 중의 키는 키로 오지 않음) = 덮어쓰기로 입력창. 친 글은 입력기가 받음 */
     case 'asideClosed': return none(s.as ? up(s, { as: null }) : s);   /* 자리가 보조창을 닫음(닫기 단추 · Alt+] · Esc): 그 칸을 다시 누르면 다시 보조창부터 */
     case 'away': return none(s.sel ? up(s, { sel: null, end: null, fd: null, line: null }) : s);   /* 표 밖 · 줄 없는 빈 곳을 누름 = 선택 풀기(대표 261223). 보조창은 열린 채 */

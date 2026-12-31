@@ -3,7 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=146e3a19';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=07ea50a0';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -18,14 +18,14 @@ const T = {
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',
   makeNow: (t, kind) => "'" + t + "' " + (kind ? kind + ' ' : '') + '추가',   // 만들러 가지 않고 그 자리에서 더함(make.run)
-  fixed: '이 목록의 순서는 여기서 바꿀 수 없습니다',
+  fixed: '이 목록의 순서는 여기서 수정할 수 없습니다',
   sysColor: '색은 시스템이 정한 대로 따릅니다',
   sysOrder: '순서는 시스템이 정한 대로 따릅니다',
   sysLink: '이름 · 색 · 순서는 그 자료의 메뉴에서 정합니다',
   dup: '같은 이름이 이미 있습니다',
   long: '이름은 30자까지 쓸 수 있습니다',
   count: (n) => n + '개 고름',
-  ro: '바꿀 수 없는 값입니다',
+  ro: '수정할 수 없는 값입니다',
 };
 
 /* 선택지 한 줄을 같은 꼴로: 글만 줘도 되고 { v, t, … }로 줘도 된다. kind = 이어진 값 종류(학교 · 학생 · 클래스 · 직원 · 교재 …) — 그대로 실어 보낸다 */

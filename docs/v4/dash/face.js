@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   lines(달들, [{ name, n, say }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=146e3a19";
-import { line } from "../icons/icon.js?v=146e3a19";
-import { span, ymd } from "../core/span.mjs?v=146e3a19";
-import { toneOf } from "../inputs/pick-board/draw.js?v=146e3a19";
-import { numBody } from "./num.js?v=146e3a19";
-import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=146e3a19";
+import { css, esc } from "../core/dom.js?v=07ea50a0";
+import { line } from "../icons/icon.js?v=07ea50a0";
+import { span, ymd } from "../core/span.mjs?v=07ea50a0";
+import { toneOf } from "../inputs/pick-board/draw.js?v=07ea50a0";
+import { numBody } from "./num.js?v=07ea50a0";
+import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=07ea50a0";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -21,7 +21,7 @@ export const faceCss = css`
 .ds-c.cal{height:var(--크기-520)}
 .ds-c.cal>.ds-u{display:none}   /* 캘린더 = 여섯 주가 다 보이는 높이 */
 .ds-h{flex:none;display:flex;align-items:baseline;height:var(--크기-24);padding-right:var(--크기-28);font-size:var(--글자-16);line-height:1.5;white-space:nowrap}
-.ds-t,.ds-l>span,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ds-t,.ds-l>span,.ds-l[data-open]:not(.two)>small,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ds-l>span,.ds-x>span{flex:1}
 .ds-m[hidden],.ds-c.num .ds-u{display:none}
 .ds-t{font-weight:var(--굵기-700)}
@@ -71,6 +71,7 @@ export const faceCss = css`
 .ds [data-v]{cursor:pointer}
 .ds .ds-l[data-v]:hover>span{text-decoration:underline}
 .ds-l>small{font-size:var(--글자-12);color:var(--회색-6)}
+.ds-l[data-open]:not(.two)>span{flex:1 0 auto;max-width:70%}.ds-l[data-open]:not(.two)>small{margin-left:auto}   /* 좁으면 뒤의 값이 먼저 줄어듦 — 이름이 한 글자로 잘리지 않게(실사용 261231) */
 .ds-l.bar{gap:var(--간격-칸여백);min-height:var(--크기-36)}
 .ds-l>.ds-w{flex:0 0 20%}
 .ds-l>b,.ds-cs b{font-weight:var(--굵기-600)}

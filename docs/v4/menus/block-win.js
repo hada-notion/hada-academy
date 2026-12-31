@@ -2,15 +2,15 @@
 //   blockWin(X { call 창구, branch() 지금 관 }, o { home, at, notice, id 수강 id, more [{ id, of }] 같이 추가한 같은 클래스의 수강들(고른 시간을 모두에게), of(칸) 그 수강 줄의 글, cfg 구성의 blocks { op, by, list 블록 보기, mine 수강의 블록 보기, eq 그 보기를 거를 칸, cls 수강 줄의 클래스 id 칸, name 클래스 이름 칸, who 학생 칸, from 시작일 칸 }, done(답) 저장된 뒤 }) → 가운데 창(view/sub-win.js)
 //   왼쪽 = 학생 · 클래스 · 수업 요일(고른 것) · 시작일(보기만) + [저장] · 오른쪽 = 날짜 없는 한 주(cal/draw.js — 시간표와 같은 그림)
 //   그 클래스의 블록 = 또렷하게, 누르면 고름 · 다른 클래스의 블록 = 흐리게(겹침만 보임) · 빈 칸을 끌면 새 시간(점선 — 다시 누르면 없어짐). 저장 = 창구 말 하나(cfg.op)로 한 번에
-import { css, style } from "../core/dom.js?v=146e3a19";
-import { calCss, weekHtml } from "../cal/draw.js?v=146e3a19";
-import { DEF, WEEK } from "../cal/look.mjs?v=146e3a19";
-import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=146e3a19";
-import { weekday, ymd } from "../core/span.mjs?v=146e3a19";
-import { blockTone } from "../inputs/pick-board/draw.js?v=146e3a19";
-import { cellText, say } from "../server/rows.mjs?v=146e3a19";
-import { ask } from "../core/ask.js?v=146e3a19";
-import { stepIn, subWin } from "../view/sub-win.js?v=146e3a19";
+import { css, style } from "../core/dom.js?v=07ea50a0";
+import { calCss, weekHtml } from "../cal/draw.js?v=07ea50a0";
+import { DEF, WEEK } from "../cal/look.mjs?v=07ea50a0";
+import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=07ea50a0";
+import { weekday, ymd } from "../core/span.mjs?v=07ea50a0";
+import { blockTone } from "../inputs/pick-board/draw.js?v=07ea50a0";
+import { cellText, say } from "../server/rows.mjs?v=07ea50a0";
+import { ask } from "../core/ask.js?v=07ea50a0";
+import { stepIn, subWin } from "../view/sub-win.js?v=07ea50a0";
 
 const winCss = css`
 .bw{display:flex;flex-direction:column}
@@ -32,9 +32,10 @@ export async function blockWin(X, o) {
   style(calCss); style(winCss);
   const C = o.cfg, read = (q) => Promise.resolve(X.call(Object.assign({ op: "slice", branch: X.branch() }, q))).then((r) => (r && r.ok ? r.rows || [] : null), () => null);
   const ALL = [o].concat(o.more || []), who = o.of(C.who) + (ALL.length > 1 ? " 외 " + (ALL.length - 1) + "명" : ""), [all, mine, took] = await Promise.all([read({ name: C.list }), read({ name: C.mine, eq: { [C.eq]: o.id } }), Promise.all([o].concat(o.more || []).map((x) => (C.sid && x.of(C.sid) ? read({ name: C.mine, eq: { [C.sid]: x.of(C.sid) } }) : []))).then((L) => L.flatMap((q) => q || []))]);
+  const now0 = ymd(new Date()), end0 = o.of("끝"), today = end0 && end0 < now0 ? end0 : now0;   /* 끝난 수강(지난 특강)에 처음 시간을 정할 때 = 그 수강이 끝나던 날의 시간표 */
   if (!all || !mine) return o.notice("시간표를 읽지 못했습니다");
-  const OTHER = new Set((took || []).filter((r) => !ALL.some((x) => x.id === v(r.cells[C.eq])) && (!v(r.cells.연결끝) || v(r.cells.연결끝) >= ymd(new Date()))).map((r) => v(r.cells.시간표id)));
-  const cls = o.of(C.cls), today = ymd(new Date()), days = weekOf(today, 7), dayAt = (n) => days.find((d) => weekday(d) === n);
+  const OTHER = new Set((took || []).filter((r) => !ALL.some((x) => x.id === v(r.cells[C.eq])) && (!v(r.cells.연결끝) || v(r.cells.연결끝) >= today)).map((r) => v(r.cells.시간표id)));
+  const cls = o.of(C.cls), days = weekOf(now0, 7), dayAt = (n) => days.find((d) => weekday(d) === n);
   const B = all.map((r) => ({ id: r.start, d: Number(v(r.cells.요일)), s: mins(v(r.cells.시작)), e: mins(v(r.cells.끝)), name: cellText(r.cells.클래스), mine: ids(r.cells.클래스ids).concat(v(r.cells.클래스id)).includes(cls), off: v(r.cells.보강시간) === "true", end: v(r.cells.적용끝) })).filter((b) => b.s != null && b.e != null && !b.off && (!b.end || b.end >= today)).filter((b) => b.mine || OTHER.has(b.id));   /* 보이는 블록 = 이 클래스의 것(고름) + 이 학생이 지금 듣는 다른 클래스의 것(흐리게 — 겹침만 봄, 대표 261227) */
   const live = mine.filter((r) => { const t = v(r.cells.연결끝); return !t || t >= today; }).map((r) => v(r.cells.시간표id)), on = new Set(live.filter((id) => B.some((b) => b.id === id))), made = [];
   const picked = () => B.filter((b) => on.has(b.id)).concat(made).sort((a, b) => a.d - b.d || a.s - b.s), text = () => picked().map((b) => DOW[b.d] + " " + clock(b.s)).join(" · ");
@@ -65,10 +66,14 @@ export async function blockWin(X, o) {
   async function save(close) {
     if (busy) return; const hit = B.filter((x) => !x.mine && picked().some((p) => p.d === x.d && p.s < x.e && x.s < p.e));
     if (hit.length && !warned) { warned = true; if (!(await ask({ title: "다른 수강 시간과 겹칩니다", lines: [...new Set(hit.map((x) => x.name + " · " + DOW[x.d] + " " + clock(x.s)))], ok: "그대로 저장" }))) return; }
+    if (!on.size && !made.length && !mine.length) {   /* 처음 정하는 시간을 비운 채 저장 = 수업 · 수강료가 안 잡히므로 한 번 물음 */
+      const M = B.filter((b) => b.mine), a = await ask({ title: "선택한 수업 시간이 없습니다", lines: ["시간이 없으면 수업에 배정되지 않습니다"].concat(M.map((b) => DOW[b.d] + " " + clock(b.s))), ok: M.length ? "모두 선택" : "시간 없이 저장", alt: M.length ? "시간 없이 저장" : "" });
+      if (!a) return; if (a === true && M.length) { M.forEach((b) => on.add(b.id)); redraw(); return save(close); }
+    }
     busy = true;
     const r = await Promise.resolve(X.call({ op: C.op, [C.by]: o.id, timetables: [...on], blocks: made.map((b) => ({ weekday: String(b.d), start_time: hm(b.s), end_time: hm(b.e) })) })).catch(() => null);
     /* 같이 추가한 수강들: 첫 수강에 들어간 시간(새로 만든 것까지)을 그대로 */
-    let bad = r && r.ok ? 0 : null; if (bad === 0 && ALL.length > 1) { const now = await read({ name: C.mine, eq: { [C.eq]: o.id } }), T = now && now.filter((q) => !v(q.cells.연결끝) || v(q.cells.연결끝) >= today).map((q) => v(q.cells.시간표id)); for (const x of ALL.slice(1)) { const z = T && (await Promise.resolve(X.call({ op: C.op, [C.by]: x.id, timetables: T, blocks: [] })).catch(() => null)); if (!z || !z.ok) bad++; } }
+    let bad = r && r.ok ? 0 : null; if (bad === 0 && ALL.length > 1) { const T = r.timetables; for (const x of ALL.slice(1)) { const z = T && (await Promise.resolve(X.call({ op: C.op, [C.by]: x.id, timetables: T, blocks: [] })).catch(() => null)); if (!z || !z.ok) bad++; } }
     busy = false; if (bad == null) return o.notice(say(r ? r.why : "net")); if (bad) o.notice(bad + "명에게는 시간을 넣지 못했습니다. 수강의 「시간표」에서 다시 넣어 주세요");
     close(); o.done(r);
   }
@@ -83,7 +88,7 @@ export async function blockWin(X, o) {
   if (o.pane) { o.pane({ title }, (b) => { sheet(b.home, () => b.over()); return { close() {} }; }); return null; }
   const w = subWin(o.home, { title, stay: true, notice: o.notice, over: o.over || (() => {}),
     rows: [{ key: "who", label: "학생", input: "글", kind: "글", ro: "수강의 학생입니다" }, { key: "cls", label: "클래스", input: "글", kind: "글", ro: "수강의 클래스입니다" }, { key: "when", label: "수업 요일", input: "글", kind: "글", ro: "오른쪽 캘린더에서 고릅니다" }, { key: "from", label: "수강 시작일", input: "글", kind: "글", ro: "수강에 적힌 시작일입니다" }],
-    value: (k) => (k === "when" ? text() : k === "who" ? who : k === "cls" ? o.of(C.name) : o.of(C.from)), save: () => {},
+    value: (k) => (k === "when" ? text() : k === "who" ? who : k === "cls" ? o.of(C.name) : String(o.of(C.from) || "").replace(/-/g, ".")), save: () => {},
     side: { title: "수업 요일", note: NOTE, wide: true, draw: drawCal },
     done: { label: "저장", run: () => save(() => w.close()) } });
   w.at(o.at); return w;

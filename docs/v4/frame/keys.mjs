@@ -20,14 +20,14 @@ export const KEYS = {
 };
 const seen = (e) => !!e && e.getClientRects().length > 0, find = (root, q) => [...root.querySelectorAll(q)].find(seen);
 /* 그 자리의 키 — 줄을 지울 수 없는 표(가장 가까운 페이지의 NODROP = 1 — view/page.js)에서는 삭제를 뺌 */
-export const NODROP = "data-nodrop";
-export const keysAt = (doc) => { const a = doc.activeElement || doc.body, L = KEYS[whereOf(doc)]; const page = a.closest && a.closest("[" + NODROP + "]"); return page && page.getAttribute(NODROP) === "1" ? L.filter((k) => k !== DEL) : L; };
+export const NODROP = "data-nodrop"; let SHOWN = "일반";   /* 지금 하단바에 그려진 자리 — 다른 일로 막대가 다시 그려져도 여기에 맞춰 견줌 */
+export const keysAt = (doc) => { const a = doc.activeElement || doc.body, L = KEYS[SHOWN = whereOf(doc)]; const page = a.closest && a.closest("[" + NODROP + "]"); return page && page.getAttribute(NODROP) === "1" ? L.filter((k) => k !== DEL) : L; };
 export function whereOf(doc) {
   const a = doc.activeElement || doc.body, up = (q) => a.closest && a.closest(q);
   if (a.tagName === "HADA-DOC") return a.hasAttribute("readonly") ? "일반" : up(".bw") ? "피드" : "기록";
-  const typing = /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|file)$/.test(a.type) && !a.classList.contains("idle"), info = up(".if-r"), cell = up(".tb-c");
+  const typing = /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|file)$/.test(a.type) && !a.classList.contains("idle") && !a.readOnly /* 읽기 모드의 칸은 적는 중이 아님 */, info = up(".if-r"), cell = up(".tb-c");
   if (typing) { const w = info && up(".sw,.as"); return w && find(w, '[data-sw="done"]') ? "추가" : info || cell ? "입력" : "일반"; }
-  if (info && info.classList.contains("on")) return "정보";
+  if (info && (a.readOnly || info.classList.contains("on"))) return "정보";
   const grid = up(".tbx"); if (grid) return find(grid, '.tb-row[aria-selected="true"]') ? "줄" : find(grid, ".tb-c.sel") ? "표" : "일반";
   const list = up(".bd"), row = list && find(list, ".bd-r.on"); if (row) return row.querySelector(".bd-sg") ? "체크" : "목록";
   const own = up(".pn"); if (own) return find(own, ".on[data-id]") ? "블록" : "일반";
@@ -36,6 +36,6 @@ export function whereOf(doc) {
 }
 const HEAR = ["focusin", "focusout", "pointerup", "keyup"];
 export function watch(doc, turn) {
-  let was = "일반", t = 0; const look = () => { t = 0; const k = whereOf(doc); if (k !== was) { was = k; turn(k); } }, soon = () => { if (!t) t = setTimeout(look, 60); };   /* 누른 부품이 고른 표시를 다 바꾼 뒤에 봄 */
+  let t = 0; const look = () => { t = 0; const k = whereOf(doc); if (k !== SHOWN) turn(k); }, soon = () => { if (!t) t = setTimeout(look, 60); };   /* 누른 부품이 고른 표시를 다 바꾼 뒤에 봄 */
   HEAR.forEach((k) => doc.addEventListener(k, soon, true)); return () => { clearTimeout(t); HEAR.forEach((k) => doc.removeEventListener(k, soon, true)); };
 }

@@ -1,29 +1,31 @@
 // 메뉴 구성의 딸린 목록(subs) → 보조창 · 개별 페이지에 끼우는 목록 선언(view/sub-list.js). 어느 메뉴인지 모른다 — 읽을 보기 · 보일 열 · 추가 · 열기 · 삭제가 모두 구성에 있다.
 //   partList(부품 이름, P 구성, { call 창구, H 물을 창의 재료(form.js), branch(), sync(주인 줄) 주인 줄을 다시 읽음, face(보기, id) 그 자료의 표지 }) → 선언
-//     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
+//     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 수정할 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 //     cell(주인 줄, 열) 주인 줄의 값 — 추가 칸의 mine [열] = 고를 줄 가운데 주인의 것만
 //     by 가 없으면 주인 없는 목록(설정 › 옵션의 청구 항목 · 휴가 종류) · more = 고칠 때만 있는 칸 · quiet = 줄에는 안 적는 열 · add.last = 새 줄을 맨 뒤에 놓는 순서 칸 · drop 'gone' = 휴지통 없이 삭제(먼저 묻고, 쓰는 곳이 있으면 서버가 거절)
 //     kids { 이름: 딸린 목록 구성 } = 줄을 열면 작은 창 안, 칸 아래에 놓이는 목록(그 줄이 주인)
 //     live { col, is, why } = 그 값인 줄만 고치고 뺄 수 있음 · fix { op, by, args { 열: 보낼 이름 }, done } = 고친 칸을 줄마다 한 번에 서버 일로 · drop { op, by, name, ask 물음 창 } = 까닭을 묻고 빼는 일(재무 › 수강료의 결제)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=146e3a19";
-import { plain } from "../inputs/doc/logic.mjs?v=146e3a19";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=146e3a19";
-import { sizeText } from "../inputs/file/logic.mjs?v=146e3a19";
-import { openFile, pickFile, putFile } from "../server/files.js?v=146e3a19";
-import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=146e3a19";
-import { shared, sideRows } from "../server/side-rows.mjs?v=146e3a19";
-import { columns } from "./fields.mjs?v=146e3a19";
-import { askForm } from "./form.js?v=146e3a19";
-import { josa } from "../core/josa.mjs?v=146e3a19";
-import { crewOf } from "./crew.js?v=146e3a19";
-import { kindsOf } from "./kinds.mjs?v=146e3a19";
-import { matesOf } from "./mates.js?v=146e3a19";
-import { twins } from "./twins.mjs?v=146e3a19";
-import { enterNew } from "../view/sub-list.js?v=146e3a19";
+import { dayOf } from "../core/span.mjs?v=07ea50a0";
+import { plain } from "../inputs/doc/logic.mjs?v=07ea50a0";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=07ea50a0";
+import { sizeText } from "../inputs/file/logic.mjs?v=07ea50a0";
+import { openFile, pickFile, putFile } from "../server/files.js?v=07ea50a0";
+import { CODEC, cellText, onTouch, say, touched } from "../server/rows.mjs?v=07ea50a0";
+import { shared, sideRows } from "../server/side-rows.mjs?v=07ea50a0";
+import { columns } from "./fields.mjs?v=07ea50a0";
+import { askForm } from "./form.js?v=07ea50a0";
+import { josa } from "../core/josa.mjs?v=07ea50a0";
+import { crewOf } from "./crew.js?v=07ea50a0";
+import { kindsOf } from "./kinds.mjs?v=07ea50a0";
+import { matesOf } from "./mates.js?v=07ea50a0";
+import { twins } from "./twins.mjs?v=07ea50a0";
+import { enterNew } from "../view/sub-list.js?v=07ea50a0";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
+const MOVED = new Map();   /* 수정한 줄 → 새로 생긴 줄(결제 수정): 열려 있던 창이 새 줄로 따라감. 저장하면 목록이 새로 그려지므로 목록마다가 아니라 여기 하나 */
+const STAMP = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d/;
 export function partList(key, P, X) {
   const A = P.add, names = P.names || {}, label = (k) => names[k] || k, fields = (A && A.fields) || P.forms || [], file = !!(P.open || (A && A.file)), fieldOf = (k) => fields.concat(P.more || []).find((f) => f.name === label(k) || f.key === k);
   const KIDS = Object.entries(P.kids || {}).map(([n, Q]) => partList(n, Q, X));
@@ -39,7 +41,7 @@ export function partList(key, P, X) {
     const isDoc = (k) => (P.doc || []).includes(k), lines = (v) => String(v || "").split("\n").filter((x) => x.trim()), rich = (v) => lines(v).length > 1 || /\]\(file:/.test(String(v || "")), head1 = (v) => { const L = lines(plain(v)); return L.length ? L[0] + (rich(v) ? " …" : "") : rich(v) ? "사진 · 파일" : ""; };
     const alive = (r) => !P.live || (!!r && P.live.is.includes(cellText(r.c[P.live.col])));   /* 구성의 live = 이 값인 줄만 고치고 뺄 수 있음(취소한 결제는 보기만) */
     const own = (r, k) => { const c = r && r.c[k]; if (P.fix) return !!r && k in P.fix.args && alive(r); return !!c && !!c.src && (!P.table || (c.src.t === P.table && c.src.id === r.at)) && (P.edit === true || (P.edit || []).includes(k)) && !(isDoc(k) && rich(cellText(c))); };
-    const show = (k, v) => { const c = decl(k), n = Number(v); return v === "" || (P.quiet || []).includes(k) ? "" : isDoc(k) ? head1(v) : c.as === "bool" ? (k === "사용" ? (v ? "" : "사용 중지") : v ? label(k) : "") : c.kind === "단위" && c.unit ? v + c.unit : file && k === "크기" ? sizeText(n) : c.kind === "금액" ? n.toLocaleString("ko-KR") + "원" : c.kind === "날짜시각" ? v.slice(0, 10) : v; };
+    const show = (k, v) => { const c = decl(k), n = Number(v); return v === "" || (P.quiet || []).includes(k) ? "" : isDoc(k) ? head1(v) : c.as === "bool" ? (k === "사용" ? (v ? "" : "사용 중지") : v ? label(k) : "") : c.kind === "단위" && c.unit ? v + c.unit : file && k === "크기" ? sizeText(n) : c.kind === "금액" ? n.toLocaleString("ko-KR") + "원" : c.kind === "날짜시각" ? v.slice(0, 10) : STAMP.test(v) ? CODEC.stamp.as(v).slice(0, 10) : v; };   /* 선언이 없는 시각 칸(파일의 올린 때)도 다른 날짜와 같은 꼴로 */
     const first = P.sort || [], order = (a, b) => { for (const { col, desc } of first) { const x = cellText(a.c[col]), y = cellText(b.c[col]); if (x === y) continue; if (!x || !y) return x ? -1 : 1; return x.localeCompare(y, "ko", { numeric: true }) * (desc ? -1 : 1); } return 0; };
     const side = sideRows({
       async fetch() { if (P.inline) return X.inline(row, P); if (P.own && !(id = ownId())) return [];   /* 주인이 아직 없음(확정 전 수강료의 청구) = 빈 목록. 확정하면 생기므로 읽을 때마다 다시 봄 */ const r = await send({ op: "slice", name: P.view, ...(P.by && { eq: { [P.by]: id } }) }); return r.ok ? r.rows : null; },
@@ -55,7 +57,7 @@ export function partList(key, P, X) {
     const dropOp = (k, run) => { const c = rowOf(k).c, B = P.drop.back; D = D.filter((r) => r.id !== k); const go = async (o) => { const r = await send(Object.assign({ op: o.op }, of(o.args, c))); if (r.ok) await after(); return r; };
       side.commit(run, { done: P.noun + " 삭제", turn: true, run: async () => { const r = await go(P.drop); return r.ok ? { ok: true, items: [k], n: 1 } : r; }, back: (items, rows, undo) => go(undo ? B : P.drop).then((r) => { side.again(); return r; }) }); };
     /* 고친 칸을 모아 줄마다 한 번에 보내는 일(구성의 fix — 결제 수정은 앞 결제를 취소하고 새로 넣는 일이라 칸마다 보내면 줄이 여럿 생김) */
-    const FIX = new Map(), MOVED = new Map() /* 수정한 줄 → 새로 생긴 줄: 열려 있던 창이 새 줄로 따라감 */, send1 = (k, run) => { const L = FIX.get(k), at = (rowOf(k) || { at: k }).at; FIX.delete(k); side.commit(run, { done: P.fix.done, turn: true, run: async () => { const r = await send({ op: P.fix.op, [P.fix.by]: at, set: L }); if (r.ok) { if (r.id) MOVED.set(k, r.id); await after(); } return r.ok ? { ok: true, items: [k], n: 1 } : r; } }); };
+    const FIX = new Map(), send1 = (k, run) => { const L = FIX.get(k), at = (rowOf(k) || { at: k }).at; FIX.delete(k); side.commit(run, { done: P.fix.done, turn: true, run: async () => { const r = await send({ op: P.fix.op, [P.fix.by]: at, set: L }); if (r.ok) { if (r.id) MOVED.set(k, r.id); await after(); } return r.ok ? { ok: true, items: [k], n: 1 } : r; } }); };
     const fixed = (k, c, v, run) => { const d = decl(c), z = v == null || v === "" ? { v: null } : d.as ? CODEC[d.as].to(v) : { v: String(v) }; if (z.why) { side.draw(); return false; } D.find((r) => r.id === k).v[c] = v; if (!FIX.has(k)) { FIX.set(k, {}); setTimeout(() => send1(k, run), 0); } FIX.get(k)[P.fix.args[c]] = d.kind === "금액" && z.v != null ? Number(String(z.v).replace(/[^\d]/g, "")) : z.v; return false; };
     /* 까닭을 묻고 빼는 일(구성의 drop.ask — 결제 취소) */
     const dropAsked = (k, run, notice) => { const Q = P.drop, at = (rowOf(k) || { at: k }).at; askForm(X.H, { title: Q.ask.title, note: Q.ask.note, label: Q.ask.label, fields: Q.ask.fields, of: () => "", home: document.body, at: document.body, notice, run: async ({ v }) => { const r = await send(Object.assign({ op: Q.op, [Q.by]: at }, v)); if (r.ok) { await after(); side.again(); notice(Q.name + "했습니다"); } return r; } }); };

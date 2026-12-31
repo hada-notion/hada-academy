@@ -8,14 +8,14 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=146e3a19";
-import { READ } from "../info/modes.js?v=146e3a19";
-import { stepIn } from "./sub-win.js?v=146e3a19";
-import { MODE } from "../info/mode.mjs?v=146e3a19";
-import { css, esc, put, style } from "../core/dom.js?v=146e3a19";
-import { icon } from "../icons/icon.js?v=146e3a19";
-import { pickCell } from "../inputs/pick-board/draw.js?v=146e3a19";
-import { LATE, subWin } from "./sub-win.js?v=146e3a19";
+import { stay } from "../core/stay.mjs?v=07ea50a0";
+import { READ } from "../info/modes.js?v=07ea50a0";
+import { stepIn } from "./sub-win.js?v=07ea50a0";
+import { MODE } from "../info/mode.mjs?v=07ea50a0";
+import { css, esc, put, style } from "../core/dom.js?v=07ea50a0";
+import { icon } from "../icons/icon.js?v=07ea50a0";
+import { pickCell } from "../inputs/pick-board/draw.js?v=07ea50a0";
+import { LATE, subWin } from "./sub-win.js?v=07ea50a0";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -69,7 +69,7 @@ export function subList(host, D, o) {
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
     put(box, (!R.length && m.none && !(can(m)) /* 추가할 수 있는 빈 목록 = 안내 글 없이 추가 단추만(대표 261226) */ ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, H0.vals[r] ? Object.assign({}, m.line(r), { c: "저장 전", on: true }) : m.line(r), r === k, m.out)).join("") + (can(m) ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
-    if (!win && PEND && PEND.hid === hid && R.includes(PEND.k)) { const p = PEND; PEND = null; if (Date.now() - p.t < 3000) setTimeout(() => { if (!dead && !win) open(p.k); }, 0); }   /* 새로 그려진 목록이 이어받음 */
+    if (!win && PEND && PEND.hid === hid && R.includes(PEND.k)) { const p = PEND; if (Date.now() - p.t >= 3000) PEND = null; else setTimeout(() => { if (dead || PEND !== p) return; PEND = null; if (!win) open(m.now(p.k)); }, 0); }   /* 새로 그려진 목록이 이어받음. 그새 또 다시 그려지면(저장 뒤 읽기가 겹칠 때) 자리를 남겨 다음 목록이 받음 */
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());

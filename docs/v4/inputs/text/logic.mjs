@@ -3,7 +3,7 @@
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=146e3a19';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=07ea50a0';
 export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
@@ -78,7 +78,7 @@ export function init(o) {
 const long = (s) => s.kind === '긴글';
 const up = (s, p) => Object.assign({}, s, p);
 export const roIcon = (s) => RO_ICON[s.roKind];
-const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
+const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '수정할 수 없는 값입니다' }];
 /* 입력 시작. first = 처음 친 글자(한 줄 = 덮어쓰기 · 긴 글 = 끝에 이어 씀) */
 function open(s, first) {
   const cur = show(s.kind, s.v);

@@ -4,24 +4,24 @@
 //   어떤 시험 · 누가 응시하는가는 서버가 셈(schoolExams · examTakers) — 화면은 만들지 않고 적은 값만 보냄(saveSchoolScore · addExamSubject · addExamRange · addScoreFile)
 //   읽기 모드 = 빈 칸은 바로 적음(이어 적는 목록), 적힌 칸은 편집 모드에서만. 편집 모드 = 모아 두었다가 「저장」
 // 정한 것: 서버 저장소 docs/결정/db/학교시험-자동-생성.md(대표 261209) · docs/결정/db/성적-등급은-시험과-입학-연도로.md · docs/결정/화면/시험성적-화면.md(대표 261231)
-import { dayOf, step, ymd } from "../core/span.mjs?v=146e3a19";
-import { css, esc, put, style } from "../core/dom.js?v=146e3a19";
-import { popMenu } from "../core/menu.js?v=146e3a19";
-import { fillBoard } from "../cross/fill.js?v=146e3a19";
-import { icon } from "../icons/icon.js?v=146e3a19";
-import { MODE } from "../info/mode.mjs?v=146e3a19";
-import { infoModes } from "../info/modes.js?v=146e3a19";
-import { seg, segCss } from "../page/seg.js?v=146e3a19";
-import { BRANCH } from "../server/branch.js?v=146e3a19";
-import { optionLists } from "../server/options.mjs?v=146e3a19";
-import { cellText, say } from "../server/rows.mjs?v=146e3a19";
-import { inputOf } from "../view/inputs.js?v=146e3a19";
-import { listCss, subList } from "../view/sub-list.js?v=146e3a19";
-import { stepIn } from "../view/sub-win.js?v=146e3a19";
-import { askForm } from "./form.js?v=146e3a19";
-import { cuts } from "./fields.mjs?v=146e3a19";
-import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=146e3a19";
-import { partList } from "./part-list.js?v=146e3a19";
+import { dayOf, step, ymd } from "../core/span.mjs?v=07ea50a0";
+import { css, esc, put, style } from "../core/dom.js?v=07ea50a0";
+import { popMenu } from "../core/menu.js?v=07ea50a0";
+import { fillBoard } from "../cross/fill.js?v=07ea50a0";
+import { icon } from "../icons/icon.js?v=07ea50a0";
+import { MODE } from "../info/mode.mjs?v=07ea50a0";
+import { infoModes } from "../info/modes.js?v=07ea50a0";
+import { seg, segCss } from "../page/seg.js?v=07ea50a0";
+import { BRANCH } from "../server/branch.js?v=07ea50a0";
+import { optionLists } from "../server/options.mjs?v=07ea50a0";
+import { cellText, say } from "../server/rows.mjs?v=07ea50a0";
+import { inputOf } from "../view/inputs.js?v=07ea50a0";
+import { listCss, subList } from "../view/sub-list.js?v=07ea50a0";
+import { stepIn } from "../view/sub-win.js?v=07ea50a0";
+import { askForm } from "./form.js?v=07ea50a0";
+import { cuts } from "./fields.mjs?v=07ea50a0";
+import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=07ea50a0";
+import { partList } from "./part-list.js?v=07ea50a0";
 
 const examCss = css`
 .ex-h{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);padding-bottom:var(--간격-기본);color:var(--회색-6)}
@@ -105,7 +105,7 @@ export function examList(m, { call }) {
       paste({ list, out, miss }) {
         if (what === "percent") return o.notice("백분율은 등수와 응시 인원으로 저절로 계산됩니다"); const W = []; let not = 0, held = 0, why = "";
         list.forEach((x) => { const k = key(x.y, x.x); if (!V.has(k)) return not++; if (seal(k, what)) return held++; const r = bad(what, x.t, max, whole(k)); if (r.why) { why = r.why; return not++; } W.push({ k, c: what, v: r.v }); });
-        set(W); o.notice([W.length + "칸을 붙여 넣었습니다", held && "적혀 있던 " + held + "칸은 「편집」에서 바꿀 수 있습니다", not && "맞지 않아 뺀 값 " + not + "개" + (why ? "(" + why + ")" : ""), out && "표를 벗어난 값 " + out + "개", miss.length && "못 찾은 학생 " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " 외 " + (miss.length - 3) + "명" : "")].filter(Boolean).join(" · "));
+        set(W); o.notice([W.length + "칸을 붙여 넣었습니다", held && "적혀 있던 " + held + "칸은 「편집」에서 수정할 수 있습니다", not && "맞지 않아 뺀 값 " + not + "개" + (why ? "(" + why + ")" : ""), out && "표를 벗어난 값 " + out + "개", miss.length && "못 찾은 학생 " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " 외 " + (miss.length - 3) + "명" : "")].filter(Boolean).join(" · "));
       } });
     /* 학생 한 명: 과목마다 모든 칸 · 메모 · 시험지와 성적표 */
     function detail(s) {

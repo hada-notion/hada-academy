@@ -9,15 +9,15 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=146e3a19";
-import { cond, whereOf } from "../core/cond.mjs?v=146e3a19";
-import { dayOf, pieces } from "../core/span.mjs?v=146e3a19";
+import { EST } from "../paste/own.mjs?v=07ea50a0";
+import { cond, whereOf } from "../core/cond.mjs?v=07ea50a0";
+import { dayOf, pieces } from "../core/span.mjs?v=07ea50a0";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
 const BATCH = 10;   /* create 한 번에 보낼 줄 */
 const MAX = 20;   /* edits 한 번에 보낼 칸 */
-const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "바꿀 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
+const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "수정할 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
 const PLAIN = { "발송한 보고서의 근거 출석 — 삭제할 수 없음(결과 수정은 됨, 이력에 남음)": "이미 보낸 보고서에 들어간 출석이라 취소하거나 삭제할 수 없습니다 · 출결 결과는 수정할 수 있습니다" };   /* 서버 글이 누른 단추(배정 취소)와 안 맞는 것만 화면 말로 */
 export const say = (why) => (why === "net" ? NET : PLAIN[why] || why || FAIL);
 
@@ -174,6 +174,8 @@ export function serverRows(call, o) {
     for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, even(k, v[k])); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
     return { out, left, ties };
   }
+  /* 적은 값 → 새 줄에 보낼 서버 값 하나(여러 줄을 서버 일 하나로 넣을 때) */
+  const pack = (v) => { const z = values(v); return z.why ? z : { v: Object.assign({}, o.where && Object.fromEntries(W.filter(([k]) => o.cols[k] && o.cols[k].c).map(([k, x]) => [o.cols[k].c, x])), o.base(), z.out) }; };
   /* 보냈는데 답을 못 받음 = 들어갔는지 모름(unsure). 보내기 전에 막힌 것(연결 없음 · 로그인 끊김) · 서버의 거절 = 들어가지 않음 */
   async function add(list) {
     const Z = list.map(values), no = Z.find((z) => z.why); if (no) return { ok: false, why: no.why };
@@ -209,7 +211,7 @@ export function serverRows(call, o) {
 
   return {
     warm,
-    read, save, add, sync: (rows) => line(() => again(rows)), preview, trash, restore, run, rowOf: keyOf, rows: () => [...raw.keys()].filter((row) => !gone.has(row)),
+    read, save, add, pack, touch: () => touched(o.table), sync: (rows) => line(() => again(rows)), preview, trash, restore, run, rowOf: keyOf, rows: () => [...raw.keys()].filter((row) => !gone.has(row)),
     val: (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : o.cols[col] ? "" : cellText((raw.get(row) || {})[col]); },
     /* 편집 모드에서 모아 두는 값: show = 보이는 값만 바꿈(서버로 안 보냄) · unshow(칸들, 되돌림) = 그만 붙듦(되돌림이면 서버 값으로) */
     show(list) { list.forEach((x) => { const k = at(x.row, x.col); pend.set(k, (pend.get(k) || 0) + 1); if (D.has(x.row)) D.get(x.row)[x.col] = even(x.col, x.v); }); },

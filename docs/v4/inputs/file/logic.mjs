@@ -2,7 +2,7 @@
 //   끌어다 놓기 · 고르기 · 붙여넣기로 받은 파일을 거르고, 올리기는 효과로 자리에 맡긴다. 올린 뒤 줄로 보이고 ×로 뺀다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=146e3a19';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=07ea50a0';
 const str = (x) => String(x == null ? '' : x);
 const MB = 1048576;
 const T = {
@@ -10,7 +10,7 @@ const T = {
   skipPhoto: (n) => '그림 파일이 아니거나 너무 큰 파일 ' + n + '개는 올리지 않았습니다',
   skipFile: (n) => '꼴이나 크기가 맞지 않는 파일 ' + n + '개는 올리지 않았습니다',
   fail: (n) => n + ' 파일을 올리지 못했습니다',
-  ro: '바꿀 수 없는 값입니다',
+  ro: '수정할 수 없는 값입니다',
 };
 
 /* 파일 값 → [{ n 이름, ext 확장자, s 바이트, … }]. 값 = { n, s } 목록 또는 이름 글(쉼표 · 줄 나눔) */

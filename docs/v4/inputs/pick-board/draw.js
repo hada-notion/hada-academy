@@ -12,23 +12,23 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, style } from "../../core/dom.js?v=146e3a19";
-import { ask } from "../../core/ask.js?v=146e3a19";
-import { place } from "../../core/pop.js?v=146e3a19";
-import { icon } from "../../icons/icon.js?v=146e3a19";
-import { linked } from "../../icons/rowicon.js?v=146e3a19";
-import { SCHOOL } from "../../icons/logos.js?v=146e3a19";
-import { people } from "../../icons/avatar.js?v=146e3a19";
-import { iconBoard } from "../icon-board/draw.js?v=146e3a19";
-import { colorInput } from "../color/draw.js?v=146e3a19";
-import { soft } from "../color/logic.mjs?v=146e3a19";
-import { ownOf } from "../color/own.mjs?v=146e3a19";
-import { faceCss } from "../face.js?v=146e3a19";
-import * as L from "./logic.mjs?v=146e3a19";
+import { css, esc, style } from "../../core/dom.js?v=07ea50a0";
+import { ask } from "../../core/ask.js?v=07ea50a0";
+import { place } from "../../core/pop.js?v=07ea50a0";
+import { icon } from "../../icons/icon.js?v=07ea50a0";
+import { linked } from "../../icons/rowicon.js?v=07ea50a0";
+import { SCHOOL } from "../../icons/logos.js?v=07ea50a0";
+import { people } from "../../icons/avatar.js?v=07ea50a0";
+import { iconBoard } from "../icon-board/draw.js?v=07ea50a0";
+import { colorInput } from "../color/draw.js?v=07ea50a0";
+import { soft } from "../color/logic.mjs?v=07ea50a0";
+import { ownOf } from "../color/own.mjs?v=07ea50a0";
+import { faceCss } from "../face.js?v=07ea50a0";
+import * as L from "./logic.mjs?v=07ea50a0";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
-.pk.sz-m{min-height:var(--크기-36)}
+.pk.sz-m{position:relative;min-height:var(--크기-36)}
 .pk.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));border-radius:0;position:absolute;left:0;top:0;width:100%;height:100%}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-6);white-space:nowrap}
@@ -40,6 +40,7 @@ export const pickCss = css`
 @media (hover:hover){.pk.many .pk-vals>:not(.pk-ph):hover,.pk.many .pk-vals>:hover .pk-link{text-decoration:line-through}}   /* 누르면 빠짐 */
 .pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .pk.flat{display:none}
+.pk-k{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;opacity:0;pointer-events:none;font:inherit}
 .pk-pop.flat{position:relative;width:auto;max-width:none;max-height:none;padding:0;background:transparent;box-shadow:none}
 .flat>.pk-list{overflow:visible}
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
@@ -124,11 +125,14 @@ export const dropAsk = (E, v) => ask({ title: "「" + v + "」 값을 삭제할�
 export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
-  const own = !o.el, box = document.createElement("div"), el = o.el || box, say = (f) => { if (cb) cb(f); };
+  const own = !o.el, box = document.createElement("div"), rx = own && !o.flat ? document.createElement("input") : null, el = o.el || rx || box, say = (f) => { if (cb) cb(f); };
   let since = 0, hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
   box.setAttribute("role", "combobox"); box.setAttribute("aria-haspopup", "listbox");
   if (o.label) box.setAttribute("aria-label", o.label);
-  if (own) box.tabIndex = 0;
+  /* 키 받는 요소 = 칸을 덮는 투명한 입력칸(표의 키 받는 요소와 같음) — 글을 못 적는 요소에 초점이 있으면 한글 자판이 꺼져 첫 글자가 영문으로 들어가거나 다른 칸으로 샘(실사용 261231) */
+  if (rx) { rx.className = "pk-k"; rx.type = "text"; rx.autocomplete = "off"; rx.spellcheck = false; if (o.label) rx.setAttribute("aria-label", o.label); if (!matchMedia("(hover:hover)").matches) rx.inputMode = "none";   /* 손가락 화면에서는 자판이 저절로 올라오지 않게 */
+    box.addEventListener("mousedown", (e) => { if (e.target === rx) return; e.preventDefault(); rx.focus({ preventScroll: true }); });   /* 누르면 초점이 칸에 — 글자 자리를 눌러도 밖으로 새지 않게 */
+    box.append(rx); } else if (own) box.tabIndex = 0;
   host.appendChild(box);
 
   const mode = () => (s.open ? "edit" : sel ? "sel" : "");
@@ -152,8 +156,10 @@ export function pickInput(host, o, cb) {
     const v = L.view(s);
     box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "") + (v.open && s.multi && !s.ro ? " many" : "") + (o.flat ? " flat" : "");
     box.setAttribute("aria-expanded", String(v.open));
-    box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
-      + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
+    if (rx) rx.readOnly = !!s.ro;
+    [...box.children].forEach((x) => { if (x !== rx) x.remove(); });
+    box.insertAdjacentHTML("afterbegin", '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
+      + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : ""));
     if (box.isConnected) fit();
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = picEl = null; } return; }
     if (!pop) {
@@ -257,7 +263,7 @@ export function pickInput(host, o, cb) {
     }
     if (!shut) return;
     sel = back && !go; paint();
-    if (sel && own) box.focus({ preventScroll: true });
+    if (sel && own) el.focus({ preventScroll: true });
     say({ t: go || (!back ? "drop" : (ev.type === "key" && ev.key === "Escape") || ev.type === "toggle" ? "cancel" : "enter") });
   }
   /* 옵션 고치기를 자리에 넘기고 바뀐 선택지를 다시 읽음. 거절이면 까닭을 알리고 되돌아온 선택지로 */
@@ -299,7 +305,7 @@ export function pickInput(host, o, cb) {
   }
   function out() { setTimeout(() => { if (dead) return; const a = document.activeElement; if (a === el || (pop && pop.contains(a)) || (a && a.closest(".ak"))) return;   /* .ak = 삭제를 묻는 창 — 닫히면 초점이 돌아옴 */ send({ type: "blur" }); }, 0); }
   /* 키 받는 요소에 키 없이 들어온 글자(화면 자판 · 한글 조합이 끝난 글자) = 그 글자를 친 것으로 */
-  const typed = () => { if (own) return; const t = el.value; el.value = ""; for (const c of t) step({ type: "key", key: c }); };
+  const typed = () => { if (own && !rx) return; const t = el.value; el.value = ""; for (const c of t) step({ type: "key", key: c }); };
   const H = { keydown: key, focusout: out, input: (e) => { if (!composing && !e.isComposing) typed(); }, compositionstart: () => { composing = true; }, compositionend: () => { composing = false; typed(); } };
   Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
   /* 열린 칸을 다시 누름: 고른 값 위(여럿일 때) = 그 값을 뺌 · 빈 곳 = 판만 닫음. 두 번 눌러 연 것이 값을 빼지 않게 연 직후의 누름은 넘김 */
@@ -315,7 +321,7 @@ export function pickInput(host, o, cb) {
     const T = ev.type;
     if (T === "set") { val = ev.v == null ? "" : ev.v; if (!s.open) { s = state(o, val); paint(); } }
     else if (T === "focus") { if (!sel && !s.open) { sel = true; paint(); } }
-    else if (T === "press") { if (s.open) return; if (!sel) { sel = true; paint(); if (own) box.focus({ preventScroll: true }); } else step({ type: "open" }); }
+    else if (T === "press") { if (s.open) return; if (!sel) { sel = true; paint(); if (own) el.focus({ preventScroll: true }); } else step({ type: "open" }); }
     else if (T === "open") step({ type: "open", text: ev.text || "" });
     else if (T === "compose") { composing = true; step({ type: "open" }); }   /* 한글 조합이 이미 시작됨: 판만 열어 두고, 조합이 끝난 글자를 찾는 글로 잇는다 */
     else if (T === "blur") { if (s.menu != null && nameEl) step({ type: "menu", text: nameEl.value }); if (s.open) step({ type: "blur" }); else if (sel) { sel = false; paint(); say({ t: "drop" }); } }
