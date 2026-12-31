@@ -6,6 +6,7 @@
 import { dayOf, daysAgo } from "./span.mjs";
 const num = (v) => (v == null || String(v).trim() === "" ? NaN : Number(String(v).replace(/,/g, "")));
 export function cond(c, today) {
+  today = dayOf(today) || today;   /* 2027.01.01 로 받아도 같은 날(견주는 글은 늘 2027-01-01 꼴) */
   const all = (c.and || []).map((x) => cond(x, today));
   if (c.col) all.push((get) => {
     const v = get(c.col), t = v == null ? "" : String(v), L = t.split(", ");

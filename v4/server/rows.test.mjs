@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { contactsOf } from '../menus/contacts.mjs';
-import { cellText, CODEC, serverRows } from './rows.mjs';
+import { cellText, CODEC, codec, serverRows } from './rows.mjs';
 
 const COLS = { 이름: { c: 'name' }, 생일: { as: 'day', c: 'birth', also: '생년추정', alsoC: 'birth_estimated' }, 문의일: { as: 'stamp', c: 'inquired_at' }, 보류: { as: 'bool' }, 학년: {}, 학교: { at: '학교id', c: 'school_id', to: (t) => (t === '예시중' ? { v: 'sc1' } : { why: '없는 학교' }) } };
 function mk(n = 3) {
@@ -155,4 +155,8 @@ test('같은 일을 여러 줄에(수강료 확정) = 요청 하나 · 하나가
   await S.read(); const all = (v) => ['a', 'b', 'c'].map((r) => ({ row: 'srv:' + r, col: '확정', v })), out = () => sent.filter((q) => q.op === 'confirmFees');
   const r1 = await S.save(all('true')); assert.ok(r1.ok); assert.equal(out().length, 1); assert.deepEqual(out()[0].items.map((x) => x.id), ['a', 'b', 'c']);
   bad = 'b'; const r2 = await S.save(all('true')); assert.equal(r2.ok, false); assert.deepEqual(r2.lost, [1]);
+});
+
+test('칸의 변환: 이름이면 정해진 것 · 색처럼 제 변환을 들고 온 칸이면 그것(270101 — 색을 정한 강의실이 있으면 목록이 멈추던 것)', () => {
+  const hue = { as: (t) => t, to: (v) => ({ v }) }; assert.equal(codec({ as: 'bool' }), CODEC.bool); assert.equal(codec({ as: hue }).as('파랑'), '파랑'); assert.deepEqual(codec({ as: hue }).to('초록'), { v: '초록' });
 });

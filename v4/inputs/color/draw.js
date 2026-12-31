@@ -34,6 +34,7 @@ export const colorCss = css`
 .in-c-gh{padding:var(--간격-4) var(--간격-기본);font-size:var(--글자-12);font-weight:var(--굵기-600);color:var(--회색-6)}
 .in-c-sw{flex:none;box-sizing:border-box;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-9);display:flex;align-items:center;gap:var(--간격-10);text-align:left;cursor:pointer;outline:none}
 .in-c-sw:hover,.in-c-sw:focus{background:var(--회색-2)}
+.in-c-said{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--글자-12);color:var(--회색-6)}   /* 그 색을 같은 때에 쓰는 것 */
 .in-c-ck{display:inline-flex;margin-left:auto;color:var(--강조)}
 .in-c-pre button.on{box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08),0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
 .in-c-sw.add{position:sticky;bottom:0;gap:var(--간격-10);background:var(--회색-1);color:var(--회색-7)}
@@ -65,7 +66,7 @@ const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#
 const HINT = ["연두", "하늘", "라벤더", "자주", "살구", "베이지", "민트", "은색"];
 export const hint = () => { const C = getComputedStyle(document.documentElement); return HINT.map((n) => ({ n, hex: C.getPropertyValue("--고르기-" + n).trim() })); };
 const from = (o, v) => L.init(Object.assign(o.more ? {} : { more: own(), addable: !!adder(), presets: hint() }, o, { v }));
-const colorRow = (name, bg, on, at) => '<button type="button" class="in-c-sw" role="radio" aria-checked="' + !!on + '" ' + at + '><span class="in-c-dot" style="--bg:' + esc(bg) + '"></span>' + esc(name) + (on ? '<span class="in-c-ck">' + icon("check", 14, 2.6) + "</span>" : "") + "</button>";
+const colorRow = (name, bg, on, at, said = "") => '<button type="button" class="in-c-sw" role="radio" aria-checked="' + !!on + '" ' + at + '><span class="in-c-dot" style="--bg:' + esc(bg) + '"></span>' + esc(name) + (said ? '<span class="in-c-said">' + esc(said) + "</span>" : "") + (on ? '<span class="in-c-ck">' + icon("check", 14, 2.6) + "</span>" : "") + "</button>";
 const colorHead = '<div class="in-c-gh" aria-hidden="true">' + T.list + "</div>";
 const curOf = (v) => (v.hex ? { now: v.hex } : v.swatches.find((x) => x.on));   /* 직접 고른 색은 그 색 그대로 */
 const dot = (x, solid) => (x ? '<span class="in-c-dot" style="--bg:' + esc(x.now || bgOf(x, solid)) + '"></span>' : '<span class="in-c-dot none"></span>');
@@ -106,7 +107,7 @@ export function colorInput(host, o, cb) {
       on(pop, "input", "data-in", { n: (t) => send({ type: "input", field: "n", text: t.value }), hex: (t) => send({ type: "input", field: "hex", text: t.value }) });
       host.appendChild(pop);
     }
-    put(grid, (v.swatches.length ? colorHead : "") + v.swatches.map((x) => colorRow(x.t, bgOf(x, o.solid), x.on, 'tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '"')).join("")
+    put(grid, (v.swatches.length ? colorHead : "") + v.swatches.map((x) => colorRow(x.t, bgOf(x, o.solid), x.on, 'tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '"', x.said)).join("")
       + (v.addOn ? '<button type="button" class="in-c-sw add" data-act="open">' + icon("plus", 18) + T.add + "</button>" : ""));
     const F = v.form; grid.hidden = F.on;
     if (!F.on) {

@@ -121,6 +121,7 @@ export function on(s, ev) {
   if (T === 'blur') {
     if (!s.mode) return none;
     if (sel) return { s: up(s, { mode: '' }), fx: [{ t: 'drop' }] };
+    if (s.v === '' && s.t.trim() === '') return { s: up(s, { mode: '', t: '', err: '' }), fx: [{ t: 'drop' }] };   /* 빈 칸에 아무것도 안 적고 나감 = 고친 것이 없음 — 꼭 적는 칸이어도 붙잡지 않음(추가 때 한 번에 알림) */
     const c = commit(s);   /* 칸 밖 = 저장. 틀린 꼴이면 붙잡음 — 자리는 그 누름을 삼킨다 */
     if (!c.ok) return { s: c.s, fx: [{ t: 'hold' }, { t: 'focus' }] };
     return { s: up(c.s, { mode: '' }), fx: c.fx.concat([{ t: 'drop' }]) };

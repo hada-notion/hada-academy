@@ -38,7 +38,7 @@ ACA.watch(() => { if (gEl.hidden) BRANCH.fire(); else if (G.user) paint(); });
 FACES.watch(() => { if (gEl && !gEl.hidden && G.user) paint(); });   // 직원 사진을 읽음 = 입구의 내 얼굴도
 LOGOS.watch(() => { if (gEl && !gEl.hidden && G.user && gEl.querySelector('.g-brows')) bRefresh(); });   // 관이 올린 로고 — 받는 대로 글자 자리에
 // 프로필(입구 머리줄): 틀과 같은 부품 — 관을 선택 전이라 관 글은 "관을 선택 전"
-function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강사' ? '강사' : '관리자';
+function profHtml() { const n = G.name || '사용자', rl = ROLE.title();
   const me = window.hadaMe || {}, v = { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(me.staff || [])[0]) || me.avatar || '' /* 틀의 프로필과 같은 사진(대표 261227) */, mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 선택 전', open: S.prof };
   return GP.top(profileBtn(v)) + (S.prof ? profileMenu(v) : ''); }
 // 로그인 · 관 고른 뒤 = 늘 첫 화면 — 지난 주소로 가지 않음
@@ -102,7 +102,7 @@ function srvBoot() {
       bring(names); if (G.br != null && !names[G.br] && !(G.br === -1 && names.length > 1)) G.br = null;
       const md = s.user.user_metadata || {};
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
-      window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
+      window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open && !m.sets, sets: m.sets || null /* 권한이 켜져 있으면 관마다 내 직책의 값(server/role.js) */, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
       ACA.read(); if (names.length) { LOGOS.load(SRV.call).then(() => { SHOT.of = {}; if (gEl && !gEl.hidden && gEl.querySelector('.g-brows')) shotStart(); }); FACES.load(SRV.call); }   /* 입구의 내 얼굴 = 직원 사진 */
       // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 선택 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)

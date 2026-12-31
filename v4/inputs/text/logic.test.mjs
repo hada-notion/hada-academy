@@ -294,3 +294,8 @@ test('URL: https:// 를 붙여 저장 · http:// 는 그대로 · 꼴이 아니�
   assert.equal(c('https://example.com/' + 'a'.repeat(481)), '주소는 500자까지 적을 수 있습니다'); assert.equal(c('https://example.com/' + 'a'.repeat(480)).length, 500);
   assert.equal(view(init({ kind: 'URL', v: '' })).inputMode, 'url');
 });
+
+test('꼭 적는 빈 칸: 아무것도 안 적고 칸 밖으로 나가면 붙잡지 않음 · 있던 값을 지우면 붙잡음', () => {
+  const a = run(sel({ v: '', req: true }), [key('Enter'), { type: 'blur' }]); assert.equal(a.s.mode, ''); assert.equal(a.s.err, ''); assert.deepEqual(saves(a.fx), []);
+  const b = run(sel({ v: '봄내시', req: true }), [key('Enter'), typed(''), { type: 'blur' }]); assert.equal(b.s.mode, 'edit'); assert.ok(b.names.includes('hold'));
+});

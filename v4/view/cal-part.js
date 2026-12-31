@@ -7,7 +7,7 @@
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
 import { css, style } from "../core/dom.js";
 import { ymd } from "../core/span.mjs";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs";
+import { HOUR, bundle, gather, monthWeeks, onDay, peek, weekOf } from "../cal/logic.mjs";
 import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs";
 import { card } from "../cal/props.mjs";
 import { dragOn } from "../cal/drag.js";
@@ -43,7 +43,7 @@ const partCss = css`
 `;
 export function calPart(box, o) {
   [spanCss, calCss, partCss].forEach(style); box.classList.add("cp");
-  let L = lookOf(o.kind), was = null, flat = false; const GROUP = [WEEK, MONTH].includes(o.kind), today = () => ymd(new Date()); let own = o.start || today(), E = [];
+  let L = lookOf(o.kind), was = null, flat = false; const GROUP = [WEEK, MONTH].includes(o.kind), today = () => ymd(new Date()); let own = o.start || today(), E = [], P = [], D = [];
   const day = () => (o.day ? o.day() : own), nav = () => { if (o.day) return ""; const s = frame(L, own), h = spanNav({ unit: s.unit, label: s.label }); if (o.navTo) { o.navTo(h); return ""; } return h; };   /* navTo = 기간 넘기기를 본문이 아니라 부르는 쪽(머리의 도구 자리)에 놓음 */
   /* 한 칸에 들어가는 줄 수 = 남은 높이를 주로 나눔(마지막 줄은 낮은 '+n개'). 칸이 낮으면 날짜 줄도 낮춤(low) */
   function fit() {
@@ -57,7 +57,7 @@ export function calPart(box, o) {
     const s = frame(L, day()), W = o.kind === MONTH ? monthWeeks(day(), L.wk, L.md).flat() : [], w0 = W.length ? { from: W[0], to: W[W.length - 1] } : s, t = new Date(); TIP.off(); E = rows.flatMap((row) => o.event(row, S, w0)).filter(Boolean).map((e) => Object.assign(e, { card: !!e.info }));
     const x = { day: day(), L, still: !o.toDay, bare: !!o.free, today: o.free ? "" : today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), blockTone("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); flat = !!T; if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, bare: x.bare, today: x.today, more: true, join }, T)) + more();
-    if (GROUP) x.E = join(E);
+    P = gather(E); x.E = D = gather(GROUP ? join(E) : E, (e) => (g ? o.value(e.id, g) : ""));   /* 학교 여럿의 같은 방학 · 시험은 한 줄 */
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99, cap: capOf(box, L.wd) })) : o.kind === AGENDA ? agendaHtml(Object.assign(x, { tail: more() })) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) + more() : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
@@ -65,13 +65,13 @@ export function calPart(box, o) {
   let side = null; const sideKey = () => (E.length ? "" : "-") + frame(L, day()).from;
   const sideTo = () => { const c = box.querySelector(".cx"); if (!c) return; c.at = sideKey(); if (side && side.key === c.at) { c.scrollLeft = side.x; return; } if (c.scrollWidth <= c.clientWidth) return; const first = o.free && E.filter((e) => e.from).sort((a, b) => (a.from < b.from ? -1 : 1))[0], d = first ? c.querySelector('.cx-x[data-day="' + first.from + '"]') : c.querySelector(".cx-n.now"); if (d) c.scrollLeft = d.getBoundingClientRect().right - c.getBoundingClientRect().right + c.clientWidth / 2; };
   const after = () => { sideTo(); if (DRAG) DRAG.again(); const w = box.querySelector(".cx.week,.cw-b"); if (!w) return; const wide = w.matches(".cx"); if (wide) { band(w); tall(w, L.gap); } if (was) w.scrollTop = wide && was.gap !== L.gap ? Math.round(was.mid * w.scrollHeight - w.clientHeight / 2) : was.top; };   /* 다시 그려도, 눈금을 바꿔도 보던 시각 그대로 */
-  let DRAG = null; const TIP = tipOn(box, (id) => { const e = E.find((x) => x.id === id); return e && e.card ? card(e, []) : null; });
+  let DRAG = null; const TIP = tipOn(box, (id) => { const e = D.find((x) => x.id === id); return e && e.card ? card(e, []) : null; });
   const nameOf = (d) => (o.free ? DOW[dow(d)] + "요일" : dayName(d));
   const toDay = (d) => { own = d; o.toDay(d); }, undayed = o.toDay && dayClick(box, { quiet: () => POP.on() || (o.busy && o.busy()), twice: () => !!DRAG && o.drag.makes(), go: toDay });   /* 더보기 판(POP)보다 먼저 들어야 판을 닫는 누름인지 앎 */
-  const PG = { add: () => o.add(), day: (b) => toDay(b.dataset.day), bundle: (b) => { const L = b.dataset.id.split(",").map((id) => E.find((e) => e.id === id && e.from === b.dataset.day)); POP.open(b, nameOf(L[0].from), L); }, more: (b) => POP.open(b, nameOf(b.dataset.day), onDay(E, b.dataset.day)), span: (b) => { const n = +b.dataset.d; own = n ? turn(L, own, n) : today(); POP.off(); V.redraw(); } };
+  const PG = { add: () => o.add(), day: (b) => toDay(b.dataset.day), bundle: (b) => { const s = P.concat(D).find((e) => e.span && e.id === b.dataset.id); if (s) return POP.open(b, ...peek(s)); const L = b.dataset.id.split(",").map((id) => E.find((e) => e.id === id && e.from === b.dataset.day)); POP.open(b, nameOf(L[0].from), L); }, more: (b) => POP.open(b, nameOf(b.dataset.day), onDay(P, b.dataset.day)), span: (b) => { const n = +b.dataset.d; own = n ? turn(L, own, n) : today(); POP.off(); V.redraw(); } };
   /* 달력만의 단추는 먼저 받고, 그 밖(일정)은 plain 이 받음 */
   const first = (e) => { const b = e.target.closest("[data-pg]"), f = b && PG[b.dataset.pg]; if (f) { e.stopPropagation(); f(b); } };
-  const POP = morePop(box, (row) => { V.send({ type: "pick", row, col: o.lead }); o.fx({ t: "aside", row, col: o.lead }); });
+  const POP = morePop(box, (row) => { if (o.pick) return o.pick(row); /* 읽는 기간 밖의 줄(묶음 속 다른 학교)도 엶 */ V.send({ type: "pick", row, col: o.lead }); o.fx({ t: "aside", row, col: o.lead }); });
   box.addEventListener("click", first, true);
   /* 캘린더 메뉴(view/cal.js)와 같은 단축키 — 보는 화면이면 달력을 먼저 누르지 않아도 됨 */
   const digits = (e) => {

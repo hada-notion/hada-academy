@@ -38,6 +38,20 @@ body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(-
 .rp-s>h2>small{font-size:var(--글자-13);font-weight:var(--굵기-400);color:var(--회색-6);text-align:right}
 .rp-l{width:100%;box-sizing:border-box;min-height:var(--크기-64);padding:var(--간격-묶음) 0;border:0;border-bottom:var(--선-구분);background:transparent;display:flex;align-items:center;gap:var(--간격-칸여백);font-size:var(--글자-16);text-align:left;break-inside:avoid}
 button.rp-l{cursor:pointer}
+.rp-x>b>small{margin-left:var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-400);color:var(--회색-6)}
+/* 한 달 = 상자 하나(대표 261231 월 카드) — 머리는 크게, 안쪽 청구 · 납부 줄은 작게 */
+.rp-mo{margin-top:var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-8);overflow:hidden;background:var(--회색-1)}
+.rp-mo>.rp-l{padding:var(--간격-묶음);border:0}
+.rp-mo>.rp-l>.rp-x>b{font-size:var(--글자-18);font-weight:var(--굵기-700)}
+.rp-mo>[aria-expanded="true"]{background:var(--바탕-종이);border-bottom:var(--선-테두리)}
+.rp-mi{padding:0 var(--간격-묶음) var(--간격-기본)}
+.rp-mi>.rp-d{margin-top:var(--간격-기본);font-size:var(--글자-12);color:var(--회색-6)}
+.rp-mi>.rp-l{min-height:var(--크기-44);padding:var(--간격-기본) 0;font-size:var(--글자-14)}
+.rp-mi>.rp-l:has(+.rp-d),.rp-mi>.rp-l:last-child{border-bottom:0}
+.rp-mi>.rp-l>.rp-x>b{font-weight:var(--굵기-500)}
+.rp-mi>.rp-l>.rp-x>span{font-size:var(--글자-13)}
+.rp-mi>.rp-l>.rp-r>strong{font-size:var(--글자-15)}
+.rp-mi .rp-r:has(>strong){align-self:center;min-height:0}
 .rp-i{flex:none;align-self:flex-start;width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:var(--글자-13);font-weight:var(--굵기-700)}
 .rp-x{flex:1;min-width:0}
 .rp-x>b{display:block;font-weight:var(--굵기-600);line-height:1.5;overflow-wrap:anywhere}
@@ -149,14 +163,14 @@ button.rp-c{cursor:pointer}
 *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 `;
-export const TONE = { good: ["초록-2", "초록-6"], late: ["주황-2", "주황-7"], bad: ["빨강-2", "빨강-7"], plain: ["회색-2", "회색-7"], blue: ["강조-연함", "강조-진함"], violet: ["보라-2", "보라-7"] };
+export const TONE = { some: ["고르기-노랑-바탕", "고르기-노랑-글자"] /* 부분 납부 — 앱의 배지와 같은 노랑 */, good: ["초록-2", "초록-6"], late: ["주황-2", "주황-7"], bad: ["빨강-2", "빨강-7"], plain: ["회색-2", "회색-7"], blue: ["강조-연함", "강조-진함"], violet: ["보라-2", "보라-7"] };
 export const tone = (k, more) => ' style="--bg:var(--' + TONE[k][0] + ");--ink:var(--" + TONE[k][1] + ")" + (more || "") + '"';
 export const mark = (k, ic, t) => '<span class="rp-tg"' + tone(k) + ">" + (ic ? icon(ic, 14, 2.4) : "") + esc(t) + "</span>";
 const STATE = { 출석: ["good", "check", "출석"], 보강: ["good", "check", "보강 출석"], 지각: ["late", "", "지각"], 결석: ["bad", "x", "결석"] };
 export const stateWord = (s, raw) => (STATE[s] ? STATE[s][2] : raw || "기록 없음");
 export const stateMark = (s, raw) => mark(...(STATE[s] || ["plain", "", raw || "기록 없음"]));
 export const sec = (title, side, body) => '<section class="rp-s"><h2>' + esc(title) + (side ? "<small>" + esc(side) + "</small>" : "") + "</h2>" + body + "</section>";
-export const li = (o) => { const tag = o.act ? "button" : "div"; return "<" + tag + ' class="rp-l"' + (o.act ? ' type="button" data-a="' + o.act + '" data-v="' + esc(o.v) + '"' + (o.open == null ? "" : ' aria-expanded="' + o.open + '"') : "") + ">" + (o.lead || (o.tone ? '<span class="rp-i"' + tone(o.tone) + ">" + (o.no ? esc(o.no) : icon(o.icon, 20, 1.8)) + "</span>" : "")) + '<div class="rp-x"><b>' + esc(o.title) + "</b>" + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + (o.more || "") + "</div>" + (o.right || o.act ? '<div class="rp-r">' + (o.right || "") + (o.act ? icon(o.open == null ? "right" : o.open ? "chevup" : "down", 18, 2) : "") + "</div>" : "") + "</" + tag + ">"; };
+export const li = (o) => { const tag = o.act ? "button" : "div"; return "<" + tag + ' class="rp-l"' + (o.act ? ' type="button" data-a="' + o.act + '" data-v="' + esc(o.v) + '"' + (o.open == null ? "" : ' aria-expanded="' + o.open + '"') : "") + ">" + (o.lead || (o.tone ? '<span class="rp-i"' + tone(o.tone) + ">" + (o.no ? esc(o.no) : icon(o.icon, 20, 1.8)) + "</span>" : "")) + '<div class="rp-x"><b>' + esc(o.title) + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</b>" + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + (o.more || "") + "</div>" + (o.right || o.act ? '<div class="rp-r">' + (o.right || "") + (o.act ? icon(o.open == null ? "right" : o.open ? "chevup" : "down", 18, 2) : "") + "</div>" : "") + "</" + tag + ">"; };
 export const score = (n) => "<strong>" + (n == null ? "–" : esc(n) + "<small>점</small>") + "</strong>";
 export const nums = (L) => (L.length ? '<div class="rp-ns">' + L.map((c) => '<div class="rp-n"><span>' + esc(c.label) + "</span>" + (c.text == null ? '<b class="no">없음</b>' : "<b>" + esc(c.text) + (c.unit ? "<small>" + esc(c.unit) + "</small>" : "") + "</b>") + "<em" + (c.up ? ' class="' + (c.up > 0 ? "up" : "dn") + '"' : "") + ">" + esc(c.sub || "") + "</em></div>").join("") + "</div>" : "");
 export const say = (who, t) => (t ? '<div class="rp-q"><small>' + esc(who) + "</small>" + esc(t) + "</div>" : "");

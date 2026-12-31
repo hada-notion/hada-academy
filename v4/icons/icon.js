@@ -51,3 +51,9 @@ export function icon(d, size, stroke, cls) {
 }
 /* 차트의 선 — 점들은 상자의 0~100(왼쪽 · 위에서) · ink = 선 색(값으로 건넴 --c) */
 export const line = (P, ink) => '<svg aria-hidden="true"' + (ink ? ' style="--c:' + ink + '"' : "") + ' viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + P.map((p) => p.join(",")).join(" ") + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+/* 원 그림의 고리: L = [{ n 수, c 색, mark 조각에 붙일 표 }] — 조각마다 따로라 누르고 올릴 수 있음(대표 261231). 크기 · 색은 쓰는 쪽의 모양 글에서 */
+export function ring(L) {
+  const sum = L.reduce((a, x) => a + x.n, 0), pt = (t, r) => [50 + r * Math.sin(t), 50 - r * Math.cos(t)].map((v) => v.toFixed(2)).join(" "); let at = 0;
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + L.map((x) => { const a = (at / sum) * 2 * Math.PI, b = Math.min(((at += x.n) / sum) * 2 * Math.PI, a + 2 * Math.PI - 0.001) /* 하나뿐이면 온 바퀴 — 같은 점이면 안 그려짐 */, big = b - a > Math.PI ? 1 : 0;
+    return "<path" + x.mark + ' style="--c:' + x.c + '" stroke-width="' + (L.length > 1 ? 1 : 0) + '" d="M' + pt(a, 50) + "A50 50 0 " + big + " 1 " + pt(b, 50) + "L" + pt(b, 32) + "A32 32 0 " + big + " 0 " + pt(a, 32) + 'Z"/>'; }).join("") + "</svg>";
+}

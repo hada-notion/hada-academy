@@ -12,7 +12,7 @@ import { plan } from "../paste/logic.mjs";
 import { textRows } from "../paste/read.mjs";
 import { josa } from "../core/josa.mjs";
 import { dayOf, step, ymd } from "../core/span.mjs";
-import { CODEC, cellText } from "../server/rows.mjs";
+import { cellText, codec } from "../server/rows.mjs";
 import { cellBoard } from "../cells/draw.js";
 import { subWin } from "../view/sub-win.js";
 import { columns } from "./fields.mjs";
@@ -47,7 +47,7 @@ export async function askForm(H, o) {
   function save(k, v) { const was = F.filter((f) => f.fill).map((f) => [f, (from(f.fill) || {}).t]), old = V[k]; V[k] = v; const S = field(k), got = S && S.sets && v && picked[k] && picked[k].find((x) => x.row === v); if (S && S.sets) Object.entries(got ? S.sets : Object.fromEntries((S.clears || []).map((c) => [c, ""]))).forEach(([c, x]) => { if (c in V) V[c] = got ? at(got, x).replace(/-/g, ".") : ""; }); was.forEach(([f, t]) => { const n = from(f.fill); if (n && f.key !== k && (empty(f.key) || V[f.key] === t)) V[f.key] = n.t; }); F.forEach((f) => { if (f.start && f.start.of === k && (empty(f.key) || V[f.key] === old)) V[f.key] = v; }); fill(); w.refresh(); }
   function out(V1 = V) {
     const v = {}, t = {};
-    for (const c of seen()) { const f = field(c.key), x = V1[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (String(x == null ? "" : x).trim() === "" || x === false) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
+    for (const c of seen()) { const f = field(c.key), x = V1[c.key], a = codec(c); if (String(x == null ? "" : x).trim() === "" || x === false) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
     return { v, t };
   }
   /* check = 여럿을 고르는 칸을 오른쪽 칸의 체크 목록으로(시간표의 학생 등록과 같은 부품 cells/draw.js — 대표 261226). 값은 왼쪽 칸과 같은 V 에 */

@@ -40,12 +40,14 @@ export function dateInput(host, o, cb) {
     host.appendChild(me); me.addEventListener("click", (e) => e.stopPropagation());   /* 창 안의 누름이 정보 줄까지 가면 "고른 줄을 한 번 더 누름"이 되어 다시 열림 */
     hear("range-change", (d) => ({ type: "change", value: d.value })); hear("range-done", (d) => ({ type: "done", kind: d.kind, part: d.part, value: d.value })); hear("range-hold", (d) => ({ type: "hold", text: d.text }));
   }
+  let faced = null;
   function paint() {
     if (dead) return;
     const v = L.view(s);
     if (v.open) { if (!rng) mount(v.attrs); } else if (rng) { const r = rng; rng = null; r.remove(); }
     box.className = "dt " + (cell ? "sz-cell" : "sz-m") + (v.open ? " on" : ""); box.style.setProperty("--ink", "var(--" + v.ink + ")");
-    box.innerHTML = v.text ? "<span>" + esc(v.text) + "</span>" + (v.wd && !cell ? '<span class="dt-wd">' + esc(v.wd) + "</span>" : "") : "<span>" + esc(o.ph || "") + "</span>";
+    const face = v.text ? "<span>" + esc(v.text) + "</span>" + (v.wd && !cell ? '<span class="dt-wd">' + esc(v.wd) + "</span>" : "") : "<span>" + esc(o.ph || "") + "</span>";
+    if (face !== faced) box.innerHTML = faced = face;   /* 모양이 같으면 그대로 둠 — 누르는 도중에 갈아 끼우면 브라우저가 누름을 버림 */
   }
   /* 효과: 저장 · 알림은 자리로 넘기고, 닫힘은 까닭에 따라 한 가지로 알린다(넣고 닫힘 enter · 버림 cancel · 옆 칸 next/prev · 칸 밖 drop) */
   function step(ev) {

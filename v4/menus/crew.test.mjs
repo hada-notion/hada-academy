@@ -26,6 +26,7 @@ test("고를 교재 = 이 수업 학생들의 것, 같은 교재는 하나만", 
 test("묶어서 적기: 처음 켜짐 · 끄고 둘 이상이면 따로 저장 · 한 사람 줄에서 열면 그 사람만 체크(목록은 같음)", async () => {
   const M = await crewOf(C, { id: "L", day: "2026-12-07", read: read(DB) }), ck = M.last.find((f) => f.key === "together"), who = M.last.find((f) => f.key === "crew");
   assert.equal(ck.input, "체크"); assert.deepEqual(ck.start, { is: true }); assert.ok(!who.first);
+  assert.equal(M.all({ together: true, crew: "a1" }), false); assert.equal(M.all({ together: false }), true);   /* 한 명만 고르면 모두가 아님 */
   assert.equal(M.apart({ together: true, crew: "a1, a2" }), false); assert.equal(M.apart({ together: false, crew: "a1, a2" }), true);
   assert.deepEqual(M.items({ together: true, crew: "a2", topic: "복습" }), [{ attendance_id: "a2", topic: "복습" }]);
   const One = await crewOf(C, { id: "L", me: "a2", day: "2026-12-07", read: read(DB) }), w = One.last.find((f) => f.key === "crew"), L = w.rows(() => "");

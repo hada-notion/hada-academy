@@ -46,3 +46,6 @@ test('좁은 화면(두 칸): 숫자만 나란히 · 차트와 목록은 한 줄
   const n = { t: '숫자', w: 1, h: '작게' }, pie = { t: '원', w: 1, h: '보통' }, list = { t: '목록', w: 1, h: '보통' };
   assert.deepEqual(band([n, n, pie, list], 2).map((x) => x.span), [6, 6, 12, 12]); assert.deepEqual(band([n, pie, n], 2).map((x) => x.span), [12, 12, 12]); assert.deepEqual(band([pie, list], 4).map((x) => x.span), [3, 3]);
 });
+test('보드 카드도 나눌 열이 있어야 하고, 줄을 보이는 카드는 최소 크기를 지킴(대표 261231)', () => {
+  const [b] = clean([{ t: '보드', by: '상태' }], COLS); assert.equal(b.t, '보드'); assert.equal(b.by, '상태'); assert.deepEqual(clean([{ t: '표' }, { t: '카드' }, { t: '피드' }], COLS).map((c) => c.t), ['표', '카드', '피드']);
+});

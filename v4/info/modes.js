@@ -41,7 +41,8 @@ export function infoModes(box, o) {
   const out = MODE.join({ count: () => draft.size, save: () => keep(), drop: () => { draft.clear(); } }), unwatch = MODE.watch(() => { if (!dead && MODE.on() !== on) { on = MODE.on(); if (!on) draft.clear(); build(true); } });
   async function keep() {
     if (busy || !draft.size) return; busy = true;
-    for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
+    if (o.saveAll) await Promise.resolve(o.saveAll(new Map(draft))).catch(() => {});   /* 여러 값을 한 번에 보내는 자리(직책의 권한) */
+    else for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
     draft.clear(); busy = false;
   }
   build();

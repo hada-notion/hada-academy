@@ -107,6 +107,10 @@ await T('Ctrl+Shift+↑↓ 옮기기(쓰는 중 · 고른 채) · Ctrl+D 복제(
   await h.key('Control+d'); assert.equal((await h.types()).length, 9); assert.equal(await h.picked(), '000011000', '사본을 고름');
   await h.key('Control+a'); assert.equal(await h.picked(), '111111111');
 });
+await T('모든 블록을 지우면 빈 줄에 커서 — 이어 적은 글이 들어감', async (page) => {
+  const h = H(page, 'aside'); await h.endOf(1); await h.key('Control+a'); await h.key('Control+a'); assert.match(await h.picked(), /^1+$/, '모두 고름');
+  await h.key('Delete'); assert.deepEqual(await h.texts(), ['']); await h.type('새로 적은 글'); assert.deepEqual(await h.texts(), ['새로 적은 글']);
+});
 await T('Ctrl+Enter = doc-submit 사건(저장 · 게시는 자리가) · 쓰다 멈추면 doc-change + 저장됨', async (page) => {
   const h = H(page, 'page'); await h.endOf(1); await h.type(' 추가'); assert.equal(await page.locator('#page .saved').textContent(), '작성 중…');
   await page.waitForFunction(() => window.LOG.page.includes('doc-change')); assert.equal(await page.locator('#page .saved').textContent(), '저장됨');

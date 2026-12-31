@@ -16,6 +16,7 @@ import { spots } from "./server/spots.mjs";
 import { rollTo, rolled } from "./core/roll.js";
 import { peerHtml } from "./icons/peer.js";
 import { ROLE } from "./server/role.js";
+import { frozen } from "./menus/fields.mjs";
 import { LOGOS } from "./icons/logos.js";
 import { startGate, logout, toGate, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js";
 import { routes } from "./route.js";
@@ -63,7 +64,11 @@ import { badges } from "./menus/badges.mjs";
 const disk = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const BRANCHES = "관목록";   /* 관 자료 — 관 정보로 갈 때는 이 자료의 제 메뉴로 */
 upIcons((k) => SPEC.icon(k));
-const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") !== "ready"), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
+/* 직책대로 메뉴를 가름: 숨김 = 메뉴가 없음 · 보기 = 값만(weak — 이 메뉴에서만 잠기고, 이어진 다른 메뉴의 탭은 그 메뉴의 단계대로) · 전송은 보고안내(수강료 쪽은 재무)가 「수정」일 때만 · 까닭을 묻고 빼는 일(결제 취소)과 그 줄의 수정은 원장만 */
+const OWN = "원장만 수정하거나 취소할 수 있습니다", kept = (P) => Object.assign({}, P, { fix: null, drop: null, why: OWN });
+const byRole = (g, m) => { const n = ROLE.level(g, m.key.slice(m.key.indexOf("/") + 1)); if (!n) return null; const x = Object.assign({}, m), S = Object.entries(m.subs || {}).filter(([, P]) => P && P.drop && P.drop.ask); if (!ROLE.sends(g)) x.send = null; if (n < 2 || !ROLE.sends(g)) x.notice = null; if (S.length && !ROLE.owner()) x.subs = Object.assign({}, m.subs, Object.fromEntries(S.map(([k, P]) => [k, kept(P)])));
+  if (n > 1 || m.cards /* 현황판은 제 화면 구성이라 직책과 상관없음 */) return x; return !Array.isArray(m.fields) || !m.fields.length ? Object.assign(x, { weak: true }) : Object.assign(frozen(x, "보기만 할 수 있는 직책입니다"), { weak: true }); };
+const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") !== "ready", { sign: ROLE.sign, shape: byRole }), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
 const HOME0 = R.home; R.home = () => { const m = !BRANCH.list().length && SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); return m ? m.key : HOME0(); };   /* 관이 하나도 없으면 첫 화면은 「관」 — 첫 관을 추가하는 자리 */
 
 const DOCF = docFiles(SRV.call, () => idNow() || ((window.hadaMe || {}).branches || [{}])[0].id, toast); setHands(DOCF);   /* 글 안의 사진 · 파일 · 링크 카드 */
@@ -107,7 +112,9 @@ window.addEventListener("hashchange", () => { const now = pathNow(); if (now !==
 /* 앱 안의 링크 · 이동경로로 다른 자료에 닿았을 때도 읽기 모드로 — 주소를 pushState 로 옮기면 hashchange 가 안 울림. 모아 둔 값이 있으면 그대로 둠(떠나기 물음 · 줄 넘기기가 맡음, 대표 261227 점검) */
 const modeOff = () => { const now = pathNow(); if (now !== pathWas) { pathWas = now; if (MODE.on() && !MODE.count()) MODE.cancel(); } };   /* 다른 메뉴로 가면 읽기 모드로(모아 둔 값은 버림 — 떠나기 전 물음은 view.left 가 맡음) */
 document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "act") BAR.run(+b.dataset.n); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
+/* 열려 있는 날짜 판의 값을 먼저 넣음 — 틀린 글이면 false(그 칸에 붙잡고 저장하지 않음) */
+const shutDate = () => { const a = document.activeElement; return !(a && a.finish) || a.finish(); };
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; if (b.dataset.bb === "save" && !shutDate()) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "act") BAR.run(+b.dataset.n); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -115,7 +122,7 @@ const appEl = document.getElementById("app"), gateEl = document.getElementById("
 const CHAT_W = "hada-v4-chat-w", chatFit = (w) => Math.max(N["틀-채팅-펼침"], Math.min(N["틀-채팅-최대"], Math.round(w) || 0)), chatW0 = () => { try { return chatFit(Number(localStorage.getItem(CHAT_W))); } catch (e) { return N["틀-채팅-펼침"]; } };
 const S = { m: "", miss: "", row: null, tab: "", wide: true, suser: false, chat: false, cuser: false, rooms: { st: "", why: "", rows: [] }, ctab: 1, cw: chatW0(), vw: window.innerWidth, drawer: false, aca: false, prof: false, on: false, hist: {} };
 function vwTag() { const w = window.innerWidth; document.documentElement.dataset.vw = w <= N["폭-폰-끝"] ? "phone" : w <= N["폭-태블릿-끝"] ? "tablet" : "pc"; }
-function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.role() === "강사" ? "강사" : "관리자", cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
+function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.title(), cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
   return { aca: ACA.name(), name: n, init: n.slice(0, 1), img: FACES.of([].concat(m.staff || [])[0]) || m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["강조-연함", "강조-진함"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
 function paint() {
   if (!inApp()) return;
@@ -123,11 +130,11 @@ function paint() {
   place(appEl, { side: wide, chat: chatOn, nar: f.nar, drawer: S.drawer, chatW: chatOn ? S.cw : N["틀-채팅-접힘"], parts: {
     academy: academy({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), name: me.where, open: S.aca }),
     topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me, bell: BELL > 99 ? "99+" : BELL ? String(BELL) : "", on: { list: ONLINE.list(), open: S.on }, hist: S.hist }),
-    sidebar: sidebar({ head: g, base: false, prog: null, edit: !BRANCH.isAll() /* 메뉴 편집(대표 261230) — 관 하나의 메뉴만 */,
+    sidebar: sidebar({ head: g, base: false, prog: null, edit: !BRANCH.isAll() && ROLE.level("설정", "") > 1 /* 메뉴 편집(대표 261230) — 관 하나의 메뉴만 · 설정을 수정하는 직책만 */,
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat(Object.assign({ rail: railRows().map(roomLine), railMore: railRest() }, S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } })),
-    bottombar: bottombar(keysAt(document), { on: MODE.on(), n: MODE.count(), busy: BAR.saving(), acts: BAR.list().map((x) => x.label) }),
+    bottombar: bottombar(keysAt(document), { on: MODE.on(), n: MODE.count(), busy: BAR.saving(), acts: BAR.list().map((x) => x.label), post: !!BAR.post() || !!now.weak }),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, total: BRANCH.total(), list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
   railFit(appEl);
@@ -188,7 +195,7 @@ function screen(fresh) {
   const clicked = pressed; pressed = ""; if (fresh) dropAll();
   if (fresh || key !== viewKey) {
     if (view) { if (!fresh && VIEW && VIEW.v === view && (VIEW.h.undo || VIEW.h.redo)) shelve(viewKey); else view.destroy(); } viewKey = key; hist({}); body.innerHTML = ""; VIEW = SHELF.get(key) || null; SHELF.delete(key);
-    if (VIEW) { body.appendChild(VIEW.el); view = VIEW.v; hist(VIEW.h); if (clicked === key && view.rest) view.rest(); window.dispatchEvent(new Event("hada-fresh")); }
+    if (VIEW) { body.appendChild(VIEW.el); view = VIEW.v; hist(VIEW.h); if (clicked === key && view.rest) view.rest(); BAR.again(); window.dispatchEvent(new Event("hada-fresh")); }
     else { const s = VIEW = { el: document.createElement("div"), h: {}, v: null }; s.el.className = "fr-view"; body.appendChild(s.el);
     view = s.v = !spec ? soonView(s.el, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(s.el, spec, { hist: (h) => { s.h = h; if (VIEW === s) hist(h); }, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, chat: chatRoom, prefs: PREFS, go: jump }); } }
   const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); rollTo(body, to.roll); if (to.open || to.spot || to.roll) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
@@ -262,8 +269,8 @@ window.addEventListener("hada-branches", (e) => reBranch().then(() => { if (e.de
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.on || S.drawer)) { e.preventDefault(); S.aca = S.prof = S.on = false; S.drawer = false; return paint(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (e.repeat) return; if (MODE.on()) { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => MODE.save(), 0); } else if (view && view.save) view.save(); return; }   /* 편집 모드 = 모아 둔 값 저장(하단 바의 저장 · 완료와 같음, 대표 261227) */
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && e.code === "KeyE") { e.preventDefault(); if (!e.repeat) { const c = MODE.on() && document.querySelector('[data-bb="cancel"]'); if (c) c.click(); else if (!MODE.on() && document.querySelector('[data-bb="edit"]')) MODE.set(true); } return; }   /* Ctrl+E = 편집 켜기 · 편집 중에 다시 누르면 [취소]와 같은 길(대표 261227 "다시 Ctrl E로 취소로 빠져나올수 있게") */   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (e.repeat || !shutDate()) return; if (MODE.on()) { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => MODE.save(), 0); } else if (view && view.save) view.save(); return; }   /* 편집 모드 = 모아 둔 값 저장(하단 바의 저장 · 완료와 같음, 대표 261227) */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && e.code === "KeyE") { e.preventDefault(); if (!e.repeat) { const c = MODE.on() && document.querySelector('[data-bb="cancel"]'); if (c) c.click(); else if (!MODE.on() && document.querySelector('[data-bb="edit"]')) MODE.set(true); else if (!MODE.on() && BAR.post()) BAR.post().fix(); } return; }   /* Ctrl+E = 편집 켜기 · 편집 중에 다시 누르면 [취소]와 같은 길(대표 261227 "다시 Ctrl E로 취소로 빠져나올수 있게") */   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
   if (!e.shiftKey && e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }   /* 브라우저의 뒤로 대신 — 상단 ← 와 같게 */
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;

@@ -157,3 +157,6 @@ test('직접 선택의 이름: 저장은 색코드 · 보이기는 이름, 아�
   const b = run(a, h('#0E9AA7'), n('청록'), { type: 'add' }); assert.deepEqual(b.fx, [{ t: 'addColor', n: '청록', hex: '#0E9AA7' }, { t: 'save', v: '#0E9AA7' }, { t: 'done' }]); assert.deepEqual([view(b.s).text, b.s.val], ['청록', '#0E9AA7']);
   assert.equal(view(run(a, h('#0E9AA7'), n('청록'), h('#0E9AA8')).s).form.n, '청록'); assert.match(view(run(a, n('청록'), { type: 'add' }).s).form.err, /같은 색코드/); assert.deepEqual(run(a, n('빨강'), { type: 'add' }).fx, [{ t: 'save', v: '#D23F31' }, { t: 'done' }]);
 });
+test('이미 쓰는 색 옆의 흐린 글(said)', () => {
+  const V = view(init({ v: '초록', said: { 파랑: '예시 영어반' } })); assert.deepEqual(V.swatches.filter((x) => x.said).map((x) => [x.v, x.said]), [['파랑', '예시 영어반']]);
+});

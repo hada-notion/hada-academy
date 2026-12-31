@@ -10,7 +10,7 @@ const STEP = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 export function plain(box, o) {
   style(plainCss); let s = T.init({ rows: o.rows, cols: o.cols, groupMax: o.groupMax || 0 }), seen = false; box.className += " pn"; box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", o.noun + " " + o.name);
   const all = () => [...box.querySelectorAll("[data-id]")], show = (row) => { const el = all().find((x) => x.dataset.id === row); if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" }); };
-  function draw() { const was = box.firstElementChild, y = was ? was.scrollTop : 0; put(box, o.draw(s.rows, s)); if (y && box.firstElementChild) box.firstElementChild.scrollTop = y;   /* 굴린 자리는 그대로 */ if (o.after) o.after(); all().forEach((el) => el.classList.toggle("on", !!s.sel && el.dataset.id.split(",").includes(s.sel.row))); if (!seen && s.rows.length) { seen = true; if (o.top) o.top(box); } }
+  function draw() { if (o.hold && o.hold()) return;   /* 카드 안에서 고르는 창이 열린 동안은 그대로 */ const was = box.firstElementChild, y = was ? was.scrollTop : 0; put(box, o.draw(s.rows, s)); if (y && box.firstElementChild) box.firstElementChild.scrollTop = y;   /* 굴린 자리는 그대로 */ if (o.after) o.after(); all().forEach((el) => el.classList.toggle("on", !!s.sel && el.dataset.id.split(",").includes(s.sel.row))); if (!seen && s.rows.length) { seen = true; if (o.top) o.top(box); } }
   function send(ev, e) {
     const a = s.sel, r = T.on(s, ev); s = r.s; draw(); for (const f of r.fx) { if (f.t === "eat") { if (e) e.preventDefault(); } else if (f.t === "scrollTo") show(f.row); else if (f.t !== "open") o.fx(f, e); }
     if (a ? !s.sel || a.row !== s.sel.row : !!s.sel) o.onSel(s.sel); return r.fx;

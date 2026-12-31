@@ -126,12 +126,12 @@ export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
   const own = !o.el, box = document.createElement("div"), rx = own && !o.flat ? document.createElement("input") : null, el = o.el || rx || box, say = (f) => { if (cb) cb(f); };
-  let since = 0, hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
+  let since = 0, hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, first = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
   box.setAttribute("role", "combobox"); box.setAttribute("aria-haspopup", "listbox");
   if (o.label) box.setAttribute("aria-label", o.label);
   /* 키 받는 요소 = 칸을 덮는 투명한 입력칸(표의 키 받는 요소와 같음) — 글을 못 적는 요소에 초점이 있으면 한글 자판이 꺼져 첫 글자가 영문으로 들어가거나 다른 칸으로 샘(실사용 261231) */
   if (rx) { rx.className = "pk-k"; rx.type = "text"; rx.autocomplete = "off"; rx.spellcheck = false; if (o.label) rx.setAttribute("aria-label", o.label); if (!matchMedia("(hover:hover)").matches) rx.inputMode = "none";   /* 손가락 화면에서는 자판이 저절로 올라오지 않게 */
-    box.addEventListener("mousedown", (e) => { if (e.target === rx) return; e.preventDefault(); rx.focus({ preventScroll: true }); });   /* 누르면 초점이 칸에 — 글자 자리를 눌러도 밖으로 새지 않게 */
+    box.addEventListener("mousedown", (e) => { first = !sel && !s.open; if (e.target === rx) return; e.preventDefault(); rx.focus({ preventScroll: true }); });   /* 누르면 초점이 칸에 — 글자 자리를 눌러도 밖으로 새지 않게 */
     box.append(rx); } else if (own) box.tabIndex = 0;
   host.appendChild(box);
 
@@ -151,15 +151,16 @@ export function pickInput(host, o, cb) {
       + (r.more && o.dots !== false && canMenu(o) ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 수정">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
   if (o.size !== "칸") sizes.observe(box);
+  let faced = null;   /* 지금 그려 둔 칸의 모양 */
   function paint() {
     if (dead) return;
     const v = L.view(s);
     box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "") + (v.open && s.multi && !s.ro ? " many" : "") + (o.flat ? " flat" : "");
     box.setAttribute("aria-expanded", String(v.open));
     if (rx) rx.readOnly = !!s.ro;
-    [...box.children].forEach((x) => { if (x !== rx) x.remove(); });
-    box.insertAdjacentHTML("afterbegin", '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
-      + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : ""));
+    const face = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
+      + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
+    if (face !== faced) { [...box.children].forEach((x) => { if (x !== rx) x.remove(); }); box.insertAdjacentHTML("afterbegin", face); faced = face; }   /* 모양이 같으면 그대로 둠 — 누르는 도중에 갈아 끼우면 브라우저가 누름을 버림(실사용 270101: 내용을 적고 다음 칸을 눌러도 안 열림) */
     if (box.isConnected) fit();
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = picEl = null; } return; }
     if (!pop) {
@@ -321,7 +322,7 @@ export function pickInput(host, o, cb) {
     const T = ev.type;
     if (T === "set") { val = ev.v == null ? "" : ev.v; if (!s.open) { s = state(o, val); paint(); } }
     else if (T === "focus") { if (!sel && !s.open) { sel = true; paint(); } }
-    else if (T === "press") { if (s.open) return; if (!sel) { sel = true; paint(); if (own) el.focus({ preventScroll: true }); } else step({ type: "open" }); }
+    else if (T === "press") { const one = first; first = false; if (s.open) return; if (one && sel) return;   /* 초점이 들어오며 이미 고른 그 누름 — 한 번 = 고름까지만 */ if (!sel) { sel = true; paint(); if (own) el.focus({ preventScroll: true }); } else step({ type: "open" }); }
     else if (T === "open") step({ type: "open", text: ev.text || "" });
     else if (T === "compose") { composing = true; step({ type: "open" }); }   /* 한글 조합이 이미 시작됨: 판만 열어 두고, 조합이 끝난 글자를 찾는 글로 잇는다 */
     else if (T === "blur") { if (s.menu != null && nameEl) step({ type: "menu", text: nameEl.value }); if (s.open) step({ type: "blur" }); else if (sel) { sel = false; paint(); say({ t: "drop" }); } }

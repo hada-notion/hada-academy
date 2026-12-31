@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fold, bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
+import { fold, bundle, gather, peek, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { crewOf, painter, tints, editor, events, homes, namedIn, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
@@ -23,6 +23,14 @@ test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 
   const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 }), e("라", D[0], { s: H(16), e: H(18) })), (x) => (x.k ? "" : "수업")); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["나", H(17), null], ["다", H(18), H(19)]]);
   const Q = [e("가", D[0]), e("나", D[0]), e("다", D[1])]; assert.deepEqual([bundle(Q, () => "등록", []).length, bundle(Q, () => "등록", [], true).map((x) => x.title)], [3, ["등록 2개", "다"]]);
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
+});
+test("여러 학교의 같은 방학 · 시험은 한 줄(대표 261231): 가장 이른 날 ~ 가장 늦은 날 · 학교 하나면 그대로 · 멀리 떨어지면 다른 때 · 나눌 값이 다르면 따로", () => {
+  const s = (id, title, school, from, to, x) => e(title, from, { id, title, school, pack: "방학", to, ...x }), L = [s("1", "겨울방학", "예시중", "2026-12-24", "2027-01-30"), s("2", "겨울 방학", "예시고", "2026-12-31", "2027-02-05"), s("3", "여름방학", "예시중", "2026-07-20", "2026-08-15"), s("4", "신정", "예시고", "2027-01-01", "2027-01-01", { pack: undefined })];
+  const G = gather(L), w = G.find((x) => x.span); assert.deepEqual([G.length, w.id, w.title, w.more, w.from, w.to], [3, "1,2", "겨울방학", "2개 학교", "2026-12-24", "2027-02-05"]);
+  assert.deepEqual([peek(w)[0], peek(w)[1].map((x) => [x.id, x.title, x.more])], ["겨울방학 · 2개 학교", [["1", "예시중", "12.24 – 01.30"], ["2", "예시고", "12.31 – 02.05"]]]);
+  const X = (a, b) => gather([s("1", "중간고사", "예시중", a, a), s("2", "중간고사", "예시고", b, b)]).length; assert.deepEqual([X("2026-10-06", "2026-10-15"), X("2026-04-20", "2026-10-15")], [1, 2]);
+  const near = Object.assign({}, L[0], { mates: [Object.assign({}, L[1], { tone: undefined })], tone: ["초록"] }), M = gather([near]); assert.deepEqual([M.length, M[0].more, M[0].to, M[0].list[1].tone], [1, "2개 학교", "2027-02-05", ["초록"]]);   /* 읽은 기간 밖의 학교도 셈 */
+  assert.equal(gather(L, (x) => x.school).length, 4); assert.equal(gather([L[0], Object.assign({}, L[1], { school: "예시중" })]).length, 2);
 });
 test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 처음 값", () => {
   const L = clean(null, ["월간", "주간"]), W = clean({ cal: "주간", wd: 5, gap: 3 }, ["월간", "주간"]); assert.deepEqual([L.cal, L.wk, W.wd, W.gap], ["월간", 5, 5, 60]);

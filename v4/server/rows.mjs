@@ -18,7 +18,8 @@ const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* serve
 const BATCH = 10;   /* create 한 번에 보낼 줄 */
 const MAX = 20;   /* edits 한 번에 보낼 칸 */
 const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "수정할 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
-const PLAIN = { "발송한 보고서의 근거 출석 — 삭제할 수 없음(결과 수정은 됨, 이력에 남음)": "이미 보낸 보고서에 들어간 출석이라 취소하거나 삭제할 수 없습니다 · 출결 결과는 수정할 수 있습니다" };   /* 서버 글이 누른 단추(배정 취소)와 안 맞는 것만 화면 말로 */
+const MINE = "이 직책으로는 수정할 수 없습니다";
+const PLAIN = { "발송한 보고서의 근거 출석 — 삭제할 수 없음(결과 수정은 됨, 이력에 남음)": "이미 보낸 보고서에 들어간 출석이라 취소하거나 삭제할 수 없습니다 · 출결 결과는 수정할 수 있습니다" , "맡은 가지가 아님 — 읽기만": MINE, "수정할 수 없는 줄 — 맡은 가지가 아님": MINE, "맡은 가지가 아님": MINE };   /* 서버 글이 누른 단추(배정 취소)와 안 맞거나 어려운 것만 화면 말로 */
 export const say = (why) => (why === "net" ? NET : PLAIN[why] || why || FAIL);
 
 const one = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
@@ -48,7 +49,7 @@ export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => idsOf(t).ma
 CODEC.clock = { as: (t) => t.slice(0, 5), to: (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? { v: t } : { why: "09:00 꼴로 적어 주세요" }) }; CODEC.file = { as: (t) => t.split("/").pop() };
 CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 보낼 값(없으면 null) */
 export const plainText = (c) => { const t = cellText(c); return t[0] === "{" ? CODEC.list.as(t) : t; };   /* 여럿을 담는 칸도 읽는 글로 */
-const codec = (c) => (typeof c.as === "string" ? CODEC[c.as] : c.as);
+export const codec = (c) => (typeof c.as === "string" ? CODEC[c.as] : c.as);   /* 이름이면 위의 것, 색 · 고르기처럼 제 변환을 들고 온 칸이면 그것 */
 
 /* 어느 표의 줄이 늘거나 줄거나 바뀜 — 같은 표를 보이는 딸린 목록(menus/part-list.js)이 다시 읽음(휴원 탭에서 추가 → 정보 탭의 휴원) */
 const TOUCH = new Set(); export const onTouch = (f) => { TOUCH.add(f); return () => TOUCH.delete(f); }, touched = (t) => { if (t) TOUCH.forEach((f) => f(t)); };
@@ -171,7 +172,7 @@ export function serverRows(call, o) {
   /* 적은 값 → 서버 값(빈 칸은 뺌 · 새 줄에 넣을 서버 칸이 없는 칸은 left 로) */
   function values(v) {
     const out = {}, left = [], ties = o.tie ? [[o.tie, o.tie.id]] : [];
-    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, even(k, v[k])); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
+    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false || c.same /* 이어진 자료의 칸 — 새 줄에 넣을 것이 아님 */) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, even(k, v[k])); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
     return { out, left, ties };
   }
   /* 적은 값 → 새 줄에 보낼 서버 값 하나(여러 줄을 서버 일 하나로 넣을 때) */

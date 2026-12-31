@@ -2,7 +2,7 @@
 //   dash(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태는 표의 작동 층(table/logic.mjs), 카드 목록은 그 slots.cards(보기 설정과 같이 저장)
 //     o = { rows, cols(표에 넘기는 열 + by · num · won · time), noun, unit, hint, value(줄, 열), say(줄, 열), sayNum(열, 수) → 글, opts(열), icon 메뉴 아이콘 { icon, tone },
 //       sift(줄들, 필터, 정렬) → 줄들, board(놓을 자리, 종류, 줄들, 고르면) → 줄 보기, slotsOf 자리 선택 판 글(종류, 자리들, 고르는 자리), filters() 필터에 쓸 열, input(놓을 자리, 열, cb) 입력기, more() 데이터베이스로, none(), onSel, fx, pick({ label, when }, 카드의 필터) 그 줄만 표로 }
-//   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
+//   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "더 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
 import { css, style } from "../core/dom.js";
@@ -15,13 +15,14 @@ import { filterPop } from "../view/filter-pop.js";
 import * as T from "../table/logic.mjs";
 import { numCss } from "./num.js";
 import { faceCss, faces, pieceOf } from "./face.js";
-import { band, clean, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes } from "./pop.js";
+import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js";
+import { fit } from "./fit.js";
+import { MODE } from "../info/mode.mjs";
 
 const dashCss = faceCss + css`
-.ds-nm{flex:1;height:var(--크기-32)}
 `;
-const TALL = { "보통": 3, "크게": 6 }, MANY = 12;   /* 카드에 보이는 줄 수: 목록은 높이대로, 나머지 줄 보기는 열둘 */
+const MANY = 12;   /* 카드가 그리는 줄 수 — 보이는 것은 들어가는 만큼(fit.js) */
 const AGG = ["합계", "평균"], SHARE = "전체에서의 비율", typeName = (t) => t + (isChart(t) ? " 차트" : isCal(t) ? " 캘린더" : "");
 
 export function dash(box, o) {
@@ -39,7 +40,7 @@ export function dash(box, o) {
   // ── 그리기: 카드마다 바뀐 것만 ──
   function shell(c) {
     if (c.t === SEC) { const el = document.createElement("div"); el.innerHTML = secHead(0, c.name, c.note); return { el: el.firstChild, sec: true, sig: "", inst: null }; }
-    const el = document.createElement("div"); el.innerHTML = '<div class="ds-h"><span class="ds-t"></span></div><div class="ds-u"></div><div class="ds-b"></div><button type="button" class="ds-m all" data-ds="more">모두 보기 ›</button>' + setBtn;
+    const el = document.createElement("div"); el.innerHTML = '<div class="ds-h"><span class="ds-t"></span></div><div class="ds-u"></div><div class="ds-b"></div><button type="button" class="ds-m all" data-ds="more">더 보기 ›</button>' + setBtn;
     return { el, body: el.querySelector(".ds-b"), sig: "", inst: null };
   }
   const drop = (x) => { if (x.inst) x.inst.destroy(); x.el.remove(); };
@@ -49,8 +50,8 @@ export function dash(box, o) {
     L.forEach((c, i) => {
       if (els[i] && !!els[i].sec !== (c.t === SEC)) { const old = els[i]; els[i] = shell(c); grid.insertBefore(els[i].el, old.el); drop(old); }   /* 카드 자리에 구역이 왔으면 껍데기를 바꿈 */
       if (!els[i]) { els[i] = shell(c); grid.insertBefore(els[i].el, grid.querySelector(".ds-end")); } if (c.t === SEC) { const e = els[i].el; e.dataset.i = i; e.dataset.sec = c.name; e.firstChild.textContent = c.name; e.children[1].textContent = c.note || ""; return; }
-      const x = els[i], rows = rowsOf(c), put = isRows(c.t) || isCal(c.t), cut = put && (isCal(c.t) ? rows : rows.slice(0, c.t === "목록" ? TALL[c.h] : MANY));
-      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" + numAt(B[i]) : isCal(c.t) ? " cal" : ""); x.el.style.setProperty("--w", B[i].span); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
+      const x = els[i], rows = rowsOf(c), put = isRows(c.t) || isCal(c.t), cut = put && (isCal(c.t) ? rows : rows.slice(0, MANY));
+      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" + numAt(B[i]) : isCal(c.t) ? " cal" : B[i].tall ? " tall" : ""); x.el.style.setProperty("--w", B[i].span); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.classList.toggle("rows", put); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
       x.el.querySelector('[data-ds="more"]').hidden = !put || isCal(c.t) || !rows.length;
       if (put && (cut.length || isCal(c.t))) {
         const sig = c.t + JSON.stringify(c.slots || null);
@@ -60,7 +61,7 @@ export function dash(box, o) {
       }
       if (x.inst) { x.inst.destroy(); x.inst = null; } const h = put ? none : c.t === "숫자" ? number(c, rows, B[i].join || B[i].tail ? 1 : i) : chart(c, rows); if (x.sig !== h) { x.sig = h; x.body.innerHTML = h; }
     });
-    if (!grid.querySelector(".ds-end")) grid.insertAdjacentHTML("beforeend", '<div class="ds-end">' + addBtn("카드 추가") + addBtn("구역 추가", "sec") + "</div>");
+    if (!grid.querySelector(".ds-end")) grid.insertAdjacentHTML("beforeend", '<div class="ds-end ds-new">' + addBtn("카드 추가") + addBtn("구역 추가", "sec") + "</div>");
   }
   /* 한 카드에서 고른 줄 = 이 보기의 고른 줄. 다른 카드의 고름은 풂 */
   function mark(from) { quiet = true; els.forEach((x) => { if (x.inst && x !== from) x.inst.send(s.sel && x.inst.state().rows.includes(s.sel.row) ? { type: "pick", row: s.sel.row, col: s.sel.col } : { type: "away" }); }); quiet = false; }
@@ -77,8 +78,8 @@ export function dash(box, o) {
     busy: () => (FP && FP.inner()) || (pop.name && pop.name.view().mode === "edit"), back: () => { if (FP && FP.back()) return true; if (!pop.at) return false; back(); return true; } });
   const close = () => CP.close(), open = (i) => CP.open(i), inView = () => CP.inView();
   const PICK = {   /* 판 안의 선택: [안내, 고를 것들, 고르면 바뀌는 것] */
-    kind: () => ["종류", Object.keys(TYPES).filter((t) => (isChart(t) ? D.some((c) => c.by) : !isCal(t) || o.dated)).map((k) => ({ key: k, label: typeName(k) })), (k) => ({ t: k, w: TYPES[k].w, h: TYPES[k].h, slots: undefined })],
-    by: () => ["나눌 항목", D.filter((c) => c.by), (k) => ({ by: k })],
+    kind: () => ["종류", Object.keys(TYPES).filter((t) => (isBoard(t) ? D.some((c) => c.by && !c.time) : isChart(t) ? D.some((c) => c.by) : !isCal(t) || o.dated)).map((k) => ({ key: k, label: typeName(k) })), (k) => ({ t: k, w: TYPES[k].w, h: TYPES[k].h, slots: undefined })],
+    by: () => ["나눌 항목", D.filter((c) => c.by && !(isBoard(cards()[pop.i].t) && c.time)), (k) => ({ by: k })],
     agg: () => ["무엇을 셀까요", [{ key: "", label: o.noun + " 수" }].concat(D.filter((c) => c.num).flatMap((c) => AGG.map((a) => ({ key: a + "|" + c.key, label: c.label + " " + a })))).concat(cards()[pop.i].t === "숫자" ? { key: RATIO + "|", label: SHARE } : []), (k) => (k ? { agg: k.split("|")[0], num: k.slice(k.indexOf("|") + 1) || undefined } : { agg: undefined, num: undefined })],
     on: () => ["언제 것을 셀까요", [{ key: "", label: "전체" }].concat(D.filter((c) => c.time && c.by).flatMap((c) => [{ key: c.key, label: "이번 달 " + c.label }, { key: YEAR + "|" + c.key, label: YEAR + " " + c.label }])), (k) => ({ on: k.split("|").pop() || undefined, term: k.startsWith(YEAR + "|") ? YEAR : undefined })],
     sort: () => ["정렬할 항목", [{ key: "", label: "기본 순서" }].concat(D.filter((c) => c.input !== "파일")), (k) => ({ sort: k ? [[k, "asc"]] : undefined })],
@@ -91,7 +92,7 @@ export function dash(box, o) {
     if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { chips: false, cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
     if (pop.at === "slot") return vp(o.slotsPop(c.t, c.slots, pop.slot));
     if (pop.at) { const [t, L] = PICK[pop.at](); return vp(vpPick(t, t, L, "set")); }
-    vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) ? "" : line("세는 것", "agg", c.agg === RATIO ? SHARE : c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && c.agg !== RATIO && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? (c.term === YEAR ? YEAR : "이번 달") + " " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +
+    vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isSplit(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) || isBoard(c.t) ? "" : line("세는 것", "agg", c.agg === RATIO ? SHARE : c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && c.agg !== RATIO && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? (c.term === YEAR ? YEAR : "이번 달") + " " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +
       (isRows(c.t) ? line("정렬", "sort", x ? label(x[0]) : "기본 순서") + (x ? seg("차례", "dir", [["asc", "오름차순"], ["desc", "내림차순"]], x[1]) : "") + (c.t === "표" ? "" : line("표시할 정보", "slot", "고르기")) : "") +
       sizes(c) +
       feet());
@@ -111,11 +112,10 @@ export function dash(box, o) {
   /* 원 조각 · 막대 · 점을 누름 = 그 값의 줄만(카드의 필터까지 걸러) */
   const piece = (el) => { const c = cards()[+el.closest("[data-i]").dataset.i], v = el.dataset.v; o.pick(pieceOf(C[c.by], v), c.filter); };
   const H = {
-    click(e) { const v = e.target.closest(".vp.card [data-vp]"), b = e.target.closest("[data-ds]"); if (v) { e.stopPropagation(); return pop.at ? VP[v.dataset.vp](v) : ((pop.at = v.dataset.k), panel(), inView()); } if (b) return ACT[b.dataset.ds](b); const p = e.target.closest("[data-v]"); if (p) return piece(p); if (!e.target.closest("[data-row],.ds-set")) send({ type: "away" }); },
-    keydown(e) { if (e.target === box && (e.ctrlKey || e.metaKey) && /^[zZyY]$/.test(e.key)) send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); },
+    click(e) { const v = e.target.closest(".vp.card [data-vp]"), b = e.target.closest("[data-ds]"); if (v) { e.stopPropagation(); return pop.at ? VP[v.dataset.vp](v) : ((pop.at = v.dataset.k), panel(), inView()); } if (b) return ACT[b.dataset.ds](b); const r = e.target.closest("[data-open]"); if (r) return o.open(r.dataset.open); const p = e.target.closest("[data-v]"); if (p) return piece(p); if (!e.target.closest("[data-row],.ds-set")) send({ type: "away" }); },
   };
   Object.keys(H).forEach((k) => box.addEventListener(k, H[k]));
-  const ro = new ResizeObserver(draw); ro.observe(box); draw();
+  const ro = new ResizeObserver(draw); ro.observe(box); draw(); const FT = fit(box), unkey = undoKeys(box, (k, e) => { send({ type: "key", key: k === "was" ? "z" : "y", ctrl: true }, e); return true; }), unmode = MODE.watch(() => { if (!MODE.on() && pop) close(); });
   return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show() {}, grid: gridN, setGrid: (n) => save(cards(), gridOf(n)), state: () => s, slots: () => ({}), chips: () => [], first: () => ({ slots: { cards: firstCards(D, o.hint) } }),
-    destroy() { dead = true; close(); ro.disconnect(); els.forEach(drop); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
+    destroy() { dead = true; close(); FT.destroy(); unkey(); unmode(); ro.disconnect(); els.forEach(drop); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
 }

@@ -1,5 +1,5 @@
 /* 지금 관 한 곳 — 원본 tools/branch.js 를 그대로 옮김. 모든 부품은 지금 관을 이 길로만 읽는다:
- *   BRANCH.cur() / isAll() / has() / list() / set(번호) / onChange(fn) / go(번호, 큰 메뉴, 메뉴, id)
+ *   BRANCH.hue(관 id) → 그 관의 색 이름 / BRANCH.cur() / isAll() / has() / list() / set(번호) / onChange(fn) / go(번호, 큰 메뉴, 메뉴, id)
  * 저장은 하나: 'hada-v3-branch' = '0' | '1' | …(관 번호) 또는 'all'(전체 관). 없으면 cur() = 첫 운영 관.
  * list() = 서버가 준 관 순서 그대로(로그인 답 me 의 관 목록 — window.hadaMe.branches) [{ i, name, closed }]. 전체 관 줄은 넣지 않음.
  *   숨긴 관(hidden — 관 정보의 「관 고르기에서 숨김」)은 뺌. 번호 i 는 서버 목록의 자리 그대로. 모두 숨겼으면 숨김을 무시. total() = 숨긴 관까지 센 수.
@@ -49,4 +49,7 @@ function go(i, g, n, id) {   /* 관 바꾸고 그 관의 큰 메뉴/메뉴(/줄)
   if (!g) return;
   try { window.location.hash = '#/' + encodeURIComponent(g) + (n ? '/' + encodeURIComponent(n) : '') + (id ? (String(id).indexOf('=') >= 0 ? '?' + id : '?id=' + encodeURIComponent(id)) : ''); } catch (e) { /* 이동 못 하면 관만 바뀜 */ }
 }
-export const BRANCH = { cur: cur, isAll: isAll, has: has, list: list, total: total, set: set, onChange: onChange, go: go, fire: fire };
+/* 관마다 한 색(대표 270101 전체 현황): 관 순서대로 — 일정 · 그림 · 이름표가 모두 이 색 이름을 씀. 여러 관이 같이 쓰는 것 · 모르는 관은 회색 */
+var HUES = ['파랑', '초록', '주황', '보라', '분홍', '노랑'];
+function hue(id) { var n = id ? list().findIndex(function (b) { var x = window.hadaMe.branches[b.i]; return String(x.id) === String(id); }) : -1; return n < 0 ? '회색' : HUES[n % HUES.length]; }
+export const BRANCH = { hue: hue, cur: cur, isAll: isAll, has: has, list: list, total: total, set: set, onChange: onChange, go: go, fire: fire };

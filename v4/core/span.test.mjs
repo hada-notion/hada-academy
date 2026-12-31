@@ -29,3 +29,7 @@ test('한 주 시작 요일 = 일요일: 한 주 · 달력 줄 · 평일만은 �
   } finally { weekFrom(1); }
   assert.deepEqual(monthWeeks('2026-08-10', 5, 5)[0][0], '2026-08-03');
 });
+
+test('조건의 오늘은 어느 날짜 꼴로 받아도 같음 — 지나지 않은 날이 「지난」에 들지 않음(270101)', () => {
+  for (const today of ['2027-01-01', '2027.01.01']) assert.deepEqual(['2026.12.31', '2027.01.01', '2027.01.02'].map((날짜) => cond({ col: '날짜', older: 0 }, today)((k) => ({ 날짜 })[k])), [true, false, false]);
+});

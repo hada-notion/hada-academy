@@ -24,7 +24,7 @@ export const viewPopCss = segCss + css`
 .vp-slot>span:first-child{flex:none;width:var(--크기-112);color:var(--회색-6)}
 .vp-slot>.vp-sb{flex:1}
 .vp-ly{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--간격-6)}
-.vp-lb:disabled{border:var(--선-구분);background:var(--바탕-종이);color:var(--회색-5);cursor:default}
+:is(.vp-lb,.vp-ss):disabled{border:var(--선-구분);background:var(--바탕-종이);color:var(--회색-5);cursor:default}
 .vp-hr{border-top:var(--선-구분)}
 .vp-sub{display:flex;flex-wrap:wrap;gap:var(--간격-기본)}
 .vp-ss{height:var(--크기-32);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-칸여백);border:var(--선-구분);border-radius:var(--모서리-4);background:var(--회색-1);font-family:inherit;font-size:var(--글자-14);color:var(--회색-8);cursor:pointer}
@@ -108,7 +108,7 @@ const movedLine = (on) => (on ? '<div class="vp-mv" role="status">보기 방식�
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 · 카드는 목록 아래 작은 단추(목록이 없으면 큰 단추) */
 const HR = '<div class="vp-hr"></div>', act = (vp, k, g) => 'data-vp="' + vp + '"' + (g ? ' data-g="' + g + '"' : "") + ' data-k="' + esc(k) + '"';
 const big = (data, ic, t, on, off) => '<button type="button" class="vp-lb" ' + (off ? "disabled" : data + ' aria-pressed="' + on + '"') + ">" + icon(ic, 20) + t + "</button>", cards = (L) => '<div class="vp-h">보기 방식</div><div class="vp-ly" role="group" aria-label="보기 방식" style="--n:' + L.length + '">' + L.join("") + "</div>";
-const small = (data, t, on, ic) => '<button type="button" class="vp-ss" ' + data + ' aria-pressed="' + on + '">' + (ic ? icon(ic, 16) : "") + esc(t) + "</button>", subs = (name, L) => '<div class="vp-sub" role="group" aria-label="' + name + '">' + L.join("") + "</div>";
+const small = (data, t, on, ic, off) => '<button type="button" class="vp-ss" ' + (off ? "disabled" : data + ' aria-pressed="' + on + '"') + ">" + (ic ? icon(ic, 16) : "") + esc(t) + "</button>", subs = (name, L) => '<div class="vp-sub" role="group" aria-label="' + name + '">' + L.join("") + "</div>";
 /* 보기 묶음 다섯과 그 세부(기준/화면/조립/레이아웃-확정-261215.md 3장) — 묶음 = 아이콘이 든 큰 단추 한 줄, 그 아래 = 고른 묶음의 세부(대표 261224 "기존 버전 참고"). 여기 없는 보기(격자 · 교차표 …)는 제 이름으로 큰 단추 */
 export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]]], ["목록", "list", [["목록", "리스트"], ["카드", "카드"]]], ["갤러리", "image", [["갤러리", "가로"], ["갤러리", "세로"]]], ["보드", "grid", [["보드", "기본"]]] /* 보드는 제 큰 단추(대표 261228 — 갤러리 안에 있으면 사진 칸이 없는 메뉴에서 못 쓰는 것처럼 보임) */, ["캘린더", "cal", [["일정목록", "일정목록"], ["주간", "주간"], ["월간", "월간"], ["연간", "연간"]]], ["피드", "chat", [["피드", "기본"]]]];
 /* 쓸 수 없는 묶음은 흐리게 두고 까닭을 적음(why { 보기: 까닭 }). went = 다녀온 보기(가까운 것부터) — 묶음을 누르면 그 묶음에서 쓰던 보기로, 없으면 list 의 앞 것. more = 고른 보기만의 것 [{ title, note, k, list [[값, 이름]], cur }] */
@@ -117,7 +117,7 @@ export const layoutPop = (o) => {
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
     (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' + (o.grid ? HR + '<div class="vp-h">격자</div>' + subs("격자", [3, 4].map((n) => small(act("grid", n), n + "칸", o.grid === n))) : "") : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : back(g)) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
       (at && at.L.length > 1 ? subs(at.name, at.L.map(([k, t]) => (k === "갤러리" ? small(act("ratio", t), t, o.cur === k && t === o.ratio, LAY[k]) : small(act("layout", k), t, k === o.cur, LAY[k])))) : "") + none.map((g) => '<div class="vp-note low">' + g.name + " · " + g.no + "</div>").join("") +
-      (o.more || []).map((x) => HR + '<div class="vp-h">' + x.title + (x.note ? "<i>" + x.note + "</i>" : "") + "</div>" + subs(x.title, x.list.map(([v, t]) => small(act("way", v, x.k), t, v === x.cur)))).join("") +
+      (o.more || []).map((x) => HR + '<div class="vp-h">' + x.title + (x.note ? "<i>" + x.note + "</i>" : "") + "</div>" + subs(x.title, x.list.map(([v, t, off]) => small(act("way", v, x.k), t, v === x.cur, "", !!off)))).join("") +
       (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) +
     (o.nav ? HR + '<div class="vp-h">날짜 전환<i>숨기면 오늘이 든 기간만</i></div>' + subs("날짜 전환", [["", "보임"], ["0", "숨김"]].map(([v, t]) => small(act("nav", v), t, (o.nav === "off") === (v === "0")))) : "") + movedLine(o.moved);
 };
