@@ -8,7 +8,7 @@ export function spots(room, paint, alive) {
   const say = (ask) => { last = Date.now(); sent = JSON.stringify(mine); R.send(Object.assign({ name: me, row: null }, mine, ask && { ask: true })); };
   const flush = () => { wait = 0; if (R && JSON.stringify(mine) !== sent) say(); };
   function hear(m) {
-    if (!m) { P.clear(); say(true); return paint(); }
+    if (!m) { P.clear(); say(true); return paint(); } if (m.wrote) return;   /* 저장 알림(online.mjs)은 칸 이야기가 아님 */
     if (m.row && m.name) P.set(m.by, { name: String(m.name), row: m.row, col: m.col, edit: !!m.edit }); else P.delete(m.by);
     if (m.ask && mine) say(); paint();
   }

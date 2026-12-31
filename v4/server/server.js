@@ -99,6 +99,7 @@ export const SRV = (function () {
 
   var API = {
     room: room,
+    again: function () { READS.stir(); window.dispatchEvent(new Event('hada-fresh')); },   /* 다른 직원이 저장함 → 기억한 목록을 잊고 보고 있는 화면이 다시 읽음 */
     setupNeeded: function () { return fetch(fn('academy-setup'), { headers: { apikey: KEY } }).then(j).then(function (x) { return !!(x && x.ok && x.needed); }); },
     setup: function (body) { return fetch(fn('academy-setup'), { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(j); },
     // 구글 계정 선택 화면을 늘 띄움(prompt=select_account, 261208 대표 "로그아웃 후 로그인할 때 계정 인증 절차가 없네") — 학원 공용 PC에서 앞 사람 구글 계정으로 바로 들어가지 않게

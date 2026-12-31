@@ -97,7 +97,7 @@ export function calView(host, spec, env) {
       E = main.ok ? eventsNow() : []; if (cur) cur = E.find((e) => e.id === cur.id) || E.find((e) => !e.plan && !cur.plan && e.src.t === cur.src.t && e.src.id === cur.src.id) || null; /* 날짜를 옮겨도 그 일정 */ draw(); if (asideOn()) aside();
     });
   }
-  const renew = (e) => { if (!box.isConnected) { read = 0; return; } if (listEl.hidden && (e.type === FRESH || Date.now() - read > RENEW_MS)) load(); };
+  const renew = (e) => { if (!box.isConnected) { read = 0; return; } if (AF || (SD && SD.v && SD.v.editing && SD.v.editing()) || (BX && BX.v && BX.v.editing())) { if (e.type === FRESH) read = 0; return; }   /* 적는 중이면 창을 다시 볼 때 */ if (listEl.hidden && (e.type === FRESH || Date.now() - read > RENEW_MS)) load(); };
 
   // ── 거르기 · 색 ──
   /* 거를 열 = 읽은 일정의 속성 + 짝 메뉴와 같은 이름의 열 · 수강학생 */
@@ -173,7 +173,7 @@ export function calView(host, spec, env) {
     const body = asideEl.querySelector(".as-body"), k = [to.key, to.row, to.branch, LK.length, to.why].join("|");
     if (!BX || BX.k !== k) {
       boxEnd(); if (info) info.destroy(); info = null; body.innerHTML = ""; const b = BX = { k, el: document.createElement("div"), v: null }; b.el.className = "as-in"; body.appendChild(b.el);
-      b.v = OPEN(b.el, to.row, to, { hist: () => DO.hist(), back: (k) => backTo(k), go: linkIn, saved: () => (b.kept ? anew() : load()), ready: (ok) => { if (dead || BX !== b) return; if (!ok && LK.length) { env.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) b.no = true; aside(); } });
+      b.v = OPEN(b.el, to.row, to, { hist: () => { DO.hist(); if (BX === b && SD && SD.v && SD.v.again) SD.v.again(); /* 새로 읽은 글을 열린 본문에도 */ }, back: (k) => backTo(k), go: linkIn, saved: () => (b.kept ? anew() : load()), ready: (ok) => { if (dead || BX !== b) return; if (!ok && LK.length) { env.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) b.no = true; aside(); } });
     }
     if (BX.no || !BX.v) return false; const v = BX.v, H = v.head(), PN = v.panel, ON = PN.findIndex((p) => p.key === side), sk = k + "|" + side;
     if (SD && (ON < 0 || SD.k !== sk)) sideEnd(); body.classList.toggle("side", ON >= 0);

@@ -78,6 +78,7 @@ const ONE = { "수업목록": "수업id", "한마디": "한마디id" };
 /* 그 자료의 보조창 = 그 메뉴 그대로(보고 · 고치고 · 딸린 목록까지). inside(줄, 갈 자리(없으면 이 줄의 자리)) → { spec 그 줄 하나만 읽는 명세, row, to, fix 고치러 가는 단추의 글(없으면 여기서 고침) } 또는 null(그 자리에서 못 폄)
      이어진 값을 누른 것도 이 길로(대표 261224 「보조창이 먼저 … 그다음 확대로 개별페이지까지」): 어느 메뉴에서든 그 자료의 보조창이 먼저. can(갈 자리) = 여기서 펼 수 있는가
      같은 페이지는 어디서 열어도 똑같이 고침(대표 261225 "같은 페이지면 똑같이 작동하도록") — 주인 칸 · 내려온 값은 그 페이지에서도 잠겨 있어 그대로. 홈의 통합일정 · 오늘 수업에서 연 것도 같음(대표 261225 "그 자리에서 수정"). 전체 관과 보기만 하는 탭에서 연 것만 보기만(전체 관의 관은 insideEdit 로 고침) */
+let freshAt = 0; window.addEventListener("hada-fresh", () => { freshAt = Date.now(); });   /* 다른 직원이 저장함 → 그 앞에 읽어 둔 보조창 자료는 다시 읽음(대표 270101) */
 export function boxes(m, SPEC, goTo = () => null) {
   const BOX = new Map(), can = (to) => { const x = to && to.key && !to.only && !to.five && !to.out && SPEC.at(to.key); return !!x && !!x.view && x.fields.length > 0 && !!(x.self ? to.branch : to.row); };
   function inside(row, to = goTo(row)) {
@@ -85,7 +86,7 @@ export function boxes(m, SPEC, goTo = () => null) {
     const own = m.insideEdit ? !m.seal : !m.inside && !m.seal && (!BRANCH.isAll() || x.fields.some((f) => f.halls) /* 여러 관이 같이 쓰는 줄(일정)은 전체 관에서도 그대로 고침 — 대표 270101 */) /* insideEdit = 전체 관에서도 그 관의 메뉴를 그대로 고침(관 정보, 대표 261229) */, lock = own ? "" : (m.inside ? "그 관의 " : "") + x.name + "에서 수정합니다";
     const k = [x.key, to.branch || BRANCH.cur(), lock, ONE[x.view] ? id : ""].join("|"); let b = BOX.get(k); if (!b) { const n = b = { id, at: 0 }; n.s = serverList(x, SPEC.own(x), Object.assign({}, SPEC, { lock, one: ONE[x.view] ? () => n.id.slice(4) : null }, to.branch ? { branch: () => to.branch } : {})); BOX.set(k, n); if (BOX.size > 24) BOX.delete(BOX.keys().next().value); }   /* 줄 하나만 읽는 자료는 줄마다 제 목록 — 닫은 창에서 고친 것을 되돌릴 때 그 줄이 남아 있게 */
     const s = b.s; if (s.span && to.day) { const now = s.span.now(); if (to.day < now.from || to.day > now.to) { s.span.go(to.day); b.at = 0; } }
-    const load = async () => { const old = Date.now() - b.at <= 20000; if (!old) { b.at = Date.now(); b.got = s.load().then((r) => { if (!r.ok) b.at = 0; return r; }); } const r = await b.got; if (!r.ok) return r; const rows = r.rows.filter((y) => y === id); if (!rows.length && old) { b.at = 0; return load(); }   /* 읽어 둔 뒤에 생긴 줄 */ return Object.assign({}, r, { rows }); };
+    const load = async () => { const old = Date.now() - b.at <= 20000 && b.at > freshAt; if (!old) { b.at = Date.now(); b.got = s.load().then((r) => { if (!r.ok) b.at = 0; return r; }); } const r = await b.got; if (!r.ok) return r; const rows = r.rows.filter((y) => y === id); if (!rows.length && old) { b.at = 0; return load(); }   /* 읽어 둔 뒤에 생긴 줄 */ return Object.assign({}, r, { rows }); };
     return { row: id, to, fix: lock && (m.inside ? "이 관에서 수정" : x.name + "에서 수정"), spec: Object.assign({}, s, { load, self: true, nar: true, cuts: [], span: null, group: "", panels: s.item.tabs, item: Object.assign({ tabs: [Object.assign({ key: "info", label: "정보" }, INFO)] }, s.aside) }), stale() { b.at = 0; } };
   }
   return { inside, can, stale: () => BOX.forEach((b) => { b.at = 0; }) };   /* stale = 다음에 열 때 다시 읽음 */
