@@ -3,7 +3,7 @@
 
 import { RO_ICON, roKindOf } from '../ro.mjs';
 const up = (s, p) => Object.assign({}, s, p);
-const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
+const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '수정할 수 없는 값입니다' }];
 const flip = (s) => ({ s: up(s, { v: !s.v, last: { was: s.v } }), fx: [{ t: 'save', v: !s.v }] });
 
 /* o = { v 값 true | false, label 이름, ro true | 이유 글, roKind '자동'(계산 값) | '고정'(기본) } */

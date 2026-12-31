@@ -4,7 +4,7 @@
 import { BRANCH } from "../server/branch.js";
 import { say } from "../server/rows.mjs";
 import { cashAsk } from "./papers.js";
-const RO = "수강료 결제와 장부에서 저절로 모인 줄입니다 · 고치려면 재무 메뉴로 가 주세요", TONE = ["강조-연함", "강조-진함"], WON = { kind: "금액" }, WAYS = [["현금", "초록"], ["계좌이체", "파랑"], ["카드", "보라"], ["기타", "회색"]];
+const RO = "수강료 결제와 장부에서 저절로 모인 줄입니다 · 수정하려면 재무 메뉴로 가 주세요", TONE = ["강조-연함", "강조-진함"], WON = { kind: "금액" }, WAYS = [["현금", "초록"], ["계좌이체", "파랑"], ["카드", "보라"], ["기타", "회색"]];
 const COLS = [["내용", "내용", "글", { lead: true, pinned: true }], ["날짜", "날짜", "날짜", { kind: "날짜" }], ["수입", "수입", "글", WON], ["지출", "지출", "글", WON], ["잔액", "잔액", "글", WON], ["수단", "수단", "고르기", { opts: WAYS.map(([v, c]) => ({ v, t: v, c })) }]];
 export function cashList(m, { call, branch, paper }) {
   let M = new Map(); const tone = m.tone || TONE, money = (v) => (v ? String(v) : ""), text = (row, k) => (M.has(row) ? M.get(row)[k] : "");

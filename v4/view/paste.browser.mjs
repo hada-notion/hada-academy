@@ -22,6 +22,8 @@ const ans = (q) => {
     : [["gender", "남학생"], ["gender", "여학생"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
   if (q.op === "findSame") return F.off ? null : { ok: true, found: q.qs.map((p) => ({ q: p, rows: F.away.filter((x) => x.p === p).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) })) };
   if (q.op === "create") { if (q.items.length > 10) return { ok: false, why: "생성할 줄 목록(1~10개)" }; const f = F.how && q.items.map((x) => F.how[x.values.name]).find(Boolean); if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
+  if (q.op === "saveContacts") return { ok: true, n: q.items.length, same: [], items: q.items.map((x) => ({ id: "g-" + x.student, before: null, after: x.phone })) };
+  if (q.op === "familyUndo") return { ok: true };
   if (q.op === "trashPreview") return { ok: true, rows: [] };
   if (q.op === "trash") { q.items.forEach((x) => F.OUT.add(x.id)); return { ok: true }; }
   if (q.op === "restore") { q.items.forEach((x) => F.OUT.delete(x.id)); return { ok: true }; }
@@ -90,10 +92,10 @@ await t('빈 표 · 고른 칸 없음: 첫 보이는 열부터 새 줄 · 묻기
 });
 await t('머리글까지 복사: 열 이름으로 맞춤 · 고른 칸과 상관없이 새 줄 · 값 다듬기 · 뺀 열 알림 · 목록 다시 읽기는 끝에 한 번 · Ctrl+Z 한 번 · Ctrl+Y', async () => {
   await pick(0, '주소'); await clear(); await drop([['성명', '생일', '학생 휴대폰', '학교명', '성별', '보호자 연락처', '비고'], ['예시 셋', '2012-3-4', bare(3), '하다중학교', '여학생', ph(4), '가'], ['예시 넷', '20120304', '', '', '', '', '']]);
-  eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('비고'), '뺀 열을 물음에도'); await shot('1-ask'); await press('추가');
+  eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('비고'), '뺀 열을 물음에도'); await shot('1-ask'); await press('추가'); eq(await asks(), '보호자 연락처 1개를 누구의 번호로 넣을까요?'); await press('어머니', 600);
   eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 셋', birth: '2012-03-04', phone: ph(3), school_id: 'sc1', gender: '여학생' } }, { t: 'students', values: { branch_id: 'b1', name: '예시 넷', birth: '2012-03-04' } }]]);
-  eq((await sent('slice')).filter((q) => q.name === '학생목록').length <= 2, true); eq(await note(), '2명 추가 · 넣지 않은 열: 보호자 연락처, 비고'); await shot('2-done'); eq(await names(), ['예시 하나', '예시 둘', '예시 셋', '예시 넷']);
-  await undo(); eq(await names(), ['예시 하나', '예시 둘']); eq((await sent('trash')).map((q) => q.items.length), [2]); await key('Control+y'); await wait(300); eq((await names()).length, 4);
+  eq((await sent('slice')).filter((q) => q.name === '학생목록').length <= 2, true); eq((await sent('saveContacts')).map((q) => [q.relation, q.items.map((x) => x.phone)]), [['어머니', [ph(4)]]], '보호자 연락처는 고른 관계의 보호자로'); yes(/연락처를 넣었습니다 · 2명 추가 · 넣지 않은 열: 비고$/.test(await note()), await note()); await shot('2-done'); eq(await names(), ['예시 하나', '예시 둘', '예시 셋', '예시 넷']);
+  await undo(); eq((await sent('familyUndo')).length, 1, '첫 되돌리기 = 보호자'); await undo(); eq(await names(), ['예시 하나', '예시 둘']); eq((await sent('trash')).map((q) => q.items.length), [2]); await key('Control+y'); await wait(300); eq((await names()).length, 4);
 });
 await t('「＋ 추가」 뒤 입력 중인 칸(보조창 이름 · 표 이름)에 여러 줄을 붙이면 한 칸에 몰리지 않고 줄마다 새 줄', async () => {
   for (const inTable of [false, true]) {
@@ -109,7 +111,7 @@ await t('편집 모드: 보조창에서 적은 값은 다른 줄로 옮겨도 �
   await save(); eq((await sent('edits')).flatMap((q) => q.items.map((x) => x.value)), ['가 주소', '나 주소']); await editOn(); await clear(); await write(0, '다 주소'); await write(1, '라 주소'); await cancel(); eq([await held(), (await sent('edits')).length], [0, 0], '취소');
 });
 await t('넘친 줄: 겹친 줄은 고치고 넘친 줄은 물은 뒤 맨 아래에 · 되돌리기 한 번에 둘 다', async () => {
-  await editOn(); await clear(); await pick(1, '주소'); await drop([['가 주소'], ['나 주소']]); eq(await asks(), '1명 새로 추가할까요?'); await press('추가'); eq(await made(), [], '이름이 없으면 보내지 않음'); eq((await names()).length, 3); eq(await tip(), ['1칸 수정', '고칠 칸 1개']);
+  await editOn(); await clear(); await pick(1, '주소'); await drop([['가 주소'], ['나 주소']]); eq(await asks(), '1명 새로 추가할까요?'); await press('추가'); eq(await made(), [], '이름이 없으면 보내지 않음'); eq((await names()).length, 3); eq(await tip(), ['1칸 수정', '수정할 칸 1개']);
   eq([await shown(1, '주소'), await DB('s2', 'address'), await held(), (await sent('edits')).length], ['가 주소', '', 1, 0], '겹친 칸은 모아 둠 — 저장 전에는 안 감');
   await undo(); eq((await names()).length, 2); eq([await shown(1, '주소'), await held()], ['', 0], '되돌리면 모아 둔 값도 빠짐'); await key('Control+y'); await wait(300); eq([(await names()).length, await held()], [3, 1]);
   await save(); eq([await DB('s2', 'address'), (await sent('edits')).length, (await names()).length], ['가 주소', 1, 3], '저장하면 감');
@@ -126,7 +128,7 @@ await t('읽기 모드: 이미 있는 줄은 지워도 · 붙여 넣어도 안 �
 });
 await t('틀린 값: 적힌 글 그대로 빨간 칸 · 고르면 까닭 · 맞는 칸은 저장 · 고치면 저장 · Esc = 원래 값 · Delete = 비움', async () => {
   const now = () => page.evaluate(() => [F.DB.s1.birth, F.DB.s2.birth, F.DB.s2.phone]); await clear();
-  await editOn(); await pick(0, '생년월일'); await drop([['201206', '', '없는글'], ['2012.05.06', '', ph(5)]]); eq(await asked(), 0); eq(await reds(), 2); eq(await tip(), ['2칸 수정', '고칠 칸 2개']);
+  await editOn(); await pick(0, '생년월일'); await drop([['201206', '', '없는글'], ['2012.05.06', '', ph(5)]]); eq(await asked(), 0); eq(await reds(), 2); eq(await tip(), ['2칸 수정', '수정할 칸 2개']);
   eq([await now(), (await sent('edits')).length, await held(), await bb('save').evaluate((e) => e.firstChild.textContent /* 단추 글(단축키 글자는 뺌) */)], [['2013-05-01', '2013-05-02', ph(2)], 0, 2, '저장'], '맞는 칸은 모아 둠 — 저장 전에는 안 감'); eq([(await (await cell(1, '생년월일')).innerText()).trim(), (await (await cell(1, '학생번호')).innerText()).trim()], ['2012.05.06', ph(5)], '보이는 값은 바뀜');
   await pick(0, '생년월일'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).startsWith('201206'), true); eq((await whyOn()).length, 1, '까닭'); await shot('4-red'); await key('Escape'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).trim(), '2013.05.01'); eq(await reds(), 1, 'Esc');
   await pick(0, '학생번호'); await wait(); await key('Delete'); await wait(); eq(await reds(), 0, '비움'); eq((await (await cell(0, '학생번호')).innerText()).trim(), ''); await undo(); eq(await reds(), 1, '되돌림'); await pick(0, '학생번호'); await page.keyboard.type(ph(7)); await key('Enter'); await wait(); eq(await reds(), 0); eq([await DB('s1', 'phone'), await held()], [ph(1), 3], '고친 값도 모아 둠');
@@ -144,7 +146,7 @@ await t('보조창의 빨간 칸: 편집 모드의 값 지우기 × = 틀린 값
   eq(await reds(), 0); eq(await page.locator('.if-est.bad').count(), 0); eq(await DB('s1', 'birth'), '2013-05-01', '저장 전에는 안 감'); await save(); eq(await DB('s1', 'birth'), '', '저장하면 비워짐'); eq(await reds(), 0);
 });
 await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 이름을 적으면 그때 추가 · 저장 안 된 줄은 우클릭 삭제(서버 안 감) · 떠날 때 남은 수', async () => {
-  await drop([['이름', '생년월일', '주소'], ['', '2012.06.01', '가 주소'], ['', '201206', ''], ['예시 셋', '2012.02.02', '']]); await press('추가'); eq(await made(), ['예시 셋']); eq(await tip(), ['1명 추가', '고칠 칸 3개']); eq(await page.evaluate(() => F.set.left()), 2);
+  await drop([['이름', '생년월일', '주소'], ['', '2012.06.01', '가 주소'], ['', '201206', ''], ['예시 셋', '2012.02.02', '']]); await press('추가'); eq(await made(), ['예시 셋']); eq(await tip(), ['1명 추가', '수정할 칸 3개']); eq(await page.evaluate(() => F.set.left()), 2);
   await pick(2); await wait(); eq(await whyOn(), ['학생이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);
   const n = (await names()).length, ri = await page.evaluate(() => F.tbl().state().rows.findIndex((r) => r.startsWith('new:'))); await clear(); await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); eq((await names()).length, n - 1); eq(await page.evaluate(() => [F.sent.length, F.set.left()]), [0, 0]); await undo(); eq((await names()).length, n);
 });
@@ -178,11 +180,11 @@ await t('우리 표에서 복사: 성별 · 학교 · 체크도 같은 종류끼
 await t('추정 생년월일을 복사하면 추정인 채로 옮겨짐', async () => {
   await page.evaluate(() => { Object.assign(F.DB.s1, { birth: '2012-01-01', birth_estimated: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await editOn(); await pick(0, '생년월일'); await key('Control+c'); await pick(1, '생년월일'); await key('Control+v'); await wait(); eq(await shown(1, '생년월일'), '2012(추정)'); eq(await DB('s2', 'birth'), '2013-05-02', '저장 전에는 안 감'); await save(); eq(await page.evaluate(() => [F.DB.s2.birth, F.DB.s2.birth_estimated]), ['2012-01-01', 'true']); eq(await shown(1, '생년월일'), '2012(추정)');
 });
-await t('고칠 칸 n개: 누를 때마다 빨간 칸으로 차례로 · 맨 끝 다음은 처음 · 저절로 사라지지 않음 · 고치면 줄고 다 고치면 사라짐 · 닫기', async () => {
-  const L = Array.from({ length: 40 }, (_, i) => ['예시 줄' + i, i === 5 || i === 38 ? '120520' : '2012-05-20', '']); await drop([['이름', '생년월일', '주소']].concat(L)); await press('추가', 500); const link = page.locator('.toast-l'), at = () => page.evaluate(() => { const S = F.tbl().state(); return [S.rows.indexOf(S.sel.row), S.sel.col]; }); eq(await link.innerText(), '고칠 칸 2개'); await shot('6-result');
+await t('수정할 칸 n개: 누를 때마다 빨간 칸으로 차례로 · 맨 끝 다음은 처음 · 저절로 사라지지 않음 · 고치면 줄고 다 고치면 사라짐 · 닫기', async () => {
+  const L = Array.from({ length: 40 }, (_, i) => ['예시 줄' + i, i === 5 || i === 38 ? '120520' : '2012-05-20', '']); await drop([['이름', '생년월일', '주소']].concat(L)); await press('추가', 500); const link = page.locator('.toast-l'), at = () => page.evaluate(() => { const S = F.tbl().state(); return [S.rows.indexOf(S.sel.row), S.sel.col]; }); eq(await link.innerText(), '수정할 칸 2개'); await shot('6-result');
   await link.click(); await wait(); eq(await at(), [7, '생년월일']); eq(await whyOn(), ['2012-05-20처럼 적어 주세요']); await link.click(); await wait(); eq(await at(), [40, '생년월일']); yes(await page.locator(M + '.tb-row[data-ri="40"]').isVisible(), '보이게 굴림'); await shot('7-next'); await link.click(); await wait(); eq((await at())[0], 7); await wait(5600); yes(await link.isVisible(), '남아 있음');
-  const id = await idOf('예시 줄5'); await page.keyboard.type('2012.05.21'); await key('Enter'); await wait(); eq([await link.innerText(), await DB(id, 'birth')], ['고칠 칸 2개', ''], '읽기 모드: 이미 들어간 줄의 빨간 칸은 안 고쳐짐');
-  await editOn(); yes(await link.isVisible(), '편집으로 바꿔도 남아 있음'); await link.click(); await wait(); await link.click(); await wait(); eq(await at(), [7, '생년월일']); await page.keyboard.type('2012.05.21'); await key('Enter'); await wait(); eq(await link.innerText(), '고칠 칸 1개'); eq([await DB(id, 'birth'), await held()], ['', 1], '저장 전에는 안 감'); await key('Control+c'); await wait(); eq(await link.count(), 0); await wait(3300); eq(await link.count(), 1, '다른 알림 뒤 다시 보임'); await link.click(); await wait(); eq((await at())[0], 40); await key('Escape'); await wait(300); eq(await page.locator('.toast.on').count(), 0);
+  const id = await idOf('예시 줄5'); await page.keyboard.type('2012.05.21'); await key('Enter'); await wait(); eq([await link.innerText(), await DB(id, 'birth')], ['수정할 칸 2개', ''], '읽기 모드: 이미 들어간 줄의 빨간 칸은 안 고쳐짐');
+  await editOn(); yes(await link.isVisible(), '편집으로 바꿔도 남아 있음'); await link.click(); await wait(); await link.click(); await wait(); eq(await at(), [7, '생년월일']); await page.keyboard.type('2012.05.21'); await key('Enter'); await wait(); eq(await link.innerText(), '수정할 칸 1개'); eq([await DB(id, 'birth'), await held()], ['', 1], '저장 전에는 안 감'); await key('Control+c'); await wait(); eq(await link.count(), 0); await wait(3300); eq(await link.count(), 1, '다른 알림 뒤 다시 보임'); await link.click(); await wait(); eq((await at())[0], 40); await key('Escape'); await wait(300); eq(await page.locator('.toast.on').count(), 0);
   await pick(0, '생년월일'); await drop([['5월 20일']]); await page.locator('.toast-x').click(); await wait(300); eq(await page.locator('.toast.on').count(), 0); eq(await reds(), 1);
   await save(); eq(await DB(id, 'birth'), '2012-05-21', '저장하면 감'); eq(await reds(), 1, '빨간 칸은 저장 뒤에도 남음');
 });
@@ -209,9 +211,9 @@ await t('열린 보조창: 붙여 넣은 새 줄 · 추가한 빈 줄로 따라�
   await key('ArrowUp'); await wait(); yes((await head()).includes('예시 셋'), '방향키 ' + await head()); await page.locator(M + '[aria-label="학생 추가"]').first().click(); await wait(); yes((await head()).includes('새 학생'), await head());
 });
 await t('되돌린 붙여넣기의 결과 글은 다시 나오지 않음 — 앞에서 남은 빨간 칸은 고칠 칸만', async () => {
-  await editOn(); await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); eq(await tip(), ['1명 추가', '고칠 칸 1개']);
+  await editOn(); await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); eq(await tip(), ['1명 추가', '수정할 칸 1개']);
   await key('Control+z'); await wait(300); await key('Control+z'); await wait(300); await key('Control+z'); await wait(3300); eq(await page.locator('.toast.on').count(), 0, '빨간 칸까지 되돌림');
-  await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); await key('Control+z'); await wait(3500); eq(await page.locator('.toast.on').innerText(), '고칠 칸 1개'); eq(await page.locator('.toast-b:not(.toast-x)').count(), 0);
+  await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); await key('Control+z'); await wait(3500); eq(await page.locator('.toast.on').innerText(), '수정할 칸 1개'); eq(await page.locator('.toast-b:not(.toast-x)').count(), 0);
 });
 await t('다른 창에서 지운 줄 · 넣은 줄: 이 창으로 돌아오면 맞춤 · 저장 안 된 줄은 남음 · 적는 중에는 안 함', async () => {
   const back = async () => { await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await wait(200); }, later = () => page.evaluate(() => { const n = Date.now; Date.now = () => n() + 60000 * ++F.min; }); await page.evaluate(() => { F.min = 0; });

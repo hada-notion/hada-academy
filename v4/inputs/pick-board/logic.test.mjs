@@ -161,14 +161,14 @@ test('못 고치는 칸(B14): 열려고 하면 열지 않고 이유 한 줄, 값
     assert.equal(r.s.open, false);
     assert.equal(r.s.val, '학원');
   }
-  assert.deepEqual(run(init({ opts: FIVE, ro: true }), key('Enter')).fx, [{ t: 'notice', text: '바꿀 수 없는 값입니다' }]);
+  assert.deepEqual(run(init({ opts: FIVE, ro: true }), key('Enter')).fx, [{ t: 'notice', text: '수정할 수 없는 값입니다' }]);
   assert.deepEqual(run(s0, { type: 'pick', v: '업무' }).fx, []);
 });
 
 test('못 고치는 칸: view 아이콘 = 자동은 계산, 권한은 자물쇠, 고정(기본)은 없음', () => {
   const a = view(init({ opts: FIVE, ro: '이유', roKind: '자동' })), b = view(init({ opts: FIVE, ro: true })), c = view(init({ opts: FIVE }));
   assert.deepEqual([a.readOnly, a.icon, a.iconTitle], [true, '계산', '이유']);
-  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '', '수정할 수 없는 값입니다']);
   assert.deepEqual([c.readOnly, c.icon, c.iconTitle], [false, '', '']);
 });
 
@@ -321,7 +321,7 @@ test('손잡이 = 끌어 순서: 새 순서를 효과로 알리고 목록도 바
 test('손잡이: 고정 첫 값 · 순서를 못 바꾸는 목록은 알림만, 찾는 중에는 손잡이 없음', () => {
   const s0 = run(init({ opts: ['상담 전', '1차 상담', '등록'], lead: ['상담 전'], edit: true }), { type: 'open' }).s;
   assert.deepEqual(view(s0).rows.map((r) => r.drag), [false, true, true]);
-  assert.deepEqual(run(s0, { type: 'move', v: '등록', to: '상담 전' }).fx, [{ t: 'notice', text: '이 목록의 순서는 여기서 바꿀 수 없습니다' }]);
+  assert.deepEqual(run(s0, { type: 'move', v: '등록', to: '상담 전' }).fx, [{ t: 'notice', text: '이 목록의 순서는 여기서 수정할 수 없습니다' }]);
   assert.deepEqual(ts(run(init({ opts: FIVE }), { type: 'move', v: '학사', to: '업무' }).fx), ['notice']);
   assert.equal(view(run(s0, { type: 'input', text: '상담' }).s).rows.some((r) => r.drag), false);
   const r = run(s0, { type: 'move', v: '등록', to: '1차 상담' });

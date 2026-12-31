@@ -15,9 +15,9 @@ const quote = (t) => (/[\t\n"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t)
 export function cellFx(o) {
   const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c.input === "긴글" ? Object.assign({}, c, { kind: "긴글" }) : c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
   /* 끝 알림 · 물음에 덧붙이는 글 */
-  const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.miss && "목록에 없는 이름이라 뺀 값 " + p.miss + "개", p.pick && "선택하는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
+  const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.miss && "목록에 없는 이름이라 뺀 값 " + p.miss + "개", p.pick && "선택하는 칸이라 뺀 값 " + p.pick + "개", p.ro && "수정할 수 없는 칸이라 뺀 값 " + p.ro + "개", p.bad && "꼴이 맞지 않아 뺀 값 " + p.bad + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
   /* 고칠 수 있는 칸이 하나도 없으면 몇 칸인지 대신 어디서 고치는지 */
-  const shut = (keys) => { const L = o.cols().filter((c) => keys.includes(c.key)), c = L.find((x) => x.ro || x.once); return c && L.every((x) => x.ro || x.once) ? String(c.ro || c.once) : ""; };
+  const shut = (keys) => { const L = o.cols().filter((c) => keys.includes(c.key) && !c.side), c = L.find((x) => x.ro || x.once); return c && L.every((x) => x.ro || x.once) ? String(c.ro || c.once) : ""; };
   async function paste(f, clip) {
     const g = unpack(clip.getData(TYPE)) || textRows(clip.getData("text/plain")), S = o.tbl().state(); if (!g.length) return o.notice("붙여 넣을 글이 없습니다");
     const one = g.length === 1 && g[0].length === 1 && f.row !== undefined; if (one && shut(f.cols)) return o.notice(shut(f.cols)); if (one) g.splice(0, 1, ...f.rows.map(() => f.cols.map(() => g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
@@ -30,11 +30,16 @@ export function cellFx(o) {
         lines: [q.add.length && "새로 추가하면 " + q.add.length + unit + "이 표 아래에 들어갑니다" + (q.dup ? "(" + q.dup + unit + "은 이미 있어 뺌)" : ""), "덮어쓰면 " + p.clash + unit + "의 이름이 바뀝니다" + (p.add.length ? "(넘친 " + p.add.length + unit + "은 새로 추가)" : "")].filter(Boolean) });
       if (!a) return; over = a === "alt" || !q.add.length; if (!over) p = q;
     } else if (p.add.length) {
-      const sum = p.set.length ? ["겹치는 줄은 그 자리에서 고칩니다"] : [];
-      if (!(await ask({ title: p.add.length + unit + " 새로 추가할까요?", lines: sum.concat(says(p)), ok: "추가" }))) return;
+      const at0 = [...new Set(p.set.map((x) => x.row))], born = o.isNew ? at0.filter((row) => o.isNew(row)).length : 0, n = p.add.length + born;   /* 아직 저장 안 된 새 줄에 들어가는 것도 새로 추가 */
+      const sum = at0.length > born ? ["겹치는 줄은 그 자리에서 수정합니다"] : [];
+      if (!(await ask({ title: n + unit + " 새로 추가할까요?", lines: sum.concat(says(p)), ok: "추가" }))) return;
+    }
+    let side = null;
+    if (p.side.length) {   /* 딸린 목록에 들어갈 값(열 선언의 side) — 어디에 넣을지 한 번 묻고, 줄이 저장된 뒤 한 번에 */
+      const S = o.cols().find((c) => c.key === p.side[0].col).side, how = await ask(S.ask(p.side.length)); if (!how) return; side = { list: p.side, job: (of) => S.job(of, how) };
     }
     if (over && !one && p.set.length) o.tbl().send({ type: "pasted", rows: g.length, cols: g[0].length });
-    o.put({ set: p.set, add: p.add, say: says(p).concat(p.lost ? p.lost + unit + "은 추가하지 못함 · " + no : []) });
+    o.put({ set: p.set, add: p.add, side, say: says(p).concat(p.lost ? p.lost + unit + "은 추가하지 못함 · " + no : []) });
   }
   function copy(f, clip) {
     const C = Object.fromEntries(o.cols().map((c) => [c.key, c])), cells = f.rows.map((r) => f.cols.map((c) => cellFor(C[c], o.value(r, c), o.text(r, c), o.est ? o.est(r, c) : "")));

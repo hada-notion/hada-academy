@@ -105,7 +105,7 @@ export function examList(m, { call }) {
       paste({ list, out, miss }) {
         if (what === "percent") return o.notice("백분율은 등수와 응시 인원으로 저절로 계산됩니다"); const W = []; let not = 0, held = 0, why = "";
         list.forEach((x) => { const k = key(x.y, x.x); if (!V.has(k)) return not++; if (seal(k, what)) return held++; const r = bad(what, x.t, max, whole(k)); if (r.why) { why = r.why; return not++; } W.push({ k, c: what, v: r.v }); });
-        set(W); o.notice([W.length + "칸을 붙여 넣었습니다", held && "적혀 있던 " + held + "칸은 「편집」에서 바꿀 수 있습니다", not && "맞지 않아 뺀 값 " + not + "개" + (why ? "(" + why + ")" : ""), out && "표를 벗어난 값 " + out + "개", miss.length && "못 찾은 학생 " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " 외 " + (miss.length - 3) + "명" : "")].filter(Boolean).join(" · "));
+        set(W); o.notice([W.length + "칸을 붙여 넣었습니다", held && "적혀 있던 " + held + "칸은 「편집」에서 수정할 수 있습니다", not && "맞지 않아 뺀 값 " + not + "개" + (why ? "(" + why + ")" : ""), out && "표를 벗어난 값 " + out + "개", miss.length && "못 찾은 학생 " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " 외 " + (miss.length - 3) + "명" : "")].filter(Boolean).join(" · "));
       } });
     /* 학생 한 명: 과목마다 모든 칸 · 메모 · 시험지와 성적표 */
     function detail(s) {

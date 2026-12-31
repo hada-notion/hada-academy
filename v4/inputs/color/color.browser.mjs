@@ -64,7 +64,7 @@ await T('틀린 값(판에 없는 색) = 받은 글 그대로 + 점선 점, 고�
 await T('못 고침: 한 번 누름 = 고르기만, 한 번 더 · Enter = 이유 한 줄(판 안 열림 · 값 그대로), 아이콘은 고른 동안만', async (p) => { const h = H(p, 'auto'); const ro = p.locator('#auto .in-c-ro'); eq(await ro.isVisible(), false);
   await h.cell.click(); eq(await h.pop(), 0); eq(await h.log(), ''); eq(await ro.isVisible(), true); eq(await ro.getAttribute('title'), '상태에 따라 정해지는 색입니다');
   await h.cell.click(); eq(await h.log(), 'notice:상태에 따라 정해지는 색입니다'); await K(p, 'Enter'); eq(await h.log(), 'notice:상태에 따라 정해지는 색입니다,notice:상태에 따라 정해지는 색입니다'); eq(await h.pop(), 0); eq(await h.val(), '초록');
-  const g = H(p, 'lock'); await g.cell.focus(); eq(await ro.isVisible(), false); await K(p, ' '); eq(await g.log(), 'notice:바꿀 수 없는 값입니다'); eq(await g.pop(), 0); });
+  const g = H(p, 'lock'); await g.cell.focus(); eq(await ro.isVisible(), false); await K(p, ' '); eq(await g.log(), 'notice:수정할 수 없는 값입니다'); eq(await g.pop(), 0); });
 await T('정보 줄에서처럼: 한 번 누름 = 고름, 한 번 더 = 엶 · 고른 채 Delete = 비움 · Tab = 다음 줄 · Esc = 선택 풀기', async (p) => {
   await p.goto('http://v4.test/inputs/color/demo.html'); const R = (i) => p.locator('.if-r').nth(i), pop = () => p.locator('.in-c-pop').count(), on = () => p.locator('.if-r').evaluateAll((L) => L.findIndex((x) => x.classList.contains('on'))); await R(0).waitFor();
   await R(0).click(); eq(await pop(), 0); eq(await on(), 0); await R(0).locator('.in-c').click(); eq(await pop(), 1); await p.locator('.in-c-sw[data-v="초록"]').click(); eq(await pop(), 0); assert.match(await R(0).innerText(), /초록/);

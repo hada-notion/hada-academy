@@ -43,3 +43,14 @@ test('표시를 믿지 않음: 지금 목록에 없는 값 · 가릴 수 없는 
 test('추정 날짜: 추정인 채로 · 글 칸에는 보이는 글로 · 추정 표시가 없는 날짜 칸은 뺌', () => {
   const c = cellFor(BIRTH, '2012.01.01', '2012.01.01', '2012'); assert.equal(put(own(c), 'birth').set[0].v, '2012(추정)'); assert.equal(put(own(c), 'memo').set[0].v, '2012(추정)'); assert.equal(take({ key: 'd', input: '날짜' }, c), undefined);
 });
+
+test("딸린 목록에 들어갈 값(side): 못 고치는 칸이어도 버리지 않고 따로 모음 · 꼴이 틀리면 뺀 수만", () => {
+  const cols = [{ key: "이름", label: "이름", input: "글" }, { key: "번호", label: "보호자 연락처", input: "글", ro: "잠김", side: {} }];
+  const p = plan([["가", "010-0000-0001"], ["나", "x"], ["다", "010-0000-0003"]], { cols, order: ["이름", "번호"], rows: ["r1"], at: { row: "r1", col: "이름" }, need: ["이름"], value: () => "", have: [], check: (c, t) => (t === "x" ? { err: "꼴" } : { v: t }) });
+  assert.deepEqual([p.side, p.bad, p.ro, p.add.length], [[{ row: "r1", col: "번호", v: "010-0000-0001" }, { n: 1, col: "번호", v: "010-0000-0003" }], 1, 0, 2]);
+});
+
+test('태그 칸(free): 밖에서 온 글은 목록에 없어도 받음 — 쉼표로 여럿 · 같은 것은 한 번', () => {
+  const p = plan([['등록, 상담,등록']], { cols: [{ key: 'tag', label: '태그', input: '고르기', opts: [], free: true }], order: ['tag'], rows: ['r1'], at: { row: 'r1', col: 'tag' }, need: [], value: () => '', check: (c, t) => ({ v: t, err: '' }), have: [] });
+  assert.deepEqual([p.set, p.miss], [[{ row: 'r1', col: 'tag', v: '등록, 상담' }], 0]);
+});

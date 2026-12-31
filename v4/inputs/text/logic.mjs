@@ -78,7 +78,7 @@ export function init(o) {
 const long = (s) => s.kind === '긴글';
 const up = (s, p) => Object.assign({}, s, p);
 export const roIcon = (s) => RO_ICON[s.roKind];
-const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
+const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '수정할 수 없는 값입니다' }];
 /* 입력 시작. first = 처음 친 글자(한 줄 = 덮어쓰기 · 긴 글 = 끝에 이어 씀) */
 function open(s, first) {
   const cur = show(s.kind, s.v);

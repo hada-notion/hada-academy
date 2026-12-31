@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KEYS, keysAt, whereOf } from './keys.mjs';
+import { KEYS, keysAt, watch, whereOf } from './keys.mjs';
 /* 작은 흉내: 초점 하나와 그 위 자리들 · 화면에 고른 표시 */
 const el = (tag, cls = '', ups = {}, x = {}) => ({ tagName: tag, type: x.type || '', classList: { contains: (c) => cls.split(' ').includes(c) }, hasAttribute: (k) => k === x.attr, closest: (q) => Object.entries(ups).filter(([k]) => q.split(',').includes(k)).map(([, v]) => v)[0] || null, querySelectorAll: () => [] });
 const box = (hits, cls = '') => ({ classList: { contains: (c) => cls.split(' ').includes(c) }, querySelectorAll: (q) => hits[q] || [] }), see = (x = {}) => Object.assign({ getClientRects: () => [1], querySelector: () => null }, x);
@@ -19,4 +19,9 @@ test('글을 쓰는 자리 = 편집기의 키 · 피드는 게시 · 보기만�
   assert.equal(whereOf(doc(el('HADA-DOC'))), '기록'); assert.equal(whereOf(doc(el('HADA-DOC', '', { '.bw': {} }))), '피드'); assert.equal(whereOf(doc(el('HADA-DOC', '', {}, { attr: 'readonly' }))), '일반');
   assert.equal(whereOf(doc(el('INPUT', '', { '.if-r': box({}, 'on') }))), '입력'); assert.equal(whereOf(doc(el('DIV', '', { '.if-r': box({}, 'on') }))), '정보');
   assert.ok(KEYS.기록.some(([k]) => k === '/')); assert.deepEqual([KEYS.기록.at(-1)[1], KEYS.피드.at(-1)[1]], ['저장', '게시']); assert.ok(Object.values(KEYS).every((L) => L.length <= 8 && new Set(L.map((k) => k[0])).size === L.length));
+});
+test('읽기 모드의 정보 칸은 적는 중이 아님 · 다른 일로 막대가 다시 그려져도 안내가 자리를 따라감(실사용 261231)', async () => {
+  const row = { '.if-r': box({}, 'on') }, D = doc(Object.assign(el('INPUT', '', row), { readOnly: true })), ON = {}, seen = []; assert.equal(whereOf(D), '정보');
+  D.addEventListener = (k, f) => { ON[k] = f; }; D.removeEventListener = () => {}; const off = watch(D, (k) => { seen.push(k); keysAt(D); }), wait = () => new Promise((r) => setTimeout(r, 90));
+  D.activeElement = el('INPUT', '', row); ON.focusin(); await wait(); D.activeElement = el('BODY'); keysAt(D); D.activeElement = el('INPUT', '', row); ON.focusin(); await wait(); off(); assert.deepEqual(seen, ['입력', '입력']);
 });

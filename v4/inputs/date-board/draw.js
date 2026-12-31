@@ -18,7 +18,7 @@ export const dateCss = css`
 .dt.on.sz-m{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .dt-wd{color:var(--회색-6)}
 `;
-const lockOf = (ro) => (ro ? (typeof ro === "string" ? ro : "바꿀 수 없는 값입니다") : "");
+const lockOf = (ro) => (ro ? (typeof ro === "string" ? ro : "수정할 수 없는 값입니다") : "");
 const state = (o, v) => L.init({ kind: o.kind, v, end: o.end, min: o.min, max: o.max, step: o.step, lock: lockOf(o.ro), mate: o.mate && o.mate() });
 
 export function dateInput(host, o, cb) {

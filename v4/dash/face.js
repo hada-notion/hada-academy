@@ -21,7 +21,7 @@ export const faceCss = css`
 .ds-c.cal{height:var(--크기-520)}
 .ds-c.cal>.ds-u{display:none}   /* 캘린더 = 여섯 주가 다 보이는 높이 */
 .ds-h{flex:none;display:flex;align-items:baseline;height:var(--크기-24);padding-right:var(--크기-28);font-size:var(--글자-16);line-height:1.5;white-space:nowrap}
-.ds-t,.ds-l>span,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ds-t,.ds-l>span,.ds-l[data-open]:not(.two)>small,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ds-l>span,.ds-x>span{flex:1}
 .ds-m[hidden],.ds-c.num .ds-u{display:none}
 .ds-t{font-weight:var(--굵기-700)}
@@ -71,6 +71,7 @@ export const faceCss = css`
 .ds [data-v]{cursor:pointer}
 .ds .ds-l[data-v]:hover>span{text-decoration:underline}
 .ds-l>small{font-size:var(--글자-12);color:var(--회색-6)}
+.ds-l[data-open]:not(.two)>span{flex:1 0 auto;max-width:70%}.ds-l[data-open]:not(.two)>small{margin-left:auto}   /* 좁으면 뒤의 값이 먼저 줄어듦 — 이름이 한 글자로 잘리지 않게(실사용 261231) */
 .ds-l.bar{gap:var(--간격-칸여백);min-height:var(--크기-36)}
 .ds-l>.ds-w{flex:0 0 20%}
 .ds-l>b,.ds-cs b{font-weight:var(--굵기-600)}

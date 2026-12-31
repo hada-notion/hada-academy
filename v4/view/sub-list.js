@@ -69,7 +69,7 @@ export function subList(host, D, o) {
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
     put(box, (!R.length && m.none && !(can(m)) /* 추가할 수 있는 빈 목록 = 안내 글 없이 추가 단추만(대표 261226) */ ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, H0.vals[r] ? Object.assign({}, m.line(r), { c: "저장 전", on: true }) : m.line(r), r === k, m.out)).join("") + (can(m) ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
-    if (!win && PEND && PEND.hid === hid && R.includes(PEND.k)) { const p = PEND; PEND = null; if (Date.now() - p.t < 3000) setTimeout(() => { if (!dead && !win) open(p.k); }, 0); }   /* 새로 그려진 목록이 이어받음 */
+    if (!win && PEND && PEND.hid === hid && R.includes(PEND.k)) { const p = PEND; if (Date.now() - p.t >= 3000) PEND = null; else setTimeout(() => { if (dead || PEND !== p) return; PEND = null; if (!win) open(m.now(p.k)); }, 0); }   /* 새로 그려진 목록이 이어받음. 그새 또 다시 그려지면(저장 뒤 읽기가 겹칠 때) 자리를 남겨 다음 목록이 받음 */
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());

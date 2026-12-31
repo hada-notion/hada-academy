@@ -45,3 +45,9 @@ test('필터: 보기 값에 같이 실림 · 못 거르는 열은 버림 · 칩�
   assert.deepEqual(chips(s, (k) => k).map((c) => c.t), ['필터 · fee 5 이상 (숨김)', '숨김 열 1']);
   assert.equal(on(mk(C), { type: 'filter', value: null }).fx[0].t, 'view'); assert.deepEqual([...view(run(s, { type: 'rowsChanged', rows: ['a'], dim: new Set(['a']) })).dim], ['a']);
 });
+
+test("처음부터 숨긴 이름 칸(주인 칸)은 저장한 꼴을 다시 불러도 숨은 채 — 꼴이 바뀐 것으로 세지 않음", () => {
+  const s = mk([{ key: "who", lead: true, hidden: true }, { key: "day" }, { key: "memo" }]), was = viewValue(s);
+  assert.deepEqual(was.hidden, ["who"]); assert.deepEqual(viewValue(run(s, { type: "viewLoad", value: was })), was);
+  const r = run(s, { type: "rowsChanged", rows: ["a", "b"] }, { type: "pick", row: "b", col: "who" }); assert.deepEqual(r.sel, { row: "b", col: "day" }, "목록 · 피드가 숨은 이름 칸으로 골라도 그 줄이 골라짐");
+});

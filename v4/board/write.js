@@ -35,17 +35,19 @@ export const writeCss = css`
 .bw-b>.go:disabled{background:var(--회색-2);color:var(--회색-6);cursor:default}
 `;
 export function writeBox(host, o) {
-  style(writeCss); let V = {}, L = [], live = {};   /* live = 치는 동안의 글(칸을 벗어나기 전) — 게시 단추가 치는 순간 켜지게 */
+  style(writeCss); let V = {}, F = {}, L = [], live = {};   /* live = 치는 동안의 글(칸을 벗어나기 전) — 게시 단추가 치는 순간 켜지게 */
   const cols = (o.title ? [Object.assign({ cls: "t" }, o.title)] : []).concat(o.meta, o.body ? [o.body] : []), wide = o.meta.length ? '<div class="bw-m"></div>' : "";
   host.innerHTML = '<div class="bw" data-part="쓰기 상자"><div class="bw-in">' + rowIcon(o.icon) + '<div class="bw-f">' + '<div class="bw-h">' + (o.title ? "" : '<b class="bw-n">새 ' + o.noun + "</b>") + '<span class="bd-who">' + people(o.me) + "</span></div>" + wide + '</div></div><div class="bw-b"><span role="status"></span><button type="button" data-w="no">취소</button><button type="button" class="go" data-w="go">게시</button></div></div>';
   const f = host.querySelector(".bw-f"), top = host.querySelector(".bw-h"), m = host.querySelector(".bw-m"), say = host.querySelector(".bw-b>span"), go = host.querySelector(".go"), no = go.previousElementSibling, empty = (k) => { const v = k in live ? live[k] : V[k]; return v == null || String(v).trim() === ""; };
   function sync() { const miss = o.need.filter(empty).map((k) => cols.find((c) => c.key === k).label), on = cols.some((c) => !empty(c.key)); L.forEach((x) => x.el.classList.toggle("need", o.need.includes(x.key) && empty(x.key))); go.disabled = miss.length > 0; no.hidden = !on; say.textContent = miss.length ? miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적으면 게시할 수 있습니다" : ""; }
-  function fresh() {
-    L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); live = {}; V = o.fit();
+  function fresh(keep) {
+    L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); live = {}; F = o.fit(); V = Object.assign({}, F, keep);
     L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); el.onclick = () => { const x = L.find((y) => y.el === el).inp; if (x.view().mode !== "edit") x.send({ type: "open" }); };   /* 쓰는 상자라 한 번 누르면 바로 적음 */
       if (o.meta.includes(c)) m.append(el); else if (c.cls) top.prepend(el); else f.append(el);
       return { key: c.key, el, inp: o.input(el, Object.assign({}, c, c.split && o.narrow(c.key, (k) => (k in live ? live[k] : V[k])), { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 입력하세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; delete live[c.key]; sync(); } else if (fx.t === "enter" && c.doc) { if (!go.disabled) go.click(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
   }
+  /* 탭이 바뀌면 미리 넣어 준 값(기록 종류 …)만 새 탭의 것으로 — 사람이 적은 칸은 그대로(실사용 261231: 회의록 탭에서 쓴 글이 앞 탭의 인수인계로 들어감) */
+  function refit() { const now = Object.assign({}, V, live), mine = Object.fromEntries(Object.keys(now).filter((k) => now[k] !== F[k]).map((k) => [k, now[k]])); fresh(mine); }
   const doc = o.body && o.body.doc && o.tools, inDoc = (e) => { if (e.target.tagName === "HADA-DOC") o.tools(e.target); };
   const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (doc) o.tools(null); if (b === no) return fresh(); const ed = host.querySelector("hada-doc"); if (ed && ed.busy) return o.notice("사진 · 파일을 올리는 중입니다. 잠시 뒤 게시해 주세요."); const why = o.why(); if (why) return o.notice(why); live = {}; const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
   const typed = (e) => { const x = L.find((y) => y.el.contains(e.target)); if (x && e.target.tagName === "HADA-DOC") { live[x.key] = x.inp.now(); sync(); } else if (x && (x.el.classList.contains("t") || e.target.tagName === "TEXTAREA")) { live[x.key] = e.target.value; sync(); } };
@@ -53,5 +55,5 @@ export function writeBox(host, o) {
   const next = (e) => { if (e.key !== "Enter" || e.isComposing || e.shiftKey || !o.body || !e.target.closest(".bw-c.t")) return; const b = L.find((y) => y.key === o.body.key); if (!b) return; e.preventDefault(); setTimeout(() => { if (b.inp.view().mode !== "edit") b.inp.send({ type: "open" }); const t = b.el.querySelector("hada-doc,textarea,[contenteditable]"); if (t) t.focus(); }, 0); };
   host.addEventListener("keydown", next);
   host.addEventListener("click", click); host.addEventListener("input", typed); if (doc) host.addEventListener("focusin", inDoc); fresh();
-  return { destroy() { host.removeEventListener("keydown", next); host.removeEventListener("click", click); host.removeEventListener("input", typed); if (doc) { host.removeEventListener("focusin", inDoc); o.tools(null); } L.forEach((x) => x.inp.destroy()); } };
+  return { refit, destroy() { host.removeEventListener("keydown", next); host.removeEventListener("click", click); host.removeEventListener("input", typed); if (doc) { host.removeEventListener("focusin", inDoc); o.tools(null); } L.forEach((x) => x.inp.destroy()); } };
 }

@@ -60,7 +60,7 @@ await T('한 번 누름 = 고름 · 한 번 더 = 판 열림(지금 값에 ✓ �
 });
 await T('↑↓ 옮김 · Enter = 고르는 즉시 저장 + 닫힘(칸은 고른 채)', async (p) => {
   const h = H(p, 'one'); await h.press(); await K(p, 'Enter'); eq(await h.open(), true); await K(p, 'ArrowUp'); eq(await h.act(), '남학생'); await K(p, 'Enter');
-  eq(await h.saved(), '남학생'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.log(), 'save,enter'); same(await h.chips(), ['chip:남학생']); eq(await h.focus(), 'pk');
+  eq(await h.saved(), '남학생'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.log(), 'save,enter'); same(await h.chips(), ['chip:남학생']); eq(await h.focus(), 'pk-k');
 });
 await T('같은 값을 고르면 저장 없이 닫힘 · Esc = 판만 닫음 · 한 번 더 = 고름 풀림', async (p) => {
   const h = H(p, 'one'); await h.press(); await K(p, 'Enter', 'Enter'); eq(await h.log(), 'enter'); eq(await h.saved(), '여학생');
@@ -91,10 +91,17 @@ await T('이어진 값: 긴 이름은 자르지 않고 줄바꿈(닫힌 칸 · �
   const cut = await p.evaluate(() => [...document.querySelectorAll('#long .pk-link')].map((e) => e.scrollWidth > e.clientWidth && getComputedStyle(e).display !== 'inline')); eq(cut.includes(true), false);
   eq((await p.locator('#long .pk-vals .pk-link').first().boundingBox()).height > 30, true); eq((await p.locator('#long .pk-row', { hasText: '별관' }).boundingBox()).height > 40, true); await shot(p, 'pick-long');
 });
+await T('닫힌 칸에서 한글을 치면 첫 글자부터 찾는 글로(실사용 261231) · 값 자리를 눌러도 초점이 칸에 · 못 고치는 칸은 읽기만', async (p) => {
+  const h = H(p, 'link'); await p.locator('#link .pk-vals').click(); eq(await h.focus(), 'pk-k'); eq(await h.open(), false);
+  const ime = await p.context().newCDPSession(p); for (const t of ['ㄱ', '고', '공', '고드', '고등']) await ime.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
+  await ime.send('Input.insertText', { text: '고등' }); await tick(p); eq(await h.open(), true); same(await h.rows(), ['하다고등학교고']); eq(await h.focus(), 'pk-find');
+  await K(p, 'Escape'); eq(await h.open(), false); eq(await h.focus(), 'pk-k');
+  eq(await p.evaluate(() => document.querySelectorAll('.pk-k').length > 0 && [...document.querySelectorAll('.pk-k')].some((e) => e.readOnly)), true);
+});
 await T('이어진 값: 찾기 칸에 초점 · 글로 거름 · 없으면 빈 글 · Enter 로 고름', async (p) => {
   const h = H(p, 'link'); await h.press(); await h.press(); await tick(p); eq(await h.find(), true); eq(await h.focus(), 'pk-find');
   await shot(p, 'pick-open-linked', { x: 0, y: 300, width: 460, height: 300 });
-  await p.keyboard.type('고등'); await tick(p); same(await h.rows(), ['하다고등학교고']); await K(p, 'Enter'); eq(await h.saved(), '하다고등학교'); same(await h.chips(), ['link:하다고등학교']); eq(await h.focus(), 'pk');
+  await p.keyboard.type('고등'); await tick(p); same(await h.rows(), ['하다고등학교고']); await K(p, 'Enter'); eq(await h.saved(), '하다고등학교'); same(await h.chips(), ['link:하다고등학교']); eq(await h.focus(), 'pk-k');
   await K(p, 'Enter'); await p.keyboard.type('없는'); await tick(p); same(await h.rows(), []); eq(await p.locator('#link .pk-none').textContent(), "'없는' 찾는 결과가 없습니다");
 });
 await T('고른 채 글자 = 그 글자로 열림 · Tab = 옮겨 둔 줄을 고르고 옆 칸으로', async (p) => {
