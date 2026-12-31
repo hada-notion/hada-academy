@@ -3,7 +3,7 @@
 //   정해진 색은 이름(값 이름)으로만 다룬다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=909f3c75';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=d42b6428';
 const str = (x) => String(x == null ? '' : x);
 export const FIXED = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'];   // 정해진 색 판(이름 잠금)
 const NAME_MAX = 20;
@@ -68,6 +68,7 @@ export function init(o) {
   return {
     direct: o.kind === '직접', val: o.kind === '직접' ? hex(o.v) || str(o.v) : str(o.v),
     no: o.no || [], fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex),
+    said: o.said || {},   // { 색 이름: 흐린 글 } — 그 색을 이미 쓰는 것
     more: ((typeof o.more === 'function' ? o.more() : o.more) || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
@@ -151,7 +152,7 @@ export function view(s) {
   const cur = L.find((x) => x.v === s.val);
   return {
     text: cur ? cur.v : ((s.direct && nameOf(s, s.val)) || s.val || T.none), empty: !s.val, hex: s.direct ? hex(s.val) : '',
-    swatches: L.map((x) => ({ v: x.v, t: x.v, fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
+    swatches: L.map((x) => ({ v: x.v, t: x.v, said: s.said[x.v] || '', fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
     addOn: s.addable && !F && !s.ro,
     readOnly: !!s.ro, icon: s.ro ? RO_ICON[s.roKind] : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
     form: F ? {

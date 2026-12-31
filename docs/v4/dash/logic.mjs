@@ -3,29 +3,29 @@
 //   clean(카드들, 열들) → 없는 종류 · 열은 버리고 최소 크기를 지킨 카드들 · firstCards(열들, 힌트) → 저장한 적 없을 때의 카드
 //   tally(줄들, 카드, 값(줄, 열), 열, 이 날의 달까지만) → [{ k 값, n }] · calc(줄들, 카드, 값) → 수(셀 것이 없으면 null) · monthly(줄들, 카드, 값, 오늘) → { now, was } 이번 달 · 지난달(올해 · 지난해) · scale(가장 큰 값, 정수인가, 가장 작은 값) → 눈금들(작은 값이 음수면 0 아래로도) · tones(값들, 옵션들, 색 이름 → 값 이름) → { 값: 색 값 이름 }
 //   열 = { key, label, by 나눌 수 있음, num 숫자, time 날짜, opts 선택 }
-//   구역(제목 줄) = 카드 목록 안의 한 줄 { t: "구역", name, note } — 다음 구역 전까지가 그 구역. band(카드들, 칸 수) → 카드마다 { span 열둘 가운데 몇, join 앞 숫자와 한 줄로 이음, tail 뒤와 이어짐 } · hop(줄들, 자리, 앞뒤, 구역인가) → 옮긴 { L, at } 또는 null(구역은 딸린 카드째)
+//   구역(제목 줄) = 카드 목록 안의 한 줄 { t: "구역", name, note } — 다음 구역 전까지가 그 구역. band(카드들, 칸 수) → 카드마다 { span 열둘 가운데 몇, join 앞 숫자와 한 줄로 이음, tail 뒤와 이어짐, tall 같은 줄에 캘린더가 있어 그 높이에 맞춤 } · hop(줄들, 자리, 앞뒤, 구역인가) → 옮긴 { L, at } 또는 null(구역은 딸린 카드째)
 // 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 대시보드-구역.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { KINDS } from "../board/logic.mjs?v=909f3c75";
+import { KINDS } from "../board/logic.mjs?v=d42b6428";
 export const RATIO = "비율", YEAR = "올해";
 export const gridOf = (n) => (+n === 3 ? 3 : 4);   /* 격자 칸 수: 3칸 · 4칸 가운데 고름, 처음은 4칸(대표 261229) */
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];
-export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" }, "표": { w: 2, h: "보통" }, "월간": { w: 2, h: "크게" }, "주간": { w: 2, h: "크게" } };
+export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" }, "표": { w: 2, h: "보통" }, "월간": { w: 3, h: "크게" }, "주간": { w: 3, h: "크게" } /* 캘린더는 넓은 자리만(대표 261231) */, "보드": { w: 2, h: "보통" } };
 export const SEC = "구역";
-export const isRows = (t) => !!KINDS[t] || t === "표", isCal = (t) => t === "월간" || t === "주간", isChart = (t) => ["원", "막대", "선"].includes(t);
+export const isRows = (t) => !!KINDS[t] || t === "표", isCal = (t) => t === "월간" || t === "주간", isChart = (t) => ["원", "막대", "선"].includes(t), isBoard = (t) => t === "보드", isSplit = (t) => isChart(t) || isBoard(t);   /* isSplit = 나눌 항목(by)을 고르는 카드 */
 export const fits = (c) => { const m = TYPES[c.t], at = (h) => Math.max(HEIGHTS.indexOf(m.h), HEIGHTS.indexOf(h)); return Object.assign({}, c, { w: Math.min(COLS, Math.max(m.w, c.w || 0)), h: HEIGHTS[at(c.h)] }); };
 export function clean(cards, cols) {
   const has = (k, what) => cols.some((c) => c.key === k && c[what]);
   return (Array.isArray(cards) ? cards : []).filter((c) => c && (TYPES[c.t] || c.t === SEC)).map((c) => {
     if (c.t === SEC) return Object.assign({ t: SEC, name: String(c.name || SEC) }, c.note ? { note: String(c.note) } : {});
     const x = fits(c); if (x.agg && !(x.agg === RATIO && x.t === "숫자") && !has(x.num, "num")) { delete x.agg; delete x.num; } if (x.on && !has(x.on, "time")) delete x.on;
-    if (isChart(x.t) && !has(x.by, "by")) { const c0 = byOf(cols); if (!c0) return null; x.by = c0.key; } return x;
+    if (isBoard(x.t) && cols.some((c) => c.key === x.by && c.time)) delete x.by; if (isSplit(x.t) && !has(x.by, "by")) { const c0 = byOf(cols); if (!c0) return null; x.by = c0.key; } return x;
   }).filter(Boolean);
 }
 const byOf = (cols) => cols.find((c) => c.by && c.opts) || cols.find((c) => c.by);
 export const LINE = 12;   /* 격자를 열둘로 나눠 2 · 3 · 4칸과 숫자 셋을 같은 선에 맞춤 */
 export function band(L, cols) {
   const num = (c) => !!c && c.t === "숫자", size = (c) => (cols === 2 && !num(c) ? 2 /* 좁은 화면(두 칸)에서는 숫자만 나란히 — 차트 · 목록은 한 줄에 하나(대표 261231) */ : Math.min(cols, c.w)), out = L.map((c) => (c.t === SEC ? { span: LINE } : { span: (size(c) * LINE) / cols })); let x = 0, row = [];
-  const wide = (i) => size(L[i]), end = (next) => {   /* 숫자만 있는 줄이 덜 찼고 다음 것이 그 자리에 못 들어오면 남은 폭을 나눠 채움(가운데가 비지 않게) */
+  const wide = (i) => size(L[i]), end = (next) => { if (row.some((i) => isCal(L[i].t))) row.forEach((i) => { if (!num(L[i]) && !isCal(L[i].t)) out[i].tall = true; });   /* 숫자만 있는 줄이 덜 찼고 다음 것이 그 자리에 못 들어오면 남은 폭을 나눠 채움(가운데가 비지 않게) */
     if ((row.length > 1 || cols === 2) && row.every((i) => num(L[i])) && x < cols && (!next || next.t === SEC || size(next) > cols - x)) row.forEach((i) => { out[i].span = (wide(i) * LINE) / x; }); };
   L.forEach((c, i) => {
     if (c.t === SEC || x + size(c) > cols) { end(c); x = 0; row = []; } if (c.t === SEC) return;

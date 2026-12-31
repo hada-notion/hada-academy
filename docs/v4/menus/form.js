@@ -4,18 +4,18 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=909f3c75";
-import { ask } from "../core/ask.js?v=909f3c75";
-import { manyCells } from "../core/many-cells.mjs?v=909f3c75";
-import { check as checkText } from "../inputs/text/logic.mjs?v=909f3c75";
-import { plan } from "../paste/logic.mjs?v=909f3c75";
-import { textRows } from "../paste/read.mjs?v=909f3c75";
-import { josa } from "../core/josa.mjs?v=909f3c75";
-import { dayOf, step, ymd } from "../core/span.mjs?v=909f3c75";
-import { CODEC, cellText } from "../server/rows.mjs?v=909f3c75";
-import { cellBoard } from "../cells/draw.js?v=909f3c75";
-import { subWin } from "../view/sub-win.js?v=909f3c75";
-import { columns } from "./fields.mjs?v=909f3c75";
+import { condOf } from "../core/cond.mjs?v=d42b6428";
+import { ask } from "../core/ask.js?v=d42b6428";
+import { manyCells } from "../core/many-cells.mjs?v=d42b6428";
+import { check as checkText } from "../inputs/text/logic.mjs?v=d42b6428";
+import { plan } from "../paste/logic.mjs?v=d42b6428";
+import { textRows } from "../paste/read.mjs?v=d42b6428";
+import { josa } from "../core/josa.mjs?v=d42b6428";
+import { dayOf, step, ymd } from "../core/span.mjs?v=d42b6428";
+import { cellText, codec } from "../server/rows.mjs?v=d42b6428";
+import { cellBoard } from "../cells/draw.js?v=d42b6428";
+import { subWin } from "../view/sub-win.js?v=d42b6428";
+import { columns } from "./fields.mjs?v=d42b6428";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
@@ -47,7 +47,7 @@ export async function askForm(H, o) {
   function save(k, v) { const was = F.filter((f) => f.fill).map((f) => [f, (from(f.fill) || {}).t]), old = V[k]; V[k] = v; const S = field(k), got = S && S.sets && v && picked[k] && picked[k].find((x) => x.row === v); if (S && S.sets) Object.entries(got ? S.sets : Object.fromEntries((S.clears || []).map((c) => [c, ""]))).forEach(([c, x]) => { if (c in V) V[c] = got ? at(got, x).replace(/-/g, ".") : ""; }); was.forEach(([f, t]) => { const n = from(f.fill); if (n && f.key !== k && (empty(f.key) || V[f.key] === t)) V[f.key] = n.t; }); F.forEach((f) => { if (f.start && f.start.of === k && (empty(f.key) || V[f.key] === old)) V[f.key] = v; }); fill(); w.refresh(); }
   function out(V1 = V) {
     const v = {}, t = {};
-    for (const c of seen()) { const f = field(c.key), x = V1[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (String(x == null ? "" : x).trim() === "" || x === false) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
+    for (const c of seen()) { const f = field(c.key), x = V1[c.key], a = codec(c); if (String(x == null ? "" : x).trim() === "" || x === false) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
     return { v, t };
   }
   /* check = 여럿을 고르는 칸을 오른쪽 칸의 체크 목록으로(시간표의 학생 등록과 같은 부품 cells/draw.js — 대표 261226). 값은 왼쪽 칸과 같은 V 에 */

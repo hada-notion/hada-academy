@@ -3,7 +3,7 @@
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=909f3c75';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=d42b6428';
 export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
@@ -121,6 +121,7 @@ export function on(s, ev) {
   if (T === 'blur') {
     if (!s.mode) return none;
     if (sel) return { s: up(s, { mode: '' }), fx: [{ t: 'drop' }] };
+    if (s.v === '' && s.t.trim() === '') return { s: up(s, { mode: '', t: '', err: '' }), fx: [{ t: 'drop' }] };   /* 빈 칸에 아무것도 안 적고 나감 = 고친 것이 없음 — 꼭 적는 칸이어도 붙잡지 않음(추가 때 한 번에 알림) */
     const c = commit(s);   /* 칸 밖 = 저장. 틀린 꼴이면 붙잡음 — 자리는 그 누름을 삼킨다 */
     if (!c.ok) return { s: c.s, fx: [{ t: 'hold' }, { t: 'focus' }] };
     return { s: up(c.s, { mode: '' }), fx: c.fx.concat([{ t: 'drop' }]) };

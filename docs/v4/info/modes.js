@@ -4,10 +4,10 @@
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 선택) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
 //   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림. 단, 표에 모아 둘 수 있는 자리(o.hold() 가 참 — 보조창)는 버리지 않고 표의 모아 둔 값으로 넘김: 다른 줄로 옮겨도 「저장」에 함께 감.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=909f3c75";
-import { askCss } from "../core/ask.js?v=909f3c75";
-import { infoRows } from "./rows.js?v=909f3c75";
-import { MODE } from "./mode.mjs?v=909f3c75";
+import { css, style } from "../core/dom.js?v=d42b6428";
+import { askCss } from "../core/ask.js?v=d42b6428";
+import { infoRows } from "./rows.js?v=d42b6428";
+import { MODE } from "./mode.mjs?v=d42b6428";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
@@ -41,7 +41,8 @@ export function infoModes(box, o) {
   const out = MODE.join({ count: () => draft.size, save: () => keep(), drop: () => { draft.clear(); } }), unwatch = MODE.watch(() => { if (!dead && MODE.on() !== on) { on = MODE.on(); if (!on) draft.clear(); build(true); } });
   async function keep() {
     if (busy || !draft.size) return; busy = true;
-    for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
+    if (o.saveAll) await Promise.resolve(o.saveAll(new Map(draft))).catch(() => {});   /* 여러 값을 한 번에 보내는 자리(직책의 권한) */
+    else for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
     draft.clear(); busy = false;
   }
   build();

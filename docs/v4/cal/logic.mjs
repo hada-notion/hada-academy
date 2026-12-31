@@ -3,7 +3,8 @@
 //   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]] · weekOf(날짜, 요일 수(1 = 그날만 · 5 = 평일)) → [날짜]
 //   lanes(일정들, 날짜들, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
 //   split(그날 시각 있는 일정들, 차례대로인가) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 — 보통은 먼저 시작한 것이 왼쪽, 차례대로면 우선순위가 앞선 것이 왼쪽 · fold(split 의 것, 한 날에 읽히는 칸 수) → 넘치는 것은 '+n개'({ over, list }) · bundle(일정들, (일정) → 묶을 값, 섞임, 시각이 없는 자료인가 = 날짜만 견줌) → 같은 날 · 같은 값이고 시작 · 끝이 똑같은 것끼리 하나(대표 261224)({ list 묶인 것 }, 제목 = 값 n개). 값이 없으면 그대로. 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
-import { span, step, weekday } from "../core/span.mjs?v=909f3c75";
+//   gather(일정들, (일정) → 나눌 값) → pack(묶을 갈래 — source.mjs)과 이름이 같은 여러 학교의 일정을 가장 이른 날 ~ 가장 늦은 날 한 줄로({ span: true, list 학교마다의 것, more 'n개 학교' }) · 학교가 하나면 그대로 · peek(묶인 일정) → [판 제목, 학교마다의 날짜] (서버 저장소 docs/결정/화면/방학-시험은-한-줄로.md)
+import { span, step, weekday } from "../core/span.mjs?v=d42b6428";
 
 export const HOUR = 60, DAY = 24 * HOUR;
 /* 주간에 보이는 시각(환경 설정의 시간 표시 시작 · 끝): hoursAt(시작 시, 끝 시) → 바뀌었나 · hourSpan(그 주의 시각 있는 일정) → [시작 분, 끝 분] 그 밖의 일정이 있으면 그 시각까지 넓힘 */
@@ -62,6 +63,15 @@ export function bundle(E, by, mix, dayOnly) {
   const M = new Map(), rest = []; E.forEach((e) => { const v = (e.s == null && !dayOnly) || e.from !== e.to ? "" : by(e), k = [e.from, e.s, e.e, v].join("|"); if (!v) rest.push(e); else M.set(k, (M.get(k) || []).concat(e)); });
   return rest.concat([...M.values()].map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", more: "", ...(g[0].grab && { grab: null }) /* 묶인 블록은 안 끌림 */, pri: Math.min(...g.map((e) => e.pri)), list: g, tone: blend(g, mix), off: g.every((e) => e.off) }))));
 }
+export const plainName = (e) => e.title.replace(/\s+/g, "");
+const APART = 14;   /* 이름이 같아도 이만큼 떨어지면 다른 때의 것(지난 학기의 중간고사) */
+const packed = (g) => { const s = g.reduce((a, e) => (e.to > a ? e.to : a), ""), n = new Set(g.map((e) => e.school)).size; const b = g.find((e) => e.tone) || g[0]; return n < 2 ? g : [Object.assign({}, b, { from: g[0].from, id: g.map((e) => e.id).join(","), to: s, more: n + "개 학교", ...(b.grab && { grab: null }), pri: Math.min(...g.map((e) => e.pri ?? b.pri)), list: g.map((e) => (e.tone ? e : Object.assign({}, e, { tone: b.tone }))), span: true })]; };
+export function gather(E, by = () => "") {
+  const M = new Map(), rest = [], ids = new Set(E.map((e) => e.id)), far = E.flatMap((e) => e.mates || []).filter((e) => !ids.has(e.id) && ids.add(e.id));   /* mates = 읽은 기간 밖에 있는 같은 이름의 것 */
+  E.concat(far).forEach((e) => { if (!e.pack || !e.school || e.list) return rest.push(e); const k = [e.pack, plainName(e), by(e)].join("|"); M.set(k, (M.get(k) || []).concat(e)); });
+  return rest.concat([...M.values()].flatMap((L) => { const runs = []; let end = ""; L.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.school.localeCompare(b.school, "ko"))).forEach((e) => { if (!runs.length || e.from > step("day", end, APART)) { runs.push([]); end = e.to; } runs[runs.length - 1].push(e); if (e.to > end) end = e.to; }); return runs.flatMap(packed); }));
+}
+export const peek = (e) => [e.title + " · " + e.more, e.list.map((x) => Object.assign({}, x, { title: x.school, more: x.from.slice(5).replace("-", ".") + (x.to > x.from ? " – " + x.to.slice(5).replace("-", ".") : "") }))];
 const p2 = (n) => String(n).padStart(2, "0");
 export const clock = (m) => (m == null ? "" : p2(Math.floor(m / HOUR)) + ":" + p2(m % HOUR));
 export const minutes = (t) => { const m = /(?:^|[ T])(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * HOUR + +m[2] : null; };

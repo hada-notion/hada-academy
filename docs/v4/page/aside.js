@@ -3,13 +3,13 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=909f3c75";
-import { slideIn, slideOut, still } from "../core/move.js?v=909f3c75";
-import { avatar } from "../icons/avatar.js?v=909f3c75";
-import { icon } from "../icons/icon.js?v=909f3c75";
-import { picOf } from "../icons/rowicon.js?v=909f3c75";
-import { tabs } from "./tabs.js?v=909f3c75";
-import { penBadge } from "./frame.js?v=909f3c75";
+import { css, esc } from "../core/dom.js?v=d42b6428";
+import { slideIn, slideOut, still } from "../core/move.js?v=d42b6428";
+import { avatar } from "../icons/avatar.js?v=d42b6428";
+import { icon } from "../icons/icon.js?v=d42b6428";
+import { picOf } from "../icons/rowicon.js?v=d42b6428";
+import { tabs } from "./tabs.js?v=d42b6428";
+import { penBadge } from "./frame.js?v=d42b6428";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -37,7 +37,8 @@ button.as-ic{padding:0;border:0;cursor:pointer;position:relative}
 .as-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-22);overflow:hidden;overflow-wrap:anywhere}   /* 긴 제목은 두 줄까지(대표 261231) */
 .as-sub{font-size:var(--글자-13);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-btns{flex:none;display:flex;align-items:center;margin:0 calc(var(--간격-기본) * -1) 0 auto}
-.as-go{padding:0;border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:var(--간격-붙임);cursor:pointer}
+.as-go{padding:0;border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:var(--간격-2);cursor:pointer}
+.as-go.up{color:var(--강조)}   /* 위 자료로 올라가는 길(학습활동 → 학습기록) */
 .as-go:hover{color:var(--강조)}
 .as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .as-back{width:auto;gap:var(--간격-붙임);margin-left:calc(var(--간격-붙임) * -1);padding:0 var(--간격-기본) 0 0;font-family:inherit;font-size:var(--글자-13);color:var(--회색-7)}
@@ -56,7 +57,7 @@ export const asideFrame = () => '<aside class="as" data-part="보조창" aria-la
 export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o.back ? '<button type="button" class="as-b as-back" data-pg="asideback">' + icon("left", 16, 2) + "돌아가기</button>" : "") +
   '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.talk ? '<button type="button" class="as-b as-talk" data-pg="asidetalk" data-part="대화 열기" aria-label="대화 열기" title="대화 열기">' + icon("chat", 16) + (o.talk.n ? "<b>" + esc(String(o.talk.n)) + "</b>" : "") + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? penBadge + "</button>" : "</span>")) +
-  '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
+  '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go' + (x.up ? " up" : "") + '" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0, ord: o.ord }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {

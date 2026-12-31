@@ -6,9 +6,9 @@
 //     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · mate(넣고 닫힘 — 짝 칸을 열어 달라) · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 그 글로 시작} · compose · set{v}
 // 칸은 값 글 + 요일을 보여 주기만 하고, 입력 줄 · 달력 · 시각 목록은 판 부품이 그린다(대표 261223, 고르기 판과 같은 꼴).
-import { css, esc, style } from "../../core/dom.js?v=909f3c75";
-import * as L from "./logic.mjs?v=909f3c75";
-import "./hada-range.js?v=909f3c75";
+import { css, esc, style } from "../../core/dom.js?v=d42b6428";
+import * as L from "./logic.mjs?v=d42b6428";
+import "./hada-range.js?v=d42b6428";
 
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-4);outline:none;cursor:pointer;white-space:nowrap;overflow:hidden;color:var(--ink)}
@@ -40,12 +40,14 @@ export function dateInput(host, o, cb) {
     host.appendChild(me); me.addEventListener("click", (e) => e.stopPropagation());   /* 창 안의 누름이 정보 줄까지 가면 "고른 줄을 한 번 더 누름"이 되어 다시 열림 */
     hear("range-change", (d) => ({ type: "change", value: d.value })); hear("range-done", (d) => ({ type: "done", kind: d.kind, part: d.part, value: d.value })); hear("range-hold", (d) => ({ type: "hold", text: d.text }));
   }
+  let faced = null;
   function paint() {
     if (dead) return;
     const v = L.view(s);
     if (v.open) { if (!rng) mount(v.attrs); } else if (rng) { const r = rng; rng = null; r.remove(); }
     box.className = "dt " + (cell ? "sz-cell" : "sz-m") + (v.open ? " on" : ""); box.style.setProperty("--ink", "var(--" + v.ink + ")");
-    box.innerHTML = v.text ? "<span>" + esc(v.text) + "</span>" + (v.wd && !cell ? '<span class="dt-wd">' + esc(v.wd) + "</span>" : "") : "<span>" + esc(o.ph || "") + "</span>";
+    const face = v.text ? "<span>" + esc(v.text) + "</span>" + (v.wd && !cell ? '<span class="dt-wd">' + esc(v.wd) + "</span>" : "") : "<span>" + esc(o.ph || "") + "</span>";
+    if (face !== faced) box.innerHTML = faced = face;   /* 모양이 같으면 그대로 둠 — 누르는 도중에 갈아 끼우면 브라우저가 누름을 버림 */
   }
   /* 효과: 저장 · 알림은 자리로 넘기고, 닫힘은 까닭에 따라 한 가지로 알린다(넣고 닫힘 enter · 버림 cancel · 옆 칸 next/prev · 칸 밖 drop) */
   function step(ev) {

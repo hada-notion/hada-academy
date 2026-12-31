@@ -10,14 +10,14 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 · 노션 글 붙여넣기 = 블록으로(notion.mjs — 상자 · 색 · 아이콘까지) · 알림 상자 안 Enter = 다음 줄, 빈 줄에서 한 번 더 = 상자 밖
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=909f3c75';
-import { icon } from '../../icons/icon.js?v=909f3c75';
-import './card.js?v=909f3c75';
-import { clean } from './clean.js?v=909f3c75';
-import './table.js?v=909f3c75';
-import { HANDS } from './hands.mjs?v=909f3c75';
-import { fromNotion, NOTION } from './notion.mjs?v=909f3c75';
-import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=909f3c75';
+import { css } from '../../core/dom.js?v=d42b6428';
+import { icon } from '../../icons/icon.js?v=d42b6428';
+import './card.js?v=d42b6428';
+import { clean } from './clean.js?v=d42b6428';
+import './table.js?v=d42b6428';
+import { HANDS } from './hands.mjs?v=d42b6428';
+import { fromNotion, NOTION } from './notion.mjs?v=d42b6428';
+import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=d42b6428';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -197,6 +197,8 @@ import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk,
     _kids() { return [...this.$ed.children]; }
     _bsSet(a, f) { const K = this._kids(), S = selSet(K.length, a, f); if (!S) return; this._bs = S; const { lo, hi } = selRange(S.a, S.f);
       K.forEach((el, i) => { if (i >= lo && i <= hi) el.dataset.bs = '1'; else delete el.dataset.bs; }); const s = this._s(); if (s) s.removeAllRanges(); this.$w.focus({ preventScroll: true }); K[S.f].scrollIntoView({ block: 'nearest' }); }
+    /* 고른 블록을 지운 뒤 = 다음 블록을 고름 · 모두 지워 빈 줄 하나만 남았으면 그 줄에 커서(블록을 고른 채면 이어 적는 글이 안 들어가고, 저장하면 빈 글이 됨 — 실사용 270101) */
+    _bsNext(i) { const K = this._kids(), one = K.length === 1 && !solid(K[0].dataset.t) && !K[0].textContent.trim() && K[0]; if (one) { this._bsClear(); this._caret(one, true); } else this._bsSet(i, i); }
     _bsClear() { this._bs = null; this._kids().forEach((el) => { delete el.dataset.bs; }); }
     _bsEls() { return this._kids().filter((el) => el.dataset.bs === '1'); }
     _move(lo, hi, d) { const K = this._kids(), st = moveStep(K.length, lo, hi, d); if (!st) return false; if (d < 0) K[st.after].after(K[st.from]); else K[st.before].before(K[st.from]); this._marks(); this._dirty(); return true; }
@@ -211,10 +213,10 @@ import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk,
       else if (c.cmd === 'extend') { const S = selExtend(K.length, a, f, c.d); this._bsSet(S.a, S.f); }
       else if (c.cmd === 'go') { const S = selGo(K.length, a, f, c.d); this._bsSet(S.a, S.f); }
       else if (c.cmd === 'edit') { const el = K[f]; this._bsClear(); if (el && !solid(el.dataset.t)) this._caret(el, true); }
-      else if (c.cmd === 'remove') { this._removeEls(this._bsEls()); const i = afterRemove(lo); this._bsSet(i, i); }
+      else if (c.cmd === 'remove') { this._removeEls(this._bsEls()); this._bsNext(afterRemove(lo)); }
       else if (c.cmd === 'all') this._bsSet(0, K.length - 1);
       else if (c.cmd === 'dup') { const els = this._bsEls(); let at = els[els.length - 1]; els.forEach((el) => { const x = el.cloneNode(true); delete x.dataset.bs; at.after(x); at = x; }); this._marks(); this._dirty(); const S = dupSel(lo, hi); this._bsSet(S.a, S.f); }
-      else if (c.cmd === 'copy' || c.cmd === 'cut') { const els = this._bsEls(); try { navigator.clipboard.writeText(toMd(this._readEls(els))); } catch (x) {} if (c.cmd === 'cut') { this._removeEls(els); const i = afterRemove(lo); this._bsSet(i, i); } }
+      else if (c.cmd === 'copy' || c.cmd === 'cut') { const els = this._bsEls(); try { navigator.clipboard.writeText(toMd(this._readEls(els))); } catch (x) {} if (c.cmd === 'cut') { this._removeEls(els); this._bsNext(afterRemove(lo)); } }
       else if (c.cmd === 'turn') { this._turnAll(this._bsEls(), c.t); this._bsSet(a, f); }
       else if (c.cmd === 'help') this._help();
     }

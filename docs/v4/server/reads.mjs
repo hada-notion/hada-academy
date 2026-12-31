@@ -4,7 +4,7 @@
 //   서버가 묶음(op reads)을 모르면 하나씩 LANES 개까지만 나란히 보냄
 // 기준: 서버 저장소 docs/결정/화면/읽기는-모아서-한-번에.md
 const LANES = 3, PACK = 8, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables"];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
-const QUIET = ["imageUrl", "imageUrls", "readDocFiles", "addDocFile", "linkCard", "thread", "search", "searchSchools", "searchBooks", "progressCells", "lessonRoutines", "trashPreview", "trashList", "findSame", "schoolExams", "examTakers", "integrations", "reportView", "letterView", "noticeLook"];   /* 모으지는 않지만 바꾸는 것도 없는 물음 — 기억한 목록을 잊지 않음 */
+const QUIET = ["imageUrl", "imageUrls", "readDocFiles", "addDocFile", "linkCard", "thread", "search", "searchSchools", "searchBooks", "progressCells", "lessonRoutines", "trashPreview", "trashList", "findSame", "schoolExams", "examTakers", "integrations", "roleList", "reportView", "letterView", "noticeLook", "profitView"];   /* 모으지는 않지만 바꾸는 것도 없는 물음 — 기억한 목록을 잊지 않음 */
 const SAVES = /^(edits|create|save|set|add|confirm|correct|cancel|pay|refund|fix|move|submit|turn|give|assign|copy|complete|send|register|import|link|remove|revoke|trash|restore|undo|revert|apply|sweep|decide|mark)/, NOT_SAVE = /Preview$|^(linkCard|addDocFile|setViewPref|markRead)$/;   /* 하단 바의 「저장 중」이 셀 일 — 사람이 눌러 바뀌는 것만(저절로 나가는 마련 · 읽음 · 보기 설정은 아님) */
 const ALONE = (x) => x.op.op === "menuSpec";   /* 메뉴 구성은 혼자 감 — 화면은 기기에 둔 구성으로 먼저 그리는데, 같은 묶음의 표가 이것을 기다리지 않게 */
 /* 기억: SURE 안에 읽은 것은 다시 묻지 않음(옵션 목록은 어느 화면이나 쓰고 드물게 바뀌어 STEADY) · OLD 가 지난 것은 보이지 않고 새로 읽음 */

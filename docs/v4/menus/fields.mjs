@@ -4,14 +4,14 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=909f3c75";
-import { KINDS } from "../board/logic.mjs?v=909f3c75";
-import { snapDay } from "../core/span.mjs?v=909f3c75";
-import { glyph } from "../icons/glyphs.mjs?v=909f3c75";
-import { byName } from "../inputs/color/own.mjs?v=909f3c75";
-import { listCodec } from "../server/rows.mjs?v=909f3c75";
-import { seen } from "../server/menu-spec.mjs?v=909f3c75";
-import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=909f3c75";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=d42b6428";
+import { KINDS } from "../board/logic.mjs?v=d42b6428";
+import { snapDay } from "../core/span.mjs?v=d42b6428";
+import { glyph } from "../icons/glyphs.mjs?v=d42b6428";
+import { byName } from "../inputs/color/own.mjs?v=d42b6428";
+import { listCodec } from "../server/rows.mjs?v=d42b6428";
+import { seen } from "../server/menu-spec.mjs?v=d42b6428";
+import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=d42b6428";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -51,7 +51,7 @@ function fixed(opts, many, tone = [], dot, blank) {
 const isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || !!f.who;   /* who = 사람인 자료를 가리키는 칸(명세가 실어 줌) */
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "full" /* 만점(점수 100) — 목록 막대의 비율 · max 는 글자 수 */, "rateAt" /* 비율(0~100)이 든 열(맞은 문항 ← 점수) */, "lock", "via" /* 내려온 값(잠긴 칸)에서 고칠 수 있는 자료로 가는 이음 칸 이름 — 서버 menu-base.mjs withVia */, "when", "sub", "tab" /* 이 페이지의 다른 탭에서 정해지는 값 — 그 탭 이름 */, "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads", "doc", "done" /* 본문의 작성 완료 칸 이름(서버 설계 242) */, "rate", "now" /* 읽기 모드에서도 바로 적는 칸 — 서버 선언(info/modes.js quick) */];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
+const PASS = ["c", "at", "same" /* { view, at, col } 이어진 자료의 칸을 여기서 고침 — 그 자료를 가리키는 줄이 모두 같이 바뀜(시간표 · 수업일정의 클래스 색) */, "max", "full" /* 만점(점수 100) — 목록 막대의 비율 · max 는 글자 수 */, "rateAt" /* 비율(0~100)이 든 열(맞은 문항 ← 점수) */, "lock", "via" /* 내려온 값(잠긴 칸)에서 고칠 수 있는 자료로 가는 이음 칸 이름 — 서버 menu-base.mjs withVia */, "when", "sub", "tab" /* 이 페이지의 다른 탭에서 정해지는 값 — 그 탭 이름 */, "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads", "doc", "done" /* 본문의 작성 완료 칸 이름(서버 설계 242) */, "rate", "now" /* 읽기 모드에서도 바로 적는 칸 — 서버 선언(info/modes.js quick) */];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {

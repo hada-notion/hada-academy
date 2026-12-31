@@ -8,14 +8,14 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=909f3c75";
-import { READ } from "../info/modes.js?v=909f3c75";
-import { stepIn } from "./sub-win.js?v=909f3c75";
-import { MODE } from "../info/mode.mjs?v=909f3c75";
-import { css, esc, put, style } from "../core/dom.js?v=909f3c75";
-import { icon } from "../icons/icon.js?v=909f3c75";
-import { pickCell } from "../inputs/pick-board/draw.js?v=909f3c75";
-import { LATE, subWin } from "./sub-win.js?v=909f3c75";
+import { stay } from "../core/stay.mjs?v=d42b6428";
+import { READ } from "../info/modes.js?v=d42b6428";
+import { stepIn } from "./sub-win.js?v=d42b6428";
+import { MODE } from "../info/mode.mjs?v=d42b6428";
+import { css, esc, put, style } from "../core/dom.js?v=d42b6428";
+import { icon } from "../icons/icon.js?v=d42b6428";
+import { pickCell } from "../inputs/pick-board/draw.js?v=d42b6428";
+import { LATE, subWin } from "./sub-win.js?v=d42b6428";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}

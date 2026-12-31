@@ -1,12 +1,12 @@
 // 카드 설정 판 — 한 메뉴의 대시보드(dash/draw.js)와 여러 메뉴를 세는 요약 화면(view/cards.js)이 같이 쓰는 껍데기와 조각. 판 안에 무엇을 놓을지는 쓰는 쪽이 정한다.
 //   cardPop(box, o) → { open(i), close(), inView() } — 그 카드의 설정 단추 아래에 판을 띄움. 같은 카드를 다시 누르면 닫고, 바깥을 누르거나 Esc 로도 닫음
 //     o = { at(i) → 그 카드의 .ds-set, now(판 | null) 지금 판 { i, host, at 판 안에서 연 선택, slot, name }, panel() 판 안 그리기, busy() Esc 를 안쪽 입력이 먹는가, back() → 한 겹 뒤로 갔으면 true, shut(판) 닫을 때 치울 것, leave(누른 곳) }
-//   setBtn 카드 오른쪽 위 설정 단추 · addBtn(글, act, 더하기 아이콘) 격자 끝 단추 · card(HTML) 판 껍데기 · seg(이름, act, [[key, 글, 못 고름]], 지금 값) · sizes(카드) 폭 · 높이 · foot(앞으로 됨, 뒤로 됨, 무엇) 앞으로 · 뒤로 · 삭제 · secHead(차례, 이름, 설명) 구역의 제목 줄 · numAt(자리 band) 숫자 줄의 꼴
+//   setBtn 카드 오른쪽 위 설정 단추 · addBtn(글, act, 더하기 아이콘) 격자 끝 단추 · card(HTML) 판 껍데기 · seg(이름, act, [[key, 글, 못 고름]], 지금 값) · sizes(카드) 폭 · 높이 · foot(앞으로 됨, 뒤로 됨, 무엇) 앞으로 · 뒤로 · 삭제 · secHead(차례, 이름, 설명) 구역의 제목 줄 · numAt(자리 band) 숫자 줄의 꼴 · undoKeys(box, back) → 떼기
 // 규칙: 서버 저장소 docs/결정/화면/설정-단추-순서.md · 격자-카드-최소-크기.md · 현황도-대시보드-그릇으로.md
-import { css, esc } from "../core/dom.js?v=909f3c75";
-import { icon } from "../icons/icon.js?v=909f3c75";
-import { N } from "../values/values.js?v=909f3c75";
-import { HEIGHTS, TYPES } from "./logic.mjs?v=909f3c75";
+import { css, esc } from "../core/dom.js?v=d42b6428";
+import { icon } from "../icons/icon.js?v=d42b6428";
+import { N } from "../values/values.js?v=d42b6428";
+import { HEIGHTS, TYPES } from "./logic.mjs?v=d42b6428";
 
 export const popCss = css`
 .ds-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-6)}
@@ -19,9 +19,10 @@ export const popCss = css`
 .ds-c.join{margin-left:calc(-1 * var(--간격-묶음));border-left:var(--선-구분);border-top-left-radius:0;border-bottom-left-radius:0}
 .ds-c.tail{border-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .ds-c.hot .nu-n{color:var(--빨강-7)}
-/* 설정 단추는 마우스를 올리거나 키로 갔을 때만(손가락 화면은 늘) */
-@media (hover:hover){.ds-set:not(.open){opacity:0}:is(.ds-c,.ds-sec):is(:hover,:focus-within)>.ds-set{opacity:1}}
+/* 카드 · 구역은 편집 모드에서만 수정 · 추가 · 삭제(대표 261231) */
+[data-mode="read"] .ds :is(.ds-set,.ds-new){display:none}
 .ds-set .vp.card{max-width:none}   /* 자리의 기준이 작은 단추라, 보조창의 폭 제한(판 = 자리 폭까지)은 받지 않음 */
+.ds-nm{flex:1;min-width:0;height:var(--크기-32);border:var(--선-테두리);border-radius:var(--모서리-4)}
 .vp.card{width:var(--크기-320);gap:var(--간격-6);cursor:default}
 .vp.card .bd-sg{flex:1}
 .vp.card .bd-sg>button{flex:1;padding:0}
@@ -37,6 +38,11 @@ export const secHead = (i, name, note) => '<div class="ds-sec" data-i="' + i + '
 export const numAt = (b) => (b.join ? " join" : "") + (b.tail ? " tail" : "");
 export const foot = (up, down, what = "카드") => '<div class="vp-foot"><button type="button" class="vp-fb" data-ds="move" data-k="-1"' + (up ? "" : " disabled") + '>앞으로</button><button type="button" class="vp-fb" data-ds="move" data-k="1"' + (down ? "" : " disabled") + '>뒤로</button><button type="button" class="vp-fb clr" data-ds="del">' + what + " 삭제</button></div>";
 
+/* 되돌리기 키 — 판이 닫혀 초점이 빈 자리에 있어도 받음. back("was" | "now") → 한 일이 있으면 true. 글을 적는 칸에서는 그 칸의 되돌리기 */
+export function undoKeys(box, back) {
+  const f = (e) => { const t = e.target; if (e.defaultPrevented || e.altKey || !(e.ctrlKey || e.metaKey) || !/^Key[ZY]$/.test(e.code) || !(t === document.body || box.contains(t)) || t.closest("input,textarea,[contenteditable]") || !box.offsetParent) return; if (back(e.code === "KeyY" || e.shiftKey ? "now" : "was", e)) e.preventDefault(); };
+  window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
+}
 export function cardPop(box, o) {
   let pop = null;
   const away = (e) => { if (o.leave) o.leave(e.target); if (!e.target.closest || (!pop.host.contains(e.target) && !e.target.closest("[popover]"))) close(); };
