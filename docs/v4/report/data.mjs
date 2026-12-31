@@ -3,8 +3,8 @@
 //   보고서: newest · classes(list → 반마다 받은 종류) · feed(그 반의 소식 차례) · near(앞 · 뒤 줄) · rate(분모 0 이면 null) · delta(앞 보고서와의 차이) · byDate(기간 기록을 날짜로 묶음)
 //   교재: books(진도 줄 + 수료 보고서) · logs(일간 보고서에서 그 교재의 줄) · units(단원마다 2 마침 · 1 배우는 중 · 0) · trendOf(달별 6칸)
 // 서버 값 꼴: 서버 저장소 docs/화면-창구-연결.md 5-22. 옛 보고서에는 없는 키가 있다 — 없으면 그 자리를 비운다(지어내지 않음)
-import { withUnit } from "../inputs/text/logic.mjs?v=1f2467d3";
-import { fromTo, span, step, weekday } from "../core/span.mjs?v=1f2467d3";
+import { withUnit } from "../inputs/text/logic.mjs?v=146e3a19";
+import { fromTo, span, step, weekday } from "../core/span.mjs?v=146e3a19";
 export const KIND = { 일일: "일간", 주간: "주간", 월간: "월간", 수료: "수료" };
 export const num = (v) => (v == null || v === "" || isNaN(+v) ? null : +v);
 const WD = "일월화수목금토", dots = (d) => d.replace(/-/g, "."), wd = (d) => "(" + WD[weekday(d)] + ")", r1 = (v) => Math.round(v * 10) / 10;
@@ -44,9 +44,8 @@ export function byDate(r) {
 }
 /* 출결 결과 글 → 넷 중 하나(보강 출석 = '출석(보강)') */
 export const state = (v) => (/보강/.test(v || "") ? "보강" : ["출석", "지각", "결석"].find((k) => String(v || "").startsWith(k)) || "");
-/* 그 달까지 여섯 달 — 서버 trend.월 이 있으면 그대로, 없으면(옛 답) 비움 */
-export const trendOf = (t) => (t && t.월 ? t.월.map((z) => ({ label: Number(z.from.slice(5, 7)) + "월", me: num(z.avg), all: num(z.class_avg) })) : []);
-export const sixMonths = (from) => Array.from({ length: 6 }, (_, i) => step("month", from, i - 5));
+/* 그 달까지 여섯 달(보낸 달 = 보낸 값 · 나머지 = 학원 기록) — 서버 trend.월 그대로 */
+export const trendOf = (t) => (t && t.월 ? t.월.map((z) => ({ label: Number(z.from.slice(5, 7)) + "월", me: num(z.avg), all: num(z.class_avg), hw: num(z.hw) })) : []);
 
 export function books(last, done) {
   const ends = new Map(done.map((r) => [r.summary.과정, r])), P = (last && last.summary.진도) || [];

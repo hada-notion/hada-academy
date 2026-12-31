@@ -3,13 +3,13 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=1f2467d3";
-import { slideIn, slideOut, still } from "../core/move.js?v=1f2467d3";
-import { avatar } from "../icons/avatar.js?v=1f2467d3";
-import { icon } from "../icons/icon.js?v=1f2467d3";
-import { picOf } from "../icons/rowicon.js?v=1f2467d3";
-import { tabs } from "./tabs.js?v=1f2467d3";
-import { penBadge } from "./frame.js?v=1f2467d3";
+import { css, esc } from "../core/dom.js?v=146e3a19";
+import { slideIn, slideOut, still } from "../core/move.js?v=146e3a19";
+import { avatar } from "../icons/avatar.js?v=146e3a19";
+import { icon } from "../icons/icon.js?v=146e3a19";
+import { picOf } from "../icons/rowicon.js?v=146e3a19";
+import { tabs } from "./tabs.js?v=146e3a19";
+import { penBadge } from "./frame.js?v=146e3a19";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -34,7 +34,7 @@ button.as-ic{padding:0;border:0;cursor:pointer;position:relative}
 .as-tt{flex:1;min-width:0;min-height:var(--크기-40);display:flex;flex-direction:column;justify-content:center}
 .as-st{flex:none;font-size:var(--글자-14);line-height:var(--크기-18)}
 .as-n{margin-left:var(--간격-6);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-7)}
-.as-t{font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-22);overflow:hidden;overflow-wrap:anywhere}   /* 긴 제목은 두 줄까지(대표 261231) */
 .as-sub{font-size:var(--글자-13);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-btns{flex:none;display:flex;align-items:center;margin:0 calc(var(--간격-기본) * -1) 0 auto}
 .as-go{padding:0;border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:var(--간격-붙임);cursor:pointer}

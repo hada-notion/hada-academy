@@ -1,5 +1,5 @@
 // 편집기가 화면에서 읽은 글을 거름 — 편집기(hada-doc.js)와 표(table.js)가 같이 씀
-import { chipHtml, colorOk, esc, linkOk } from "./logic.mjs?v=1f2467d3";
+import { chipHtml, colorOk, esc, linkOk } from "./logic.mjs?v=146e3a19";
 /* 안쪽 HTML 거르기: b · i · u · s · a(href http/https/mailto만) · 색 span · 채움 칸 칩만 남김 */
 export function clean(node) {
   let out = '';

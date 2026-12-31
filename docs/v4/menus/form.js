@@ -4,18 +4,18 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=1f2467d3";
-import { ask } from "../core/ask.js?v=1f2467d3";
-import { manyCells } from "../core/many-cells.mjs?v=1f2467d3";
-import { check as checkText } from "../inputs/text/logic.mjs?v=1f2467d3";
-import { plan } from "../paste/logic.mjs?v=1f2467d3";
-import { textRows } from "../paste/read.mjs?v=1f2467d3";
-import { josa } from "../core/josa.mjs?v=1f2467d3";
-import { dayOf, step, ymd } from "../core/span.mjs?v=1f2467d3";
-import { CODEC, cellText } from "../server/rows.mjs?v=1f2467d3";
-import { cellBoard } from "../cells/draw.js?v=1f2467d3";
-import { subWin } from "../view/sub-win.js?v=1f2467d3";
-import { columns } from "./fields.mjs?v=1f2467d3";
+import { condOf } from "../core/cond.mjs?v=146e3a19";
+import { ask } from "../core/ask.js?v=146e3a19";
+import { manyCells } from "../core/many-cells.mjs?v=146e3a19";
+import { check as checkText } from "../inputs/text/logic.mjs?v=146e3a19";
+import { plan } from "../paste/logic.mjs?v=146e3a19";
+import { textRows } from "../paste/read.mjs?v=146e3a19";
+import { josa } from "../core/josa.mjs?v=146e3a19";
+import { dayOf, step, ymd } from "../core/span.mjs?v=146e3a19";
+import { CODEC, cellText } from "../server/rows.mjs?v=146e3a19";
+import { cellBoard } from "../cells/draw.js?v=146e3a19";
+import { subWin } from "../view/sub-win.js?v=146e3a19";
+import { columns } from "./fields.mjs?v=146e3a19";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
@@ -65,14 +65,14 @@ export async function askForm(H, o) {
     const over = seen().map((c) => [c, typeof field(c.key).max === "string" && from(field(c.key).max)]).find(([c, m]) => m && m.t !== "" && Number(V[c.key]) > Number(m.t)); if (over) return o.notice(over[1].name + "의 신고 금액 " + Number(over[1].t).toLocaleString("ko-KR") + "원까지 적을 수 있습니다");
     const x = out(); if (x.why) return o.notice(x.why); busy = true; const r = await o.run(x); busy = false; if (r && r.ok) w.close(); else if (r && r.why) o.notice(r.why);
   } } }); w.at(o.at);
-  /* many(적은 것들) = 엑셀에서 복사한 여러 줄을 이 창에 붙이면 한 번에 추가(대표 261223 붙여넣기 약속 그대로 — 밖에서 온 것은 직접 적는 칸만, 한 번 묻고 넣음). 하나라도 틀리면 아무것도 넣지 않고 몇째 줄인지 알림 */
+  /* many(적은 것들) = 엑셀에서 복사한 여러 줄을 이 창에 붙이면 한 번에 추가(대표 261223 붙여넣기 약속 그대로 — 밖에서 온 것은 직접 적는 칸과 이름이 똑같은 고르기 칸만, 한 번 묻고 넣음). 하나라도 틀리면 아무것도 넣지 않고 몇째 줄인지 알림 */
   if (o.many) w.el.addEventListener("paste", async (e) => {
     const text = e.clipboardData ? e.clipboardData.getData("text/plain") : ""; if (!manyCells(text)) return; e.preventDefault(); e.stopPropagation(); if (busy) return;
     const must = seen().filter((c) => field(c.key).need === true).map((c) => c.key), p = plan(textRows(text), { cols: seen(), order: seen().map((c) => c.key), rows: [], at: null, fresh: true, need: must, value: () => "", check: (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c, t)), have: [] }); if (p.why) return o.notice(p.why);
     const L = p.add.map((x, n) => { const bad = Object.keys(x).find((k) => x[k] && x[k].err), V1 = Object.assign({}, ...cols.filter((c) => field(c.key).start).map((c) => ({ [c.key]: V[c.key] })), x), miss = must.find((k) => !(k in V1) || String(V1[k]).trim() === ""), name = (k) => cols.find((c) => c.key === k).label; if (bad) return { why: n + 1 + "번째 줄 " + name(bad) + " · " + x[bad].err }; if (miss) return { why: n + 1 + "번째 줄 · " + name(miss) + josa(name(miss), "이", "가") + " 비어 있습니다" }; const z = out(V1); return z.why ? { why: n + 1 + "번째 줄 " + z.why } : z; });
     const bad = L.filter((x) => x.why); if (bad.length) return o.notice(bad[0].why + (bad.length > 1 ? " (고칠 줄 " + bad.length + "개)" : "") + " · 아무것도 넣지 않았습니다"); if (!L.length) return o.notice("넣을 줄이 없습니다");
     const won = seen().find((c) => field(c.key).kind === "금액"), sum = won && L.reduce((a, x) => a + (Number(x.v[won.key]) || 0), 0), unit = o.unit || "줄";
-    if (!(await ask({ title: L.length + unit + " 새로 추가할까요?", lines: [won && won.label + " 합계 " + sum.toLocaleString("ko-KR") + "원", p.pick && "선택하는 칸이라 뺀 값 " + p.pick + "개", p.skip.length && "넣지 않은 열: " + p.skip.join(", ")].filter(Boolean), ok: "추가" }))) return;
+    if (!(await ask({ title: L.length + unit + " 새로 추가할까요?", lines: [won && won.label + " 합계 " + sum.toLocaleString("ko-KR") + "원", p.miss && "목록에 없는 이름이라 뺀 값 " + p.miss + "개", p.pick && "선택하는 칸이라 뺀 값 " + p.pick + "개", p.skip.length && "넣지 않은 열: " + p.skip.join(", ")].filter(Boolean), ok: "추가" }))) return;
     busy = true; const a = await o.many(L.map((x) => x.v)); busy = false; if (a && a.ok) { w.close(); o.notice(L.length + unit + " 추가"); } else o.notice((a && a.why) || "추가하지 못했습니다");
   }, true);
   return w;

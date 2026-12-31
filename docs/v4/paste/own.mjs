@@ -3,12 +3,13 @@
 //   kindOf(열 선언) → 칸 종류 글("" = 직접 적는 칸) · cellFor(열 선언, 값, 보이는 글, 추정 값 글) → 담을 칸 { t 보이는 글, k 종류, v 저장 값 글 }
 //   pack([[칸]]) → 글 · unpack(글) → [[칸]] 또는 null(우리 것이 아님 · 꼴이 틀림)
 //   take(열 선언, 칸) → 그 열에 넣을 값, 받을 수 없으면 undefined — 표시를 믿지 않고 지금 목록에 있는 값인지 다시 봄
+//   named(열 선언, 밖에서 온 글) → 목록에서 이름이 똑같은 값, 없으면 undefined
 //     고르는 칸은 같은 종류끼리만. 열 선언의 id(값) = 값 대신 견줄 열쇠(같은 이름이 있을 수 있는 이어진 값 — 못 찾으면 "")
 //     색 = 받는 열에도 있는 색만 · 파일 · 사진은 옮기지 않음(빈 칸만)
 //     추정 날짜 = '2012(추정)' 그대로 값이 되어 추정인 채로 저장됨(열 선언에 추정 표시 칸 also 가 있을 때만)
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-받는-칸.md
-import { names } from "../inputs/color/logic.mjs?v=1f2467d3";
-import { own } from "../inputs/color/own.mjs?v=1f2467d3";
+import { names } from "../inputs/color/logic.mjs?v=146e3a19";
+import { own } from "../inputs/color/own.mjs?v=146e3a19";
 export const TYPE = "application/x-hada-cells", CHECK = "체크", GUESS = "추정", EST = "(추정)";
 export const kindOf = (c) => (c.input === "고르기" ? "고르기:" + c.key : [CHECK, "색", "파일", "사진"].includes(c.input) ? c.input : "");
 const idOf = (c, v) => (c.id ? c.id(v) : String(v));
@@ -23,6 +24,11 @@ export function unpack(text) {
   let o = null; try { o = JSON.parse(text); } catch (e) { return null; }
   const R = o && o.rows, good = (x) => x && ["t", "k", "v"].every((k) => typeof x[k] === "string");
   return Array.isArray(R) && R.length && R.every((r) => Array.isArray(r) && r.length === R[0].length && r.length && r.every(good)) ? R : null;
+}
+/* 밖에서 온 글 → 이름이 똑같은 값(대표 261231). 없거나 · 같은 이름이 둘이거나 · 여럿을 고르는 칸이면 undefined */
+export function named(c, t) {
+  const L = c.many || kindOf(c) !== "고르기:" + c.key ? [] : (typeof c.opts === "function" ? c.opts() : c.opts) || [], w = String(t).trim(), hit = [...new Set(L.filter((q) => q != null && !q.off && String(typeof q === "object" ? q.t ?? q.v : q).trim() === w).map((q) => (typeof q === "object" ? q.v : q)))];
+  return hit.length === 1 && (!c.id || c.id(hit[0])) ? hit[0] : undefined;
 }
 export function take(c, x) {
   if (x.k === GUESS) return c.also && /^(19|20)\d\d\(추정\)$/.test(x.v) ? x.v : undefined;
