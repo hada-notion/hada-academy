@@ -33,6 +33,7 @@ import { chat, chatCss, railFit } from "./frame/chat.js";
 import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
 import { MODE } from "./info/mode.mjs";
+import { BAR } from "./info/bar.mjs";
 import { keysAt, watch } from "./frame/keys.mjs";
 import { toast } from "./frame/toast.js";
 import { setHands } from "./inputs/doc/hands.mjs";
@@ -100,13 +101,13 @@ Object.assign(HOOK, { files: DOCF, ask: (q) => FIND_O.ask(q, "", 5).then((r) => 
 watch(document, () => paint());   /* 누른 자리가 바뀌면 하단바의 키도 바뀜 */
 /* 편집 단추(하단 바 한 곳): 적던 칸이 먼저 닫히며 값이 모이게 초점을 풀고 나서 */
 const modeMark = () => { document.documentElement.dataset.mode = MODE.on() ? "edit" : "read"; };   /* 커서 규칙이 읽는 표시 — 고칠 수 있는 칸 · 못 고치는 칸 · 가는 칸(table/draw.js · info/rows.js) */
-modeMark(); MODE.watch(() => { modeMark(); paint(); });
+modeMark(); MODE.watch(() => { modeMark(); paint(); }); BAR.watch(paint);
 const pathNow = () => decodeURIComponent(location.hash).split("?")[0]; let pathWas = pathNow();
 window.addEventListener("hashchange", () => { const now = pathNow(); if (now !== pathWas) { pathWas = now; if (MODE.on()) MODE.cancel(); } });
 /* 앱 안의 링크 · 이동경로로 다른 자료에 닿았을 때도 읽기 모드로 — 주소를 pushState 로 옮기면 hashchange 가 안 울림. 모아 둔 값이 있으면 그대로 둠(떠나기 물음 · 줄 넘기기가 맡음, 대표 261227 점검) */
 const modeOff = () => { const now = pathNow(); if (now !== pathWas) { pathWas = now; if (MODE.on() && !MODE.count()) MODE.cancel(); } };   /* 다른 메뉴로 가면 읽기 모드로(모아 둔 값은 버림 — 떠나기 전 물음은 view.left 가 맡음) */
 document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "act") BAR.run(+b.dataset.n); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -126,7 +127,7 @@ function paint() {
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat(Object.assign({ rail: railRows().map(roomLine), railMore: railRest() }, S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } })),
-    bottombar: bottombar(keysAt(document), { on: MODE.on(), n: MODE.count() }),
+    bottombar: bottombar(keysAt(document), { on: MODE.on(), n: MODE.count(), busy: BAR.saving(), acts: BAR.list().map((x) => x.label) }),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, total: BRANCH.total(), list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
   railFit(appEl);

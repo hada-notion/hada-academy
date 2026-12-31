@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX, plan } from './logic.mjs';
-import { cellFor, pack, take, unpack } from './own.mjs';
+import { cellFor, named, pack, take, unpack } from './own.mjs';
 
 const COLS = [{ key: 'name', label: '이름', names: ['성명', '번호표'] }, { key: 'no', label: '번호표', ro: '자동' }, { key: 'phone', label: '연락처', kind: '전화' }, { key: 'memo', label: '메모' }];
 const DB = { r1: { name: '예시 하나', phone: '010-0000-0001' }, r2: { name: '예시 둘' } }, bad = { t: '틀림', err: '꼴' };
@@ -29,7 +29,8 @@ test('이미 있는 줄 · 붙인 줄끼리 같은 줄은 뺌 · 너무 많으�
 
 const SEX = { key: 'sex', label: '성별', input: '고르기', opts: () => [{ v: '남' }, { v: '여' }] }, ID = { 하나중: 'sc1', 둘중: 'sc2' }, SCH = { key: 'sch', label: '학교', input: '고르기', opts: [{ v: '하나중' }], id: (t) => ID[t] || '' }, HOLD = { key: 'hold', label: '보류', input: '체크' }, BIRTH = { key: 'birth', label: '생일', input: '날짜', kind: '날짜', also: '추정' }, MEMO = { key: 'memo', label: '메모' };
 const ALL = [SEX, SCH, HOLD, BIRTH, MEMO], own = (...L) => [unpack(pack([L]))[0]], put = (cells, col, order = ALL.map((c) => c.key)) => plan(cells, { cols: ALL, order, rows: ['r1'], at: { row: 'r1', col }, need: [], value: () => '', check: (c, t) => ({ v: t, err: '' }), have: [] });
-test('밖에서 온 글: 고르는 칸 · 체크는 받지 않고 뺀 값 수만(빈 칸은 세지 않음)', () => { const p = put([['남', '하나중', 'true', '2012-05-20', '글']], 'sex'); assert.deepEqual(p.set.map((x) => x.col), ['birth', 'memo']); assert.equal(p.set[0].v, '2012.05.20'); assert.equal(p.pick, 3); assert.equal(put([['', '']], 'sex').pick, 0); });
+test('밖에서 온 글: 고르기 칸은 목록의 이름과 똑같을 때만 · 체크는 받지 않음 · 뺀 값 수(빈 칸은 세지 않음)', () => { const p = put([['남', '하나중', 'true', '2012-05-20', '글']], 'sex'); assert.deepEqual(p.set.map((x) => x.col), ['sex', 'sch', 'birth', 'memo']); assert.deepEqual([p.set[0].v, p.set[2].v, p.pick, p.miss], ['남', '2012.05.20', 1, 0]); const z = put([['', '']], 'sex'); assert.deepEqual([z.set.length, z.pick, z.miss], [0, 0, 0]);
+  const q = put([['남자', '셋중']], 'sex'); assert.deepEqual([q.set.length, q.miss, q.pick], [0, 2, 0], '비슷한 이름은 받지 않음'); assert.deepEqual([named({ key: 'k', input: '고르기', opts: [{ v: 'a', t: '가' }, { v: 'b', t: '가' }, { v: 'c', t: ' 나 ' }] }, '가'), named({ key: 'k', input: '고르기', opts: [{ v: 'c', t: '나' }] }, ' 나 '), named({ key: 'k', input: '고르기', many: true, opts: ['가'] }, '가'), named({ key: 'k', input: '고르기', opts: ['가'], id: () => '' }, '가')], [undefined, 'c', undefined, undefined], '같은 이름이 둘 · 여럿 고르기 · 가릴 수 없는 이어진 값'); });
 test('우리 표에서 복사한 것: 같은 종류의 칸끼리 받음 · 빈 값은 비움 · 다른 종류는 뺌 · 글 칸에는 이름 글자로', () => {
   const p = put(own(cellFor(SEX, '여', '여'), cellFor(SCH, '하나중', '하나중'), cellFor(HOLD, true, true), cellFor(BIRTH, '2012.05.20', '2012.05.20', '')), 'sex'); assert.deepEqual(p.set.map((x) => x.v), ['여', '하나중', true, '2012.05.20']); assert.equal(p.pick, 0);
   assert.deepEqual(put(own(cellFor(SEX, '', ''), cellFor(SCH, '', ''), cellFor(HOLD, false, false)), 'sex').set.map((x) => x.v), ['', '', false]); const q = put(own(cellFor(SEX, '여', '여')), 'sch'); assert.deepEqual([q.set.length, q.pick], [0, 1]);

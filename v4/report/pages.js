@@ -46,11 +46,11 @@ function daily(C, r, trend) {
   if (T) h += (res.length ? sec("테스트 결과", res.length + "건", res.map((x) => li({ ...kin("테스트"), title: x.name, more: (x.score != null && x.avg != null ? bars([["내 점수", x.score, x.score, "파랑-5"], ["반 평균", x.avg, x.avg, "회색-4"]]) : "") + say("한마디", x.comment), right: score(x.score) })).join("")) : "") + testGraph(C, trend);
   return h;
 }
-function term(C, r, prev, trend, hw) {
+function term(C, r, prev, trend) {
   const s = r.summary || {}, p = (prev && prev.summary) || {}, L = !D.hides(r, "학습"), T = !D.hides(r, "평가"), [a, w] = RATE.map(([k, f]) => D.rate(s[k], s[f])), end = r.cycle === "수료", dw = !end && D.delta(r, prev, w, D.rate(p.과제이행률, p.과제), "%p"), dt = !end && D.delta(r, prev, D.num(s.평가평균), D.num(p.평가평균), "점"), days = D.byDate(r), tests = s.평가 || [];
   let h = end ? '<div class="rp-w">' + mark("good", "check", "수료") + "<h1>" + esc(s.과정) + "</h1></div>" : "";
   h += nums([!D.hides(r, "출결") && { label: "출석률", text: a, unit: "%", sub: a == null ? "수업이 없었어요" : s.출석 + "회" }, L && { label: "과제 이행률", text: w, unit: "%", sub: w == null ? "내준 과제가 없어요" : dw ? dw.t : s.과제 + "건", up: dw ? dw.up : 0 }, T && { label: "테스트 평균", text: D.num(s.평가평균), unit: "점", sub: s.평가평균 == null ? "본 테스트가 없어요" : dt ? dt.t : tests.length + "건", up: dt ? dt.up : 0 }].filter(Boolean)) + wordsSec(C, r);
-  if (r.cycle === "월간") return h + (T ? testGraph(C, trend) : "") + (L ? graph(C, "과제 이행률", "달마다 % · 최근 6개월", hw.map((x) => x.label), [{ name: "이행률", tone: "초록-5", n: hw.map((x) => x.n) }]) : "") + (T && tests.length ? sec("이달 테스트", tests.length + "건", tests.map((x) => testRow(x, D.day(x.date))).join("")) : "");
+  if (r.cycle === "월간") return h + (T ? testGraph(C, trend) : "") + (L ? graph(C, "과제 이행률", "달마다 % · 최근 6개월", trend.map((x) => x.label), [{ name: "이행률", tone: "초록-5", n: trend.map((x) => x.hw) }]) : "") + (T && tests.length ? sec("이달 테스트", tests.length + "건", tests.map((x) => testRow(x, D.day(x.date))).join("")) : "");
   return h + (days.length ? '<section class="rp-s"><h2>' + (r.cycle === "주간" ? "이번 주 기록" : "기록") + "<small>" + days.length + "일</small></h2>" + days.map((d, di) => { const st = d.state ? stateMark(D.state(d.state), d.state) : "", L = d.study.map(studyRow(C, r, "날" + di + "-")).concat(d.tests.map((x) => testRow(x))); return L.length ? '<div class="rp-d"><span>' + D.day(d.day) + "</span>" + st + "</div>" + L.join("") : li({ title: D.day(d.day), right: st }); }).join("") + "</section>" : "");
 }
 
@@ -72,11 +72,11 @@ async function feed(C, R) {
 const TOP = ["보고서", "선생님이 보낸 학습 기록이에요"];
 async function report(C, R) {
   if (!R.id) return () => head(...TOP) + blank("아직 받은 보고서가 없어요", "보내 드리면 알림톡으로 알려 드려요");
-  const { report: r, trend: tr } = await C.get(R.id), list = C.list(), { prev, next } = D.near(list, r), month = r.cycle === "월간", six = month ? D.sixMonths(r.from).map((m) => D.rows(list, "월간", r.class).find((x) => x.from === m)) : [];
-  const got = r.cycle === "일일" || r.cycle === "수료" ? [] : await C.some([prev].concat(six).filter(Boolean).map((x) => x.id)), of = (x) => x && got.find((g) => g.id === x.id), trend = D.trendOf(tr), hw = six.map((x, i) => { const g = of(x), s = (g && g.summary) || {}; return { label: Number(step("month", r.from, i - 5).slice(5, 7)) + "월", n: D.rate(s.과제이행률, s.과제) }; });
+  const { report: r, trend: tr } = await C.get(R.id), list = C.list(), { prev, next } = D.near(list, r);
+  const got = r.cycle === "일일" || r.cycle === "수료" ? [] : await C.some([prev].filter(Boolean).map((x) => x.id)), of = (x) => x && got.find((g) => g.id === x.id), trend = D.trendOf(tr);
   C.at(r.class); const mine = D.classes(list).find((c) => c.name === r.class) || { cycles: [] };
-  return () => '<div class="rp-pr"><b>학습 보고서</b>' + esc([r.student || C.student(), r.class, D.KIND[r.cycle] + " " + D.period(r)].join(" · ")) + "</div>" + (r.cycle === "수료" ? head("수료 보고서", "한 과정을 마친 기록이에요") : head(...TOP) + pickTabs("cycle", ["일일", "주간", "월간"].map((k) => ({ k, label: D.KIND[k], off: !mine.cycles.includes(k) })), r.cycle, "cycle")) + pager(D.period(r), prev && prev.id, next && next.id, "open") + (D.sentAt(r.sent_at) ? '<p class="rp-at">' + esc(D.sentAt(r.sent_at)) + "에 받았어요</p>" : "") /* 보내지 않은 날(지금 값)에는 받은 때가 없음 */ +
-    (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend, hw)) + printBtn;
+  return () => '<div class="rp-pr"><b>학습 보고서</b>' + esc([r.student || C.student(), r.class, D.KIND[r.cycle] + " " + D.period(r)].join(" · ")) + "</div>" + (r.cycle === "수료" ? head("수료 보고서", "한 과정을 마친 기록이에요") : head(...TOP) + pickTabs("cycle", ["일일", "주간", "월간"].map((k) => ({ k, label: D.KIND[k], off: !mine.cycles.includes(k) })), r.cycle, "cycle")) + pager(D.period(r), prev && prev.id, next && next.id, "open") + (D.sentAt(r.sent_at) ? '<p class="rp-at">' + esc(D.sentAt(r.sent_at)) + "에 받았어요</p>" : r.draft ? '<p class="rp-at">아직 보내지 않은 보고서예요 · 지금 적힌 값이에요</p>' : "") /* 보내지 않은 날(지금 값)에는 받은 때가 없음 */ +
+    (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend)) + printBtn;
 }
 
 /* 대문 — 학원 이름 · 다니는 클래스마다 한 줄(누르면 그 클래스의 최근 보고서 · 비교과는 소식, 받은 것이 없으면 학습계획) · 다녔던 클래스 · 가정통신문 · 수강료. 학생 이름과 다니는 클래스 = letterView 의 student · classes(판 184), 못 읽으면 보고서에 있는 것 */

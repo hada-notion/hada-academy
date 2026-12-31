@@ -85,6 +85,7 @@ import { propFind } from "./prop-find.js";
 import { blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js";
 import { infoModes, quick } from "../info/modes.js";
 import { MODE } from "../info/mode.mjs";
+import { BAR } from "../info/bar.mjs";
 import { groupsOf } from "../info/logic.mjs";
 import { calPart } from "./cal-part.js";
 import { subList } from "./sub-list.js";
@@ -684,7 +685,7 @@ export function page(box, o, hk) {
       if (dead) return; if (!r.ok) { hk.notice(r.why); fresh(i, rows); return; }
       Object.assign(one, { items: r.items, rows, n: r.n }); if (r.n) { t.redo.length = 0; hk.hist(); }
       if (!job.quiet || r.say) hk.notice([r.n && (all.length > 1 ? r.n + unit : "'" + L.title(rows[0]) + "'"), r.n ? job.done : !r.say && job.none, r.say, rows.length < all.length && "저장 안 된 " + (all.length - rows.length) + unit + "은 그대로"].filter(Boolean).join(" · "), r.n && job.back ? () => back(i, t.undo, t.redo, "was", b) : null);
-      if (job.more) pull(i); else fresh(i, rows); return r;
+      if (job.more) pull(i); else fresh(i, rows); setTimeout(() => barSync(i, true), 300); return r;
     };
     return hold(t, t.queue.then(go).finally(() => { t.asking = false; if (!one.n || !job.back) forget(t, (x) => x === one); }));
   }
@@ -701,7 +702,10 @@ export function page(box, o, hk) {
   /* 창을 놓을 자리: 여는 단추 또는 누른 점 */
   function pinAt(at) { if (at.from) return at.from; let p = flEl.querySelector(".pv-pin"); if (!p) { p = document.createElement("i"); p.className = "pv-pin"; flEl.appendChild(p); } p.style.setProperty("--pop-x", at.x + "px"); p.style.setProperty("--pop-y", at.y + "px"); return p; }
   /* at.home = 보조창에 끼운 목록이면 창을 놓을 보이는 자리 */
-  function rowMenu(i, row, at, picked) {
+  /* 여러 줄을 고르면 줄 메뉴의 일이 하단 바에도 단추로(대표 261231) — 줄 메뉴를 만드는 곳은 하나라 같은 목록 */
+  let barAt = "";   /* 마지막에 보인 줄들 — 같으면 다시 만들지 않음 */
+  function barSync(i, again) { const t = T[i]; if (i !== P.tab || dead) return; const L = t.tbl && picksOf(t.tbl.state(), (t.tbl.state().sel || {}).row), k = L && L.length > 1 ? L.join("|") : ""; if (k === barAt && !again) return; barAt = k; BAR.acts(host, L && L.length > 1 ? rowMenu(i, L[0], { from: () => host.ownerDocument.querySelector('[data-bb="act"]') }, L, true) : []); }
+  function rowMenu(i, row, at, picked, bar) {
     const t = T[i], U = t.U, L = listOf(i), name = L.title(row), mine = U.isNew(row), st = U.state(row), many = !!picked && picked.length > 1, unit = (L.make && L.make.unit) || "줄", jobs = (L.jobs || []).filter((j) => (j.fits ? (!many || j.many) && !(mine && !many) && (picked || [row]).some((r) => !U.isNew(r) && j.fits(r)) : picked)), to = (j) => (j.fits ? (picked || [row]).filter((r) => !U.isNew(r) && j.fits(r)) : picked), why = (!mine && !many && L.drop && L.drop.why && L.drop.why(row)) || "";
     const jobItems = jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, sub: many ? to(j).length + unit : "", off: to(j).every(U.isNew), red: j.danger, line: n === 0 && !many && !!j.fits }));
     const items = many ? jobItems.concat(L.drop || picked.some(U.isNew) ? { k: "drop", icon: "trash", label: "삭제", sub: picked.length + unit, line: jobs.length > 0 } : []) : (at.home ? [] : [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }]).concat(st === "no" || st === "unsure" ? [{ k: "again", icon: "redo", label: U.hit(row) ? "그래도 추가" : "다시 저장", sub: "" }] : [], t.kbOut && !mine && t.kbOut.fits(row) ? [{ k: "kbout", icon: "undo", label: "보드에서 빼기", sub: "" }] : [], jobItems,
@@ -719,6 +723,7 @@ export function page(box, o, hk) {
       },
     };
     jobs.forEach((j, n) => { act["job" + n] = () => { if (!j.open) return runJob(i, j, to(j)); const L1 = to(j), go = (b) => j.open(L1, Object.assign({ day: spanOf() && spanOf().now().from, run: (x) => runJob(i, x, L1).then((r) => ({ ok: !!r })) }, b)); if (j.adds && o.under) { let w = null; const st = stepIn(box, { title: j.label, back: () => (w ? w.close() : st.close()) }); if (st) return Promise.resolve(go({ flat: true, home: st.home, at: st.home, notice: hk.notice, over: () => st.close() })).then((x) => { w = x; if (!x) st.close(); }); }   /* 보조창 안에서 누른 줄 단추의 추가 일 = 가운데 창 없이 한 단계(대표 261227 "넷 다 옮겨줘") */ return j.adds && !o.under && !at.home && !(at.from && asideEl.contains(at.from)) ? pane(i, { title: j.label, sub: L1.length === 1 ? L.title(L1[0]) : L1.length + unit }, go) : go({ home: at.home || flEl, at: pinAt(at), notice: hk.notice }); }; });
+    if (bar) return jobItems.filter((x) => !x.off).map((x) => ({ label: x.label + " " + x.sub, run: () => { at.from = at.from(); act[x.k](); } }));
     popMenu(Object.assign({ label: name + " 줄 메뉴", items, pick: (k) => act[k]() }, at));
   }
 
@@ -837,7 +842,7 @@ export function page(box, o, hk) {
   const isCal = (k) => DAYS4.includes(k), viewOf = (i, el, kind, rows, onSel) => (kind === TABLE ? tableOf : isCal(kind) ? calOf : kind === CROSS ? crossOf : kind === BOARD ? kanbanOf : KINDS[kind] ? boardOf : gridOf)(i, el, kind, rows, onSel);
   function tableOf(i, grid, kind, rows, onSel) {
     const t = T[i], L = listOf(i);
-    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", long: c.input === "긴글", via: !!c.via || !!c.tab, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
+    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", long: c.input === "긴글", via: !!c.via || !!c.tab, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), onMany: onSel ? null : () => barSync(i), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
   }
   /* 줄 보기가 쓰는 열 = 표의 열 + 머리에만 있는 글(수강 …). 제목이 따로 있으면 주인 열도 자리에 놓을 수 있음 */
   /* 줄 단추(구성의 acts — 오늘 수업의 「전송」)도 속성: 목록 · 카드의 뒷 칸에서 고르고 뺀다(대표 261230 "버튼 속성을 만들어 놓고 뒷칸에 지정") */
@@ -1257,7 +1262,7 @@ export function page(box, o, hk) {
     },
     peers() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.peers(); }); if (A && A.info) A.info.peers(); },
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); if (t.bar) t.bar.again(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { T.forEach((t, i) => { heldDrop(i, true); if (t.D) t.D.destroy(); }); unjoin(); unmode(); dead = true; if (FORM) formEnd(); window.removeEventListener("focus", renew); window.removeEventListener(FRESH, renew); window.removeEventListener("click", findAway, true); T.forEach((t) => { (t.rides || []).forEach((r) => r.v.destroy()); if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); headSize.disconnect(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); innerEnd(); clearTimeout(savedAt); host.remove(); },
+    destroy() { BAR.acts(host, []); T.forEach((t, i) => { heldDrop(i, true); if (t.D) t.D.destroy(); }); unjoin(); unmode(); dead = true; if (FORM) formEnd(); window.removeEventListener("focus", renew); window.removeEventListener(FRESH, renew); window.removeEventListener("click", findAway, true); T.forEach((t) => { (t.rides || []).forEach((r) => r.v.destroy()); if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); headSize.disconnect(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); innerEnd(); clearTimeout(savedAt); host.remove(); },
   };
   return self;
 }

@@ -4,6 +4,7 @@
 // 쓰는 법: import { SRV } from "./server.js" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
 import { SERVER } from "./address.mjs";
 import { reads } from "./reads.mjs";
+import { BAR } from "../info/bar.mjs";
 export const SRV = (function () {
   var BASE = SERVER.url, REGION = SERVER.region, KEY = SERVER.key;
   /* REGION = 그 DB가 있는 지역(BASE · KEY 와 함께 바뀜). 창구를 DB 옆에서 돌림 — 비우면 부른 사람과 가까운 곳에서 돎. 머리글(x-region)은 CORS 에서 막혀 주소에 붙임 */
@@ -107,7 +108,7 @@ export const SRV = (function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
-    call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); return post(op).finally(function () { READS.stir(op); }); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
+    call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); var p = post(op).finally(function () { READS.stir(op); }); return READS.saves(op) ? BAR.save(p) : p; },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
     check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },

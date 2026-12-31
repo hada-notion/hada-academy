@@ -44,9 +44,8 @@ export function byDate(r) {
 }
 /* 출결 결과 글 → 넷 중 하나(보강 출석 = '출석(보강)') */
 export const state = (v) => (/보강/.test(v || "") ? "보강" : ["출석", "지각", "결석"].find((k) => String(v || "").startsWith(k)) || "");
-/* 그 달까지 여섯 달 — 서버 trend.월 이 있으면 그대로, 없으면(옛 답) 비움 */
-export const trendOf = (t) => (t && t.월 ? t.월.map((z) => ({ label: Number(z.from.slice(5, 7)) + "월", me: num(z.avg), all: num(z.class_avg) })) : []);
-export const sixMonths = (from) => Array.from({ length: 6 }, (_, i) => step("month", from, i - 5));
+/* 그 달까지 여섯 달(보낸 달 = 보낸 값 · 나머지 = 학원 기록) — 서버 trend.월 그대로 */
+export const trendOf = (t) => (t && t.월 ? t.월.map((z) => ({ label: Number(z.from.slice(5, 7)) + "월", me: num(z.avg), all: num(z.class_avg), hw: num(z.hw) })) : []);
 
 export function books(last, done) {
   const ends = new Map(done.map((r) => [r.summary.과정, r])), P = (last && last.summary.진도) || [];

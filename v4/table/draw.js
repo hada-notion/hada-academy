@@ -3,7 +3,7 @@
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(눌러 여는 칸)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       peer(줄 열쇠, 열 열쇠) → 그 칸에 있는 다른 직원 표시(HTML — icons/peer.js. 없으면 표시 없음), none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
-//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, keep(누른 요소) → 표 밖이어도 고름을 풀지 않을 자리인가(보조창 · 떠 있는 판), fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
+//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, onMany() = 고른 줄이 바뀌었을 수 있을 때, keep(누른 요소) → 표 밖이어도 고름을 풀지 않을 자리인가(보조창 · 떠 있는 판), fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
@@ -255,7 +255,7 @@ export function table(box, o) {
     const a = s.sel, r = L.on(s, ev); s = r.s;
     if (ev.was) Object.keys(ev.was).forEach((k) => { const to = ev.was[k]; if (rowEls.has(k)) { rowEls.set(to, rowEls.get(k)); rowEls.delete(k); } if (edit && edit.row === k) edit.row = to; });   /* 줄 열쇠가 바뀜 = 그린 줄 · 입력 중인 칸은 그대로 */
     draw(); apply(r.fx, e);
-    if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel);   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 선택) */
+    if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel); if (o.onMany) o.onMany();   /* onMany = 고른 줄의 범위가 바뀌었을 수 있음(그린 뒤마다 — 자리가 같은 것이면 거름) */   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 선택) */
     return r.fx;
   }
 

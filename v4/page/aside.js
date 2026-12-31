@@ -34,7 +34,7 @@ button.as-ic{padding:0;border:0;cursor:pointer;position:relative}
 .as-tt{flex:1;min-width:0;min-height:var(--크기-40);display:flex;flex-direction:column;justify-content:center}
 .as-st{flex:none;font-size:var(--글자-14);line-height:var(--크기-18)}
 .as-n{margin-left:var(--간격-6);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-7)}
-.as-t{font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-22);overflow:hidden;overflow-wrap:anywhere}   /* 긴 제목은 두 줄까지(대표 261231) */
 .as-sub{font-size:var(--글자-13);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-btns{flex:none;display:flex;align-items:center;margin:0 calc(var(--간격-기본) * -1) 0 auto}
 .as-go{padding:0;border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:var(--간격-붙임);cursor:pointer}
