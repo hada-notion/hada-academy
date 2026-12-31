@@ -53,6 +53,7 @@ export const infoCss = css`
 .if-r .if-v .if-x,.if-r .if-v .if-x *{cursor:pointer}   /* 값 지우기 단추는 어느 줄에서든 손가락(대표 261229) */
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .if.act .if-r{position:relative;padding-right:calc(var(--간격-기본) + var(--크기-28) + var(--간격-붙임))}
+.if.act .if-r:not(:has(.if-a)){padding-right:var(--간격-기본);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀) + var(--크기-28) + var(--간격-붙임))}   /* 가는 단추가 없는 줄은 그 자리까지 값이 씀 — 청구기간의 끝이 잘리던 것 */
 .if.act .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀) + var(--크기-28) + var(--간격-붙임))}
 .if.act .if-v{margin-right:var(--간격-틀)}
 .if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -173,7 +174,7 @@ export function infoRows(box, o) {
   });
   const peers = () => { if (o.peer) R.forEach((x, key) => { const h = o.peer(key); if (h === x.peer) return; x.peer = h; const was = x.el.querySelector(":scope>.pr"); if (was) was.remove(); x.el.insertAdjacentHTML("beforeend", h); }); };
   paint(); peers();
-  o.groups.forEach((g) => g.subs.filter((D) => !D.wait).forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
+  o.groups.forEach((g, n) => g.subs.filter((D) => !D.wait).forEach((D, i) => subs.push(o.sub(G[n].querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
     mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },

@@ -117,8 +117,8 @@ test('붙잡힌 뒤 Esc 두 번(부품 cancel) = 열기 전 값으로 닫음', (
 });
 test('닫힌 뒤에 온 hold 는 흘려보냄', () => { const r = on(init({ kind: 'date' }), { type: 'hold', text: 'x' }); assert.deepEqual(r.fx, []); assert.equal(view(r.s).err, ''); });
 test('칸의 오류 글: 날짜 꼴 · 없는 날 · 범위 밖 · 달 · 시각', () => {
-  assert.equal(fieldErr('date', 'd', '2027'), '예: 2026.12.08 꼴로 적어 주세요'); assert.equal(fieldErr('date', 'd', '20271340'), '없는 날짜·시각이에요'); assert.equal(fieldErr('date', 'd', '20270104', true), '고를 수 없는 날짜입니다');
-  assert.equal(fieldErr('month', 'd', '2027.0'), '예: 2026.12 꼴로 적어 주세요'); assert.equal(fieldErr('month', 'd', '2027.01', true), '고를 수 없는 달입니다'); assert.equal(fieldErr('datetime', 't', '2575'), '예: 14:30 꼴로 적어 주세요');
+  assert.equal(fieldErr('date', 'd', '2027'), '예: 2026.12.08 꼴로 적어 주세요'); assert.equal(fieldErr('date', 'd', '20271340'), '없는 날짜·시각이에요'); assert.equal(fieldErr('date', 'd', '20270104', true), '선택할 수 없는 날짜입니다');
+  assert.equal(fieldErr('month', 'd', '2027.0'), '예: 2026.12 꼴로 적어 주세요'); assert.equal(fieldErr('month', 'd', '2027.01', true), '선택할 수 없는 달입니다'); assert.equal(fieldErr('datetime', 't', '2575'), '예: 14:30 꼴로 적어 주세요');
 });
 test('날짜 + 시각: 시각 칸 Enter(part t)만 저장 — 날짜 칸 Enter 는 부품이 시각 칸으로 넘김(작동 층에 사건이 오지 않음)', () => {
   const r = run(init({ kind: 'datetime', v: '2027.01.04 14:30' }), [{ type: 'open' }, { type: 'change', value: { s: '2027-01-15', ts: '14:30', e: '', te: '' } }, { type: 'done', kind: 'enter', part: 't', value: { s: '2027-01-15', ts: '16:05', e: '', te: '' } }]);

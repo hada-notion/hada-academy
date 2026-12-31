@@ -7,7 +7,7 @@ export function withFolds(m, at) {
   const F = (m.fields || []).filter((f) => f.fold && !f.hide); if (!F.length) return m;
   const above = (m.path || []).map((p) => p.menu && at(p.menu)).filter(Boolean).flatMap((x) => Object.values(x.subs || {})), subs = Object.assign({}, m.subs);
   F.forEach((f) => { const d = f.fold, own = Object.values(d.set).find((c) => /id$/.test(c)) /* 주인 id 열(서버가 준 차례는 믿지 않음) */, twin = above.find((P) => P.table === d.table && P.view);
-    subs[f.key] = twin ? Object.assign({}, twin, { own }) : { name: f.name, noun: d.noun, unit: "개", table: d.table, own, inline: { rows: d.rows, eq: own, fields: d.fields }, cols: d.fields.map((x) => x.name), add: { set: d.set, fields: d.fields.map((x) => (x.c ? Object.assign({}, x, { key: x.c }) : x)) }, edit: true, drop: true, empty: f.name + "이 없습니다" }; });
+    subs[f.key] = twin ? Object.assign({}, twin, { own }) : { name: f.name, noun: d.noun, unit: "개", table: d.table, own, inline: { rows: d.rows, eq: own, fields: d.fields }, cols: d.fields.map((x) => x.name), add: { set: d.set, fields: d.fields.map((x) => (x.c ? Object.assign({}, x, { key: x.c }) : x)) }, edit: true, drop: true, empty: f.name + "이 없습니다" }; if (m.shut && (m.shut.cols || []).includes(f.key)) subs[f.key].shut = m.shut; /* 그 칸이 잠긴 줄(확정한 달)에서는 추가를 누를 때 바로 까닭을 알림 */ });
   const keys = (s) => F.filter((f) => f.section === s.key).map((f) => f.key);
   return Object.assign({}, m, { subs, fields: m.fields.map((f) => (f.fold ? Object.assign({}, f, { sub: f.key }) : f)), sections: (m.sections || []).map((s) => (keys(s).length ? Object.assign({}, s, { part: (s.part || []).concat(keys(s)) }) : s)) });
 }

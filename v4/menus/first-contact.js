@@ -10,7 +10,7 @@ export function firstContact({ STU, option }) {
   return {
     relation,
     col: { opts: relation.opts, edit: null, req: true, mark(row, v) {
-      const L = contacts(row), x = L.find((y) => y.v === v); if (!L.length) return { why: "보호자를 먼저 추가해 주세요" }; if (!v) return { why: "우선연락처는 비울 수 없습니다 · 다른 보호자를 골라 주세요" };
+      const L = contacts(row), x = L.find((y) => y.v === v); if (!L.length) return { why: "보호자를 먼저 추가해 주세요" }; if (!v) return { why: "우선연락처는 비울 수 없습니다 · 다른 보호자를 선택해 주세요" };
       return !x ? { why: "이 학생의 보호자에 없는 값입니다" } : { cell: x.on ? null : x.cell };
     } },
     narrow: (row, col) => (col === FIRST ? { opts: () => contacts(row).map((x) => ({ v: x.v, t: x.t, meta: x.meta, c: (relation.opts().find((o) => o.v === x.v) || {}).c })) } : null),

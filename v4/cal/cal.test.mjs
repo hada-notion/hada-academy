@@ -97,6 +97,11 @@ test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강�
   const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => "수업", ["기본"])[0].tone[0];
   assert.deepEqual([of(x("가", "초록"), x("나", "초록")), of(x("가", "초록"), x("나", "파랑")), of(x("가", "회색", true), x("나", "초록")), of(x("가", "회색", true), x("나", "회색", true))], ["초록", "기본", "초록", "회색"]);
 });
+test("클래스가 없는 보강 수업(실사용 261231): 서버 제목이 「보강 수업」이라 요약에는 되풀이하지 않음 · 이름을 적었으면 그 이름", () => {
+  const O = opt(OPT), m = { view: "수업목록", table: "lessons", chips: ["정규", "보강", "휴강"] }, x = (row, o) => ({ row, 날짜: "2026-12-19", 휴강: "false", 제목: "보강 수업", 담당: "예시 강사", ...o });
+  const E = events(m, { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [] }, "클래스목록": rows([]), "수업목록": rows([x("l1", {}), x("l2", { 이름: "보충" })]) }, O);
+  assert.deepEqual(E.map((e) => e.sum), ["예시 강사", "보강 · 예시 강사"]);
+});
 test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 그대로 · 안 보이는 값은 제자리 · 목록에 없는 값은 까닭(대표 261223)", async () => {
   const sent = [], L = (key, vs) => vs.map((v, i) => ({ row: key + i, cells: Object.fromEntries(Object.entries({ 목록: key, 값: v, 순서: String(i + 1), 사용: "true", 색: "파랑" }).map(([k, x]) => [k, { v: x, src: {} }])) }));
   const P = opt({ rows: [...L("event_top", ["수업", "학생"]), ...L("student_event_kind", ["상담", "신규문의", "수강 시작", "종료", "휴원"]), ...L("send_kind", ["기타"])] }, async (q) => { sent.push(q); return { ok: true }; });

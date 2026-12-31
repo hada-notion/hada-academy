@@ -24,7 +24,7 @@ const skinCss = css`
 .sk-n{padding-top:var(--간격-기본);font-size:var(--글자-12);color:var(--회색-6)}
 .sk-s>.row{background:var(--강조-연한바탕)}
 `;
-const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "고른 탭"], ["row", "고른 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
+const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "선택한 탭"], ["row", "선택한 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
 export function skinView(host, spec, env) {
   [pageCss, skinCss].forEach(style); const { m, call } = spec.skin; let fold = false, dead = false, info = null;
   host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));

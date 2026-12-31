@@ -14,6 +14,7 @@
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
 import { css, esc, style } from "../core/dom.js";
 import { together } from "../core/once.mjs";
+import { manyCells } from "../core/many-cells.mjs";
 import { menuCss, menuHtml } from "../core/menu.js";
 import { icon } from "../icons/icon.js";
 import { N } from "../values/values.js";
@@ -32,6 +33,7 @@ export const tableCss = css`
 .tb-sc.pin,.tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
 .tb-hc.hm{z-index:var(--층-고정-위)}
 .tb-hc .mn{position:absolute;left:0;top:100%;margin-top:var(--간격-붙임)}
+.tb-hc.hr .mn{left:auto;right:0}   /* 오른쪽 끝 열 = 메뉴를 왼쪽으로 펼침 */
 .tb-hc.mv{background:var(--강조-연한바탕);color:var(--회색-9);z-index:var(--층-겹침-위)}
 .tb-hc::before,.tb-c::before{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--선-1);background:var(--회색-2);pointer-events:none}
 .tb-rs{position:absolute;top:0;right:0;width:var(--간격-9);height:100%;cursor:col-resize;touch-action:none;display:flex;justify-content:center;opacity:0;transition:opacity var(--시간-빠름)}
@@ -104,7 +106,7 @@ export function table(box, o) {
   o = o || {};
   const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead, quick: !!c.quick, via: !!c.via, typed: !!c.typed, sub: !!c.sub }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, leadAside: o.leadAside, rowH: ROW_H });
-  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
+  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, hr = false, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
   box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div>' + (o.sum ? '<div class="tb-sum" role="row"></div>' : "") + '<div class="tb-body" role="rowgroup"></div>' + (o.none ? '<div class="tb-end" role="status" hidden><span></span></div>' : "") +
@@ -117,15 +119,15 @@ export function table(box, o) {
   const riOf = (key) => s.rows.indexOf(key);
   function cellEl(row, col) { const r = rowEls.get(row), ci = V ? V.cols.findIndex((c) => c.key === col) : -1; return r && ci >= 0 ? r.el.querySelector('[data-ci="' + ci + '"]') : null; }
   function headHtml(v) {
-    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? " hm" : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? (hr ? " hm hr" : " hm") : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
   }
   /* 열 머리 메뉴: 줄은 작동 층(headMenu)이 정함 */
   const headMenuHtml = (key) => menuHtml(meta[key].label + " 열 메뉴", L.headMenu(s, key).map((m) => Object.assign({ icon: HM_ICON[m.k] }, m)));
   function menuOff() { hm = null; if (away) { window.removeEventListener("pointerdown", away, true); away = null; } }
   function menuSet(key) {
-    menuOff(); hm = key;
+    menuOff(); hm = key; hr = false;
     if (key != null) { away = (e) => { if (!e.target.closest || !e.target.closest(".tb-hc")) menuSet(null); }; window.addEventListener("pointerdown", away, true); }   /* 메뉴 · 열 머리 밖을 누르면 닫힘 */
-    draw();
+    draw(); const M = key != null && head.querySelector(".tb-hc.hm .mn"); if (M && M.getBoundingClientRect().right > box.getBoundingClientRect().right) { hr = true; headSig = ""; draw(); }
   }
   function menuPick(k) {
     const col = hm, m = L.headMenu(s, col).find((x) => x.k === k); if (!m || m.off) return;
@@ -364,6 +366,12 @@ export function table(box, o) {
     keys.addEventListener("input", () => { if (edit) return; const t = keys.value; keys.value = ""; if (t) send({ type: "key", key: t.slice(-1) }); });   /* 키 없이 들어온 글자(화면 자판) */
   }
   ["copy", "paste"].forEach((type) => box.addEventListener(type, (e) => { if (!edit) send({ type }, e); }));   /* 입력 중이면 그 입력창 몫 */
+  /* 입력 중인 칸에 여러 칸을 붙이면(엑셀의 줄 × 칸) 그 칸 하나에 몰아 넣지 않고 표에 붙인 것으로 — 「＋ 추가」 뒤 빈 이름 칸을 눌러 붙이는 길이 가장 흔함. 여러 줄뿐이면 긴 글 칸은 그대로 글 */
+  box.addEventListener("paste", (e) => {
+    if (!edit || !e.clipboardData) return; const c = V.cols.find((x) => x.key === edit.col);
+    if (!manyCells(e.clipboardData.getData("text/plain"), !c || c.kind === "긴글" || c.long)) return;
+    e.preventDefault(); e.stopPropagation(); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); if (edit) close("esc"); send({ type: "paste" }, e);
+  }, true);
   const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(true); }); };
   box.addEventListener("scroll", () => { box.classList.toggle("down", box.scrollTop > 0); onView(); }, { passive: true });
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);

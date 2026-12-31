@@ -30,7 +30,7 @@ export function photos(call, o) {
       const pic = await shrink(file).catch(() => null); if (!pic) return { ok: false, why: "읽을 수 없는 그림입니다" };
       const r = await ask(Object.assign({ op: "imageUpload", type: TYPE }, arg(row, k))); if (!r.ok) return r;
       const sent = await fetch(r.url, { method: "PUT", headers: { "content-type": TYPE }, body: pic }).then((x) => x.ok, () => false); if (!sent) return { ok: false, why: "그림을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요." };
-      KEEP.set(r.path, { url: URL.createObjectURL(pic), till: Infinity }); if (LAST.get(key) !== my) return { ok: false, why: "나중에 고른 사진을 넣었습니다" };   /* 큰 사진이 늦게 올라와 나중 것을 덮지 않게 */ const s = await save(row, k, r.path); return s.ok ? { ok: true, file: { src: url(row, k) } } : s;
+      KEEP.set(r.path, { url: URL.createObjectURL(pic), till: Infinity }); if (LAST.get(key) !== my) return { ok: false, why: "나중에 선택한 사진을 넣었습니다" };   /* 큰 사진이 늦게 올라와 나중 것을 덮지 않게 */ const s = await save(row, k, r.path); return s.ok ? { ok: true, file: { src: url(row, k) } } : s;
     },
   };
 }

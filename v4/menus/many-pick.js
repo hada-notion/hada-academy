@@ -18,7 +18,7 @@ const reader = (P, X, send) => async (day, branch) => {
   const groups = new Map(G ? X.lists(G.view).filter((x) => !G.branch || at(x, G.branch) === branch).map((x) => [x.row, Object.assign({ v: x.row, t: at(x, "이름") }, X.face(G.view, x))]) : []);
   return { groups, list: pool(P, r.rows, { groups, at, day, branch, face: X.face }) };
 };
-const texts = (P) => { return { ways: [ON], ph: (P.group ? P.group.name + " 또는 " : "") + P.name + " 추가", none: () => P.none || "", empty: (R) => (!R || R.list.length ? "" : P.empty || "고를 것이 없습니다"), say: (R, D) => picked(D).length + P.unit }; };
+const texts = (P) => { return { ways: [ON], ph: (P.group ? P.group.name + " 또는 " : "") + P.name + " 추가", none: () => P.none || "", empty: (R) => (!R || R.list.length ? "" : P.empty || "선택할 것이 없습니다"), say: (R, D) => picked(D).length + P.unit }; };
 export function manyNew(P, X, first) {
   const send = sender(X.call), read = reader(P, X, send), T = texts(P); let D = [];
   const make = () => {

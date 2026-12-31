@@ -29,7 +29,7 @@ const RO = "값은 보조창에서 고쳐 주세요", TONE = ["강조-연함", "
 export function optionList(m, { call, branch = () => (window.hadaMe.branches[BRANCH.cur()] || {}).id }) {
   const O = optionLists(call), T = m.lists || {}, R = Object.fromEntries(Object.entries(T).map(([k, P]) => [k, rowValues(call, P)])), eyes = new Set(), pickedUp = {}; let META = {}, keys = [];
   const valuesOf = (k, up) => (R[k] ? R[k].of(up) : O.of(k)), stopped = (k, up) => (R[k] ? R[k].off(up) : O.off(k));
-  const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done, up) => (R[k] ? R[k].edit(up, done, !!O.edit(COLOR, false, done, true)) : O.edit(k, shut(META[k]), done, true)), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };
+  const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done, up) => (R[k] ? R[k].edit(up, done, !!O.edit(COLOR, false, done)) : O.edit(k, shut(META[k]), done)), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };
   async function load() {
     const [a, b] = await Promise.all([call({ op: "tables" }), call({ op: "slice", name: "옵션항목" })].map((p) => Promise.resolve(p).catch(() => null))), no = [a, b].find((r) => !r || !r.ok); if (no !== undefined) return { ok: false, why: say(no ? no.why : "net") };
     if ((await Promise.all(Object.values(R).map((x) => x.load()))).includes(false)) return { ok: false, why: say("net") };

@@ -13,9 +13,7 @@ import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
-.ds-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--간격-묶음);align-items:start;padding:var(--간격-묶음) var(--간격-틀) var(--간격-틀) 0}
-.ds.g3 .ds-in{grid-template-columns:repeat(3,minmax(0,1fr))}
-.ds.nar .ds-in{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ds-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--간격-묶음);align-items:start;padding:var(--간격-묶음) var(--간격-틀) var(--간격-틀) 0}
 .ds-c{position:relative;box-sizing:border-box;grid-column:span var(--w);height:var(--크기-130);display:flex;flex-direction:column;padding:var(--간격-묶음) var(--간격-틀);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1)}
 [data-vw="phone"] .ds-c:is(:not(.num),:not(.num+.num,:has(+.num))){grid-column:1/-1}   /* 휴대폰: 반쪽 폭에는 글이 잘려 한 줄에 하나, 숫자 카드만 둘씩 */
 .ds-c.h1{height:var(--크기-300)}
@@ -25,10 +23,8 @@ export const faceCss = css`
 .ds-h{flex:none;display:flex;align-items:baseline;height:var(--크기-24);padding-right:var(--크기-28);font-size:var(--글자-16);line-height:1.5;white-space:nowrap}
 .ds-t,.ds-l>span,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ds-l>span,.ds-x>span{flex:1}
-.ds-m[hidden],.ds-c.num .ds-k,.ds-c.num .ds-u{display:none}
+.ds-m[hidden],.ds-c.num .ds-u{display:none}
 .ds-t{font-weight:var(--굵기-700)}
-.ds-k{flex:none;color:var(--회색-6)}
-.ds-k::before{content:"·";margin:0 var(--간격-6)}
 .ds-u{flex:none;height:var(--크기-18);margin:var(--간격-붙임) 0 var(--간격-칸여백);font-size:var(--글자-12);line-height:1.5;color:var(--회색-6)}
 .ds-c.num .ds-h{height:auto}
 .ds-c.num .ds-t{font-weight:var(--굵기-400)}
@@ -57,7 +53,14 @@ export const faceCss = css`
 .ds-no{margin:auto;color:var(--회색-6)}
 .ds-pie{margin:auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--간격-기본) var(--크기-32)}
 .ds-ls{flex:1 1 var(--크기-160);min-width:0;max-width:100%}
-.ds.nar .ds-l>small{display:none}
+.ds-pie.slim>.ds-o{width:var(--크기-64);height:var(--크기-64)}
+.ds-pie.slim>.ds-o>span{width:var(--크기-44);height:var(--크기-44)}
+.ds.nar .ds-l:not(.two)>small{display:none}
+.ds-l.two{flex:none;flex-direction:column;align-items:stretch;gap:0;padding-block:var(--간격-붙임)}   /* 좁은 칸의 목록 줄 = 이름 아래에 값 */
+.ds.nar .nu-n{font-size:var(--글자-22)}
+.ds.nar .ds-c.num{padding-inline:var(--간격-칸여백)}
+.ds.nar .nu-n.long{font-size:var(--글자-18)}   /* 1,000만이 넘는 금액도 두 칸에 */
+.ds.nar .nu-s{height:auto;max-height:var(--크기-36);white-space:normal;word-break:keep-all}
 .ds-o{flex:none;width:var(--크기-80);height:var(--크기-80);border-radius:var(--모서리-원);background:var(--img);display:flex;align-items:center;justify-content:center}
 .ds-o>span{width:var(--크기-56);height:var(--크기-56);border-radius:var(--모서리-원);background:var(--회색-1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--글자-16);font-weight:var(--굵기-700)}
 .ds-o>.long{font-size:var(--글자-13);white-space:nowrap}
@@ -104,16 +107,16 @@ export const percent = (x) => (Math.round(x * 1000) / 10).toLocaleString("ko-KR"
 const pale = (k) => "color-mix(in srgb,var(--" + (k || REST) + ") 58%,var(--회색-1))";   /* 막대의 파랑-4 와 같은 옅기 */
 /* 세로 그림 하나: X = [{ t 아래 글, tip, mark 누를 값 }] · S = [{ n [수], c 색(없으면 파랑-4) }] · dot 선(점) · mon 달 막대 · whole 1 아래로 안 나눔 · hot 짙은 자리. 음수면 0 줄 아래로 */
 function plot(X, S, { dot, mon, whole, hot }) {
-  const all = S.flatMap((s) => s.n), T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
+  const all = S.flatMap((s) => s.n).filter((n) => n != null) /* 빈 자리(그 시험에 없는 과목)는 건너뛰고 이음 */, T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
   const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', solo = S.length === 1, far = T.some((n) => short(n).length > 4) ? " far" : "";
-  return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)]), s.c)).join("") : "") +
-    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s, j) => "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
+  return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => (n == null ? null : [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)])).filter(Boolean), s.c)).join("") : "") +
+    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s, j) => s.n[i] == null ? "" : "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
     '</div></div><div class="ds-x' + far + '">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
 }
-/* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
+/* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] 또는 달이 아닌 차례 [{ t 아래 글, tip }](시험마다 — dash/trend.js) · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
   if (!L.some((x) => x.n.some((n) => n))) return none; const S = L.map((x, i) => ({ n: x.n, c: pale(ORDER[i]) })), last = months.length - 1;
-  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
+  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last] ?? x.n.findLast((n) => n != null))) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => (typeof m === "object" ? { t: m.t, mark: "", tip: [m.tip].concat(L.filter((x) => x.n[i] != null).map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") } : { t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 const none = '<div class="ds-no">보일 것이 없습니다</div>';
 export function faces(o, D, all = () => o.rows) {
@@ -128,7 +131,7 @@ export function faces(o, D, all = () => o.rows) {
   const under = (c, rows) => { const x = (c.sort || [])[0]; return isChart(c.t) ? o.noun + (c.agg ? " " + rows.length.toLocaleString("ko-KR") + o.unit : " " + say(c, rows.length)) : rows.length.toLocaleString("ko-KR") + o.unit + (x ? " · " + (C[x[0]].time ? (x[1] === "desc" ? "최근 순" : "빠른 순") : label(x[0]) + " 순") : ""); };
   function number(c, rows, i) {
     if (c.agg === RATIO) return numBody(all().length ? percent(rows.length / all().length) : "–", { t: o.noun + " " + all().length.toLocaleString("ko-KR") + o.unit + " 중 " + rows.length.toLocaleString("ko-KR") + o.unit }, !i);
-    if (c.on) { const m = monthly(rows, c, o.value, today()), d = Math.round((m.now - m.was) * 100) / 100; return numBody(say(c, m.now), { t: (d > 0 ? "▲ " : d < 0 ? "▼ " : "- ") + (c.term === YEAR ? "전년" : "전월") + " 대비 " + (d > 0 ? "+" : "") + say(c, d), up: d }, !i); }
+    if (c.on) { const m = monthly(rows, c, o.value, today()), d = Math.round((m.now - m.was) * 100) / 100; return numBody(say(c, m.now), { t: d ? (d > 0 ? "▲ " : "▼ ") + (c.term === YEAR ? "전년" : "전월") + " 대비 " + (d > 0 ? "+" : "") + say(c, d) : (c.term === YEAR ? "지난해" : "지난달") + (c.term === YEAR ? "와" : "과") + " 같음", up: d }, !i); }
     const st = !c.agg && D.find((x) => x.key === o.hint.state && x.by), S = st ? tally(rows, { by: st.key }, o.value, st).filter((x) => x.k) : [];   /* 줄 수 = 상태마다 몇, 합계 · 평균 = 몇 줄에서 */
     return numBody(say(c, calc(rows, c, o.value)), { t: c.agg ? o.noun + " " + (c.agg === "합계" ? rows.filter((r) => Number(String(o.value(r, c.num) || 0).replace(/,/g, ""))) /* 합계에 든 줄만 — 0원인 줄은 세지 않음 */ : rows).length.toLocaleString("ko-KR") + o.unit : S.length > 1 ? S.slice(0, 3).map((x) => x.k + " " + x.n).join(" · ") : "" }, !i);
   }
@@ -136,9 +139,9 @@ export function faces(o, D, all = () => o.rows) {
   function chart(c, rows) {
     const col = D.find((x) => x.key === c.by), L = tally(rows, c, o.value, col, o.day && o.day()), max = Math.max(...L.map((x) => Math.abs(x.n))); if (!L.length || !max) return none;
     if (c.t === "원") {
-      const S = slices(L); if (!S.length) return none; const sum = S.reduce((a, x) => a + x.n, 0), ink = tones(tally(all(), c, o.value, col).map((x) => x.k), col.opts, (n) => toneOf(n)[2]), tone = (k) => pale(ink[k]), GAP = S.length > 1 ? 0.6 : 0; let at = 0;
+      const S = slices(L, (c.w || 1) > 1 ? 5 : 3 /* 한 칸 폭이면 원 아래로 이름이 내려가므로 넷까지 — 넘친 줄이 잘리지 않게 */); if (!S.length) return none; const sum = S.reduce((a, x) => a + x.n, 0), ink = tones(tally(all(), c, o.value, col).map((x) => x.k), col.opts, (n) => toneOf(n)[2], S.map((x) => x.k)), tone = (k) => pale(ink[k]), GAP = S.length > 1 ? 0.6 : 0; let at = 0;
       const arc = S.map((x) => { const a = at, b = (at += (x.n / sum) * 100); return tone(x.k) + " " + a + "% " + (b - GAP) + "%,var(--회색-1) " + (b - GAP) + "% " + b + "%"; }).join(",");
-      return '<div class="ds-pie"><div class="ds-o" aria-hidden="true" style="--img:conic-gradient(' + arc + ')"><span' + (short(sum).length > 5 ? ' class="long"' : "") + "><small>합계</small>" + short(sum) + '</span></div><div class="ds-ls">' + S.map((x) => { const t = keyName(c, x.k); return '<div class="ds-l"' + mark(x.k) + ' title="' + esc(t) + '"><i style="--c:' + tone(x.k) + '"></i><span>' + esc(t) + "</span>" + esc(say(c, x.n)) + "<small>" + Math.round((x.n / sum) * 100) + "%</small></div>"; }).join("") + "</div></div>";
+      return '<div class="ds-pie' + ((c.w || 1) > 1 ? "" : " slim") + '"><div class="ds-o" aria-hidden="true" style="--img:conic-gradient(' + arc + ')"><span' + (short(sum).length > 5 ? ' class="long"' : "") + "><small>합계</small>" + short(sum) + '</span></div><div class="ds-ls">' + S.map((x) => { const t = keyName(c, x.k); return '<div class="ds-l"' + mark(x.k) + ' title="' + esc(t) + '"><i style="--c:' + tone(x.k) + '"></i><span>' + esc(t) + "</span>" + esc(say(c, x.n)) + "<small>" + Math.round((x.n / sum) * 100) + "%</small></div>"; }).join("") + "</div></div>";
     }
     const hot = col.time ? L.length - 1 : L.findIndex((x) => Math.abs(x.n) === max), dot = c.t === "선", name = (x) => (col.time ? Number(x.k.slice(5)) + "월" : keyName(c, x.k)), full = (x) => ((col.time ? x.k : name(x)) + " · " + say(c, x.n));
     if (!dot && L.length > WIDE && !col.time) return L.map((x) => '<div class="ds-l bar"' + mark(x.k) + ' title="' + esc(full(x)) + '"><span class="ds-w">' + esc(name(x)) + '</span><div class="ds-br"><i style="--w:' + ((Math.abs(x.n) / max) * 100).toFixed(1) + '%"></i></div><b>' + short(x.n) + "</b></div>").join("");

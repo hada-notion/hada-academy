@@ -8,6 +8,8 @@
 import { docCell } from "../inputs/doc/draw.js";
 import { noticeWin } from "../view/notice-win.js";
 import { sender } from "./cell-parts.js";
+import { condOf } from "../core/cond.mjs";
+import { ymd } from "../core/span.mjs";
 
 const has = (v) => typeof v === "string" && v.trim() !== "", sent = (r) => r.state === "발송 완료" || r.state === "발송됨", MAX = 100 /* 창구가 한 번에 받는 수 */;
 const monthOf = (S) => { const d = new Date(S.from + "T00:00:00"); d.setDate(d.getDate() + 6); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };   /* 달 보기의 첫 날이 앞 달 끝에 걸려도 그 달 */
@@ -84,7 +86,7 @@ const resultRows = (A, P) => { const Q = new Map(), M = new Map(); for (const z 
 export function bulkSend(spec, X) {
   const K = KIND[spec.kind], ask = sender(X.call); if (!K) return null;
   return { name: spec.name || "일괄 전송", run(o) {
-    if (!X.here() || (!X.id && spec.cycle !== "수료" && !(X.span() && X.span().from))) return o.notice("관과 기간을 고른 뒤에 보낼 수 있습니다");
+    if (!X.here() || (!X.id && spec.cycle !== "수료" && !(X.span() && X.span().from))) return o.notice("관과 기간을 선택한 뒤에 보낼 수 있습니다");
     ask(K.ask(spec, X)).then((r) => {
       if (!r.ok) return o.notice(r.why);
       const L = K.rows ? K.rows(r) : (r.rows || []).map((x) => Object.assign({}, x, { why: K.skip(x) })), stop = K.stop ? K.stop(r) : "", P = L.map((x) => person(spec, K, x)), go = P.filter((p) => !p.why), see = P.filter((p) => !p.why || p.again);
@@ -100,7 +102,7 @@ export function bulkSend(spec, X) {
   } };
 }
 const JOB = { many: false, adds: false, danger: false, numbers: false, icon: "send", run: () => Promise.resolve({ ok: false, why: "" }) };   /* 줄의 전송 단추 둘이 같이 쓰는 꼴 — 창을 여는 일이라 run 은 빈 답 */
-export const sendJob = (spec, X) => Object.assign({}, JOB, { key: "send", at: spec.row.at, label: spec.row.name, done: spec.row.name, fits: () => true,
+export const sendJob = (spec, X) => Object.assign({}, JOB, { key: "send", at: spec.row.at, label: spec.row.name, done: spec.row.name, fits: (row) => condOf(spec.row.when, ymd(new Date()))((k) => (X.val ? X.val(row, k) : "")),
   open: (rows, o) => bulkSend({ name: spec.row.name, kind: spec.row.kind }, Object.assign({}, X, { id: rows[0].slice(4) })).run({ home: document.body, notice: o.notice }) });
 export const noticeJob = (def, X) => Object.assign({}, JOB, { key: "notice:" + def.kind, at: "", label: def.name, done: def.name, fits: (row) => !!X.val(row, def.id) && (!def.student || !!X.val(row, def.student)),
   open(rows, o) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calc, clean, firstCards, fits, monthly, scale, slices, tally, tones } from './logic.mjs';
+import { SEC, band, hop, calc, clean, firstCards, fits, monthly, scale, slices, tally, tones } from './logic.mjs';
 const COLS = [{ key: '이름', label: '이름' }, { key: '상태', label: '상태', by: true, opts: [{ v: '등록', c: '파랑' }, { v: '퇴원', c: '회색' }] }, { key: '날짜', label: '날짜', by: true, time: true }, { key: '금액', label: '금액', num: true, won: true }];
 const ROWS = [['등록', '2026.11.03', 100], ['퇴원', '2027.01.10', null], ['등록', '2027.01.11', 50], ['', '', 30]].map(([상태, 날짜, 금액]) => ({ 상태, 날짜, 금액 })), val = (r, k) => r[k];
 test('최소 크기보다 작게 못 고르고 네 칸을 넘지 않음 · 없는 종류 · 없는 열은 버림', () => {
@@ -22,7 +22,7 @@ test('나누기: 보는 날의 달까지만 · 그 달에 줄이 없어도 0', (
 });
 test('원: 다섯 조각까지 · 나머지는 그 밖 하나 · 색은 값에 매임(옵션 색이 겹치면 정한 차례)', () => {
   assert.deepEqual(slices([5, 4, 3, 2, 1, 1, 0].map((n, i) => ({ k: 'k' + i, n }))).slice(-2), [{ k: 'k4', n: 1 }, { k: null, n: 1 }]); const dot = (c) => c + '-점';
-  assert.deepEqual(tones(['퇴원'], COLS[1].opts, dot), { 등록: '파랑-점', 퇴원: '회색-점' }); assert.deepEqual(tones([], [{ v: 'a', c: '파랑' }, { v: 'b', c: '파랑' }], dot), { a: '파랑-5', b: '초록-5' });
+  assert.deepEqual(tones(['퇴원'], COLS[1].opts, dot), { 등록: '파랑-점', 퇴원: '회색-점' }); assert.deepEqual(tones([], [{ v: 'a', c: '파랑' }, { v: 'b', c: '파랑' }], dot), { a: '파랑-5', b: '초록-5' }); assert.deepEqual(tones([], [{ v: '미납', c: '주황' }, { v: '부분', c: '주황' }, { v: '완납', c: '초록' }], dot), { 미납: '주황-점', 부분: '파랑-5', 완납: '초록-점' }); /* 겹치는 것만 다른 색 */
 });
 test('이번 달 · 지난달(해가 바뀌어도) · 눈금은 1 · 2 · 5 의 배수, 줄 수는 1 아래로 안 나눔', () => {
   assert.deepEqual(monthly(ROWS, { on: '날짜' }, val, '2027.01.20'.replaceAll('.', '-')), { now: 2, was: 0 }); assert.deepEqual(monthly(ROWS, { on: '날짜', agg: '합계', num: '금액' }, val, '2026-12-05'), { now: 0, was: 100 });
@@ -31,4 +31,18 @@ test('이번 달 · 지난달(해가 바뀌어도) · 눈금은 1 · 2 · 5 의 
 test('눈금은 음수면 0 아래로도 · 0 은 늘 눈금 · 올해는 지난해와 견줌 · 비율은 숫자 카드만', () => {
   assert.deepEqual(scale(3, true, -2), [-2, 0, 2, 4]); assert.deepEqual(scale(0, true, -3), [-3, -2, -1, 0]); assert.deepEqual(scale(100, false, -300), [-300, -200, -100, 0, 100]);
   assert.deepEqual(monthly(ROWS, { on: '날짜', term: '올해' }, val, '2027-06-01'), { now: 2, was: 1 }); assert.deepEqual(clean([{ t: '숫자', agg: '비율' }, { t: '원', by: '상태', agg: '비율' }], COLS).map((c) => c.agg), ['비율', undefined]);
+});
+test('구역: 다음 구역 전까지가 한 구역 · 통째로 옮김 · 이름만 남김', () => {
+  const n = (w, h) => ({ t: '숫자', w: w || 1, h: h || '작게' }), c = (w) => ({ t: '목록', w, h: '보통' }), S = (name) => ({ t: SEC, name });
+  assert.deepEqual(clean([{ t: SEC, name: '학생', w: 9 }, { t: '없음' }], []), [S('학생')]);
+  const B = (L, k = 4) => band(L, k).map((x) => x.span + (x.join ? 'j' : '') + (x.tail ? 't' : ''));
+  assert.deepEqual(B([S('가'), n(), n(), n(), n(), c(2), c(2)]), ['12', '3t', '3jt', '3jt', '3j', '6', '6']);
+  assert.deepEqual(B([S('가'), n(), n(), n(), S('나'), n(), c(2)]), ['12', '4t', '4jt', '4j', '12', '3', '6']);   /* 셋이면 폭을 나눠 채움 · 하나는 그대로 */
+  assert.deepEqual(B([n(), n(), c(2)]), ['3t', '3j', '6']); assert.deepEqual(B([n(), n(1, '보통')]), ['6', '6']); assert.deepEqual(B([n(), n(), n()], 2), ['6t', '6j', '12']) /* 두 칸(좁은 폭)에서 혼자 남으면 한 줄을 다 씀 */; assert.deepEqual(B([n(), n(), c(2)], 3), ['6t', '6j', '8']);
+  const is = (x) => x.length > 1, go = (t, i, d) => { const r = hop(t.split(' '), i, d, is); return r && [r.L.join(' '), r.at]; };
+  assert.deepEqual(go('가가 a b 나나 c', 3, -1), ['나나 c 가가 a b', 0]); assert.deepEqual(go('가가 a b 나나 c', 0, 1), ['나나 c 가가 a b', 2]); assert.equal(go('가가 a', 0, 1), null); assert.deepEqual(go('z 가가 a 나나 b 다다', 1, 1), ['z 나나 b 가가 a 다다', 3]); assert.deepEqual(go('a b', 0, 1), ['b a', 1]); assert.equal(go('a b', 1, 1), null);
+});
+test('좁은 화면(두 칸): 숫자만 나란히 · 차트와 목록은 한 줄에 하나(대표 261231)', () => {
+  const n = { t: '숫자', w: 1, h: '작게' }, pie = { t: '원', w: 1, h: '보통' }, list = { t: '목록', w: 1, h: '보통' };
+  assert.deepEqual(band([n, n, pie, list], 2).map((x) => x.span), [6, 6, 12, 12]); assert.deepEqual(band([n, pie, n], 2).map((x) => x.span), [12, 12, 12]); assert.deepEqual(band([pie, list], 4).map((x) => x.span), [3, 3]);
 });

@@ -5,6 +5,7 @@
 //   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy, add(다른 자리) → 떼기 } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음. add = 보조창의 묶음에서도 끌고 놓음
 //   갤러리 묶음의 보기 하나(page/viewpop.js GROUPS) · 이음새는 view/plain.js(누름 = 보조창 · 방향키 · 줄 메뉴)
 // 정한 것: 서버 저장소 docs/결정/화면/커리큘럼은-진행-라인.md(대표 261226 — 그룹화 1 = 열 · 그룹화 2 = 줄, 표지 카드, 끌어 놓기)
+import { josa } from "../core/josa.mjs";
 import { css, esc, style } from "../core/dom.js";
 
 export const kanbanCss = css`
@@ -93,6 +94,8 @@ export const kanbanCss = css`
 .kb tbody th{z-index:var(--층-겹침)}
 /* 빈 보드의 추가 단추 — 표 끝의 「+ 추가」와 같은 말 */
 .kb-new{height:var(--크기-32);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);font:inherit;font-size:var(--글자-13);cursor:pointer}
+.kb-w:has(+.kb-new){flex:0 1 auto;height:auto}
+.kb-w+.kb-new{align-self:flex-start;margin-left:var(--간격-기본)}
 .kb-new:hover,.kb-new:focus-visible{color:var(--강조);outline:none}
 /* 등록 중(대표 261226): 띠 한 줄 · 넣은 것은 진하게 — 안 넣은 것은 흐리게(.dm) */
 .kb-pm{display:flex;align-items:center;gap:var(--간격-묶음);padding:var(--간격-기본) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--강조-연한바탕);font-size:var(--글자-13);color:var(--회색-8)}
@@ -118,13 +121,14 @@ export const kanbanNew = (word) => { style(kanbanCss); return '<button type="but
 export const kanbanPick = (word) => '<div class="kb-pm"><span>' + esc(word) + ' 중 · 표지를 누르면 넣고, 다시 누르면 뺍니다</span><button type="button" class="kb-done">완료</button></div>';
 export function kanbanHtml(o) {
   style(kanbanCss); const M = o.more || {}, ax = (a, h) => (M[a] && h.id ? ' data-ax="' + a + '" data-k="' + esc(h.id) + '" tabindex="0"' : ""), plus = (a) => '<th class="kb-a" role="button" tabindex="0" data-more="' + a + '">+ ' + esc(M[a]) + "</th>";
+  const lack = [o.ys && M.y && !o.ys.length ? M.y : "", M.x && !o.xs.length ? M.x : ""].filter(Boolean);   /* 축을 고치는 지도인데 줄 · 열이 아직 없음 — 읽기 모드에서는 「+ 코스」가 안 보여 빈 화면만 남던 것(실사용 261231) */
   if (!o.xs.length && !M.x) return '<div class="kb-n">' + esc(o.none) + "</div>";
   const kb = '<div class="kb' + (o.size === "보통" ? " m" : o.size === "크게" ? " l" : "") + (o.ratio === "가로" ? " wide" : "") + (o.over && !o.shape ? " ov" : "") + (o.shape === "목록" ? " ls" : o.shape === "카드" ? " cd" : "") + '">'; const { P, out } = outOf(o), IN = o.rows.filter((r) => !out(r)), OUT = o.rows.filter(out), of = (x, y) => IN.filter((r) => P.get(r).x === x && (y === null || P.get(r).y === y)), n = (L) => "<small>" + L.length + "</small>";
   const ys = o.ys || [{ v: null, t: "" }], cell = (x, y) => '<td data-kx="' + esc(x) + '"' + (y === null ? "" : ' data-ky="' + esc(y) + '"') + '><div class="kb-c">' + of(x, y).map((r) => cardHtml(o, r)).join("") + (o.pick ? "" : '<button type="button" class="kb-p" aria-label="' + esc(o.tray || "") + '">+</button>') + "</div></td>";
   if (o.nest && o.ys) return '<div class="kb-w">' + kb + '<table><thead><tr>' + o.xs.map((x) => '<th scope="col">' + esc(x.t) + n(of(x.v, null)) + "</th>").join("") + "</tr></thead><tbody><tr>" +
     o.xs.map((x) => '<td><div class="kb-col" data-kx="' + esc(x.v) + '">' + o.ys.map((y) => [y, of(x.v, y.v)]).filter((p) => p[1].length).map(([y, L]) => '<div class="kb-s" data-kx="' + esc(x.v) + '" data-ky="' + esc(y.v) + '"><div class="kb-sh" title="' + esc(y.t) + '">' + esc(y.t) + n(L) + '</div><div class="kb-c">' + L.map((r) => cardHtml(o, r)).join("") + "</div></div>").join("") + "</div></td>").join("") + "</tr></tbody></table></div></div>";
   return '<div class="kb-w">' + kb + '<table><thead><tr>' + (o.ys ? '<th aria-label="' + esc(o.y + " \\ " + o.x) + '"></th>' : "") + o.xs.map((x) => '<th scope="col"' + ax("x", x) + ">" + esc(x.t) + n(of(x.v, null)) + "</th>").join("") + (M.x ? plus("x") : "") + "</tr></thead><tbody>" +
-    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row"' + ax("y", y) + ">" + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + (M.x ? '<td class="kb-e"></td>' : "") + "</tr>").join("") + (ys.length || (o.ys && M.y) ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 2) + '">' + esc(o.noY) + "</td></tr>") + (o.ys && M.y ? "<tr>" + plus("y") + '<td colspan="' + (o.xs.length + 1) + '"></td></tr>' : "") + "</tbody></table></div>" +
+    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row"' + ax("y", y) + ">" + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + (M.x ? '<td class="kb-e"></td>' : "") + "</tr>").join("") + (ys.length || (o.ys && M.y) ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 2) + '">' + esc(o.noY) + "</td></tr>") + (o.ys && M.y ? "<tr>" + plus("y") + '<td colspan="' + (o.xs.length + 1) + '"></td></tr>' : "") + "</tbody></table></div>" + (lack.length ? '<div class="kb-n">' + esc(lack.join(" · ") + josa(lack[lack.length - 1], "을", "를")) + " 먼저 추가하면 여기에 놓을 수 있습니다</div>" : "") +
     "</div>";
 }
 /* 끌기: 카드를 집어 칸 위에 놓음. 놓는 곳이 제자리면 아무 일도 없음 */

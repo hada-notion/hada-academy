@@ -32,8 +32,8 @@ export function dayErr(v) {
 // 부품의 칸 하나(날짜 칸 'd' · 시각 칸 't')에 틀린 글이 남았을 때 보일 오류 글. lim = 꼴은 맞는데 고를 수 없는 날(min · max 밖).
 export function fieldErr(kind, part, text, lim) {
   if (part === 't') return '예: 14:30 꼴로 적어 주세요';
-  if (KIND[kind] === 'month') return lim ? '고를 수 없는 달입니다' : '예: 2026.12 꼴로 적어 주세요';
-  if (lim) return '고를 수 없는 날짜입니다';
+  if (KIND[kind] === 'month') return lim ? '선택할 수 없는 달입니다' : '예: 2026.12 꼴로 적어 주세요';
+  if (lim) return '선택할 수 없는 날짜입니다';
   const e = dayErr(dayNorm(text)); return e && !/꼴/.test(e) ? e : '예: 2026.12.08 꼴로 적어 주세요';
 }
 // 달: 202701 · 2027-1 · 2027.01 → '2027.01'. 못 읽으면 ''.

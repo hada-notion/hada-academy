@@ -23,6 +23,6 @@ button.nc-c:focus-visible{outline:none;border-color:var(--강조)}
 const LONG = 6;   /* 이보다 긴 수(금액)는 첫 카드라도 작은 크기 */
 export function numBody(text, sub, first) {
   const m = /^([-\d,.]+)(.*)$/.exec(text) || ["", text, ""], s = sub || { t: "" };
-  return '<div class="nu-n' + (first && m[1].length <= LONG ? " big" : "") + '">' + esc(m[1]) + (m[2] ? "<small>" + esc(m[2].trim()) + "</small>" : "") + '</div><div class="nu-s' + (s.up > 0 ? " up" : s.up < 0 ? " dn" : "") + '">' + esc(s.t) + "</div>";
+  return '<div class="nu-n' + (first && m[1].length <= LONG ? " big" : m[1].length > 8 ? " long" : "") + '">' + esc(m[1]) + (m[2] ? "<small>" + esc(m[2].trim()) + "</small>" : "") + '</div><div class="nu-s' + (s.up > 0 ? " up" : s.up < 0 ? " dn" : "") + '">' + esc(s.t) + "</div>";
 }
 export const numCards = (L) => '<div class="nc" data-part="숫자 카드">' + L.map((c) => { const tag = c.key ? "button" : "div"; return "<" + tag + (c.key ? ' type="button" data-pg="card" data-k="' + esc(c.key) + '"' : "") + ' class="nc-c' + (c.hot ? " hot" : "") + '"><span class="nu-t">' + esc(c.label) + "</span>" + (c.soon ? "<span>" + esc(c.soon) + "</span>" : numBody(c.text, null, c.first)) + "</" + tag + ">"; }).join("") + "</div>";

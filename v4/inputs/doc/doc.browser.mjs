@@ -153,6 +153,10 @@ await T('알림 상자: Enter = 상자 안 다음 줄 · 빈 줄에서 한 번 �
   const h = H(page, 'feed'); await h.ed.click(); await h.key('Control+Shift+Digit8'); await h.type('첫 줄'); await h.key('Enter'); await h.type('둘째 줄'); await h.key('Enter'); await h.type('셋째'); assert.equal(P(await h.blocks()), 'call:첫 줄<br>둘째 줄<br>셋째');
   await h.key('Enter'); await h.key('Enter'); await h.type('밖'); assert.equal(P(await h.blocks()), 'call:첫 줄<br>둘째 줄<br>셋째|p:밖');
 });
+await T('알림 상자 밖으로 나와 / 로 제목: 새 줄만 제목이 되고 상자는 그대로', async (page) => {
+  const h = H(page, 'feed'); await page.evaluate(() => { document.body.style.whiteSpace = 'pre-line'; }); /* 목록에서 펼친 자리와 같은 조건 */ await h.ed.click(); await h.type('첫 글'); await h.key('Enter'); await h.type('/알림'); await h.key('Enter'); await h.type('상자 글'); await h.key('Enter'); await h.key('Enter'); await h.type('/제목'); await h.key('Enter'); await h.type('제목 글');
+  assert.equal(P(await h.blocks()), 'p:첫 글|call:상자 글|h1:제목 글');
+});
 await T('노션에서 복사한 글: 상자 · 아이콘 · 색 · 굵게 · 구분선이 그대로', async (page) => {
   const h = H(page, 'feed'), v = (id, type, title, format, content) => ({ [id]: { value: { id, type, properties: title ? { title } : {}, format, content, alive: true } } }), top = (id, ...L) => ({ blockId: id, blockSubtree: { block: Object.assign({}, ...L) } });
   const N = { blocks: [top('a', v('a', 'callout', null, { page_icon: '📢', block_color: 'blue_background' }, ['b', 'c']), v('b', 'text', [['1월 특강', [['b']]]]), v('c', 'text', [['오후 2시', [['h', 'red']]], [' 등원']])), top('d', v('d', 'divider')), top('e', v('e', 'sub_header', [['1. 안내']]))] };
@@ -184,7 +188,7 @@ await T('한글 조합(PC 크롬 흉내 — 조합 사건을 직접 보냄): 문
   const ime = async (steps) => { for (const s of steps) await cdp.send('Input.imeSetComposition', { text: s, selectionStart: s.length, selectionEnd: s.length }); await cdp.send('Input.insertText', { text: steps.at(-1) }); };
   await ime(['ㅅ', '수', '숳', '수하', '수학']); await h.key('Enter'); await h.type('- '); await ime(['ㅅ', '수', '숳', '수하', '수학']); await h.key('Enter'); await ime(['ㅇ', '여', '영', '영ㅇ', '영어']);
   assert.equal(P(await h.blocks()), 'p:수학|ul:수학|ul:영어'); await h.key('Backspace'); assert.deepEqual(await h.texts(), ['수학', '수학', '영']);
-  await h.inEl((el) => el.shadowRoot.querySelector('.ed').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }))); assert.equal(await h.picked(), '000', '조합 중 Esc 는 블록을 고르지 않음');
+  await h.inEl((el) => el.shadowRoot.querySelector('.ed').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }))); assert.equal(await h.picked(), '000', '조합 중 Esc 는 블록을 선택하지 않음');
 });
 
 await browser.close();

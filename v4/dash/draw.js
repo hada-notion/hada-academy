@@ -15,8 +15,8 @@ import { filterPop } from "../view/filter-pop.js";
 import * as T from "../table/logic.mjs";
 import { numCss } from "./num.js";
 import { faceCss, faces, pieceOf } from "./face.js";
-import { clean, firstCards, fits, gridOf, HEIGHTS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs";
-import { addBtn, card as popCard, cardPop, foot, popCss, seg, setBtn, sizes } from "./pop.js";
+import { band, clean, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes } from "./pop.js";
 
 const dashCss = faceCss + css`
 .ds-nm{flex:1;height:var(--크기-32)}
@@ -32,22 +32,25 @@ export function dash(box, o) {
   box.className += " ds"; box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", o.noun + " 대시보드"); box.innerHTML = '<div class="ds-in"></div>'; const grid = box.firstChild;
 
   const cards = () => clean(s.slots && s.slots.cards, D);
-  const gridN = () => gridOf(s.slots && s.slots.grid), save = (L, g = gridN()) => send({ type: "slots", value: Object.assign({}, s.slots, { cards: L, grid: g === 3 ? 3 : undefined }) }),   /* 날짜 전환 숨김 같은 다른 모양 값은 그대로 */ patch = (i, x) => save(cards().map((c, n) => (n === i ? fits(Object.assign({}, c, x)) : c)));
+  const gridN = () => gridOf(s.slots && s.slots.grid), save = (L, g = gridN()) => send({ type: "slots", value: Object.assign({}, s.slots, { cards: L, grid: g === 3 ? 3 : undefined }) }),   /* 날짜 전환 숨김 같은 다른 모양 값은 그대로 */ patch = (i, x) => save(cards().map((c, n) => (n === i ? (c.t === SEC ? Object.assign({}, c, x) : fits(Object.assign({}, c, x))) : c)));
   const rowsOf = (c) => (c.filter || (c.sort && c.sort.length) ? o.sift(s.rows, c.filter, c.sort) : s.rows);
   const { nameOf, under, number, chart, none } = faces(o, D, () => s.rows);
 
   // ── 그리기: 카드마다 바뀐 것만 ──
   function shell(c) {
-    const el = document.createElement("div"); el.innerHTML = '<div class="ds-h"><span class="ds-t"></span><span class="ds-k"></span></div><div class="ds-u"></div><div class="ds-b"></div><button type="button" class="ds-m all" data-ds="more">모두 보기 ›</button>' + setBtn;
+    if (c.t === SEC) { const el = document.createElement("div"); el.innerHTML = secHead(0, c.name, c.note); return { el: el.firstChild, sec: true, sig: "", inst: null }; }
+    const el = document.createElement("div"); el.innerHTML = '<div class="ds-h"><span class="ds-t"></span></div><div class="ds-u"></div><div class="ds-b"></div><button type="button" class="ds-m all" data-ds="more">모두 보기 ›</button>' + setBtn;
     return { el, body: el.querySelector(".ds-b"), sig: "", inst: null };
   }
   const drop = (x) => { if (x.inst) x.inst.destroy(); x.el.remove(); };
   function draw() {
-    if (dead) return; const L = cards(), small = box.clientWidth && box.clientWidth < N["대시보드-좁음"], cols = small ? 2 : gridN(); box.classList.toggle("nar", !!small); box.classList.toggle("g3", !small && cols === 3);
+    if (dead) return; const L = cards(), small = box.clientWidth && box.clientWidth < N["대시보드-좁음"], cols = small ? 2 : gridN(), B = band(L, cols); box.classList.toggle("nar", !!small);
     while (els.length > L.length) drop(els.pop());
     L.forEach((c, i) => {
-      if (!els[i]) { els[i] = shell(c); grid.insertBefore(els[i].el, grid.querySelector(".ds-add")); } const x = els[i], rows = rowsOf(c), put = isRows(c.t) || isCal(c.t), cut = put && (isCal(c.t) ? rows : rows.slice(0, c.t === "목록" ? TALL[c.h] : MANY));
-      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" : isCal(c.t) ? " cal" : ""); x.el.style.setProperty("--w", Math.min(cols, c.w)); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-k").textContent = c.t; x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
+      if (els[i] && !!els[i].sec !== (c.t === SEC)) { const old = els[i]; els[i] = shell(c); grid.insertBefore(els[i].el, old.el); drop(old); }   /* 카드 자리에 구역이 왔으면 껍데기를 바꿈 */
+      if (!els[i]) { els[i] = shell(c); grid.insertBefore(els[i].el, grid.querySelector(".ds-end")); } if (c.t === SEC) { const e = els[i].el; e.dataset.i = i; e.dataset.sec = c.name; e.firstChild.textContent = c.name; e.children[1].textContent = c.note || ""; return; }
+      const x = els[i], rows = rowsOf(c), put = isRows(c.t) || isCal(c.t), cut = put && (isCal(c.t) ? rows : rows.slice(0, c.t === "목록" ? TALL[c.h] : MANY));
+      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" + numAt(B[i]) : isCal(c.t) ? " cal" : ""); x.el.style.setProperty("--w", B[i].span); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
       x.el.querySelector('[data-ds="more"]').hidden = !put || isCal(c.t) || !rows.length;
       if (put && (cut.length || isCal(c.t))) {
         const sig = c.t + JSON.stringify(c.slots || null);
@@ -55,9 +58,9 @@ export function dash(box, o) {
         else x.inst.send({ type: "rowsChanged", rows: cut, heads: null, dim: new Set() });
         return x.inst.redraw();
       }
-      if (x.inst) { x.inst.destroy(); x.inst = null; } const h = put ? none : c.t === "숫자" ? number(c, rows, i) : chart(c, rows); if (x.sig !== h) { x.sig = h; x.body.innerHTML = h; }
+      if (x.inst) { x.inst.destroy(); x.inst = null; } const h = put ? none : c.t === "숫자" ? number(c, rows, B[i].join || B[i].tail ? 1 : i) : chart(c, rows); if (x.sig !== h) { x.sig = h; x.body.innerHTML = h; }
     });
-    if (!grid.querySelector(".ds-add")) grid.insertAdjacentHTML("beforeend", addBtn("카드 추가"));
+    if (!grid.querySelector(".ds-end")) grid.insertAdjacentHTML("beforeend", '<div class="ds-end">' + addBtn("카드 추가") + addBtn("구역 추가", "sec") + "</div>");
   }
   /* 한 카드에서 고른 줄 = 이 보기의 고른 줄. 다른 카드의 고름은 풂 */
   function mark(from) { quiet = true; els.forEach((x) => { if (x.inst && x !== from) x.inst.send(s.sel && x.inst.state().rows.includes(s.sel.row) ? { type: "pick", row: s.sel.row, col: s.sel.col } : { type: "away" }); }); quiet = false; }
@@ -80,16 +83,18 @@ export function dash(box, o) {
     on: () => ["언제 것을 셀까요", [{ key: "", label: "전체" }].concat(D.filter((c) => c.time && c.by).flatMap((c) => [{ key: c.key, label: "이번 달 " + c.label }, { key: YEAR + "|" + c.key, label: YEAR + " " + c.label }])), (k) => ({ on: k.split("|").pop() || undefined, term: k.startsWith(YEAR + "|") ? YEAR : undefined })],
     sort: () => ["정렬할 항목", [{ key: "", label: "기본 순서" }].concat(D.filter((c) => c.input !== "파일")), (k) => ({ sort: k ? [[k, "asc"]] : undefined })],
   };
+  const isSec = (c) => c.t === SEC, feet = () => { const L = cards(), i = pop.i; return foot(!!hop(L, i, -1, isSec), !!hop(L, i, 1, isSec), isSec(L[i]) ? SEC : "카드"); };
   function panel() {
     const c = cards()[pop.i], line = (name, act, t) => slotLine(name, t, act), R = (c.filter && c.filter.rules) || [], x = (c.sort || [])[0], host = pop.host; if (pop.name) { pop.name.destroy(); pop.name = null; }
     const vp = (h) => { host.innerHTML = popCard(h); };
+    if (c.t === SEC) { vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + feet()); pop.name = o.input(host.querySelector(".ds-nm"), { v: c.name, label: "구역 이름", ph: SEC }, (f) => { if (f.t === "save") patch(pop.i, { name: f.v || SEC }); }); return; }
     if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { chips: false, cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
     if (pop.at === "slot") return vp(o.slotsPop(c.t, c.slots, pop.slot));
     if (pop.at) { const [t, L] = PICK[pop.at](); return vp(vpPick(t, t, L, "set")); }
     vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) ? "" : line("세는 것", "agg", c.agg === RATIO ? SHARE : c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && c.agg !== RATIO && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? (c.term === YEAR ? YEAR : "이번 달") + " " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +
       (isRows(c.t) ? line("정렬", "sort", x ? label(x[0]) : "기본 순서") + (x ? seg("차례", "dir", [["asc", "오름차순"], ["desc", "내림차순"]], x[1]) : "") + (c.t === "표" ? "" : line("표시할 정보", "slot", "고르기")) : "") +
       sizes(c) +
-      foot(pop.i, cards().length));
+      feet());
     pop.name = o.input(host.querySelector(".ds-nm"), { v: c.name || "", label: "카드 이름", ph: nameOf(Object.assign({}, c, { name: "" })) }, (f) => { if (f.t === "save") patch(pop.i, { name: f.v || undefined }); });
   }
   function back() { if (FP) { FP.destroy(); FP = null; } if (pop.slot) pop.slot = null; else pop.at = null; panel(); inView(); }
@@ -97,7 +102,7 @@ export function dash(box, o) {
   const ACT = {
     more: () => o.more(), set: (b) => open(+b.closest("[data-i]").dataset.i), add: () => { save(cards().concat(fits({ t: "숫자" }))); open(cards().length - 1); },
     dir: (b) => { const x = cards()[pop.i].sort[0]; set({ sort: [[x[0], b.dataset.k]] }); }, wide: (b) => set({ w: +b.dataset.k }), tall: (b) => set({ h: b.dataset.k }),
-    move: (b) => { const L = cards(), i = pop.i, j = i + +b.dataset.k, c = L.splice(i, 1)[0]; L.splice(j, 0, c); close(); save(L); open(j); }, del: () => { const i = pop.i; close(); save(cards().filter((c, n) => n !== i)); },
+    sec: () => { save(cards().concat({ t: SEC, name: "새 구역" })); open(cards().length - 1); }, move: (b) => { const r = hop(cards(), pop.i, +b.dataset.k, isSec); close(); save(r.L); open(r.at); }, del: () => { const i = pop.i; close(); save(cards().filter((c, n) => n !== i)); },
   };
   const VP = {   /* 판 안의 줄: 고를 것 열기 · 고름 */
     set: (b) => set(PICK[pop.at]()[2](b.dataset.k)), slot: (b) => { pop.slot = b.dataset.k; panel(); },

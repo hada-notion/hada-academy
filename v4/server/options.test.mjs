@@ -11,7 +11,8 @@ const names = (O) => O.of('route').map((x) => x.v);
 test('쓰는 값만 순서대로 · 서버가 정한 목록은 색 · 순서만 · 권한이 없으면 고칠 자리 없음', () => {
   const { O } = make(); assert.deepEqual(O.of('route'), [{ v: '전화', t: '전화', c: '파랑', id: 'a' }, { v: '방문', t: '방문', c: '', id: 'b' }]);
   assert.deepEqual(Object.keys(O.edit('gender', true, () => {})), ['order', 'color']); assert.deepEqual(Object.keys(O.edit('route', false, () => {})), ['order', 'color', 'add', 'off', 'remove', 'shift', 'check', 'name']);
-  O.take([row('a', 'route', '전화', 1, '파랑', 'true', false)]); assert.equal(O.edit('route', false, () => {}), null);
+  assert.ok(O.edit('publisher', false, () => {}).add, '값이 하나도 없는 목록 = 첫 값을 더할 수 있음(새 학원)');
+  O.take([row('a', 'route', '전화', 1, '파랑', 'true', false)]); assert.equal(O.edit('publisher', false, () => {}), null); assert.equal(O.edit('route', false, () => {}), null);
 });
 test('순서 · 색 · 이름: 바로 바뀌고 달라진 칸만 차례로 보냄 · 들어간 뒤 알림', async () => {
   const { O, sent } = make(), said = [], E = O.edit('route', false, (...a) => said.push(a));

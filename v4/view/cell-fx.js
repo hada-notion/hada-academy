@@ -15,7 +15,7 @@ const quote = (t) => (/[\t\n"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t)
 export function cellFx(o) {
   const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c.input === "긴글" ? Object.assign({}, c, { kind: "긴글" }) : c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
   /* 끝 알림 · 물음에 덧붙이는 글 */
-  const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.pick && "고르는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
+  const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.pick && "선택하는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
   /* 고칠 수 있는 칸이 하나도 없으면 몇 칸인지 대신 어디서 고치는지 */
   const shut = (keys) => { const L = o.cols().filter((c) => keys.includes(c.key)), c = L.find((x) => x.ro || x.once); return c && L.every((x) => x.ro || x.once) ? String(c.ro || c.once) : ""; };
   async function paste(f, clip) {

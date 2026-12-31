@@ -148,3 +148,11 @@ test('저장 전 줄(plans)은 id로 물을 때만 · 목록 밖의 줄(hold)은
   const S = serverRows(async (q) => { sent.push([q.eq ? q.eq.수업id : '목록', !!q.plans]); return { ok: true, rows: q.eq ? [R(q.eq.수업id)] : [Object.assign(R('l1'), { cells: { 날짜: { v: '2026-12-22' } } })] }; }, { view: '수업목록', plans: 'one', hold: () => (held ? { 수업id: held } : null), date: '날짜', span: { from: '2026-12-21', to: '2026-12-27' }, cols: { 날짜: {} } });
   assert.deepEqual((await S.read()).rows, ['srv:l1', 'srv:l9']); held = 'l1'; assert.deepEqual((await S.read()).rows, ['srv:l1']); assert.deepEqual(sent, [['목록', false], ['l9', true], ['목록', false]]);
 });
+
+test('같은 일을 여러 줄에(수강료 확정) = 요청 하나 · 하나가 거절되면 그 줄만 안 됨', async () => {
+  let bad = null; const sent = [], rows = () => ['a', 'b', 'c'].map((id) => ({ row: id, cells: { 확정: { v: 'false' } } }));
+  const S = serverRows(async (q) => { sent.push(q); return q.op === 'slice' ? { ok: true, rows: rows() } : { ok: true, results: q.items.map((x) => (x.id === bad ? { ok: false, why: '이미 결제함' } : { ok: true })) }; }, { view: '수강료', eq: 'id', table: 'bills', base: () => ({}), cols: { 확정: { op: (id, v) => ({ op: 'confirmFees', on: v === 'true', items: [{ id }] }) } } });
+  await S.read(); const all = (v) => ['a', 'b', 'c'].map((r) => ({ row: 'srv:' + r, col: '확정', v })), out = () => sent.filter((q) => q.op === 'confirmFees');
+  const r1 = await S.save(all('true')); assert.ok(r1.ok); assert.equal(out().length, 1); assert.deepEqual(out()[0].items.map((x) => x.id), ['a', 'b', 'c']);
+  bad = 'b'; const r2 = await S.save(all('true')); assert.equal(r2.ok, false); assert.deepEqual(r2.lost, [1]);
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { twins } from "./twins.mjs";
+import { said, twins } from "./twins.mjs";
 const P = (id, name, ...say) => ({ id, name, say });
 test("이름이 같은 다른 사람만: 학년으로 갈리면 학년, 아니면 학교까지", () => {
   assert.equal(twins([P("1", "김도윤", "중1", "예시중"), P("1", "김도윤", "중1", "예시중"), P("2", "이서준", "중1", "")]).size, 0);
@@ -8,4 +8,8 @@ test("이름이 같은 다른 사람만: 학년으로 갈리면 학년, 아니�
   assert.deepEqual([...twins([P("1", "김도윤", "중1", "가중"), P("2", "김도윤", "중1", "나중")])], [["1", "가중"], ["2", "나중"]]);
   assert.deepEqual([...twins([P("1", "김도윤", "중1", "가중"), P("2", "김도윤", "중1", "나중"), P("3", "김도윤", "고2", "나중")])].map((x) => x[1]), ["중1 · 가중", "중1 · 나중", "고2 · 나중"]);
   assert.deepEqual([...twins([P("1", "김도윤", "", "가중"), P("2", "김도윤", "중1", "나중")])], [["1", "가중"], ["2", "나중"]]);
+});
+test("학생 옆의 흐린 글: 학교 학년 · 그 학교를 펼친 자리에서는 학년만", () => {
+  const L = [P("1", "김도윤", "중1", "가중"), P("2", "이서준", "고2", "")];
+  assert.deepEqual([...said(L)], [["1", "가중 중1"], ["2", "고2"]]); assert.deepEqual([...said(L, true)], [["1", "중1"], ["2", "고2"]]);
 });

@@ -14,10 +14,10 @@ const CON = [   /* 보호자 이름은 안 물음(대표 261224) · 맨 앞에 �
 /* 보호자는 셋(대표 261229 — 알림톡 받는 사람과 같게): 어머니 · 아버지 · 기타 보호자, 한 집에 하나씩이라 셋까지. 기타 보호자에만 번호 아래 「학생과의 관계」 글 칸 */
 const REL = ["어머니", "아버지", "기타 보호자"], OTHER = REL[2], NOTE = { key: "relation_note", label: "학생과의 관계", input: "글", when: OTHER /* 관계가 기타 보호자일 때만 보임 */ };
 const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }];
-const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
+const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: key === "grade" ? "고르기" : "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
 const KO = { school: "학교", grade: "학년", status: "상태" };
 let made = 0;   /* 새 연락처의 임시 열쇠 */
-export function familySubs({ call, STU, ask, rel, mine }) {
+export function familySubs({ call, STU, ask, rel, mine, grades }) {
   const three = () => REL.map((v) => rel.opts().find((o) => o.v === v) || { v, t: v }), COLS = [{ key: "relation", label: "관계", input: "고르기", opts: three }, CON[0], NOTE, CON[1]];   /* LIVE = 열려 있는 가족들 — 관계 이름을 바꾸면 그 줄도 같이 바뀜(서버와 같게) */
   const send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
   const sorted = (L, R = REL, rank = (x) => (R.indexOf(x.relation) + R.length + 1) % (R.length + 1)) => L.slice().sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));   /* 관계 목록 차례 · 목록 밖은 맨 뒤 */
@@ -77,16 +77,16 @@ export function familySubs({ call, STU, ask, rel, mine }) {
         if (c === PRI) first(x.id); else x[c] = v || ""; if (c === "relation" && v !== OTHER) x.relation_note = "";
         commit(() => { const o = S.rows.find((y) => y.id === real(k)); return o && save({ id: o.id, set: { [c]: c === PRI ? "true" : v || null }, expect: { [c]: c === PRI ? String(o[PRI]) : o[c] || null } }); }, "", run, c === "phone" ? { end: same(run) } : null);
       },
-      put(k, run) { const x = draft; if (!x || x.id !== k) return ""; if (!x.relation) return "관계를 골라 주세요"; if (!num(x.phone)) return "번호를 적어 주세요"; return create(run).then((ok) => (ok ? "" : false)); },   /* false = 서버가 거절(까닭은 이미 알림) — 창을 닫지 않음 */
+      put(k, run) { const x = draft; if (!x || x.id !== k) return ""; if (!x.relation) return "관계를 선택해 주세요"; if (!num(x.phone)) return "번호를 적어 주세요"; return create(run).then((ok) => (ok ? "" : false)); },   /* false = 서버가 거절(까닭은 이미 알림) — 창을 닫지 않음 */
       leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation || num(x.phone) ? "「추가」를 누르지 않아 추가하지 않았습니다" : ""; },
       drop(k, run) { const g = con(k).id; D = D.filter((x) => x.id !== g); if (D.length && !D.some((x) => x[PRI])) first(sorted(D)[0].id); commit(() => S.rows.some((x) => x.id === real(k)) && save({ id: real(k), trash: true }), "연락처를 휴지통으로 보냈습니다", run); },
     });
     let pick = "";   /* 형제 추가 창에서 고른 학생 */
     const sib = (k) => B.find((x) => x.id === k), siblings = Object.assign({}, side, {
-      rows: () => B.map((x) => x.id), now: (k) => k, value: (k, c) => (k === "new" ? pick : (sib(k) || {})[c]) || "", cols: (k) => (sib(k) ? SEEN : null), go: (k) => ({ label: "학생 페이지 열기", row: "srv:" + k }), leave: () => "",
+      rows: () => B.map((x) => x.id), now: (k) => k, value: (k, c) => (k === "new" ? pick : (sib(k) || {})[c]) || "", cols: (k) => (sib(k) ? SEEN.map((c) => (c.key === "grade" && grades ? Object.assign({ opts: grades }, c) : c)) /* 학년 = 어디서나 칩(대표 261231) */ : null), go: (k) => ({ label: "학생 페이지 열기", row: "srv:" + k }), leave: () => "",
       line: (k) => { const x = sib(k); return { t: x.name, s: [x.school, x.grade].filter(Boolean).join(" · "), c: x.status }; },
       opts() { const no = new Set(B.map((x) => "srv:" + x.id).concat(row)); return STU.rows().filter((r) => !no.has(r)).map((r) => ({ v: r.slice(4), t: STU.val(r, "이름"), ...mine(r), meta: [STU.val(r, "학교"), STU.val(r, "학년")].filter(Boolean).join(" ") })); },
-      add: () => { pick = ""; return "new"; }, change(k, c, v) { pick = v || ""; }, put(k, run) { if (!pick) return "형제로 이을 학생을 골라 주세요"; link(pick, run); pick = ""; return ""; },   /* 고른 뒤 「추가」를 눌러야 이어짐(대표 261229) */
+      add: () => { pick = ""; return "new"; }, change(k, c, v) { pick = v || ""; }, put(k, run) { if (!pick) return "형제로 이을 학생을 선택해 주세요"; link(pick, run); pick = ""; return ""; },   /* 고른 뒤 「추가」를 눌러야 이어짐(대표 261229) */
       out: { tip: "형제에서 빼기", run(k, run) { const n = sib(k).name; B = B.filter((x) => x.id !== k); commit(() => ({ op: "siblingUnlink", student: k }), "'" + n + "' 학생을 형제에서 뺐습니다 · 연락처는 양쪽에 남음", run); } },
     });
     const off = STU.watch((rows) => { if (rows.includes(row) && side.state()) side.again(); });

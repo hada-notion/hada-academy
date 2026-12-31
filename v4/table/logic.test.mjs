@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { init, on, view, cellAt, rowWindow, colWindow, rowScroll, arrange, headMenu, chips } from './logic.mjs';
+import { init, on, view, cellAt, rowWindow, colWindow, rowScroll, arrange, headMenu, chips, picksOf } from './logic.mjs';
 
 const ROWS = ['r1', 'r2', 'r3', 'r4'];
 const COLS = [
@@ -350,6 +350,12 @@ test('고른 칸이 없으면 키는 아무 일 없음 · 없는 줄 · 열 누�
 });
 
 // ── 열 너비 · 옮기기 · 고정 ──
+test('넓히기(붙여넣은 값이 더 길 때): 넓어지기만 · 처음 너비도 같이 · 손으로 바꾼 열은 그대로 · 상한', () => {
+  const s = mk(), w0 = s.cols.grade.w, a = on(s, { type: 'colGrow', w: { grade: w0 + 60, name: 10, 없는열: 300 } });
+  assert.deepEqual([a.s.cols.grade.w, a.s.base.cols.grade.w, a.s.cols.name.w, a.fx], [w0 + 60, w0 + 60, s.cols.name.w, []]);
+  assert.equal(on(s, { type: 'colGrow', w: { grade: 9999 } }).s.cols.grade.w, s.cols.grade.maxW);
+  const h = on(s, { type: 'colResize', col: 'grade', w: w0 + 10 }).s; assert.equal(on(h, { type: 'colGrow', w: { grade: w0 + 60 } }).s.cols.grade.w, w0 + 10);
+});
 test('열 너비: 끌어 바꿈(최소 너비 · 내용 맞춤 폭 밑으로는 안 줄고 상한 420에서 끊음)', () => {
   const s = mk();
   assert.deepEqual(on(s, { type: 'colResize', col: 'grade', w: 180.4 }).fx, [{ t: 'colWidth', col: 'grade', w: 180 }]);
@@ -647,4 +653,8 @@ test('보조창 안의 표(leadAside): 보조창은 첫 열(이름)에서만 · 
   const k = on(s, press('r1', 'school'));
   assert.deepEqual(k.fx, []);
   assert.deepEqual(k.s.sel, { row: 'r1', col: 'school' });
+});
+test('줄 메뉴가 받을 줄: 여러 줄에 걸친 칸 범위 안에서 열면 그 줄들 · 밖이거나 한 줄이면 없음', () => {
+  const { s } = run(mk(['r1', 'name']), key('ArrowDown', { shift: true }), key('ArrowDown', { shift: true }));
+  assert.deepEqual(picksOf(s, 'r2'), ['r1', 'r2', 'r3']); assert.equal(picksOf(s, 'r4'), null); assert.equal(picksOf(mk(['r1', 'name']), 'r1'), null);
 });

@@ -15,7 +15,7 @@ const NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "�
 const PV = window.hadaPreview, LAST = PV.rule.stages[PV.rule.stages.length - 1], GRADE_NO = new Map();
 for (let n = PV.rule.pre.below; n <= LAST.off + LAST.span + 1; n++) GRADE_NO.set(PV.gradeLabel(n), n);
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* 'YYYY-MM-DD' */
-const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "고를 수 없는 학년입니다" });
+const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "선택할 수 없는 학년입니다" });
 const gradeOpts = (L) => L.filter((x) => cellText(x.cells["사용"]) !== "false").sort((a, b) => Number(cellText(a.cells["순서"])) - Number(cellText(b.cells["순서"]))).map((x) => cellText(x.cells["이름"])).filter((t) => GRADE_NO.has(t)).map((t) => ({ v: t, t }));
 /* 같은 학생인가: 이름 + 번호(있는 학생은 보호자 번호까지 봄) 또는 이름 + 생년월일(추정 생년월일은 견주지 않음) */
 const digits = (t) => String(t || "").replace(/\D/g, "");
@@ -47,7 +47,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, home,
   const fit = (by, col) => ({
     icon: "sync", done: "맞췄습니다", none: "이미 맞춰져 있습니다",
     async run(rows, how) {
-      if (rows.length > SYNC_MAX) return { ok: false, why: "한 번에 " + SYNC_MAX + "명까지 맞출 수 있습니다 · 지금 고른 학생 " + rows.length + "명" };
+      if (rows.length > SYNC_MAX) return { ok: false, why: "한 번에 " + SYNC_MAX + "명까지 맞출 수 있습니다 · 지금 선택한 학생 " + rows.length + "명" };
       const r = await STU.run((ids) => Object.assign({ op: "schoolSync", ids, by }, how ? { over: how === "alt" ? "all" : "school" } : {}), rows);
       if (r.need_over) {
         const birth = r.ask.some((a) => a.changes.some((x) => x.col === "birth"));
@@ -58,7 +58,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, home,
     /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
     back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
   });
-  const SCH = schoolSub({ call, STU, schools, toSchool: (id) => goOf(home(SCHOOLS), id) }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation });
+  const SCH = schoolSub({ call, STU, schools, toSchool: (id) => goOf(home(SCHOOLS), id) }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation, grades: () => gradeOpts(picks[GRADES] || []) });
   return {
     cols, est, meta: { [SCHOOLS]: "학교구분" }, picks: [SCHOOLS, GRADES],
     base: () => ({ branch_id: branch() }),

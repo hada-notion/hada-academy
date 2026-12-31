@@ -64,7 +64,7 @@ export function schoolSub({ call, STU, schools, toSchool }) {
         if ((of(k)[c] || null) === to || (c === "level" && (!to || of(k).school_id))) return;   /* 학교가 있으면 학교구분은 학교를 따름 */
         commit({ kind: "edit", id: of(k).id, col: c, value: to, level: c === "school_id" ? school(to).kind : undefined }, () => { const x = S.find((y) => y.id === real(k)); return x && { op: "edits", items: [{ src: { t: TABLE, id: x.id, c }, value: to, expect: x[c] || null }] }; }, "", run);
       },
-      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.starts_on || x.ends_on ? "학교나 학교구분을 골라야 추가됩니다" : ""; },
+      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.starts_on || x.ends_on ? "학교나 학교구분을 선택해야 추가됩니다" : ""; },
       drop: (k, run) => commit({ kind: "trash", id: of(k).id }, () => S.some((x) => x.id === real(k)) && { op: "trash", items: [{ t: TABLE, id: real(k) }] }, "학적을 휴지통으로 보냈습니다", run),
     });
     /* 정보 줄 · ⟳ · 되돌리기로 학생이 바뀌면 학적도 다시 */

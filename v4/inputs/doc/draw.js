@@ -26,6 +26,7 @@ const docStCss = css`
 export function docState(host, o) {
   style(docStCss); const el = document.createElement("div"); el.className = "dw"; host.append(el);
   const draw = () => { const on = !!o.on(); el.innerHTML = '<span class="dw-s' + (on ? " on" : "") + '">' + (on ? "작성 완료" : "작성 중") + '</span><span class="dw-b">' + (on ? '<button type="button" class="st-b" data-dw="0" title="작성 중으로 돌림 — 이미 보낸 알림톡은 거둘 수 없습니다">임시저장으로 되돌리기</button>' : '<button type="button" class="st-b" data-dw="0" title="작성 중으로 둠">임시저장</button><button type="button" class="st-b go" data-dw="1" title="작성 완료로 바꿈">저장</button>') + "</span>"; };
+  el.addEventListener("mousedown", (e) => { if (e.target.closest("[data-dw]")) e.preventDefault(); });   /* 누르는 사이 글에서 커서가 빠지면 글이 먼저 저장되어 줄이 다시 그려지고 누름이 사라짐 — 커서를 두고 한 번에 */
   el.addEventListener("click", (e) => { const b = e.target.closest("[data-dw]"); if (!b) return; e.stopPropagation(); o.flush(); const to = b.dataset.dw === "1"; if (to !== !!o.on()) o.set(to); draw(); });
   draw(); return { el, draw, destroy() { el.remove(); } };
 }

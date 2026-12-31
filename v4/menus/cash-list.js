@@ -15,6 +15,6 @@ export function cashList(m, { call, branch, paper }) {
     return { ok: true, rows: [...M.keys()], cols: COLS.map(([key, label, input, x]) => Object.assign({ key, label, input, ro: RO }, x)) };
   }
   const info = { groups: [{ title: "", cols: COLS.slice(1).map((c) => c[0]), subs: [] }], hide: [], acts: {} };
-  return { key: m.key, title: m.name, icon: m.icon, tone, noun: "금전출납 내역", unit: "건", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: ["표"], help: m.help, empty: BRANCH.isAll() ? "관을 하나 골라 주세요" : "", tabs: [{ key: "list", label: m.name, icon: "table" }], cuts: [], paper,
+  return { key: m.key, title: m.name, icon: m.icon, tone, noun: "금전출납 내역", unit: "건", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: ["표"], help: m.help, empty: BRANCH.isAll() ? "관을 하나 선택해 주세요" : "", tabs: [{ key: "list", label: m.name, icon: "table" }], cuts: [], paper,
     rowTitle: (row) => text(row, "내용"), rowSub: (row) => text(row, "날짜"), rowIcon: () => ({ icon: m.icon, tone }), expand: () => false, aside: info, item: Object.assign({ tabs: [] }, info) };
 }

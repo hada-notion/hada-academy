@@ -13,7 +13,7 @@ const T = {
   findAdd: '검색 · 없으면 Enter로 추가',
   all: '전체',
   recent: '최근',
-  none: '고를 값이 없습니다',
+  none: '선택할 값이 없습니다',
   noHit: (q) => "'" + q + "' 찾는 결과가 없습니다",
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',

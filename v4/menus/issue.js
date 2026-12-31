@@ -14,7 +14,7 @@ const ISSUE = {
     async run(v, W) {
       const read = v.book ? await W.read("학습기록목록") : []; if (!read) return { ok: false, why: "이미 적은 학생을 읽지 못했습니다. 다시 적어 주세요" };
       const old = new Set(read.filter((x) => at(x, "수업id") === W.id).map((x) => at(x, "진도id"))), body = Object.fromEntries(["topic", "unit", "unit_to", "range", "content"].filter((k) => v[k] != null).map((k) => [k, String(v[k])]));
-      const all = W.who.map((a) => ({ a, p: v.book ? W.steps(a).find((p) => at(p, "라이브러리id") === v.book) : null })), can = all.filter((x) => !v.book || x.p), list = can.filter((x) => !x.p || !old.has(x.p.row)); if (!list.length) return { ok: false, why: can.length ? "이미 모두 적었습니다" : "고른 학생 가운데 이 교재를 하는 학생이 없습니다" };
+      const all = W.who.map((a) => ({ a, p: v.book ? W.steps(a).find((p) => at(p, "라이브러리id") === v.book) : null })), can = all.filter((x) => !v.book || x.p), list = can.filter((x) => !x.p || !old.has(x.p.row)); if (!list.length) return { ok: false, why: can.length ? "이미 모두 적었습니다" : "선택한 학생 가운데 이 교재를 하는 학생이 없습니다" };
       let n = 0; while (n < list.length) { const r = await W.send({ op: "create", branch: W.branch, items: list.slice(n, n + PART).map(({ a, p }) => ({ t: "learning_records", values: Object.assign({ attendance_id: a.row }, p ? { progress_id: p.row } : {}, body) })) }); if (!r.ok) { if (n) break; return r; } n += PART; }
       const rest = [[list.length - n, "못 적음"], [can.length - list.length, "이미 적음"], [all.length - can.length, "이 교재를 하지 않음"]].filter(([k]) => k > 0).map(([k, t]) => t + " " + k + "명"); return { ok: true, say: Math.min(n, list.length) + "명의 학습기록을 적었습니다" + (rest.length ? " · " + rest.join(" · ") : "") };
     },

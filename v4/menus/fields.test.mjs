@@ -15,6 +15,10 @@ test('첫 열로 묶기: 다른 자료를 고르는 칸은 어느 표에서나 �
   const m = { key: '가/나', title: '제목', fields: [{ key: '학생', name: '학생', input: '고르기', pick: '학생목록', at: '학생id', lock: true }, { key: '메모', name: '메모', input: '글' }], sections: [] }, C = make(m); assert.deepEqual([C.학생.lead, C.학생.groups, C.학생.at], [true, true, '학생id']);
   assert.equal(make(at('학생/학생 목록')).이름.groups, undefined);
 });
+test('저장이 따로 도는 칸(save)은 묶음 머리에서 한꺼번에 안 바꿈(alone) · 단위가 붙는 칸(unitAt)은 목록이 주는 글 그대로(said)', () => {
+  const C = make({ key: '가/나', fields: [{ key: '구분', name: '구분', input: '고르기', opts: ['학습', '과제'], save: '예시' }, { key: '범위', name: '범위', input: '글', unitAt: '단위' }, { key: '메모', name: '메모', input: '글' }], sections: [] });
+  assert.deepEqual([C.구분.alone, C.구분.said, C.범위.alone, C.범위.said, C.메모.alone, C.메모.said], [true, undefined, undefined, true, undefined, undefined]);
+});
 test('클래스 목록의 열: 단위 · 여럿 · 처음 숨김', () => { const C = make(at('클래스/클래스 목록')); assert.deepEqual([C.정원.kind, C.정원.unit, C.학년ids.multi, C.리포트숨김.as, C.교습과정.hidden, C.영역.hidden], ['단위', '명', true, 'list', true, undefined]); });
 test('여러 요일: 월~일 차례로 · 겹치면 한 번 · 비면 정해 둔 글(필터에서도 고름)', () => {
   const m = { key: '가/나', fields: [{ key: '시간', name: '수업 요일', input: '고르기', opts: [...'일월화수목금토'], many: true, ro: '자동', blank: '시간 없음' }], sections: [] }, C = columns(m, { opts: () => ({}), pick: () => ({}) }).시간;

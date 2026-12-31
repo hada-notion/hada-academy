@@ -33,7 +33,7 @@ import { chat, chatCss, railFit } from "./frame/chat.js";
 import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
 import { MODE } from "./info/mode.mjs";
-import { KEYS, watch, whereOf } from "./frame/keys.mjs";
+import { keysAt, watch } from "./frame/keys.mjs";
 import { toast } from "./frame/toast.js";
 import { setHands } from "./inputs/doc/hands.mjs";
 import { docFiles } from "./server/doc-files.js";
@@ -126,7 +126,7 @@ function paint() {
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat(Object.assign({ rail: railRows().map(roomLine), railMore: railRest() }, S.room ? { open: chatOn || (f.nar && S.chat), nar: f.nar, name: S.room.name, path: S.room.path, icon: S.room.icon || now.icon, room: S.room.key } : { open: chatOn || (f.nar && S.chat), nar: f.nar, list: { st: S.rooms.st, why: S.rooms.why, tab: S.ctab, pin: { icon: CLAUDE.icon, name: CLAUDE.name, body: CLAUDE.path }, tabs: CTABS.map((x) => x[0]), none: CTABS[S.ctab].slice(1), rows: roomsShown().map(roomLine) } })),
-    bottombar: bottombar(KEYS[whereOf(document)], { on: MODE.on(), n: MODE.count() }),
+    bottombar: bottombar(keysAt(document), { on: MODE.on(), n: MODE.count() }),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, total: BRANCH.total(), list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see(SPEC.homeOf(BRANCHES)) }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
   railFit(appEl);

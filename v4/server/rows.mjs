@@ -146,7 +146,8 @@ export function serverRows(call, o) {
           const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
           for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
         }
-        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; if (q.move) moved = true; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
+        const W = []; for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const { items, ...own } = q, many = Array.isArray(items) && q.op !== "edits" && q.op !== "create", k = JSON.stringify(own), g = many && W.find((x) => x.k === k && x.q.items.length < MANY); if (g) g.q.items.push(...items); else W.push(!many ? { q } : { k, q: { ...own, items: [...items] } }); }   /* 여러 줄에 같은 일(수강료 확정) = 한 번에 보냄, 하나라도 거절되면 아래에서 줄마다 다시 */
+        for (const { q } of W) { const a = await ask(q), one = a.ok && (a.results || []).find((x) => x && !x.ok); if (!a.ok) return a; if (one) return { ok: false, why: one.why }; if (q.move) moved = true; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;
@@ -198,7 +199,7 @@ export function serverRows(call, o) {
     touched(o.table); return { ok: true, done };
   }
   const kin = (x) => x.label + " " + x.n + "개";
-  const preview = (rows) => (rows.length > MANY ? Promise.resolve({ ok: false, why: "한 번에 " + MANY + "줄까지 지울 수 있습니다 · 지금 고른 줄 " + rows.length }) : line(async () => {
+  const preview = (rows) => (rows.length > MANY ? Promise.resolve({ ok: false, why: "한 번에 " + MANY + "줄까지 지울 수 있습니다 · 지금 선택한 줄 " + rows.length }) : line(async () => {
     const r = await ask({ op: "trashPreview", items: items(rows) }); if (!r.ok) return bad(r);
     return r.blocked ? { ok: false, why: r.blocked } : { ok: true, lines: r.rows.filter((x) => x.t !== o.table).map(kin) };
   }));

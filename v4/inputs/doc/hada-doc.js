@@ -28,7 +28,7 @@ import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk,
   .bar button[aria-pressed="true"]{background:var(--강조-연함);border-color:var(--강조-중간);color:var(--강조-진함)}
   .saved{min-width:var(--크기-52);text-align:right;color:var(--초록-6)}
   .saved[data-on="1"]{color:var(--편집기-흐린글)}
-  .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);word-break:keep-all;overflow-wrap:anywhere}
+  .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}   /* white-space 를 바깥(목록에서 펼친 자리 = pre-line)에서 물려받으면 상자 안 Enter 가 <br> 이 아니라 글자로 들어가 상자 밖으로 못 나옴 */
   .ed>*{margin:0;padding:var(--간격-2) var(--간격-4);border-radius:var(--모서리-4);position:relative}
   .ed>*:hover{background:var(--편집기-올림)}
   .ed h1{font-size:var(--글자-22);font-weight:var(--굵기-700);margin-top:var(--간격-10);line-height:1.4}

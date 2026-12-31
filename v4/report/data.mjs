@@ -12,6 +12,10 @@ export const day = (d) => (d ? dots(d.slice(0, 10)) + wd(d.slice(0, 10)) : "");
 export const range = (a, b) => { if (!b || a === b) return day(a); const [x, y] = fromTo(a, b).split(" – "); return x + wd(a) + " – " + y + wd(b); };
 export const monthName = (m) => span("month", m.slice(0, 7) + "-01").label;
 export const period = (r) => (r.cycle === "월간" ? monthName(r.from) : range(r.from, r.to));
+/* 범위 = 숫자에 교재의 단위를 붙인 글(P.120~123 · DAY 5) — 직원 화면과 같은 규칙 */
+export const rangeOf = (x) => { const v = String(x.range || ""); return v && x.unit && /\d$/.test(v) ? withUnit(v, x.unit) : v; };
+/* 마감이 아직 안 지난 미제출 = 확인 전(미제출은 마감일이 지난 뒤, 대표 261229) */
+export const waiting = (x, today) => x.state === "미제출" && !!x.due && x.due >= today;
 export function sentAt(t) { const d = new Date(t || ""); if (isNaN(d)) return ""; const k = new Date(d.getTime() + 9 * 36e5).toISOString(); return day(k) + " " + k.slice(11, 16); }
 export const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 

@@ -19,7 +19,7 @@ const hwMark = (s) => (s === "제출" ? mark("good", "check", s) : s === "미제
 /* 반 전체 글(class_content — 학습기록) 아래에 그 학생 글(content — 학습활동)을 따로(대표 261228 "서로 독립적") */
 const lead = (x) => x.brief || x.class_content || x.content;   /* 내용 한 줄(brief — 학습기록의 짧은 내용, 알림톡과 같은 글)이 먼저, 없으면 본문(대표 261228) */
 /* 줄에는 교재 · 범위만 — 글이 있는 줄은 눌러서 펼침(월별 학습계획과 같은 접기, 대표 261228). 펼치면 반 전체 글 → 그 아이 글 */
-const studyRow = (C, r, tag = "") => (x, n) => { const T = [["반 전체", x.class_content], [(r.student || C.student()) + " 학생", x.content]].filter((p) => p[1]), key = "학습:" + r.id + ":" + tag + n, open = C.on(key); return li(Object.assign({ ...kin("학습"), title: x.title || "학습", sub: join([x.range, x.brief]) }, T.length ? { act: "tog", v: key, open } : {})) + (open ? '<div class="rp-o">' + T.map((p) => '<div class="rp-sd"><b>' + esc(p[0]) + "</b>" + docHtml(p[1], r.images) + "</div>").join("") + "</div>" : ""); };   /* 본문 = 선생님이 적은 글 그대로(글 · 서식) — 교재 · 범위 아래에 */
+const studyRow = (C, r, tag = "") => (x, n) => { const T = [["반 전체", x.class_content], [(r.student || C.student()) + " 학생", x.content]].filter((p) => p[1]), key = "학습:" + r.id + ":" + tag + n, open = C.on(key); return li(Object.assign({ ...kin("학습"), title: x.title || "학습", sub: join([D.rangeOf(x), x.brief]) }, T.length ? { act: "tog", v: key, open } : {})) + (open ? '<div class="rp-o">' + T.map((p) => '<div class="rp-sd"><b>' + esc(p[0]) + "</b>" + docHtml(p[1], r.images) + "</div>").join("") + "</div>" : ""); };   /* 본문 = 선생님이 적은 글 그대로(글 · 서식) — 교재 · 범위 아래에 */
 const testRow = (x, when) => li({ ...kin("테스트"), title: x.name, sub: [when, x.avg != null && "반 평균 " + x.avg + "점"].filter(Boolean).join(" · "), right: score(x.score) });
 const LONG = 160;   /* 반 전체 글은 이보다 길면 접음 */
 
@@ -34,14 +34,14 @@ const graph = (C, title, sub, x, S) => (S.some((s) => s.n.filter((n) => n != nul
 const testGraph = (C, T) => graph(C, "테스트 점수", "달마다 평균 · 최근 6개월", T.map((x) => x.label), [{ name: "내 점수", tone: "파랑-5", n: T.map((x) => x.me) }].concat(T.some((x) => x.all != null) ? [{ name: "반 평균", tone: "회색-4", n: T.map((x) => x.all) }] : []));
 
 function daily(C, r, trend) {
-  const s = r.summary || {}, done = D.homework(s), ok = done.filter((x) => x.state === "제출").length, next = D.homework(s, true), rt = D.routines(s), res = s.학습결과 || [], study = s.학습기록 || [], att = D.state(s.결과), L = !D.hides(r, "학습"), T = !D.hides(r, "평가"); let h = "";
+  const s = r.summary || {}, all = D.homework(s), done = all.filter((x) => !D.waiting(x, C.day)), ok = done.filter((x) => x.state === "제출").length, next = D.homework(s, true), rt = D.routines(s), res = s.학습결과 || [], study = s.학습기록 || [], att = D.state(s.결과), L = !D.hides(r, "학습"), T = !D.hides(r, "평가"); let h = "";
   h += nums([!D.hides(r, "출결") && { label: "출결", text: stateWord(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
   h += wordsSec(C, Object.assign({}, r, { memo: r.memo || s.한마디 }));
   if (L) {
     h += sec("오늘 배운 것", "", study.map(studyRow(C, r)).join("") || blank("이날 학습 기록이 없어요"));
-    if (done.length) h += sec("과제 검사", ok + " / " + done.length + "건 제출", done.map((x) => li({ ...kin("과제"), title: x.name, right: hwMark(x.state) })).join(""));
+    if (all.length) h += sec("과제 검사", done.length ? ok + " / " + done.length + "건 제출" : "", all.map((x) => li({ ...kin("과제"), title: x.title || x.name, sub: join([D.rangeOf(x), x.brief]), right: hwMark(D.waiting(x, C.day) ? "확인 전" : x.state) })).join(""));
     if (rt.length) h += sec("루틴", rt.filter((x) => x.done).length + " / " + rt.length + "개 했어요", rt.map((x) => li({ title: x.name, right: x.done ? mark("good", "check", "했어요") : mark("plain", "", "안 했어요") })).join(""));
-    if (next.length) h += sec("다음 과제", next.length + "건", next.map((x) => li({ ...kin("과제"), title: x.name, sub: x.due ? D.day(x.due) + "까지" : "마감일은 아직 없어요", right: x.due ? mark("late", "", D.dday(r.to || r.from, x.due)) : "" })).join(""));
+    if (next.length) h += sec("다음 과제", next.length + "건", next.map((x) => li({ ...kin("과제"), title: x.title || x.name, sub: join([D.rangeOf(x), x.brief, x.due ? D.day(x.due) + "까지" : "마감일은 아직 없어요"]), right: x.due ? mark("late", "", D.dday(r.to || r.from, x.due)) : "" })).join(""));
   }
   if (T) h += (res.length ? sec("테스트 결과", res.length + "건", res.map((x) => li({ ...kin("테스트"), title: x.name, more: (x.score != null && x.avg != null ? bars([["내 점수", x.score, x.score, "파랑-5"], ["반 평균", x.avg, x.avg, "회색-4"]]) : "") + say("한마디", x.comment), right: score(x.score) })).join("")) : "") + testGraph(C, trend);
   return h;
@@ -61,7 +61,7 @@ function story(r) {
   const long = (t) => { const h = docHtml(t); return h.replace(/<[^>]*>/g, "").length > LONG ? '<div class="rp-cut">' + h + "</div>" : h; }, own = r.memo || (day && s.한마디) || "";
   return post({ av: r.class.slice(0, 2), id: r.id, title: end ? s.과정 || "수료" : day ? (study[0] && (lead(study[0]) || study[0].title)) || "수업 기록" : (r.cycle === "월간" ? D.monthName(r.from) : "한 주") + " 돌아보기",
     sub: join([day ? D.period(r) : D.KIND[r.cycle] + " 보고서", !day && r.cycle !== "월간" && D.period(r), A && day && stateWord(D.state(s.결과), s.결과)]), big: long(own), body: long(r.class_memo),
-    facts: study.map((x, i) => join([i && lead(x), lead(x) && x.title, x.range])).concat(A && !day && D.rate(s.출석률, s.출석) != null && "출석 " + s.출석 + "회").filter(Boolean) });
+    facts: study.map((x, i) => join([i && lead(x), lead(x) && x.title, D.rangeOf(x)])).concat(A && !day && D.rate(s.출석률, s.출석) != null && "출석 " + s.출석 + "회").filter(Boolean) });
 }
 async function feed(C, R) {
   const all = D.feed(C.list(), R.cls), key = "소식:" + R.cls, n = POSTS * C.pick(key, 1), some = all.slice(0, n); if (some.length) await C.get(some[0].id);
@@ -75,7 +75,7 @@ async function report(C, R) {
   const { report: r, trend: tr } = await C.get(R.id), list = C.list(), { prev, next } = D.near(list, r), month = r.cycle === "월간", six = month ? D.sixMonths(r.from).map((m) => D.rows(list, "월간", r.class).find((x) => x.from === m)) : [];
   const got = r.cycle === "일일" || r.cycle === "수료" ? [] : await C.some([prev].concat(six).filter(Boolean).map((x) => x.id)), of = (x) => x && got.find((g) => g.id === x.id), trend = D.trendOf(tr), hw = six.map((x, i) => { const g = of(x), s = (g && g.summary) || {}; return { label: Number(step("month", r.from, i - 5).slice(5, 7)) + "월", n: D.rate(s.과제이행률, s.과제) }; });
   C.at(r.class); const mine = D.classes(list).find((c) => c.name === r.class) || { cycles: [] };
-  return () => '<div class="rp-pr"><b>학습 보고서</b>' + esc([r.student || C.student(), r.class, D.KIND[r.cycle] + " " + D.period(r)].join(" · ")) + "</div>" + (r.cycle === "수료" ? head("수료 보고서", "한 과정을 마친 기록이에요") : head(...TOP) + pickTabs("cycle", ["일일", "주간", "월간"].map((k) => ({ k, label: D.KIND[k], off: !mine.cycles.includes(k) })), r.cycle, "cycle")) + pager(D.period(r), prev && prev.id, next && next.id, "open") + '<p class="rp-at">' + esc(D.sentAt(r.sent_at)) + "에 받았어요</p>" +
+  return () => '<div class="rp-pr"><b>학습 보고서</b>' + esc([r.student || C.student(), r.class, D.KIND[r.cycle] + " " + D.period(r)].join(" · ")) + "</div>" + (r.cycle === "수료" ? head("수료 보고서", "한 과정을 마친 기록이에요") : head(...TOP) + pickTabs("cycle", ["일일", "주간", "월간"].map((k) => ({ k, label: D.KIND[k], off: !mine.cycles.includes(k) })), r.cycle, "cycle")) + pager(D.period(r), prev && prev.id, next && next.id, "open") + (D.sentAt(r.sent_at) ? '<p class="rp-at">' + esc(D.sentAt(r.sent_at)) + "에 받았어요</p>" : "") /* 보내지 않은 날(지금 값)에는 받은 때가 없음 */ +
     (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend, hw)) + printBtn;
 }
 
@@ -119,7 +119,7 @@ async function record(C, R) {
     return '<button type="button" class="rp-go" data-a="back">' + icon("left", 16, 2) + esc(C.word()) + "</button>" + li({ lead: cover(b), title: b.title, sub: b.end ? D.day(b.end) + "에 마쳤어요" : "", more: progress(b) }) + (b.report ? go("수료 보고서 보기", "open", b.report.id) : "") +
       (U.list.length ? sec(b.unit === "단원" ? "단원" : "순서", U.all ? done + " / " + withUnit(U.all, b.unit) + " 마침" : "배운 것 " + U.list.length + "개", few.map((u) => li({ title: u.name, right: u.at === 2 ? mark("good", "check", "마침") : u.at ? mark("blue", "", "배우는 중") : "" })).join("") + (U.list.length > 4 ? '<button type="button" class="rp-go" data-a="tog" data-v="단원" aria-expanded="' + !!open + '">' + (open ? "접기" : "모두 보기") + icon(open ? "chevup" : "down", 16, 2) + "</button>" : "")) : "") +
       '<section class="rp-s"><h2>기록</h2>' + '<div class="rp-ch" role="group" aria-label="기록 종류">' + ["전체", "학습", "과제", "테스트"].map((k) => '<button type="button" data-a="pick" data-k="기록" data-v="' + k + '" aria-pressed="' + (k === tab) + '">' + k + " " + (k === "전체" ? L : L.filter((e) => e.t === k)).length + "</button>").join("") + "</div>" +
-      (show.map((e) => { const x = e.x, top = e.r.from === day ? "" : '<div class="rp-d">' + D.day(e.r.from) + "</div>"; day = e.r.from; return top + li({ ...kin(e.t), title: e.t === "학습" ? lead(x) || x.range || x.title : x.name, sub: e.t === "학습" ? (lead(x) ? x.range : "") : e.t === "테스트" && x.avg != null ? "반 평균 " + x.avg + "점" : "", right: e.t === "과제" ? hwMark(x.state) : e.t === "테스트" ? score(x.score) : "", act: "open", v: e.r.id }); }).join("") || blank("아직 받은 기록이 없어요", "일간 보고서를 받으면 여기에 모여요")) + (all.length > some.length ? '<button type="button" class="rp-bt" data-a="pick" data-k="장" data-v="' + (C.pick("장", 1) * 1 + 1) + '">이전 기록 더 보기</button>' : "") + "</section>"; };
+      (show.map((e) => { const x = e.x, top = e.r.from === day ? "" : '<div class="rp-d">' + D.day(e.r.from) + "</div>"; day = e.r.from; return top + li({ ...kin(e.t), title: e.t === "학습" ? lead(x) || D.rangeOf(x) || x.title : x.name, sub: e.t === "학습" ? (lead(x) ? D.rangeOf(x) : "") : e.t === "테스트" && x.avg != null ? "반 평균 " + x.avg + "점" : "", right: e.t === "과제" ? hwMark(x.state) : e.t === "테스트" ? score(x.score) : "", act: "open", v: e.r.id }); }).join("") || blank("아직 받은 기록이 없어요", "일간 보고서를 받으면 여기에 모여요")) + (all.length > some.length ? '<button type="button" class="rp-bt" data-a="pick" data-k="장" data-v="' + (C.pick("장", 1) * 1 + 1) + '">이전 기록 더 보기</button>' : "") + "</section>"; };
 }
 
 /* 학습계획 — 그 클래스의 이번 달을 주마다 먼저, 그 아래 다른 달을 최근 순으로(누르면 그 자리에서 펼침). 가정통신문이 아니라 클래스 안에 둠(대표 261224). 계획은 letterView 의 plans 에서 읽고, 계획이 있는 달의 목록은 서버에 없어 다음 달부터 여섯 달 전까지 물어봄 */

@@ -1,6 +1,6 @@
 // 찾아서 추가 — 메뉴 구성의 make.find 가 고르는 것(교재 · 학교). 찾기 → 확인 → 등록, 없으면 직접 적기(표의 빈 줄).
 //   FOUND[이름](send 창구) → { ph, min, find(글) → { why, rows [{ t, s, no, row 이미 있는 줄 id, x 찾은 것 }] }, ask(찾은 것) → Promise{ note, fields 물을 칸(menus/form.js), op(값) → 창구에 보낼 것 }, after(답) → 알릴 글 }
-//   finder(이름, { call, form 물을 칸 창에 넘길 H, noun }) → { open({ home, at, notice, own() 직접 적기, done(줄, 알릴 글) }) }
+//   finder(이름, { call, form 물을 칸 창에 넘길 H, noun }) → { open({ home, at, notice, own(찾던 글) 직접 적기, done(줄, 알릴 글) }) }
 // 정한 것: 서버 저장소 docs/기준/화면/기획결정-261214.md 흐름 07(교재) · docs/결정/db/학교시험-자동-생성.md(학교는 나이스 검색, 학사일정 가져오기 기본 켬) · 교재비 받기 기본 켬(대표 261209)
 import { josa } from "../core/josa.mjs";
 import { say } from "../server/rows.mjs";

@@ -23,6 +23,12 @@ test("단위 칸의 막대와 비율 색", () => {
   assert.equal(shape(u({ unit: "문항" }), []), "값"); assert.equal(shape(u({ unit: "점", full: 100 }), []), "막대"); assert.equal(shape(u({ unit: "문항", rateAt: "점수" }), []), "막대");
   assert.deepEqual([100, 80, 79, 60, 59, 0].map(rateTone), ["초록", "초록", "주황", "주황", "빨강", "빨강"]);
 });
+test("줄 단추의 처음 자리 = 줄의 오른쪽 끝(대표 261231)", () => {
+  const C = ["가", "나", "다"].map((key) => ({ key, input: "글" })).concat({ key: "@send", act: "send", ro: true }), L = (o) => ({ look: { 목록: o, 카드: o } }), at = (k, o, saved) => { const x = slotsOf(k, C, L(o), saved); return [x.i1, x.b1, x.b2]; };
+  assert.deepEqual(at("목록", { b1: "가" }), ["", "@send", "가"]); assert.deepEqual(at("카드", { b1: "가" }), ["", "가", "@send"]); assert.deepEqual(at("목록", {}), ["", "@send", ""]);
+  assert.deepEqual(at("목록", { b1: "가", b2: "나" }), ["나", "@send", "가"]); assert.deepEqual(at("목록", { i1: "다", b1: "가", b2: "나" }).slice(0, 3), ["다", "@send", "가"]);
+  assert.deepEqual(at("목록", { b1: "가" }, { b1: "가", b2: "@send" }), ["", "가", "@send"]);   /* 바꿔 저장한 보기는 그대로 */
+});
 test("막대 · 날짜 · 좁은 차례", () => {
   assert.deepEqual(bar("4", 5, 0), { w: 80, t: "4", r: "80%" }); assert.deepEqual(bar("4", null, 8), { w: 50, t: "4", r: "" }); assert.equal(bar("", 5, 0).t, "–");
   assert.deepEqual(when("2020.12.14 16:00"), { d: "2020.12.14(월)", t: "16:00", now: false, near: "2020.12.14(월)" }); assert.deepEqual(when("16:00"), { d: "16:00", t: "", near: "16:00" }); const n = new Date(), p = (x) => String(x).padStart(2, "0"); assert.equal(when(n.getFullYear() + "." + p(n.getMonth() + 1) + "." + p(n.getDate())).near, "오늘");

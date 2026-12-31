@@ -8,6 +8,7 @@
 //   sums(칸 값 열) → [[열쇠, 이름]] 고를 수 있는 합계(맨 앞 = 처음 값) · ends(칸 값 열, 옵션들, 합계) → [{ k, t, v 옵션, of(줄들, 값 읽기) → 글, n(…) → 견줄 수 }] 끝 열 · foot(칸 값 열, 합계) → of 끝 줄
 //   ranked(줄 값들, 차례 [[열쇠("" = 줄 값), asc | desc]], 견줄 수(줄 값, 열쇠)) → 줄 값들(같으면 받은 차례, 비어 있음은 맨 끝)
 //   solo(줄들, 줄의 축 값들(줄), 글(줄)) → Map(줄 값 → 글) 또는 null(줄 하나에 값이 여럿 = 그 속성으로는 못 묶음)
+//   landing(붙인 줄들, 줄 번호, 열 번호, 줄 축, 열 축) → { list [{ y, x, t }], out 표 밖으로 넘친 수, miss [못 찾은 이름] } 붙여 넣은 글이 들어갈 칸. 첫 칸이 줄 이름이면 이름으로 · 첫 줄이 열 이름이면 열 이름으로 맞춤(차례가 달라도 됨), 아니면 고른 칸부터 차례대로
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1 · 보기-어긋남-261219.md 14장
 import { span, step } from "../core/span.mjs";
 const NUM = ["숫자", "금액", "단위"];
@@ -55,3 +56,12 @@ export function ranked(ys, order, n) { const L = ys.filter(Boolean), at = new Ma
 export function solo(rows, yOf, text) { const M = new Map(); for (const row of rows) for (const y of yOf(row)) { const t = text(row); if (M.has(y) && M.get(y) !== t) return null; M.set(y, t); } return M; }
 /* 좁은 칸의 글: 첫 글자 — 다른 옵션과 겹치면 두 글자 */
 export const short = (v, opts) => { const near = (n) => opts.filter((x) => x !== v && x.slice(0, n) === v.slice(0, n)); return !near(1).length ? v[0] : !near(2).length ? v.slice(0, 2) : [...v.slice(2)].find((c, i) => near(2).every((x) => x[i + 2] !== c)) || v.slice(0, 2); };
+export function landing(rows, r, c, ys, xs) {
+  const bare = (t) => String(t == null ? "" : t).replace(/\s+/g, ""), one = (L, t) => { const H = bare(t) ? L.filter((a) => bare(a.t) === bare(t)) : []; return H.length === 1 ? H[0] : null; }, full = (q) => q.filter((t) => bare(t)).length;
+  const B = rows.filter(full), named = B.some((q) => q.length > 1 && one(ys, q[0])), cut = named ? 1 : 0, top = B.length && B[0].slice(cut).some((t) => one(xs, t)) ? B[0].slice(cut) : null, list = [], miss = []; let out = 0;
+  (top ? B.slice(1) : B).forEach((q, i) => {
+    const y = named ? one(ys, q[0]) : ys[r + i], V = q.slice(cut); if (!y) { if (named) miss.push(String(q[0]).trim()); else out += full(V); return; }
+    V.forEach((t, j) => { if (!bare(t)) return; const x = top ? one(xs, top[j]) : xs[c + j]; if (x) list.push({ y: y.k, x: x.k, t: String(t).trim() }); else out++; });
+  });
+  return { list, out, miss };
+}

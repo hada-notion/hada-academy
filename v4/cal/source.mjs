@@ -70,7 +70,8 @@ function classed(at, names, made, sum, many) {
   const L = idsOf(at("클래스ids") || at("클래스id")).map((id) => names[id]).filter(Boolean), subs = L.length ? L : at("클래스") ? [at("클래스")] : [NONE];
   const lab = at("시간표구분") || at("구분") || (L.length > 1 && many);   /* 시간표와 같은 이름: 그 시간표의 구분(클리닉 · 자기주도) → 클래스가 여럿이면 「세션」(시간표 구성의 named.many), 클래스명은 뒤에 */
   const own = lab || (L.length === 1 && L[0]);   /* 저장된 수업의 서버 제목은 날짜 · 시각이라 블록에서는 클래스명 */
-  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
+  const bare = !own && !at("이름") && subs[0] === NONE && made === "보강";   /* 클래스가 없는 수업의 서버 제목 = 「보강 수업」 — 요약에 보강을 되풀이하지 않음 */
+  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" && !bare ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
 }
 /* 막대의 글 = 그 자료가 사는 메뉴(home) 구성의 처음 자리(look.캘린더 — title · more · sum)가 있으면 그것 */
 function fromList(view, m, x, work, look, names, many) {
@@ -131,7 +132,7 @@ export function tones(O, E) {
 const no = () => Promise.resolve({ ok: false, why: "순서와 색을 바꿀 수 없는 값입니다" });
 /* grow = 값도 추가 · 이름 수정 · 사용 중지 · 삭제(새 값은 목록이 하나로 정해졌을 때만 — 어느 목록의 것인지 알 수 있어야 함) */
 export function editor(O, keys, done, grow) {
-  const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
+  const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length || (!grow && !L.some((x) => x.all().length)) /* 값을 더할 수 없는 자리면 고칠 값이 있을 때만 */) return null;
   const on = (v) => L.find((y) => y.all().includes(v)), pass = (k) => (v, ...a) => { const x = on(v); return x ? x.E[k](v, ...a) : no(); };
   return {
     ...(grow && { name: pass("name"), off: pass("off"), remove: pass("remove"), shift: pass("shift"), check: pass("check"), ...(L.length === 1 && { add: L[0].E.add }) }),

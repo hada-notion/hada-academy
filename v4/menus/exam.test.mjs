@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { bad, percent, saved, shown } from './exam.mjs'; import { landing } from '../cross/logic.mjs';
+test('등급: 시험이 정한 끝까지 · 「등급」을 붙여 적어도 됨 · 빈 글 = 지움', () => { assert.deepEqual(bad('grade_rank', '5', 5), { v: '5등급' }); assert.deepEqual(bad('grade_rank', '3등급', 5), { v: '3등급' }); assert.equal(bad('grade_rank', '6', 5).why, '이 시험은 1~5등급입니다'); assert.deepEqual(bad('grade_rank', '9', 9), { v: '9등급' }); assert.equal(bad('grade_rank', '10', 9).why, '이 시험은 1~9등급입니다'); assert.deepEqual(bad('grade_rank', '', 5), { v: null }); });
+test('점수 · 등수 · 응시 인원 · 백분율', () => { assert.deepEqual(bad('score', '92.5점', 5), { v: 92.5 }); assert.ok(bad('score', '-1', 5).why); assert.ok(bad('score', '결시', 5).why); assert.ok(bad('rank', '13', 5, { takers: 12 }).why); assert.ok(bad('takers', '10', 5, { rank: 12 }).why); assert.deepEqual(bad('takers', '240', 5, { rank: 12 }), { v: 240 }); assert.equal(percent({ rank: 12, takers: 240 }), '5%'); assert.equal(percent({ rank: 12 }), ''); assert.equal(shown('score', '88.0'), '88'); assert.equal(saved({ memo: 'x' }), false); assert.equal(saved({ score: 0 }), true); });
+const Y = [{ k: 'a', t: '예시 가' }, { k: 'b', t: '예시 나' }], X = [{ k: 'm', t: '수학' }, { k: 'e', t: '영어' }];
+test('붙여넣기: 고른 칸부터 · 이름이 있으면 이름으로 · 첫 줄이 과목이면 과목으로 · 넘친 것과 못 찾은 것', () => {
+  assert.deepEqual(landing([['1', '2'], ['3', '4'], ['5', '']], 0, 0, Y, X), { list: [{ y: 'a', x: 'm', t: '1' }, { y: 'a', x: 'e', t: '2' }, { y: 'b', x: 'm', t: '3' }, { y: 'b', x: 'e', t: '4' }], out: 1, miss: [] });
+  assert.deepEqual(landing([['이름', '영어', '수학'], ['예시나', '1', '2'], ['예시 다', '3', '4']], 1, 1, Y, X), { list: [{ y: 'b', x: 'e', t: '1' }, { y: 'b', x: 'm', t: '2' }], out: 0, miss: ['예시 다'] });
+});
