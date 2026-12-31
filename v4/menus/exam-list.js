@@ -154,7 +154,7 @@ export function examList(m, { call }) {
     rowTitle: (row) => [text(row, "학교"), text(row, "학년")].join(" "), rowSub: (row) => text(row, "제목"), rowState: (row) => badge(text(row, "상태")), rowIcon: () => ({ icon: m.icon, tone }), expand: () => false, aside: info, side, sole: true, tabs: [], item: Object.assign({ tabs: [] }, info),
   });
   /* 자체 모의고사: 이름 · 시험일 · 학년만 적으면 그 학년 학생이 있는 학교마다 줄이 생김 */
-  const FIELDS = () => [{ key: "title", name: "이름", kind: "글", input: "글", need: true }, { key: "on", name: "시험일", kind: "날짜", input: "날짜", need: true, start: "today" }, { key: "grades", name: "학년", kind: "여러 선택", input: "고르기", many: true, need: true, opts: GRADES.map((g) => g.t) }];
+  const FIELDS = () => [{ key: "title", name: "이름", kind: "글", input: "글", need: true }, { key: "on", name: "시험일", kind: "날짜", input: "날짜", need: true, start: "today" }, { key: "grades", name: "학년", kind: "여러 선택", input: "고르기", many: true, need: true, opts: GRADES.map((g) => g.t), tone: chips().map((x) => x.c) }];
   const adder = { name: "모의고사 추가", why: () => (BRANCH.isAll() ? "관을 하나 선택해 주세요" : ""), open: (b) => askForm(H, Object.assign({ fields: FIELDS(), title: "모의고사 추가", label: "추가", of: () => "", day }, b, { async run({ v, t }) {
     const has = new Set(String(t.grades || "").split(",").map((x) => x.trim())), r = await send({ op: "addMock", title: v.title, on: dayOf(t.on), grades: GRADES.filter((g) => has.has(g.t)).map((g) => g.id) }); if (r.ok && b.done) b.done("모의고사를 추가했습니다" + (yearOf(dayOf(t.on)) === yearOf(day) ? "" : " · " + yearOf(dayOf(t.on)) + "학년도에 있습니다")); return r;
   } })) };

@@ -22,7 +22,7 @@ export const menuHtml = (label, items) => '<div class="mn" role="menu" aria-labe
 
 let cur = null;   /* 떠 있는 판 하나 { el, from, close } */
 export function popMenu(o) {
-  const again = cur && o.from && cur.from === o.from; if (cur) cur.close(); if (again) return;
+  const again = cur && o.from && cur.from === o.from; if (cur) cur.close(); if (again) return; if (!o.items.length) { if (o.over) o.over(); return; }   /* 고를 것이 없으면 빈 상자를 띄우지 않음(Esc 로도 안 닫히던 것) */
   style(menuCss);
   let took = false; const box = document.createElement("div"), was = document.activeElement; box.innerHTML = menuHtml(o.label, o.items);
   const el = box.firstChild, B = [...el.querySelectorAll(".mn-b")]; el.classList.add("mn-pop"); el.setAttribute("popover", "manual"); document.body.appendChild(el); el.showPopover();   /* 맨 위 층 — 휴대폰의 보조창에도 가려지지 않게 */

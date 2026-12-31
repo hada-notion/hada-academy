@@ -33,7 +33,7 @@ export function calDo(o) {
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
   /* 추가한 줄 — 되돌리면 휴지통, 다시 하면 되살림. 삭제할 수 없는 자료(비용)는 뺌 */
-  function added(row, key, day) { const F = form(key, day); if (F && F.drop) kept({ name: F.noun + " 추가", key, day, go: (G, un) => (un ? G.trash([row], true) : G.restore([row])) }); }
+  function added(rows, key, day) { const F = form(key, day); if (F && F.drop && rows.length) kept({ name: F.noun + (rows.length > 1 ? " " + rows.length + (F.unit || "건") : "") + " 추가", key, day, go: (G, un) => (un ? G.trash(rows, true) : G.restore(rows)) }); }
   const move = (e, z) => { o.set(e, z); return line(async () => {
     const F = await ready(e.from), row = "srv:" + e.src.id, L = F ? changes(C, (k) => F.value(row, k), z).map((x) => Object.assign({ row }, x)) : [], r = F ? await F.save(L) : {};
     if (F && !r.ok) env.notice(r.why); if (r.ok && L.length) { kept({ name: e.title, day: z.from, from: e.from, go: (G, un) => G.save(L.map((x) => ({ row, col: x.col, v: un ? x.was : x.v })), un) }); again("'" + e.title + "' · " + [dayName(z.from) + (z.to > z.from ? " ~ " + dayName(z.to) : ""), clock(z.s) + (z.e != null ? "–" + clock(z.e) : "")].filter(Boolean).join(" ")); }
