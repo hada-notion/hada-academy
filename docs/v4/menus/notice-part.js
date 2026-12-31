@@ -2,11 +2,11 @@
 //   noticeParts({ call 창구 }) → { 부품 이름: 딸린 목록 선언(D.draw) } — 지금은 접수안내 하나(창구 op inquiryNoticePreview · sendInquiryNotice, 내역 = 보기 발송기록을 학생id 로 거름)
 //   자리: 어디서 누르든 화면 가운데 알림톡 창(대표 261228 — 알림톡이 나가는 곳은 모두 같은 창)
 // 약속 원본: 서버 저장소 docs/결정/화면/신청서-학교-찾기와-접수안내.md · 설계 230
-import { css, esc, style } from "../core/dom.js?v=d42b6428";
-import { pickCell } from "../inputs/pick-board/draw.js?v=d42b6428";
-import { cellText } from "../server/rows.mjs?v=d42b6428";
-import { noticeWin } from "../view/notice-win.js?v=d42b6428";
-import { sender } from "./cell-parts.js?v=d42b6428";
+import { css, esc, style } from "../core/dom.js?v=30a3596f";
+import { pickCell } from "../inputs/pick-board/draw.js?v=30a3596f";
+import { cellText } from "../server/rows.mjs?v=30a3596f";
+import { noticeWin } from "../view/notice-win.js?v=30a3596f";
+import { sender } from "./cell-parts.js?v=30a3596f";
 
 const partCss = css`
 .np-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);min-height:var(--크기-36)}
@@ -24,7 +24,7 @@ function notice(call, K) {
     host.innerHTML = '<div class="np" data-part="' + esc(K.name) + '"><div class="np-r"><span class="np-l">' + esc(K.name) + '</span><span class="np-v"><button type="button" class="ak-b" data-np="open">전송</button></span></div><div class="np-r"><span class="np-l">전송 내역</span><span class="np-v" data-np="hist"></span></div></div>';
     const box = host.querySelector('[data-np="hist"]');
     const paint = () => { box.innerHTML = hist == null ? "" : hist.length ? hist.map((h) => '<span class="np-h">' + pickCell({ opts: [{ v: h.t, t: h.t, c: h.ok ? "초록" : "빨강", dot: true }] }, h.t) + "<span>" + esc(when(h.at)) + "</span></span>").join("") : '<span class="np-h">보낸 적 없음</span>'; };
-    const read = () => send({ op: "slice", name: K.view, eq: { 학생id: id } }).then((r) => { if (dead) return; hist = !r.ok ? [] : r.rows.map((x) => x.c || x).filter((c) => cellText(c.구분) === K.kind || c.구분 === K.kind).map((c) => { const ok = truthy(c.접수 && typeof c.접수 === "object" ? c.접수.v : c.접수), at = c.발송일시 && typeof c.발송일시 === "object" ? c.발송일시.v : c.발송일시; return { ok, t: ok ? "발송 완료" : "발송 실패", at }; }).sort((a, b) => (String(a.at) < String(b.at) ? 1 : -1)).slice(0, 5); paint(); });
+    const read = () => send({ op: "slice", name: K.view, eq: { 학생id: id } }).then((r) => { if (dead) return; hist = !r.ok ? [] : r.rows.map((x) => x.cells || x.c || x).filter((c) => cellText(c.구분) === K.kind || c.구분 === K.kind).map((c) => { const ok = truthy(c.접수 && typeof c.접수 === "object" ? c.접수.v : c.접수), at = c.발송일시 && typeof c.발송일시 === "object" ? c.발송일시.v : c.발송일시; return { ok, t: ok ? "발송 완료" : "실패", at }; }).sort((a, b) => (String(a.at) < String(b.at) ? 1 : -1)).slice(0, 5); paint(); });
     /* [전송] = 알림톡 창(view/notice-win.js — 모든 알림톡이 같은 창). 거기서 「보내기」를 눌러야 나간다 */
     const shut = () => { const p = pane; pane = null; if (p) p.close(); };
     function open() {

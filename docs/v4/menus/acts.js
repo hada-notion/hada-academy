@@ -2,12 +2,12 @@
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
 //     하는 일은 하나: set 칸 값(되돌리기 됨) · turn 후보 가운데 다음 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · blocks 수강의 시간표 블록을 캘린더 창에서 고름 · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=d42b6428";
-import { ymd } from "../core/span.mjs?v=d42b6428";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=d42b6428";
-import { askForm } from "./form.js?v=d42b6428";
-import { askText } from "./ask-text.mjs?v=d42b6428";
-import { blockWin } from "./block-win.js?v=d42b6428";
+import { condOf } from "../core/cond.mjs?v=30a3596f";
+import { ymd } from "../core/span.mjs?v=30a3596f";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=30a3596f";
+import { askForm } from "./form.js?v=30a3596f";
+import { askText } from "./ask-text.mjs?v=30a3596f";
+import { blockWin } from "./block-win.js?v=30a3596f";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
@@ -47,7 +47,7 @@ export function actJobs(L, X) {
       run: (rows) => each(rows, async (row) => { const items = idsOf(text(row)(a.drop.id)).map((id) => ({ t: a.drop.table, id })), r = await put("trash", items); return r.ok ? { ok: true, items } : r; }),
       back: (items, rows, undo) => put(undo ? "restore" : "trash", items) }),
     /* blocks { op, by, list, mine, eq, cls, name, who, from } — 그 수강이 들어갈 시간표 블록을 가운데 창의 주간 캘린더에서 고르고 한 번에 저장(block-win.js). 저장은 창이 하고, 여기서는 목록을 다시 읽게만 함 */
-    blocks: () => ({ icon: "check", numbers: false, more: true, run: async (rows, x) => (x && x.saved ? { ok: true, items: [], n: rows.length } : { ok: false, why: "" }) }),
+    blocks: () => ({ icon: "check", numbers: false, more: true, run: async (rows, x) => { if (!(x && x.saved)) return { ok: false, why: "" }; STU.touch(); await Promise.resolve(STU.sync(rows)).catch(() => {}); return { ok: true, items: [], n: rows.length }; } /* 저장은 창이 했으니 그 줄을 새로 읽음(요일이 옛 값으로 남던 것) */ }),
     copy: (a) => ({ icon: "plus", more: true,
       async run(rows, x) { const items = []; for (let n = 0; n < rows.length; n += 9) { const r = await STU.add(rows.slice(n, n + 9).map((row) => Object.assign(Object.fromEntries(a.copy.map((k) => [k, STU.val(row, k)]).filter(([, v]) => v !== "")), x.t))); if (!r.ok) return items.length ? { ok: true, items, n: items.length, say: "못 한 것 " + (rows.length - items.length) + " · " + r.why } : r; items.push(...r.rows.map((q) => q.row)); } return { ok: true, items, n: items.length }; },
       back: (items, rows, undo) => (undo ? STU.trash(items, true) : STU.restore(items)) }),

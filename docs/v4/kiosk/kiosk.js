@@ -3,11 +3,11 @@
 //   서버와 이을 때는 명단 전체 대신 source { head() → Promise<{ academy, closed }>, find(번호) → Promise<{ rows, why }> } — 누른 번호에 맞는 학생만 받음(이름은 서버가 가려 줌)
 //   start({ box, source { roster() → Promise<{ academy, roster }>, mark({ student, lesson, type "in" | "out" }) → Promise<{ ok, done, at, why }> }, now() → "HH:MM" })
 //   흐름 계산은 flow.mjs. 명단은 화면 메모리에만 두고 5분마다 다시 받는다. 약속 원본: 서버 저장소 docs/결정/화면/키오스크-뒷-4자리와-수업마다-체크.md
-import { css, esc, style } from "../core/dom.js?v=d42b6428";
-import { avatar } from "../icons/avatar.js?v=d42b6428";
-import { icon } from "../icons/icon.js?v=d42b6428";
-import { LOGO } from "../icons/logo.js?v=d42b6428";
-import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=d42b6428";
+import { css, esc, style } from "../core/dom.js?v=30a3596f";
+import { avatar } from "../icons/avatar.js?v=30a3596f";
+import { icon } from "../icons/icon.js?v=30a3596f";
+import { LOGO } from "../icons/logo.js?v=30a3596f";
+import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=30a3596f";
 
 const kCss = css`
 html,body{margin:0;height:100%;background:var(--바탕-종이);font-family:var(--글꼴-기본);color:var(--회색-9);-webkit-tap-highlight-color:transparent;user-select:none}
