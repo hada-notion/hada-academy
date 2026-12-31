@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진을 올리는 것(phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것. 서버 사진을 보이는 .g-ph · .g-shade · .g-shot 은 261230 에 다시 둠) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=30a3596f";
-import { icon } from "../icons/icon.js?v=30a3596f";
-import { LOGO } from "../icons/logo.js?v=30a3596f";
+import { css, esc } from "../core/dom.js?v=cc51152d";
+import { icon } from "../icons/icon.js?v=cc51152d";
+import { LOGO } from "../icons/logo.js?v=cc51152d";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -17,7 +17,8 @@ export const gateCss = css`
 .g-hero.shot::after{display:none}
 .g-ph{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;opacity:0;transition:opacity calc(var(--시간-느림) * 2) var(--시간-곡선)}
 .g-ph.on{opacity:1}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--그림자-검정-60) 0%,var(--그림자-검정-35) 35%,var(--그림자-검정-08) 65%,transparent 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--그림자-검정-60) 0%,var(--그림자-검정-35) 35%,var(--그림자-검정-08) 65%,transparent 100%);opacity:0;pointer-events:none;transition:opacity calc(var(--시간-느림) * 2) var(--시간-곡선)}
+.g-hero.shot .g-shade{opacity:1}   /* 사진이 없는 관에는 그림자도 없음(대표 270101) */
 .g-hero.shot>*:not(.g-ph):not(.g-shade){position:relative}
 .g-hero.shot .g-hi,.g-hero.shot .g-foot{color:var(--흰-반투명-80)}
 .g-shot{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-1);background:var(--그림자-검정-35);padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-작은)}

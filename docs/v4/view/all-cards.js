@@ -3,11 +3,11 @@
 //   allNum(카드, 답, 관 수를 적을 폭인가) · allDraw(카드, 답) · hallCards(카드, 카드들, 답, 이름 → 글) → 글 · hallTag(관 id, 이름) → 이름표 글
 //   누를 자리: data-hall 관 id · data-k 카드 이름(없으면 그 관의 첫 화면)
 // 규칙: 서버 저장소 docs/결정/화면/전체-관-현황-대시보드.md
-import { css, esc } from "../core/dom.js?v=30a3596f";
-import { lines, stacks } from "../dash/face.js?v=30a3596f";
-import { numBody } from "../dash/num.js?v=30a3596f";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=30a3596f";
-import { BRANCH } from "../server/branch.js?v=30a3596f";
+import { css, esc } from "../core/dom.js?v=cc51152d";
+import { lines, stacks } from "../dash/face.js?v=cc51152d";
+import { numBody } from "../dash/num.js?v=cc51152d";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=cc51152d";
+import { BRANCH } from "../server/branch.js?v=cc51152d";
 
 export const HALLS = "관", FEW_HALLS = 4;   /* 이보다 많으면 숫자 아래는 관 수만, 관마다는 한 줄에 한 관 */
 export const allCss = css`

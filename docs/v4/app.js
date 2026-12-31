@@ -38,7 +38,8 @@ var b8=Object.create;var Gk=Object.defineProperty;var w8=Object.getOwnPropertyDe
 .g-hero.shot::after{display:none}
 .g-ph{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;opacity:0;transition:opacity calc(var(--시간-느림) * 2) var(--시간-곡선)}
 .g-ph.on{opacity:1}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--그림자-검정-60) 0%,var(--그림자-검정-35) 35%,var(--그림자-검정-08) 65%,transparent 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--그림자-검정-60) 0%,var(--그림자-검정-35) 35%,var(--그림자-검정-08) 65%,transparent 100%);opacity:0;pointer-events:none;transition:opacity calc(var(--시간-느림) * 2) var(--시간-곡선)}
+.g-hero.shot .g-shade{opacity:1}   /* 사진이 없는 관에는 그림자도 없음(대표 270101) */
 .g-hero.shot>*:not(.g-ph):not(.g-shade){position:relative}
 .g-hero.shot .g-hi,.g-hero.shot .g-foot{color:var(--흰-반투명-80)}
 .g-shot{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-1);background:var(--그림자-검정-35);padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-작은)}
