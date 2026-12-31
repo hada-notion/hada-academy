@@ -2,12 +2,12 @@
 //   infoModes(box, o) → infoRows 와 같은 것 { mark, cur, refresh, peers, editing, destroy }. o = infoRows 의 o + always(늘 편집 — 막 추가한 줄)
 //   읽기 모드: 줄을 눌러도 입력이 열리지 않고 「편집을 눌러 고칩니다」를 알림. 이어진 값은 누르면 그 자료로, 줄의 단추 · 딸린 목록의 추가(가운데 창)는 그대로.
 //     바로 고치는 예외(quick): 체크 칸 · 상태 배지(점이 있는 선택) · 긴 글(메모 · 한마디 · 기록) — 누르면 바로 열리고 바로 저장.
-//   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림.
+//   편집 모드: 고친 값은 모아 두었다가 「저장」에 한꺼번에 보냄 · 「취소」는 모두 버림. 저장하지 않고 닫으면 버리고 알림. 단, 표에 모아 둘 수 있는 자리(o.hold() 가 참 — 보조창)는 버리지 않고 표의 모아 둔 값으로 넘김: 다른 줄로 옮겨도 「저장」에 함께 감.
 // 기준: 서버 저장소 docs/결정/화면/읽기-모드와-편집-모드.md
-import { css, style } from "../core/dom.js?v=87e322b2";
-import { askCss } from "../core/ask.js?v=87e322b2";
-import { infoRows } from "./rows.js?v=87e322b2";
-import { MODE } from "./mode.mjs?v=87e322b2";
+import { css, style } from "../core/dom.js?v=1f2467d3";
+import { askCss } from "../core/ask.js?v=1f2467d3";
+import { infoRows } from "./rows.js?v=1f2467d3";
+import { MODE } from "./mode.mjs?v=1f2467d3";
 
 export const modesCss = css`
 .im{display:flex;flex-direction:column;min-height:100%}
@@ -48,6 +48,9 @@ export function infoModes(box, o) {
   return {
     mark: (key) => info.mark(key), cur: () => info.cur(), refresh: () => info.refresh(), peers: () => info.peers(),
     editing: () => (on && draft.size > 0) || info.editing(),
-    destroy() { dead = true; out(); unwatch(); if (on && draft.size && o.notice) o.notice("저장하지 않은 값 " + draft.size + "개를 버렸습니다"); info.destroy(); box.innerHTML = ""; },
+    destroy() {
+      const left = on ? [...draft] : [], keepIt = !!(left.length && o.hold && o.hold()); dead = true; out(); unwatch(); info.destroy(); box.innerHTML = "";
+      if (keepIt) left.forEach(([k, v]) => o.save(k, v)); else if (left.length && o.notice) o.notice("저장하지 않은 값 " + left.length + "개를 버렸습니다");
+    },
   };
 }

@@ -3,13 +3,13 @@
 //   칸 = 데이터베이스(기본 메뉴)마다 「칸」 단추 → 추가한 칸 목록: 이름 · 종류(글 · 긴 글 · 고르기 · 날짜 · 체크 · 숫자) · 삭제. 기존 칸은 삭제할 수 없음
 //   더한 메뉴 = 탭마다 다른 메뉴(데이터베이스)를 그대로 엶 · 처음 레이아웃을 대시보드로 할 수 있음(그 뒤 꾸미기는 그 페이지의 보기 설정). 모든 페이지는 같은 틀로 그려짐(한 틀 원칙)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 설계 264 · docs/결정/화면/메뉴-구성은-서버-메뉴-DB.md
-import { css, esc, put, style } from "../core/dom.js?v=87e322b2";
-import { ask } from "../core/ask.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { glyph } from "../icons/glyphs.mjs?v=87e322b2";
-import { iconPop } from "../inputs/icon-board/draw.js?v=87e322b2";
-import { subWin } from "../view/sub-win.js?v=87e322b2";
-import { calViews, drawable, sheets, sums } from "./fields.mjs?v=87e322b2";
+import { css, esc, put, style } from "../core/dom.js?v=1f2467d3";
+import { ask } from "../core/ask.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { glyph } from "../icons/glyphs.mjs?v=1f2467d3";
+import { iconPop } from "../inputs/icon-board/draw.js?v=1f2467d3";
+import { subWin } from "../view/sub-win.js?v=1f2467d3";
+import { calViews, drawable, sheets, sums } from "./fields.mjs?v=1f2467d3";
 
 const editCss = css`
 .me{box-sizing:border-box;width:var(--보조창-폭-기본);max-width:100%;padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);min-height:0;flex:1 1 auto;overflow-y:auto}
@@ -63,18 +63,18 @@ export function menuEdit(home, o) {
 
   /* 적는 창 = 작은 창의 정보 줄(공용 입력기) — 다 적고 맨 아래 단추를 누르면 저장하고 목록으로 */
   const LAY = [{ v: DB, t: DB, c: "없음" }, { v: DASH, t: DASH, c: "없음" }];
-  const colRows = (f) => [{ key: "name", label: "칸 이름", input: "글", lead: true, req: true, max: 40 }].concat(f.key ? [] : [{ key: "input", label: "종류", input: "고르기", opts: KIND_OPTS, req: true }], [{ key: "list", label: "고를 값", input: "글", when: true /* 종류가 선택일 때만(shows) */ }]);
+  const colRows = (f) => [{ key: "name", label: "칸 이름", input: "글", lead: true, req: true, max: 40 }].concat(f.key ? [] : [{ key: "input", label: "종류", input: "고르기", opts: KIND_OPTS, req: true }], [{ key: "list", label: "선택할 값", input: "글", when: true /* 종류가 선택일 때만(shows) */ }]);
   const rowsOf = (f) => f.col ? colRows(f) : [{ key: "name", label: f.tab ? "탭 이름" : f.top ? "큰 메뉴 이름" : "메뉴 이름", input: "글", lead: true, req: !f.tab, max: 40 }].concat(f.top || (f.key && !f.tab) ? [] : [{ key: "open", label: DB, input: "고르기", opts: dbs, req: true }, { key: "home", label: "레이아웃", input: "고르기", opts: LAY, req: true }]);
   function ask1(f, title) {
     form = f; if (w) { const x = w; w = null; x.close(); }
-    const fw = subWin(home, { title, note: f.col ? "선택은 고를 값을 쉼표로 나눠 적습니다. 이 데이터베이스를 보는 모든 메뉴에 같이 보입니다" : f.top ? "" : f.key && !f.tab ? "" : "데이터베이스를 고르고, 대시보드로 하면 그 페이지에서 카드를 더해 꾸밉니다", stay: true, rows: rowsOf(f), shows: (c) => c.key !== "list" || f.input === "고르기", value: (k) => (k === "open" ? dbName(f.open) : k === "input" ? kindSay(f.input) : f[k] || ""), notice: o.notice,
+    const fw = subWin(home, { title, note: f.col ? "「선택」 칸은 값을 쉼표로 나눠 적습니다. 이 데이터베이스를 보는 모든 메뉴에 같이 보입니다" : f.top ? "" : f.key && !f.tab ? "" : "데이터베이스를 선택하고, 대시보드로 하면 그 페이지에서 카드를 더해 꾸밉니다", stay: true, rows: rowsOf(f), shows: (c) => c.key !== "list" || f.input === "고르기", value: (k) => (k === "open" ? dbName(f.open) : k === "input" ? kindSay(f.input) : f[k] || ""), notice: o.notice,
       save: (k, v) => { f[k] = k === "open" ? (dbs().find((d) => d.v === v) || { key: "" }).key : k === "input" ? kindOf(v) : String(v || ""); fw.refresh(); },
       done: { label: f.key ? "저장" : "추가", run: async () => { if (await commit(f)) fw.close(); } }, over: () => { form = null; open(); } }); fw.at(home);
   }
   async function commit(f) {
-    if (f.col) { const name = String(f.name || "").trim(), L = [...new Set(String(f.list || "").split(",").map((t) => t.trim()).filter(Boolean))]; if (!name) return o.notice("칸 이름을 적어 주세요"), false; if (!f.input) return o.notice("칸 종류를 골라 주세요"), false; if (f.input === "고르기" && !L.length) return o.notice("고를 값을 쉼표로 나눠 적어 주세요"), false; if (busy) return false; busy = true; try { return await send(Object.assign({ op: "customField", table: f.table, name, input: f.input }, f.key ? { key: f.key } : {}, f.input === "고르기" ? { list: L } : {})); } finally { busy = false; } }
+    if (f.col) { const name = String(f.name || "").trim(), L = [...new Set(String(f.list || "").split(",").map((t) => t.trim()).filter(Boolean))]; if (!name) return o.notice("칸 이름을 적어 주세요"), false; if (!f.input) return o.notice("칸 종류를 선택해 주세요"), false; if (f.input === "고르기" && !L.length) return o.notice("선택할 값을 쉼표로 나눠 적어 주세요"), false; if (busy) return false; busy = true; try { return await send(Object.assign({ op: "customField", table: f.table, name, input: f.input }, f.key ? { key: f.key } : {}, f.input === "고르기" ? { list: L } : {})); } finally { busy = false; } }
     const name = String(f.name || "").trim(); if (!f.tab && !name) return o.notice("이름을 적어 주세요"), false;
-    if ((f.tab || !f.key) && !f.top && !f.open) return o.notice("보여 줄 데이터베이스를 골라 주세요"), false;
+    if ((f.tab || !f.key) && !f.top && !f.open) return o.notice("보여 줄 데이터베이스를 선택해 주세요"), false;
     if (busy) return false; busy = true;
     try {
       const tabMine = () => ({ name: name && f.tab ? name : (f.tab ? name : "") || dbName(f.open).split(" › ").pop() || "탭", open: f.open, home: f.home === DASH ? DASH : null });

@@ -3,22 +3,40 @@
 //   clean(카드들, 열들) → 없는 종류 · 열은 버리고 최소 크기를 지킨 카드들 · firstCards(열들, 힌트) → 저장한 적 없을 때의 카드
 //   tally(줄들, 카드, 값(줄, 열), 열, 이 날의 달까지만) → [{ k 값, n }] · calc(줄들, 카드, 값) → 수(셀 것이 없으면 null) · monthly(줄들, 카드, 값, 오늘) → { now, was } 이번 달 · 지난달(올해 · 지난해) · scale(가장 큰 값, 정수인가, 가장 작은 값) → 눈금들(작은 값이 음수면 0 아래로도) · tones(값들, 옵션들, 색 이름 → 값 이름) → { 값: 색 값 이름 }
 //   열 = { key, label, by 나눌 수 있음, num 숫자, time 날짜, opts 선택 }
-// 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { KINDS } from "../board/logic.mjs?v=87e322b2";
+//   구역(제목 줄) = 카드 목록 안의 한 줄 { t: "구역", name, note } — 다음 구역 전까지가 그 구역. band(카드들, 칸 수) → 카드마다 { span 열둘 가운데 몇, join 앞 숫자와 한 줄로 이음, tail 뒤와 이어짐 } · hop(줄들, 자리, 앞뒤, 구역인가) → 옮긴 { L, at } 또는 null(구역은 딸린 카드째)
+// 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 대시보드-구역.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
+import { KINDS } from "../board/logic.mjs?v=1f2467d3";
 export const RATIO = "비율", YEAR = "올해";
 export const gridOf = (n) => (+n === 3 ? 3 : 4);   /* 격자 칸 수: 3칸 · 4칸 가운데 고름, 처음은 4칸(대표 261229) */
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];
 export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" }, "표": { w: 2, h: "보통" }, "월간": { w: 2, h: "크게" }, "주간": { w: 2, h: "크게" } };
+export const SEC = "구역";
 export const isRows = (t) => !!KINDS[t] || t === "표", isCal = (t) => t === "월간" || t === "주간", isChart = (t) => ["원", "막대", "선"].includes(t);
 export const fits = (c) => { const m = TYPES[c.t], at = (h) => Math.max(HEIGHTS.indexOf(m.h), HEIGHTS.indexOf(h)); return Object.assign({}, c, { w: Math.min(COLS, Math.max(m.w, c.w || 0)), h: HEIGHTS[at(c.h)] }); };
 export function clean(cards, cols) {
   const has = (k, what) => cols.some((c) => c.key === k && c[what]);
-  return (Array.isArray(cards) ? cards : []).filter((c) => c && TYPES[c.t]).map((c) => {
+  return (Array.isArray(cards) ? cards : []).filter((c) => c && (TYPES[c.t] || c.t === SEC)).map((c) => {
+    if (c.t === SEC) return Object.assign({ t: SEC, name: String(c.name || SEC) }, c.note ? { note: String(c.note) } : {});
     const x = fits(c); if (x.agg && !(x.agg === RATIO && x.t === "숫자") && !has(x.num, "num")) { delete x.agg; delete x.num; } if (x.on && !has(x.on, "time")) delete x.on;
     if (isChart(x.t) && !has(x.by, "by")) { const c0 = byOf(cols); if (!c0) return null; x.by = c0.key; } return x;
   }).filter(Boolean);
 }
 const byOf = (cols) => cols.find((c) => c.by && c.opts) || cols.find((c) => c.by);
+export const LINE = 12;   /* 격자를 열둘로 나눠 2 · 3 · 4칸과 숫자 셋을 같은 선에 맞춤 */
+export function band(L, cols) {
+  const num = (c) => !!c && c.t === "숫자", size = (c) => (cols === 2 && !num(c) ? 2 /* 좁은 화면(두 칸)에서는 숫자만 나란히 — 차트 · 목록은 한 줄에 하나(대표 261231) */ : Math.min(cols, c.w)), out = L.map((c) => (c.t === SEC ? { span: LINE } : { span: (size(c) * LINE) / cols })); let x = 0, row = [];
+  const wide = (i) => size(L[i]), end = (next) => {   /* 숫자만 있는 줄이 덜 찼고 다음 것이 그 자리에 못 들어오면 남은 폭을 나눠 채움(가운데가 비지 않게) */
+    if ((row.length > 1 || cols === 2) && row.every((i) => num(L[i])) && x < cols && (!next || next.t === SEC || size(next) > cols - x)) row.forEach((i) => { out[i].span = (wide(i) * LINE) / x; }); };
+  L.forEach((c, i) => {
+    if (c.t === SEC || x + size(c) > cols) { end(c); x = 0; row = []; } if (c.t === SEC) return;
+    const p = row.length ? row[row.length - 1] : -1; if (p >= 0 && num(c) && num(L[p]) && L[p].h === c.h) { out[i].join = true; out[p].tail = true; } row.push(i); x += wide(i);
+  }); end(null); return out;
+}
+export function hop(L, i, d, isSec) {
+  const O = L.slice(); if (!isSec(L[i])) { const j = i + d; if (j < 0 || j >= L.length) return null; O.splice(j, 0, O.splice(i, 1)[0]); return { L: O, at: j }; }
+  const S = L.map((c, n) => (isSec(c) ? n : -1)).filter((n) => n >= 0), k = S.indexOf(i), o = S[k + d]; if (o == null) return null;
+  const a = Math.min(i, o), b = Math.max(i, o), e = S[Math.max(k, k + d) + 1] ?? L.length; return { L: L.slice(0, a).concat(L.slice(b, e), L.slice(a, b), L.slice(e)), at: d < 0 ? a : a + (e - b) };
+}
 export function firstCards(cols, hint) {
   const st = cols.find((c) => c.key === hint.state && c.by) || cols.find((c) => c.by && c.opts), num = cols.find((c) => c.num && c.won), day = cols.find((c) => c.key === hint.date && c.by);
   const N = [{}].concat(day ? { on: day.key } : [], num ? { agg: "합계", num: num.key } : [], day && num ? { agg: "합계", num: num.key, on: day.key } : []);
@@ -51,12 +69,13 @@ export function tally(rows, c, value, col, until) {
   const L = [...G].map(([k, R]) => ({ k, n: calc(R, c, value) || 0 })), at = (k) => { const i = (col.opts || []).findIndex((o) => o.v === k); return i < 0 ? 1e6 : i; };
   return L.sort((a, b) => at(a.k) - at(b.k) || b.n - a.n);
 }
-/* 원 조각의 색: 옵션마다 제 색이 다르면 그 색, 아니면 정한 차례(색각 검사를 통과한 다섯) — 값에 매인 색이라 거르거나 차례가 바뀌어도 그대로 */
+/* 원 조각의 색: 옵션의 제 색 — 앞 옵션과 겹치는 것만 아직 안 쓴 색으로(완납 초록 · 미납 주황처럼 줄의 배지와 같은 색이라야 뜻이 바로 읽힘). 색이 모두 한 가지거나 없으면 정한 차례(색각 검사를 통과한 다섯) — 값에 매인 색이라 거르거나 차례가 바뀌어도 그대로 */
 export const ORDER = ["파랑-5", "초록-5", "고르기-보라-점", "주황-5", "고르기-분홍-점"];
 export const REST = "회색-4";
-export function tones(keys, opts, dot) {
-  const own = opts && opts.map((o) => dot(o.c)), K = opts ? opts.map((o) => o.v) : keys.slice().sort(), use = own && new Set(own).size === own.length ? own : ORDER;
+export function tones(keys, opts0, dot, shown) {   /* shown = 그림에 나온 값들 — 색이 겹치는 선택(회색 여럿)은 나온 것끼리만 갈라 다섯 안에서 안 겹치게 */
+  const opts = opts0 && (shown ? opts0.filter((o) => shown.includes(o.v)) : opts0), own = opts && opts.map((o) => dot(o.c)), K = opts ? opts.map((o) => o.v) : keys.slice().sort(), hue = (c) => String(c).replace(/-[^-]*$/, ""), took = new Set((own || []).map(hue)), free = ORDER.filter((c) => !took.has(hue(c)));
+  const use = own && (took.size > 1 || (shown && own.length === 1)) ? own.map((c, i) => (own.findIndex((x) => hue(x) === hue(c)) === i && !(shown && hue(c) === hue(REST)) ? c : free.shift())) : ORDER;
   return Object.fromEntries(K.map((k, i) => [k, use[i] || REST]));
 }
 /* 원에는 다섯 조각까지, 나머지는 '그 밖' 하나로 */
-export const slices = (L) => { const S = L.filter((x) => x.n > 0).sort((a, b) => b.n - a.n), r = S.slice(5).reduce((a, x) => a + x.n, 0); return S.slice(0, 5).concat(r ? { k: null, n: r } : []); };
+export const slices = (L, max = 5) => { const S = L.filter((x) => x.n > 0).sort((a, b) => b.n - a.n), m = S.length > max + 1 ? max : max + (S.length === max + 1 && max < 5 ? 1 : 0), r = S.slice(m).reduce((a, x) => a + x.n, 0); return S.slice(0, m).concat(r ? { k: null, n: r } : []); };

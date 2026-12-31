@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=87e322b2';
+import { clean, live, sayRule } from './filter.mjs?v=1f2467d3';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -63,6 +63,8 @@ function rect(s) { const R = baseRect(s); return R && s.fd ? Object.assign({ sin
 const inRange = (s, c) => { const R = baseRect(s), p = at(s, c); return !!R && p.ri >= R.r0 && p.ri <= R.r1 && p.ci >= R.c0 && p.ci <= R.c1; };
 const rowsOf = (s, a, b) => s.rows.slice(a, b + 1);
 const colsOf = (s, a, b) => s.order.slice(a, b + 1);
+/* 줄 메뉴가 받을 줄들: 고른 줄, 또는 여러 줄에 걸친 칸 범위의 줄(그 안에서 열었을 때만). 한 줄이면 null */
+export const picksOf = (s, row) => { if (s.line) return s.line.rows; const R = s.end && baseRect(s), L = R ? area(s, R).rows : []; return L.length > 1 && L.includes(row) ? L : null; };
 const area = (s, R) => ({ rows: rowsOf(s, R.r0, R.r1), cols: colsOf(s, R.c0, R.c1) });
 
 /* 시작 칸 A(기준) · 끝 칸 B 로 범위를 잡음. 여러 열을 켜지 않았으면 끝 칸의 열은 시작 열에 묶임 */
@@ -257,7 +259,7 @@ export function on(s, ev) {
       return none(sel);
     }
     case 'copy': { const R = baseRect(s); if (!R && !s.line) return none(s); const a = R ? area(s, R) : { rows: s.line.rows, cols: s.order };   /* 고른 줄 = 보이는 칸 모두 */ return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
-    case 'paste': { if (s.line) return { s, fx: [EAT, { t: 'notice', text: '줄이 아니라 칸을 고르고 붙여 주세요' }] }; const R = baseRect(s); return { s, fx: [EAT, R ? Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R)) : { t: 'paste', rows: [], cols: [] }] }; }   /* 고른 칸이 없어도 됨(줄이 하나도 없는 표) — 어디에 넣을지는 자리가 정함 */
+    case 'paste': { if (s.line) return { s, fx: [EAT, { t: 'notice', text: '줄이 아니라 칸을 선택하고 붙여 주세요' }] }; const R = baseRect(s); return { s, fx: [EAT, R ? Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R)) : { t: 'paste', rows: [], cols: [] }] }; }   /* 고른 칸이 없어도 됨(줄이 하나도 없는 표) — 어디에 넣을지는 자리가 정함 */
     case 'pasted': {   /* 자리가 붙여넣은 뒤 알려 줌: 여러 칸이면 붙여넣은 자리를 범위로 고름(표 밖으로 넘치는 것은 버림) */
       const R = baseRect(s), h = ev.rows || 1, w = ev.cols || 1; if (!R || (h < 2 && w < 2)) return none(s);
       const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
@@ -282,6 +284,11 @@ export function on(s, ev) {
         s2.line = L.length ? { from: keep(s.line.from), rows: L } : null; if (L.length) s2.sel = { row: keep(s.sel.row), col: s.sel.col };
       }
       return none(s2);
+    }
+    case 'colGrow': {   /* 새로 들어온 값이 더 길면 그 열만 넓힘 — 처음 너비도 같이라 보기 설정이 바뀐 것으로 치지 않음. 손으로 바꾼 열은 그대로 */
+      const cols = Object.assign({}, s.cols), base = Object.assign({}, s.base.cols); let n = 0;
+      Object.entries(ev.w).forEach(([k, w]) => { const c = cols[k], b = base[k]; if (!c || !b || c.w !== b.w || w <= c.w) return; const to = Math.min(c.maxW, w); cols[k] = Object.assign({}, c, { w: to }); base[k] = Object.assign({}, b, { w: to }); n++; });
+      return none(n ? up(s, { cols, base: Object.assign({}, s.base, { cols: base }) }) : s);
     }
     case 'colResize': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, ev.w, ev.fit), ev.drag) : none(s); }
     case 'colAutoFit': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, 0, ev.fit)) : none(s); }   /* 구분선 두 번 누르기 = 내용에 맞춤(최소 너비보다 좁지 않게 · 상한에서 끊음) */

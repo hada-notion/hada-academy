@@ -5,14 +5,14 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=87e322b2";
-import { plain } from "../inputs/doc/logic.mjs?v=87e322b2";
-import { spare } from "../server/options.mjs?v=87e322b2";
-import { hues } from "../menus/hues.mjs?v=87e322b2";
-import { dayOf } from "../core/span.mjs?v=87e322b2";
-import { rowLooks } from "../server/row-looks.mjs?v=87e322b2";
-import { minutes } from "./logic.mjs?v=87e322b2";
-import { propName } from "./props.mjs?v=87e322b2";
+import { idsOf, plainText } from "../server/rows.mjs?v=1f2467d3";
+import { plain } from "../inputs/doc/logic.mjs?v=1f2467d3";
+import { spare } from "../server/options.mjs?v=1f2467d3";
+import { hues } from "../menus/hues.mjs?v=1f2467d3";
+import { dayOf } from "../core/span.mjs?v=1f2467d3";
+import { rowLooks } from "../server/row-looks.mjs?v=1f2467d3";
+import { minutes } from "./logic.mjs?v=1f2467d3";
+import { propName } from "./props.mjs?v=1f2467d3";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", LESSONS = "수업목록", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -70,7 +70,8 @@ function classed(at, names, made, sum, many) {
   const L = idsOf(at("클래스ids") || at("클래스id")).map((id) => names[id]).filter(Boolean), subs = L.length ? L : at("클래스") ? [at("클래스")] : [NONE];
   const lab = at("시간표구분") || at("구분") || (L.length > 1 && many);   /* 시간표와 같은 이름: 그 시간표의 구분(클리닉 · 자기주도) → 클래스가 여럿이면 「세션」(시간표 구성의 named.many), 클래스명은 뒤에 */
   const own = lab || (L.length === 1 && L[0]);   /* 저장된 수업의 서버 제목은 날짜 · 시각이라 블록에서는 클래스명 */
-  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
+  const bare = !own && !at("이름") && subs[0] === NONE && made === "보강";   /* 클래스가 없는 수업의 서버 제목 = 「보강 수업」 — 요약에 보강을 되풀이하지 않음 */
+  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" && !bare ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
 }
 /* 막대의 글 = 그 자료가 사는 메뉴(home) 구성의 처음 자리(look.캘린더 — title · more · sum)가 있으면 그것 */
 function fromList(view, m, x, work, look, names, many) {
@@ -131,7 +132,7 @@ export function tones(O, E) {
 const no = () => Promise.resolve({ ok: false, why: "순서와 색을 바꿀 수 없는 값입니다" });
 /* grow = 값도 추가 · 이름 수정 · 사용 중지 · 삭제(새 값은 목록이 하나로 정해졌을 때만 — 어느 목록의 것인지 알 수 있어야 함) */
 export function editor(O, keys, done, grow) {
-  const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
+  const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length || (!grow && !L.some((x) => x.all().length)) /* 값을 더할 수 없는 자리면 고칠 값이 있을 때만 */) return null;
   const on = (v) => L.find((y) => y.all().includes(v)), pass = (k) => (v, ...a) => { const x = on(v); return x ? x.E[k](v, ...a) : no(); };
   return {
     ...(grow && { name: pass("name"), off: pass("off"), remove: pass("remove"), shift: pass("shift"), check: pass("check"), ...(L.length === 1 && { add: L[0].E.add }) }),

@@ -1,16 +1,16 @@
 // 수강의 시간표 창 — 수강 하나가 들어갈 시간표 블록을 주간 캘린더에서 고르거나 새로 만든다(대표 261226 — 서버 저장소 docs/결정/화면/수강-추가에서-시간표도.md).
-//   blockWin(X { call 창구, branch() 지금 관 }, o { home, at, notice, id 수강 id, of(칸) 그 수강 줄의 글, cfg 구성의 blocks { op, by, list 블록 보기, mine 수강의 블록 보기, eq 그 보기를 거를 칸, cls 수강 줄의 클래스 id 칸, name 클래스 이름 칸, who 학생 칸, from 시작일 칸 }, done(답) 저장된 뒤 }) → 가운데 창(view/sub-win.js)
+//   blockWin(X { call 창구, branch() 지금 관 }, o { home, at, notice, id 수강 id, more [{ id, of }] 같이 추가한 같은 클래스의 수강들(고른 시간을 모두에게), of(칸) 그 수강 줄의 글, cfg 구성의 blocks { op, by, list 블록 보기, mine 수강의 블록 보기, eq 그 보기를 거를 칸, cls 수강 줄의 클래스 id 칸, name 클래스 이름 칸, who 학생 칸, from 시작일 칸 }, done(답) 저장된 뒤 }) → 가운데 창(view/sub-win.js)
 //   왼쪽 = 학생 · 클래스 · 수업 요일(고른 것) · 시작일(보기만) + [저장] · 오른쪽 = 날짜 없는 한 주(cal/draw.js — 시간표와 같은 그림)
 //   그 클래스의 블록 = 또렷하게, 누르면 고름 · 다른 클래스의 블록 = 흐리게(겹침만 보임) · 빈 칸을 끌면 새 시간(점선 — 다시 누르면 없어짐). 저장 = 창구 말 하나(cfg.op)로 한 번에
-import { css, style } from "../core/dom.js?v=87e322b2";
-import { calCss, weekHtml } from "../cal/draw.js?v=87e322b2";
-import { DEF, WEEK } from "../cal/look.mjs?v=87e322b2";
-import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=87e322b2";
-import { weekday, ymd } from "../core/span.mjs?v=87e322b2";
-import { blockTone } from "../inputs/pick-board/draw.js?v=87e322b2";
-import { cellText, say } from "../server/rows.mjs?v=87e322b2";
-import { ask } from "../core/ask.js?v=87e322b2";
-import { stepIn, subWin } from "../view/sub-win.js?v=87e322b2";
+import { css, style } from "../core/dom.js?v=1f2467d3";
+import { calCss, weekHtml } from "../cal/draw.js?v=1f2467d3";
+import { DEF, WEEK } from "../cal/look.mjs?v=1f2467d3";
+import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=1f2467d3";
+import { weekday, ymd } from "../core/span.mjs?v=1f2467d3";
+import { blockTone } from "../inputs/pick-board/draw.js?v=1f2467d3";
+import { cellText, say } from "../server/rows.mjs?v=1f2467d3";
+import { ask } from "../core/ask.js?v=1f2467d3";
+import { stepIn, subWin } from "../view/sub-win.js?v=1f2467d3";
 
 const winCss = css`
 .bw{display:flex;flex-direction:column}
@@ -31,20 +31,20 @@ const v = (c) => (!c ? "" : c.v == null ? "" : String(c.v)), ids = (c) => (!c ? 
 export async function blockWin(X, o) {
   style(calCss); style(winCss);
   const C = o.cfg, read = (q) => Promise.resolve(X.call(Object.assign({ op: "slice", branch: X.branch() }, q))).then((r) => (r && r.ok ? r.rows || [] : null), () => null);
-  const sid = C.sid ? o.of(C.sid) : "", [all, mine, took] = await Promise.all([read({ name: C.list }), read({ name: C.mine, eq: { [C.eq]: o.id } }), sid ? read({ name: C.mine, eq: { [C.sid]: sid } }) : []]);
+  const ALL = [o].concat(o.more || []), who = o.of(C.who) + (ALL.length > 1 ? " 외 " + (ALL.length - 1) + "명" : ""), [all, mine, took] = await Promise.all([read({ name: C.list }), read({ name: C.mine, eq: { [C.eq]: o.id } }), Promise.all([o].concat(o.more || []).map((x) => (C.sid && x.of(C.sid) ? read({ name: C.mine, eq: { [C.sid]: x.of(C.sid) } }) : []))).then((L) => L.flatMap((q) => q || []))]);
   if (!all || !mine) return o.notice("시간표를 읽지 못했습니다");
-  const OTHER = new Set((took || []).filter((r) => v(r.cells[C.eq]) !== o.id && (!v(r.cells.연결끝) || v(r.cells.연결끝) >= ymd(new Date()))).map((r) => v(r.cells.시간표id)));
+  const OTHER = new Set((took || []).filter((r) => !ALL.some((x) => x.id === v(r.cells[C.eq])) && (!v(r.cells.연결끝) || v(r.cells.연결끝) >= ymd(new Date()))).map((r) => v(r.cells.시간표id)));
   const cls = o.of(C.cls), today = ymd(new Date()), days = weekOf(today, 7), dayAt = (n) => days.find((d) => weekday(d) === n);
   const B = all.map((r) => ({ id: r.start, d: Number(v(r.cells.요일)), s: mins(v(r.cells.시작)), e: mins(v(r.cells.끝)), name: cellText(r.cells.클래스), mine: ids(r.cells.클래스ids).concat(v(r.cells.클래스id)).includes(cls), off: v(r.cells.보강시간) === "true", end: v(r.cells.적용끝) })).filter((b) => b.s != null && b.e != null && !b.off && (!b.end || b.end >= today)).filter((b) => b.mine || OTHER.has(b.id));   /* 보이는 블록 = 이 클래스의 것(고름) + 이 학생이 지금 듣는 다른 클래스의 것(흐리게 — 겹침만 봄, 대표 261227) */
   const live = mine.filter((r) => { const t = v(r.cells.연결끝); return !t || t >= today; }).map((r) => v(r.cells.시간표id)), on = new Set(live.filter((id) => B.some((b) => b.id === id))), made = [];
   const picked = () => B.filter((b) => on.has(b.id)).concat(made).sort((a, b) => a.d - b.d || a.s - b.s), text = () => picked().map((b) => DOW[b.d] + " " + clock(b.s)).join(" · ");
   let busy = false, redraw = () => {};
-  const title = [o.of(C.who), "시간표"].filter(Boolean).join(" · "), NOTE = "블록을 눌러 고르거나, 빈 칸을 끌어 새 시간을 만듭니다";
+  const title = [who, "시간표"].filter(Boolean).join(" · "), NOTE = "블록을 눌러 선택하거나, 빈 칸을 끌어 새 시간을 만듭니다";
   const drawCal = (box, api) => {
       box.classList.add("bw");
       redraw = () => {
         const tone = blockTone("파랑"), gray = blockTone("회색");
-        const E = B.map((b) => ({ id: b.id, from: dayAt(b.d), to: dayAt(b.d), s: b.s, e: b.e, title: b.name, tone: b.mine ? tone : gray })).concat(made.map((b, i) => ({ id: "new" + i, from: dayAt(b.d), to: dayAt(b.d), s: b.s, e: b.e, title: "새 시간", more: o.of(C.who), tone })));
+        const E = B.map((b) => ({ id: b.id, from: dayAt(b.d), to: dayAt(b.d), s: b.s, e: b.e, title: b.name, tone: b.mine ? tone : gray })).concat(made.map((b, i) => ({ id: "new" + i, from: dayAt(b.d), to: dayAt(b.d), s: b.s, e: b.e, title: "새 시간", more: who, tone })));
         box.innerHTML = weekHtml({ day: days[0], today: "", at: "", now: 0, E, max: 2, L: Object.assign({}, DEF, { cal: WEEK, wd: 7, gap: HOUR }), bare: true, still: true });
         box.querySelectorAll(".cx-ev").forEach((el) => { const id = el.dataset.id, b = B.find((x) => x.id === id); el.classList.add(!b ? "fresh" : !b.mine ? "faint" : on.has(id) ? "picked" : "plain"); if (b && b.mine) el.setAttribute("aria-pressed", on.has(id)); });
         api.refresh();
@@ -66,22 +66,24 @@ export async function blockWin(X, o) {
     if (busy) return; const hit = B.filter((x) => !x.mine && picked().some((p) => p.d === x.d && p.s < x.e && x.s < p.e));
     if (hit.length && !warned) { warned = true; if (!(await ask({ title: "다른 수강 시간과 겹칩니다", lines: [...new Set(hit.map((x) => x.name + " · " + DOW[x.d] + " " + clock(x.s)))], ok: "그대로 저장" }))) return; }
     busy = true;
-    const r = await Promise.resolve(X.call({ op: C.op, [C.by]: o.id, timetables: [...on], blocks: made.map((b) => ({ weekday: String(b.d), start_time: hm(b.s), end_time: hm(b.e) })) })).catch(() => null); busy = false;
-    if (!r || !r.ok) return o.notice(say(r ? r.why : "net"));
+    const r = await Promise.resolve(X.call({ op: C.op, [C.by]: o.id, timetables: [...on], blocks: made.map((b) => ({ weekday: String(b.d), start_time: hm(b.s), end_time: hm(b.e) })) })).catch(() => null);
+    /* 같이 추가한 수강들: 첫 수강에 들어간 시간(새로 만든 것까지)을 그대로 */
+    let bad = r && r.ok ? 0 : null; if (bad === 0 && ALL.length > 1) { const now = await read({ name: C.mine, eq: { [C.eq]: o.id } }), T = now && now.filter((q) => !v(q.cells.연결끝) || v(q.cells.연결끝) >= today).map((q) => v(q.cells.시간표id)); for (const x of ALL.slice(1)) { const z = T && (await Promise.resolve(X.call({ op: C.op, [C.by]: x.id, timetables: T, blocks: [] })).catch(() => null)); if (!z || !z.ok) bad++; } }
+    busy = false; if (bad == null) return o.notice(say(r ? r.why : "net")); if (bad) o.notice(bad + "명에게는 시간을 넣지 못했습니다. 수강의 「시간표」에서 다시 넣어 주세요");
     close(); o.done(r);
   }
   /* 놓는 자리: 보조창 안 = 한 단계 들어감 · 본문 = 오른쪽 보조창(o.pane) · 둘 다 없으면 가운데 창(대표 261227 "알림창 말고 보조창에서") */
   const sheet = (home, close) => {
     const el = Object.assign(document.createElement("div"), { className: "bw-a" }); el.innerHTML = '<div class="bw-s">' + NOTE + '<b></b></div><div></div><button type="button" class="sw-go">저장</button>'; home.append(el);
-    const say1 = el.querySelector("b"); drawCal(el.children[1], { refresh() { say1.textContent = [o.of(C.name), text() || "고른 시간 없음"].filter(Boolean).join(" · "); } });
+    const say1 = el.querySelector("b"); drawCal(el.children[1], { refresh() { say1.textContent = [o.of(C.name), text() || "선택한 시간 없음"].filter(Boolean).join(" · "); } });
     el.lastChild.addEventListener("click", (e) => { e.stopPropagation(); save(close); });
   };
   const st = stepIn(o.at, { title, back: () => st.close() });
   if (st) { sheet(st.home, () => st.close()); return { close: () => st.close() }; }
   if (o.pane) { o.pane({ title }, (b) => { sheet(b.home, () => b.over()); return { close() {} }; }); return null; }
-  const w = subWin(o.home, { title: [o.of(C.who), "시간표"].filter(Boolean).join(" · "), stay: true, notice: o.notice, over: o.over || (() => {}),
+  const w = subWin(o.home, { title, stay: true, notice: o.notice, over: o.over || (() => {}),
     rows: [{ key: "who", label: "학생", input: "글", kind: "글", ro: "수강의 학생입니다" }, { key: "cls", label: "클래스", input: "글", kind: "글", ro: "수강의 클래스입니다" }, { key: "when", label: "수업 요일", input: "글", kind: "글", ro: "오른쪽 캘린더에서 고릅니다" }, { key: "from", label: "수강 시작일", input: "글", kind: "글", ro: "수강에 적힌 시작일입니다" }],
-    value: (k) => (k === "when" ? text() : k === "who" ? o.of(C.who) : k === "cls" ? o.of(C.name) : o.of(C.from)), save: () => {},
+    value: (k) => (k === "when" ? text() : k === "who" ? who : k === "cls" ? o.of(C.name) : o.of(C.from)), save: () => {},
     side: { title: "수업 요일", note: NOTE, wide: true, draw: drawCal },
     done: { label: "저장", run: () => save(() => w.close()) } });
   w.at(o.at); return w;

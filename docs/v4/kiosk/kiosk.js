@@ -3,11 +3,11 @@
 //   서버와 이을 때는 명단 전체 대신 source { head() → Promise<{ academy, closed }>, find(번호) → Promise<{ rows, why }> } — 누른 번호에 맞는 학생만 받음(이름은 서버가 가려 줌)
 //   start({ box, source { roster() → Promise<{ academy, roster }>, mark({ student, lesson, type "in" | "out" }) → Promise<{ ok, done, at, why }> }, now() → "HH:MM" })
 //   흐름 계산은 flow.mjs. 명단은 화면 메모리에만 두고 5분마다 다시 받는다. 약속 원본: 서버 저장소 docs/결정/화면/키오스크-뒷-4자리와-수업마다-체크.md
-import { css, esc, style } from "../core/dom.js?v=87e322b2";
-import { avatar } from "../icons/avatar.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { LOGO } from "../icons/logo.js?v=87e322b2";
-import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=87e322b2";
+import { css, esc, style } from "../core/dom.js?v=1f2467d3";
+import { avatar } from "../icons/avatar.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { LOGO } from "../icons/logo.js?v=1f2467d3";
+import { DIGITS, lessonsOf, mask, next } from "./flow.mjs?v=1f2467d3";
 
 const kCss = css`
 html,body{margin:0;height:100%;background:var(--바탕-종이);font-family:var(--글꼴-기본);color:var(--회색-9);-webkit-tap-highlight-color:transparent;user-select:none}
@@ -80,9 +80,9 @@ export function start({ box, source, now = clock }) {
       + '<div class="kk-d" aria-label="누른 번호">' + Array.from({ length: DIGITS }, (_, i) => '<i class="' + (digits[i] ? "on" : i === digits.length ? "next" : "") + '">' + esc(digits[i] || "") + "</i>").join("") + "</div>"
       + '<div class="kk-p">' + KEYS.map((k) => '<button type="button" data-k="' + k + '"' + (KEY_TEXT[k] ? ' class="f"' : "") + (k === "back" ? ' aria-label="한 글자 지우기"' : "") + ">" + (KEY_TEXT[k] || k) + "</button>").join("") + "</div>"
       + '<div class="kk-go">' + ["in", "out"].map((t) => '<button type="button" data-go="' + t + '" class="' + (t === "in" ? "main" : "") + (digits.length === DIGITS && type === t ? " at" : "") + '"' + (digits.length === DIGITS && !busy ? "" : " disabled") + ">" + WORD[t] + "</button>").join("") + "</div>";
-    const pickS = () => '<div class="kk-h"><b>학생을 골라 주세요</b><span>같은 번호의 학생이 ' + view.students.length + "명 있습니다</span></div>"
+    const pickS = () => '<div class="kk-h"><b>학생을 선택해 주세요</b><span>같은 번호의 학생이 ' + view.students.length + "명 있습니다</span></div>"
       + '<div class="kk-l">' + view.students.map((s, i) => '<button type="button" data-s="' + esc(s.student) + '" class="' + (i === at ? "at" : "") + '">' + avatar(mask(s.name), true) + '<span class="kk-t"><b>' + esc(mask(s.name)) + "</b><small>" + esc(lessonsOf(s).map((l) => l.class).filter(Boolean).join(" · ") || "오늘 수업 없음") + "</small></span></button>").join("") + "</div>" + BACK;
-    const pickL = () => '<div class="kk-h"><b>' + esc(mask(view.student.name)) + " · 어느 수업인가요?</b><span>오늘 수업이 " + view.lessons.length + "개 있습니다 · " + WORD[type] + "할 수업을 골라 주세요</span></div>"
+    const pickL = () => '<div class="kk-h"><b>' + esc(mask(view.student.name)) + " · 어느 수업인가요?</b><span>오늘 수업이 " + view.lessons.length + "개 있습니다 · " + WORD[type] + "할 수업을 선택해 주세요</span></div>"
       + '<div class="kk-l">' + view.lessons.map((l, i) => '<button type="button" data-l="' + esc(l.id) + '" class="' + (i === at ? "at" : "") + '"><span class="kk-ic">' + icon("clock", 20) + '</span><span class="kk-t"><b>' + esc(l.class || "수업") + "</b><small>" + esc(span(l)) + "</small></span>" + (stateOf(l) ? '<span class="kk-st' + (l.out ? " out" : "") + '">' + esc(stateOf(l)) + "</span>" : "") + "</button>").join("") + "</div>" + BACK;
     const shut = '<div class="kk-h"><b>열려 있지 않은 키오스크입니다</b><span>선생님께 말씀해 주세요</span></div>';
     const body = R.closed ? shut : view.step === "student" ? pickS() : view.step === "lesson" ? pickL() : pad;

@@ -13,16 +13,20 @@ export const KEYS = {
   블록: [["←→", "앞뒤 일정"], ASIDE, DEL, UNDO, FREE],
   날짜: [["←→", "하루"], ["↑↓", "한 주"], ["PgUp · PgDn", "한 달"], ["Enter", "하루 보기"], ["T", "오늘"], ["Alt+휠", "확대"]],
   정보: [["↑↓", "항목 이동"], ["Enter", "입력"], UNDO, FREE],
-  입력: [["Enter", "저장"], ["Tab", "다음 칸"], ["Esc", "취소"]],
+  입력: [["Enter", "확인"], ["Tab", "다음 칸"], ["Esc", "취소"]],
+  추가: [["Enter", "확인"], ["Tab", "다음 칸"], ["Ctrl+S", "추가"], ["Esc", "취소"]],   /* 추가 창 — Enter 는 그 칸만, 다 적고 Ctrl+S */
   기록: EDIT.concat([["Ctrl+Enter", "저장"]]),
   피드: EDIT.concat([["Ctrl+Enter", "게시"]]),
 };
 const seen = (e) => !!e && e.getClientRects().length > 0, find = (root, q) => [...root.querySelectorAll(q)].find(seen);
+/* 그 자리의 키 — 줄을 지울 수 없는 표(가장 가까운 페이지의 NODROP = 1 — view/page.js)에서는 삭제를 뺌 */
+export const NODROP = "data-nodrop";
+export const keysAt = (doc) => { const a = doc.activeElement || doc.body, L = KEYS[whereOf(doc)]; const page = a.closest && a.closest("[" + NODROP + "]"); return page && page.getAttribute(NODROP) === "1" ? L.filter((k) => k !== DEL) : L; };
 export function whereOf(doc) {
   const a = doc.activeElement || doc.body, up = (q) => a.closest && a.closest(q);
   if (a.tagName === "HADA-DOC") return a.hasAttribute("readonly") ? "일반" : up(".bw") ? "피드" : "기록";
   const typing = /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|file)$/.test(a.type) && !a.classList.contains("idle"), info = up(".if-r"), cell = up(".tb-c");
-  if (typing) return info || cell ? "입력" : "일반";
+  if (typing) { const w = info && up(".sw,.as"); return w && find(w, '[data-sw="done"]') ? "추가" : info || cell ? "입력" : "일반"; }
   if (info && info.classList.contains("on")) return "정보";
   const grid = up(".tbx"); if (grid) return find(grid, '.tb-row[aria-selected="true"]') ? "줄" : find(grid, ".tb-c.sel") ? "표" : "일반";
   const list = up(".bd"), row = list && find(list, ".bd-r.on"); if (row) return row.querySelector(".bd-sg") ? "체크" : "목록";

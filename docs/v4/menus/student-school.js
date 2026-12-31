@@ -3,9 +3,9 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교나 학교구분을 고르는 순간 저장 — 학교를 모르면 학교구분만(대표 261223). 학교를 고르면 학교구분은 그 학교의 것. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=87e322b2";
-import { shared, sideRows } from "../server/side-rows.mjs?v=87e322b2";
-import "../server/hada-preview.js?v=87e322b2";
+import { cellText, say } from "../server/rows.mjs?v=1f2467d3";
+import { shared, sideRows } from "../server/side-rows.mjs?v=1f2467d3";
+import "../server/hada-preview.js?v=1f2467d3";
 
 const PV = window.hadaPreview, LV = ["유치원/어린이집", "초등학교", "중학교", "고등학교"], TABLE = "student_schools";
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }), raw = (c) => (c && c.v != null && c.v !== "" ? c.v : null);
@@ -64,7 +64,7 @@ export function schoolSub({ call, STU, schools, toSchool }) {
         if ((of(k)[c] || null) === to || (c === "level" && (!to || of(k).school_id))) return;   /* 학교가 있으면 학교구분은 학교를 따름 */
         commit({ kind: "edit", id: of(k).id, col: c, value: to, level: c === "school_id" ? school(to).kind : undefined }, () => { const x = S.find((y) => y.id === real(k)); return x && { op: "edits", items: [{ src: { t: TABLE, id: x.id, c }, value: to, expect: x[c] || null }] }; }, "", run);
       },
-      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.starts_on || x.ends_on ? "학교나 학교구분을 골라야 추가됩니다" : ""; },
+      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.starts_on || x.ends_on ? "학교나 학교구분을 선택해야 추가됩니다" : ""; },
       drop: (k, run) => commit({ kind: "trash", id: of(k).id }, () => S.some((x) => x.id === real(k)) && { op: "trash", items: [{ t: TABLE, id: real(k) }] }, "학적을 휴지통으로 보냈습니다", run),
     });
     /* 정보 줄 · ⟳ · 되돌리기로 학생이 바뀌면 학적도 다시 */

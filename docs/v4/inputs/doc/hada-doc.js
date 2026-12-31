@@ -10,14 +10,14 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 · 노션 글 붙여넣기 = 블록으로(notion.mjs — 상자 · 색 · 아이콘까지) · 알림 상자 안 Enter = 다음 줄, 빈 줄에서 한 번 더 = 상자 밖
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=87e322b2';
-import { icon } from '../../icons/icon.js?v=87e322b2';
-import './card.js?v=87e322b2';
-import { clean } from './clean.js?v=87e322b2';
-import './table.js?v=87e322b2';
-import { HANDS } from './hands.mjs?v=87e322b2';
-import { fromNotion, NOTION } from './notion.mjs?v=87e322b2';
-import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=87e322b2';
+import { css } from '../../core/dom.js?v=1f2467d3';
+import { icon } from '../../icons/icon.js?v=1f2467d3';
+import './card.js?v=1f2467d3';
+import { clean } from './clean.js?v=1f2467d3';
+import './table.js?v=1f2467d3';
+import { HANDS } from './hands.mjs?v=1f2467d3';
+import { fromNotion, NOTION } from './notion.mjs?v=1f2467d3';
+import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=1f2467d3';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -28,7 +28,7 @@ import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk,
   .bar button[aria-pressed="true"]{background:var(--강조-연함);border-color:var(--강조-중간);color:var(--강조-진함)}
   .saved{min-width:var(--크기-52);text-align:right;color:var(--초록-6)}
   .saved[data-on="1"]{color:var(--편집기-흐린글)}
-  .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);word-break:keep-all;overflow-wrap:anywhere}
+  .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}   /* white-space 를 바깥(목록에서 펼친 자리 = pre-line)에서 물려받으면 상자 안 Enter 가 <br> 이 아니라 글자로 들어가 상자 밖으로 못 나옴 */
   .ed>*{margin:0;padding:var(--간격-2) var(--간격-4);border-radius:var(--모서리-4);position:relative}
   .ed>*:hover{background:var(--편집기-올림)}
   .ed h1{font-size:var(--글자-22);font-weight:var(--굵기-700);margin-top:var(--간격-10);line-height:1.4}

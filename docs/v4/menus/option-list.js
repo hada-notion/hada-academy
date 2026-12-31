@@ -3,17 +3,17 @@
 //   따로 표를 가진 목록(구성의 lists — 영역 · 과목 · 청구 항목 · 휴가 종류)도 한 줄: 칸이 이름 · 색 · 순서뿐이면 같은 값 판(server/row-values.mjs, up 이 있으면 위 목록을 먼저 고름), 더 있으면 딸린 목록(part-list.js)
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · add)와 구성이 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
-import { css, esc, put, style } from "../core/dom.js?v=87e322b2";
-import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=87e322b2";
-import { colorInput, hint } from "../inputs/color/draw.js?v=87e322b2";
-import { BRANCH } from "../server/branch.js?v=87e322b2";
-import { optionLists, shut } from "../server/options.mjs?v=87e322b2";
-import { rowValues } from "../server/row-values.mjs?v=87e322b2";
-import { say } from "../server/rows.mjs?v=87e322b2";
-import { listCss, subList } from "../view/sub-list.js?v=87e322b2";
-import { N } from "../values/values.js?v=87e322b2";
-import { cuts } from "./fields.mjs?v=87e322b2";
-import { partList } from "./part-list.js?v=87e322b2";
+import { css, esc, put, style } from "../core/dom.js?v=1f2467d3";
+import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=1f2467d3";
+import { colorInput, hint } from "../inputs/color/draw.js?v=1f2467d3";
+import { BRANCH } from "../server/branch.js?v=1f2467d3";
+import { optionLists, shut } from "../server/options.mjs?v=1f2467d3";
+import { rowValues } from "../server/row-values.mjs?v=1f2467d3";
+import { say } from "../server/rows.mjs?v=1f2467d3";
+import { listCss, subList } from "../view/sub-list.js?v=1f2467d3";
+import { N } from "../values/values.js?v=1f2467d3";
+import { cuts } from "./fields.mjs?v=1f2467d3";
+import { partList } from "./part-list.js?v=1f2467d3";
 
 const optCss = css`
 .op-c{display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
@@ -29,7 +29,7 @@ const RO = "값은 보조창에서 고쳐 주세요", TONE = ["강조-연함", "
 export function optionList(m, { call, branch = () => (window.hadaMe.branches[BRANCH.cur()] || {}).id }) {
   const O = optionLists(call), T = m.lists || {}, R = Object.fromEntries(Object.entries(T).map(([k, P]) => [k, rowValues(call, P)])), eyes = new Set(), pickedUp = {}; let META = {}, keys = [];
   const valuesOf = (k, up) => (R[k] ? R[k].of(up) : O.of(k)), stopped = (k, up) => (R[k] ? R[k].off(up) : O.off(k));
-  const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done, up) => (R[k] ? R[k].edit(up, done, !!O.edit(COLOR, false, done, true)) : O.edit(k, shut(META[k]), done, true)), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };
+  const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done, up) => (R[k] ? R[k].edit(up, done, !!O.edit(COLOR, false, done)) : O.edit(k, shut(META[k]), done)), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };
   async function load() {
     const [a, b] = await Promise.all([call({ op: "tables" }), call({ op: "slice", name: "옵션항목" })].map((p) => Promise.resolve(p).catch(() => null))), no = [a, b].find((r) => !r || !r.ok); if (no !== undefined) return { ok: false, why: say(no ? no.why : "net") };
     if ((await Promise.all(Object.values(R).map((x) => x.load()))).includes(false)) return { ok: false, why: say("net") };

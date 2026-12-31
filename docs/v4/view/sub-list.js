@@ -8,14 +8,14 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=87e322b2";
-import { READ } from "../info/modes.js?v=87e322b2";
-import { stepIn } from "./sub-win.js?v=87e322b2";
-import { MODE } from "../info/mode.mjs?v=87e322b2";
-import { css, esc, put, style } from "../core/dom.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { pickCell } from "../inputs/pick-board/draw.js?v=87e322b2";
-import { LATE, subWin } from "./sub-win.js?v=87e322b2";
+import { stay } from "../core/stay.mjs?v=1f2467d3";
+import { READ } from "../info/modes.js?v=1f2467d3";
+import { stepIn } from "./sub-win.js?v=1f2467d3";
+import { MODE } from "../info/mode.mjs?v=1f2467d3";
+import { css, esc, put, style } from "../core/dom.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { pickCell } from "../inputs/pick-board/draw.js?v=1f2467d3";
+import { LATE, subWin } from "./sub-win.js?v=1f2467d3";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -93,7 +93,7 @@ export function subList(host, D, o) {
       over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.querySelector("button") || document.body).focus({ preventScroll: true }); } };
     /* 열 자리: 보조창 안 = 한 단계 들어감 · 개별 페이지 본문 = 보조창을 열어 그 안에(o.pane) · 둘 다 없으면 가운데 창 */
     if (!fresh && m.head && m.head(me.k)) W.title = m.head(me.k);
-    const title = W.title, stepped = (from, done) => { const st = stepIn(from, { title: W.title, go: W.link && W.link.run, back: () => me.w.close(), edit: W.edit, drop: W.drop && (() => { W.drop(); me.w.close(); }) }), over = W.over; return subWin(st.home, Object.assign(W, { flat: true, step: true, over() { st.close(); if (done) done(); over(); } })); };
+    const title = W.title, stepped = (from, done) => { const st = stepIn(from, { title: W.title, go: W.link && W.link.run, back: () => me.w.close(), edit: W.edit, drop: W.drop && (() => { W.drop(); me.w.close(); }) }), over = W.over; return subWin(st.home, Object.assign(W, !fresh && m.rows().length < 2 ? { side: null } : {} /* 보조창 안에서 줄이 하나뿐이면 아래 목록이 방금 연 줄을 되풀이할 뿐 */, { flat: true, step: true, over() { st.close(); if (done) done(); over(); } })); };
     if (host.closest(".as-body")) me.w = stepped(host);
     else if (o.pane) return void o.pane({ title, icon: D.icon || undefined }, (b) => { if (dead || win !== me) return null; W.title = "";   /* 제목은 보조창 머리에 */ me.w = stepped(b.home, b.over); draw(); return me.w; });
     else me.w = subWin(host, W);

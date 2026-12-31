@@ -2,9 +2,9 @@
 //   issuer(이름, { call 창구, form 물을 칸 창에 넘길 H(menus/form.js), branch() 지금 관, lesson() 지금 보는 수업 { id, day } 또는 없음 = 먼저 고름, noun }) → { open({ home, at, notice, done(알릴 글) }) }
 //   후보 = 그 수업의 학생이 모두 골라져 나옴(결석은 빠짐, 뺄 학생만 뺌) · 교재는 그 학생들이 하는 것만 · 이미 적은 학생은 그대로 둠
 // 정한 것: 서버 저장소 docs/결정/제품/학습기록-묶음-학습활동.md · 수업-세션-학습기록.md · 학습기록-고르기.md · 과제-제출일-자동-조정.md(제출일은 서버가 학생마다 다음 수업일로)
-import { dayOf, step, ymd } from "../core/span.mjs?v=87e322b2";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=87e322b2";
-import { askForm } from "./form.js?v=87e322b2";
+import { dayOf, step, ymd } from "../core/span.mjs?v=1f2467d3";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=1f2467d3";
+import { askForm } from "./form.js?v=1f2467d3";
 
 const at = (x, k) => cellText(x.cells[k]), pick = (row, 이름, 순서) => ({ row, cells: { 이름: { v: 이름 }, 순서: { v: String(순서) } } }), PART = 10, BACK = 14;   /* 창구가 한 번에 받는 새 줄 · 고를 수업 = 지난 며칠 */
 const num = (key, name) => ({ key, name, input: "글", kind: "숫자", when: { col: "book", has: true } });
@@ -14,7 +14,7 @@ const ISSUE = {
     async run(v, W) {
       const read = v.book ? await W.read("학습기록목록") : []; if (!read) return { ok: false, why: "이미 적은 학생을 읽지 못했습니다. 다시 적어 주세요" };
       const old = new Set(read.filter((x) => at(x, "수업id") === W.id).map((x) => at(x, "진도id"))), body = Object.fromEntries(["topic", "unit", "unit_to", "range", "content"].filter((k) => v[k] != null).map((k) => [k, String(v[k])]));
-      const all = W.who.map((a) => ({ a, p: v.book ? W.steps(a).find((p) => at(p, "라이브러리id") === v.book) : null })), can = all.filter((x) => !v.book || x.p), list = can.filter((x) => !x.p || !old.has(x.p.row)); if (!list.length) return { ok: false, why: can.length ? "이미 모두 적었습니다" : "고른 학생 가운데 이 교재를 하는 학생이 없습니다" };
+      const all = W.who.map((a) => ({ a, p: v.book ? W.steps(a).find((p) => at(p, "라이브러리id") === v.book) : null })), can = all.filter((x) => !v.book || x.p), list = can.filter((x) => !x.p || !old.has(x.p.row)); if (!list.length) return { ok: false, why: can.length ? "이미 모두 적었습니다" : "선택한 학생 가운데 이 교재를 하는 학생이 없습니다" };
       let n = 0; while (n < list.length) { const r = await W.send({ op: "create", branch: W.branch, items: list.slice(n, n + PART).map(({ a, p }) => ({ t: "learning_records", values: Object.assign({ attendance_id: a.row }, p ? { progress_id: p.row } : {}, body) })) }); if (!r.ok) { if (n) break; return r; } n += PART; }
       const rest = [[list.length - n, "못 적음"], [can.length - list.length, "이미 적음"], [all.length - can.length, "이 교재를 하지 않음"]].filter(([k]) => k > 0).map(([k, t]) => t + " " + k + "명"); return { ok: true, say: Math.min(n, list.length) + "명의 학습기록을 적었습니다" + (rest.length ? " · " + rest.join(" · ") : "") };
     },

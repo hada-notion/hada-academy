@@ -7,23 +7,23 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=87e322b2";
-import { css, esc, put, style } from "../core/dom.js?v=87e322b2";
-import { docCss, docHtml } from "../report/doc.js?v=87e322b2";
-import "../inputs/doc/card.js?v=87e322b2";
-import { docInput, docState } from "../inputs/doc/draw.js?v=87e322b2";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=87e322b2";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=1f2467d3";
+import { css, esc, put, style } from "../core/dom.js?v=1f2467d3";
+import { docCss, docHtml } from "../report/doc.js?v=1f2467d3";
+import "../inputs/doc/card.js?v=1f2467d3";
+import { docInput, docState } from "../inputs/doc/draw.js?v=1f2467d3";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=1f2467d3";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { people } from "../icons/avatar.js?v=87e322b2";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=87e322b2";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=87e322b2";
-import { unitOf } from "../inputs/text/logic.mjs?v=87e322b2";
-import { checkCell } from "../inputs/check/draw.js?v=87e322b2";
-import * as T from "../table/logic.mjs?v=87e322b2";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=87e322b2";
+import { linkAt, linkWords } from "../core/links.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { people } from "../icons/avatar.js?v=1f2467d3";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=1f2467d3";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=1f2467d3";
+import { unitOf } from "../inputs/text/logic.mjs?v=1f2467d3";
+import { checkCell } from "../inputs/check/draw.js?v=1f2467d3";
+import * as T from "../table/logic.mjs?v=1f2467d3";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=1f2467d3";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -45,6 +45,7 @@ export const boardCss = css`
 .bd-i{color:var(--회색-6)}
 .bd-i:empty{display:none}   /* 놓인 것이 없는 정보 줄은 자리도 없음 — 이름 줄이 줄 가운데에 */
 .bd-i>span+span::before{content:" · "}
+.bd.list .bd-i:not(:empty){display:flex;flex-wrap:wrap;height:1lh}.bd.list .bd-i>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:pre}   /* 정보 1 · 2 · 3 = 들어가는 것만 통째로 — 넘친 것은 다음 줄로 가서 안 보임 */
 .bd-i .bad{color:var(--빨강-7)}
 .bd-fr{font-size:var(--글자-13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-fr small{display:block;font-size:var(--글자-12);color:var(--회색-6)}
@@ -136,6 +137,7 @@ span.bd-fo,span.bd-fo:hover{background:transparent;cursor:inherit}
 .bd.card .bd-pl>span{display:flex;justify-content:space-between}
 .bd.card .bd-pl small{color:var(--회색-6)}
 .bd.gal.tall .bd-cv{aspect-ratio:3/4}
+.bd.gal.tall :not(.pic)>.bd-cv>.bd-t{-webkit-line-clamp:4}   /* 표지 그림이 없는 세로 카드는 제목이 곧 표지 — 두 줄에서 자르면 1-1 과 2-1 을 못 가림(실사용 261231) */
 /* 제목 자리 = 표지 아래(대표 261226): 표지에는 배지만 · 제목과 제목 아래 줄은 표지 밑 */
 .bd-ut{display:flex;flex-direction:column;gap:var(--간격-붙임);min-width:0}
 .bd-ut>.bd-t{font-weight:var(--굵기-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -237,7 +239,7 @@ export function board(box, o) {
   const pairs = (row, L, say) => (L.length ? '<span class="bd-pl">' + L.map((k) => "<span><small>" + esc(C[k].label) + "</small>" + say(row, k) + "</span>").join("") + "</span>" : ""), lines = (o.hint.lines || []).filter((k) => C[k]);
   const open = new Set();   /* 펼친 줄 */
   const DRAW = {
-    "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = [P.i1, P.i2, P.i3].slice(0, size >= 5 ? 0 : size >= 3 ? 1 : size >= 1 ? 2 : 3), bk = ((o.hint.look || {})["목록"] || {}).body, bl = bk && C[bk] ? docPlain(o.say(row, bk)).split("\n").map((x) => x.trim()).filter(Boolean)[0] || "" : "", up = !!bk && !!C[bk] && open.has(row), full = up ? String(o.value(row, bk) || "") : "";   /* 구성의 look.목록.body = 본문 칸 — 그 첫 줄을 이름 아래에(좁아도 남김: 학습활동 탭, 대표 261227) */
+    "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = size >= 5 ? [] : [P.i1, P.i2, P.i3] /* 좁으면 들어가는 만큼만 통째로 보임(.bd.list .bd-i) */, bk = ((o.hint.look || {})["목록"] || {}).body, bl = bk && C[bk] ? docPlain(o.say(row, bk)).split("\n").map((x) => x.trim()).filter(Boolean)[0] || "" : "", up = !!bk && !!C[bk] && open.has(row), full = up ? String(o.value(row, bk) || "") : "";   /* 구성의 look.목록.body = 본문 칸 — 그 첫 줄을 이름 아래에(좁아도 남김: 학습활동 탭, 대표 261227) */
       return (!(bk && C[bk]) ? "" : writes(bk, row) || String(o.value(row, bk) || "").trim() ? '<button type="button" class="bd-fo" data-bk="fold" aria-expanded="' + up + '" aria-label="본문 ' + (up ? "접기" : "펼치기") + '">' + icon(up ? "down" : "right", 16, 2) + "</button>" : '<span class="bd-fo" aria-hidden="true"></span>' /* 펼칠 것이 없는 줄(적을 수 없고 글도 없음) — 자리만 두어 제목 선이 맞게 */) + (d ? '<span class="bd-fr' + (d.now ? " now" : "") + '">' + esc(o.tight ? d.near : d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">'   /* 접힌 줄에는 본문을 안 보임 — 펼쳤을 때만(대표 261228 "펼쳤을때 보여야 맞아") */ + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>" + (up && !writes(bk, row) ? '<div class="bd-body bd-ob' + (C[bk].doc ? ' doc">' + docHtml(fromMd(full)) : '">' + esc(full)) + (full.trim() ? "" : "<small>본문 없음</small>") + "</div>" : ""); },
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + pairs(row, lines, face) + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
@@ -250,7 +252,7 @@ export function board(box, o) {
   };
   /* 묶음 머리: 모두 수정는 바로 바꿀 수 있는 뒷 칸 1 에만 */
   function headHtml(rows, P) {
-    const g = s.group[0], k = P.b1, f = k && !C[k].ro && o.kind !== "갤러리" ? form(k) : "", all = (v) => rows.every((row) => o.value(row, k) === v), same = f && optsOf(k).find((x) => all(x.v));
+    const g = s.group[0], k = P.b1, f = k && !C[k].ro && !C[k].alone /* 한 번 누르면 반 전체의 구분이 바뀌던 것(실사용 261231) */ && o.kind !== "갤러리" ? form(k) : "", all = (v) => rows.every((row) => o.value(row, k) === v), same = f && optsOf(k).find((x) => all(x.v));
     return '<span title="' + esc(C[g].label) + '">' + (face(rows[0], g) || esc(C[g].label + " 없음")) + "</span><small>· " + rows.length + esc(o.unit) + "</small>" + (f === "단추" ? (chipped() ? "" /* 칩일 때 묶음 머리에는 단추가 없음 */ : seg(k, same ? same.v : null, "all")) : f === "체크" ? tick(k, all(true), "alltick") : "");
   }
 
@@ -313,7 +315,7 @@ export function board(box, o) {
   const groupAt = (el) => { const i = +el.closest("[data-g]").dataset.g, G = s.heads[0], a = s.rows.indexOf(G[i]); return s.rows.slice(a, i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length); };
   const ACT = {
     add: () => o.fx({ t: "addRow" }), pick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.dataset.v); }, tick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.getAttribute("aria-pressed") !== "true"); },
-    act: (b, row) => o.onAct(row, b.dataset.c, b), all: (b) => o.set(groupAt(b), b.dataset.c, b.dataset.v, true), alltick: (b) => o.set(groupAt(b), b.dataset.c, b.getAttribute("aria-pressed") !== "true"), edit: (b, row) => openAt(row, b.dataset.ed, b), fold: (b, row) => { if (o.hint.tap === "open") return; if (open.has(row)) open.delete(row); else open.add(row); draw(); },
+    act: (b, row) => o.onAct(row, b.dataset.c, b), all: (b) => o.set(groupAt(b), b.dataset.c, b.dataset.v, true), alltick: (b) => o.set(groupAt(b), b.dataset.c, b.getAttribute("aria-pressed") !== "true"), edit: (b, row) => openAt(row, b.dataset.ed, b), fold: (b, row) => { if (o.hint.tap === "open") return; const up = !open.has(row); if (up) open.add(row); else open.delete(row); draw(); const k = foldKey(), r = els.get(row); if (up && r && r.ob && !String(o.value(row, k) || "").trim()) r.ob.send({ type: "focus" }); /* 비어 있는 줄을 펼치면 바로 적음 — 커서가 없으면 띄어쓰기가 보조창을 염(실사용 261231) */ },
   };
   const H = {
     click(e) {

@@ -2,16 +2,16 @@
 // 첫 줄 = 학원 색: 하다 기본 · 기본 10색 · 학원이 더한 색 · 새 색. 고르면 화면 전체에 입고, 단추 · 탭 · 줄이 어떻게 보이는지 줄 아래에 팝업으로 보여 줌(대표 261224)
 //   skinView(host, spec, env): spec = { group, skin: { m 메뉴 구성, call 창구 } } — viewSet 과 같은 약속(show · left · editing · back · destroy)
 // 모양 원본: 이전 화면의 설정 › 환경 설정(tools/gen-settings-vals.js · parts/form-methods.js) · 견본 = tools/parts/values 의 '스킨' 시안(261213)
-import { css, esc, on, put, style } from "../core/dom.js?v=87e322b2";
-import { env as SET } from "../frame/env.js?v=87e322b2";
-import { skin } from "../frame/skin.js?v=87e322b2";
-import { infoRows } from "../info/rows.js?v=87e322b2";
-import { hint } from "../inputs/color/draw.js?v=87e322b2";
-import { adder, own } from "../inputs/color/own.mjs?v=87e322b2";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=87e322b2";
-import { optionLists } from "../server/options.mjs?v=87e322b2";
-import { say } from "../server/rows.mjs?v=87e322b2";
-import { inputOf } from "./inputs.js?v=87e322b2";
+import { css, esc, on, put, style } from "../core/dom.js?v=1f2467d3";
+import { env as SET } from "../frame/env.js?v=1f2467d3";
+import { skin } from "../frame/skin.js?v=1f2467d3";
+import { infoRows } from "../info/rows.js?v=1f2467d3";
+import { hint } from "../inputs/color/draw.js?v=1f2467d3";
+import { adder, own } from "../inputs/color/own.mjs?v=1f2467d3";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=1f2467d3";
+import { optionLists } from "../server/options.mjs?v=1f2467d3";
+import { say } from "../server/rows.mjs?v=1f2467d3";
+import { inputOf } from "./inputs.js?v=1f2467d3";
 
 const skinCss = css`
 .sk{position:absolute;inset:0;overflow:auto;box-sizing:border-box;padding:var(--간격-틀)}
@@ -24,7 +24,7 @@ const skinCss = css`
 .sk-n{padding-top:var(--간격-기본);font-size:var(--글자-12);color:var(--회색-6)}
 .sk-s>.row{background:var(--강조-연한바탕)}
 `;
-const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "고른 탭"], ["row", "고른 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
+const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "선택한 탭"], ["row", "선택한 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
 export function skinView(host, spec, env) {
   [pageCss, skinCss].forEach(style); const { m, call } = spec.skin; let fold = false, dead = false, info = null;
   host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));

@@ -1,5 +1,5 @@
 // 옵션 목록 — 보기 '옵션항목'(목록 · 값 · 순서 · 사용 · 색)의 줄을 들고, 새 값 · 이름 · 색 · 순서 고치기를 창구 말로 바꿔 보낸다. 어느 메뉴의 어느 칸인지 모른다.
-//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜, bare) → 고르기 판의 edit 또는 null(bare = 값이 아직 없는 목록도 고침 — 권한은 다른 목록으로 앎) }
+//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜) → 고르기 판의 edit 또는 null }
 //     closed = 서버가 값을 정한 목록(shut(tables 답의 optionLists[목록]) — 값을 더할 수 있으면 add): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
 //     바뀜(앞 이름, 새 이름) = 서버에 들어간 뒤 부름(색 = 같은 이름 둘 · 순서 = 없음) — 이름을 바꾸면 그 값을 쓰는 줄의 글자도 서버가 같이 바꾼다(판 81)
 //     add(값, 색코드) = 학원 추가 색(목록 color)만 색코드도. 그 목록은 색을 고르는 자리들이 읽는 곳(inputs/color/own.mjs)에도 둠
@@ -9,10 +9,10 @@
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { once } from "../core/once.mjs?v=87e322b2";
-import { cellText, say } from "./rows.mjs?v=87e322b2";
-import { glyph } from "../icons/glyphs.mjs?v=87e322b2";
-import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=87e322b2";
+import { once } from "../core/once.mjs?v=1f2467d3";
+import { cellText, say } from "./rows.mjs?v=1f2467d3";
+import { glyph } from "../icons/glyphs.mjs?v=1f2467d3";
+import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=1f2467d3";
 
 const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 보낼 칸 */
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color", 아이콘: "icon" };
@@ -51,7 +51,8 @@ export function optionLists(call) {
     return line(async () => {
       const r = await ask({ op: "create", items: [{ t: TABLE, values: Object.assign({ list_key: key, name: t, ord: x.순서 }, color && { color }, hex && { hex }) }] });
       if (r.ok) { x.id = r.made[0].id; if (hex) takeOwn(own().concat(mix(x)), (n, h) => add(COLOR, n, h)); return { ok: true }; }
-      L = L.filter((o) => o !== x); return { ok: false, why: say(r.why) };
+      L = L.filter((o) => o !== x); const now = await ask({ op: "slice", name: "옵션항목" }); if (now.ok) take(now.rows);   /* 그 사이 다른 사람이 같은 값을 더했으면 그 값을 씀 */
+      return live(key).some((o) => o.값 === t) ? { ok: true } : { ok: false, why: say(r.why) };
     });
   }
   /* 아주 삭제: 목록에서 먼저 빼고, 거절이면 제자리로 */
@@ -65,8 +66,8 @@ export function optionLists(call) {
     return line(async () => { const r = await ask({ op: "moveOption", id: x.id, to, ord: n }); if (!r.ok) { [x.key, x.순서] = was; return { ok: false, why: say(r.why) }; } const now = await ask({ op: "slice", name: "옵션항목" }); if (now.ok) take(now.rows); done(x.값, x.값); return { ok: true }; });
   }
   const check = (x) => line(async () => { const r = x ? await ask({ op: "dropOption", id: x.id, check: true }) : { ok: false, why: "이미 없는 값입니다" }; return r.ok ? { ok: true } : { ok: false, why: say(r.why) }; });
-  function edit(key, closed, done, bare) {
-    const X = (v) => live(key).find((x) => x.값 === v), any = (v) => all(key).find((x) => x.값 === v); if (!(bare && !all(key).length ? L : live(key)).some((x) => x.can)) return null;
+  function edit(key, closed, done) {
+    const X = (v) => live(key).find((x) => x.값 === v), any = (v) => all(key).find((x) => x.값 === v); if (!(live(key).length ? live(key) : L).some((x) => x.can)) return null;   /* 값이 아직 없는 목록 = 다른 목록을 고칠 수 있으면 여기서도 첫 값을 더함(새 학원의 출판사) */
     const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", byName.to(c).v]], () => done(v, v)) }; if (key === COLOR) delete E.color; if (ICONED.includes(key)) E.icon = (v, name) => put([[X(v), "아이콘", name]], () => done(v, v));
     return closed ? E : Object.assign(E, { add: (t, hex) => add(key, t, hex), off: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), remove: (v) => drop(any(v), done), shift: (v, to, n) => shift(any(v), to, n, done), check: (v) => check(any(v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }

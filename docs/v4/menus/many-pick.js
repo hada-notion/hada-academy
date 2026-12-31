@@ -4,12 +4,12 @@
 //     X = { call 창구, id(줄, 열) 서버가 준 값, sync(줄), branch(), lists(보기) → 읽어 둔 줄, face(보기, 줄) → { c, mark } }
 //     P(many.mjs 에 더해) = { on { view, by 이 줄의 id 로 거르는 열, id, from, to 이어진 기간(없어도 됨) }, day 이 줄이 시작하는 날의 열, branch 이 줄의 관 열, first 먼저 놓을 묶음 id 들의 열, save { op, by 이 줄의 id, ids 고른 것 모두, day 이날부터, make 새 줄의 칸 값 }, blank 하나도 없어도 됨, none · empty · need · keep(다 뺄 때 덧붙임) · lock 안내 글 }
 //     저장은 고른 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈)
-import { cellBoard } from "../cells/draw.js?v=87e322b2";
-import { dayOf, ymd } from "../core/span.mjs?v=87e322b2";
-import { cellText, idsOf } from "../server/rows.mjs?v=87e322b2";
-import { shared, sideRows } from "../server/side-rows.mjs?v=87e322b2";
-import { boardPart, sender } from "./cell-parts.js?v=87e322b2";
-import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=87e322b2";
+import { cellBoard } from "../cells/draw.js?v=1f2467d3";
+import { dayOf, ymd } from "../core/span.mjs?v=1f2467d3";
+import { cellText, idsOf } from "../server/rows.mjs?v=1f2467d3";
+import { shared, sideRows } from "../server/side-rows.mjs?v=1f2467d3";
+import { boardPart, sender } from "./cell-parts.js?v=1f2467d3";
+import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=1f2467d3";
 
 const at = (x, k) => cellText(x.cells[k]), today = () => ymd(new Date());
 /* 고를 것 모두 → { list, groups } 또는 null */
@@ -18,7 +18,7 @@ const reader = (P, X, send) => async (day, branch) => {
   const groups = new Map(G ? X.lists(G.view).filter((x) => !G.branch || at(x, G.branch) === branch).map((x) => [x.row, Object.assign({ v: x.row, t: at(x, "이름") }, X.face(G.view, x))]) : []);
   return { groups, list: pool(P, r.rows, { groups, at, day, branch, face: X.face }) };
 };
-const texts = (P) => { return { ways: [ON], ph: (P.group ? P.group.name + " 또는 " : "") + P.name + " 추가", none: () => P.none || "", empty: (R) => (!R || R.list.length ? "" : P.empty || "고를 것이 없습니다"), say: (R, D) => picked(D).length + P.unit }; };
+const texts = (P) => { return { ways: [ON], ph: (P.group ? P.group.name + " 또는 " : "") + P.name + " 추가", none: () => P.none || "", empty: (R) => (!R || R.list.length ? "" : P.empty || "선택할 것이 없습니다"), say: (R, D) => picked(D).length + P.unit }; };
 export function manyNew(P, X, first) {
   const send = sender(X.call), read = reader(P, X, send), T = texts(P); let D = [];
   const make = () => {

@@ -8,9 +8,9 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 선택 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 수정)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { seg, segCss } from "./seg.js?v=87e322b2";
+import { css, esc } from "../core/dom.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { seg, segCss } from "./seg.js?v=1f2467d3";
 export const viewPopCss = segCss + css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh / var(--hz,1) - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 [data-vw="phone"] .vp{right:var(--간격-기본);max-width:calc(100% - 2 * var(--간격-기본))}   /* 화면 안에 다 보이게 */
@@ -73,12 +73,12 @@ export const viewPopCss = segCss + css`
 `;
 export const vpPick = (label, say, cols, act) => '<div class="vp-pick" role="listbox" aria-label="' + label + '"><div class="vp-say" data-nf>' + say + "</div>" + cols.map((c) => '<button type="button" class="vp-pb" data-n="' + esc(c.label) + '" data-vp="' + act + '" data-k="' + esc(c.key) + '"><span class="vp-el">' + esc(c.label) + "</span>" + (c.note ? '<span class="vp-lv note">' + esc(c.note) + "</span>" : "") + "</button>").join("") + "</div>";
 const DIR = { asc: "오름차순", desc: "내림차순" };
-export const sortPop = (o) => '<div class="vp-h">정렬 기준 (고른 순서대로 1~' + o.max + "단계)</div>" +
+export const sortPop = (o) => '<div class="vp-h">정렬 기준 (선택한 순서대로 1~' + o.max + "단계)</div>" +
   (o.pick ? [] : o.rows).map((r, i) => '<div class="vp-sr"><span class="vp-n">' + (i + 1) + '</span><button type="button" class="vp-sb" data-vp="sortcol" data-i="' + i + '"><span class="vp-el">' + esc(r.label) + "</span>" + icon("down", 14, 2) + '</button><button type="button" class="vp-sb dir" data-vp="sortdir" data-i="' + i + '">' + DIR[r.dir] + '</button><button type="button" class="vp-del" data-vp="sortdel" data-i="' + i + '" aria-label="삭제">×</button></div>').join("") +
   (!o.pick ? '<div class="vp-foot">' + (o.rows.length < o.max ? '<button type="button" class="vp-fb add" data-vp="sortadd">+ 정렬 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-vp="sortclear">초기화</button></div>'
-    : vpPick("정렬할 칸 선택", o.rows.length ? "정렬할 속성을 고르세요." : "기본 순서입니다.", o.cols, "sortpick"));
+    : vpPick("정렬할 칸 선택", o.rows.length ? "정렬할 속성을 선택하세요." : "기본 순서입니다.", o.cols, "sortpick"));
 const radio = (k, label, on, lv, vp) => '<button type="button" class="vp-gb" ' + (k && !vp ? 'data-n="' + esc(label) + '"' : "data-nf") + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="' + (vp || "group") + '" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
-export const groupPop = (o) => !o.max ? '<div class="vp-say">' + esc(o.none) + "</div>" : '<div class="vp-h">그룹화 기준 ' + (o.max > 1 ? "(고른 순서대로 1~" + o.max + "단계)" : "(하나만)") + '</div>' + radio("", "그룹화 없음", !o.cur.length) + (o.cols.length ? "" : '<div class="vp-say">줄 하나에 값이 하나인 속성이 없습니다</div>') + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") +
+export const groupPop = (o) => !o.max ? '<div class="vp-say">' + esc(o.none) + "</div>" : '<div class="vp-h">그룹화 기준 ' + (o.max > 1 ? "(선택한 순서대로 1~" + o.max + "단계)" : "(하나만)") + '</div>' + radio("", "그룹화 없음", !o.cur.length) + (o.cols.length ? "" : '<div class="vp-say">줄 하나에 값이 하나인 속성이 없습니다</div>') + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") +
   /* 묶음의 차례(대표 261229 — 묶을 수 있는 모든 보기에 공용): 묶은 값 오름 · 내림 · 정렬한 차례대로 */
   (o.rank == null || !o.cur.length ? "" : '<div class="vp-h vp-em" data-nf>묶음 순서</div>' + radio("asc", "오름차순", o.rank === "asc", 0, "rank") + radio("desc", "내림차순", o.rank === "desc", 0, "rank") + radio("sort", "정렬 기준대로", o.rank === "sort", 0, "rank")) +
   /* 2단 묶음을 세우는 법(보드 · 기준이 둘일 때): 같이 = 표 전체를 가로지르는 줄 띠 · 따로 = 열마다 그 열의 묶음만(대표 261226) */

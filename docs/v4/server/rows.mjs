@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=87e322b2";
-import { cond, whereOf } from "../core/cond.mjs?v=87e322b2";
-import { dayOf, pieces } from "../core/span.mjs?v=87e322b2";
+import { EST } from "../paste/own.mjs?v=1f2467d3";
+import { cond, whereOf } from "../core/cond.mjs?v=1f2467d3";
+import { dayOf, pieces } from "../core/span.mjs?v=1f2467d3";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -146,7 +146,8 @@ export function serverRows(call, o) {
           const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
           for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
         }
-        for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const a = await ask(q), one = a.ok && a.results && a.results[0]; if (!a.ok) return a; if (one && !one.ok) return { ok: false, why: one.why }; if (q.move) moved = true; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
+        const W = []; for (const n of part) { const q = J[n].ask; if (!q) continue; stale.add(list[n].row); const { items, ...own } = q, many = Array.isArray(items) && q.op !== "edits" && q.op !== "create", k = JSON.stringify(own), g = many && W.find((x) => x.k === k && x.q.items.length < MANY); if (g) g.q.items.push(...items); else W.push(!many ? { q } : { k, q: { ...own, items: [...items] } }); }   /* 여러 줄에 같은 일(수강료 확정) = 한 번에 보냄, 하나라도 거절되면 아래에서 줄마다 다시 */
+        for (const { q } of W) { const a = await ask(q), one = a.ok && (a.results || []).find((x) => x && !x.ok); if (!a.ok) return a; if (one) return { ok: false, why: one.why }; if (q.move) moved = true; }   /* 됐든 거절됐든 그 줄을 다시 읽음 — 같이 바뀌는 금액 칸들 */
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;
@@ -198,7 +199,7 @@ export function serverRows(call, o) {
     touched(o.table); return { ok: true, done };
   }
   const kin = (x) => x.label + " " + x.n + "개";
-  const preview = (rows) => (rows.length > MANY ? Promise.resolve({ ok: false, why: "한 번에 " + MANY + "줄까지 지울 수 있습니다 · 지금 고른 줄 " + rows.length }) : line(async () => {
+  const preview = (rows) => (rows.length > MANY ? Promise.resolve({ ok: false, why: "한 번에 " + MANY + "줄까지 지울 수 있습니다 · 지금 선택한 줄 " + rows.length }) : line(async () => {
     const r = await ask({ op: "trashPreview", items: items(rows) }); if (!r.ok) return bad(r);
     return r.blocked ? { ok: false, why: r.blocked } : { ok: true, lines: r.rows.filter((x) => x.t !== o.table).map(kin) };
   }));

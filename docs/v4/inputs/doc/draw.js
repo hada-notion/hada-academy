@@ -2,9 +2,9 @@
 //   docInput(host, o, cb) → 다른 입력기와 같은 약속 { send, value, view, el, destroy } — 치다가 멈추면 · 벗어나면 저장(save), Ctrl+Enter = enter
 //     o = { v 글, ph 자리 글, label, ro 보기만 }
 //   docCell(값) → 표 · 목록에 보이는 글(꾸밈 기호를 뺌)
-import { css, style } from "../../core/dom.js?v=87e322b2";
-import { fromMd, plain, toMd } from "./logic.mjs?v=87e322b2";
-import "./hada-doc.js?v=87e322b2";
+import { css, style } from "../../core/dom.js?v=1f2467d3";
+import { fromMd, plain, toMd } from "./logic.mjs?v=1f2467d3";
+import "./hada-doc.js?v=1f2467d3";
 const docInCss = css`
 hada-doc{display:block;min-width:0;cursor:text}
 hada-doc[readonly]{cursor:auto}
@@ -26,6 +26,7 @@ const docStCss = css`
 export function docState(host, o) {
   style(docStCss); const el = document.createElement("div"); el.className = "dw"; host.append(el);
   const draw = () => { const on = !!o.on(); el.innerHTML = '<span class="dw-s' + (on ? " on" : "") + '">' + (on ? "작성 완료" : "작성 중") + '</span><span class="dw-b">' + (on ? '<button type="button" class="st-b" data-dw="0" title="작성 중으로 돌림 — 이미 보낸 알림톡은 거둘 수 없습니다">임시저장으로 되돌리기</button>' : '<button type="button" class="st-b" data-dw="0" title="작성 중으로 둠">임시저장</button><button type="button" class="st-b go" data-dw="1" title="작성 완료로 바꿈">저장</button>') + "</span>"; };
+  el.addEventListener("mousedown", (e) => { if (e.target.closest("[data-dw]")) e.preventDefault(); });   /* 누르는 사이 글에서 커서가 빠지면 글이 먼저 저장되어 줄이 다시 그려지고 누름이 사라짐 — 커서를 두고 한 번에 */
   el.addEventListener("click", (e) => { const b = e.target.closest("[data-dw]"); if (!b) return; e.stopPropagation(); o.flush(); const to = b.dataset.dw === "1"; if (to !== !!o.on()) o.set(to); draw(); });
   draw(); return { el, draw, destroy() { el.remove(); } };
 }

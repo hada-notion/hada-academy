@@ -7,10 +7,10 @@
 //     flat = 뜨지 않고 home 안에 그대로 놓음(보조창에서 적는 추가 — 제목 · 닫기는 보조창 머리 것)
 //     home = 창이 딸릴 자리(목록 상자). 닫기 = X · Esc(입력 중이면 그 칸의 Esc가 먼저) · 바깥 누름(입력 중이던 값은 저장하고 닫음 · 틀린 글이면 그대로)
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, style } from "../core/dom.js?v=87e322b2";
-import { icon } from "../icons/icon.js?v=87e322b2";
-import { infoRows } from "../info/rows.js?v=87e322b2";
-import { inputOf } from "./inputs.js?v=87e322b2";
+import { css, esc, style } from "../core/dom.js?v=1f2467d3";
+import { icon } from "../icons/icon.js?v=1f2467d3";
+import { infoRows } from "../info/rows.js?v=1f2467d3";
+import { inputOf } from "./inputs.js?v=1f2467d3";
 
 const winCss = css`
 .sw{box-sizing:border-box;width:calc(var(--보조창-폭-기본) - 2 * var(--간격-틀));padding:var(--간격-칸여백) var(--간격-묶음);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);overflow:visible;font-family:var(--글꼴-기본);font-size:var(--글자-14)}
@@ -87,7 +87,7 @@ export function subWin(home, o) {
   window.addEventListener("pointerdown", out, true); window.addEventListener("keydown", esc1, true); window.addEventListener("keydown", save1, true);
   el.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("[data-sw]"); if (!b) return; if (b.dataset.sw === "go") { close(); o.link.run(); } else if (b.dataset.sw === "edit") o.edit(); else if (b.dataset.sw === "drop") { o.drop(); close(); } else if (b.dataset.sw === "done") setTimeout(() => { if (!shut && !info.editing()) o.done.run(); }, LATE); else if (o.stay) close(); else soon(); });
   return {
-    at() { const first = !el.dataset.up; el.dataset.up = "1"; if (!first) return; if (veil) { veil.setAttribute("popover", "manual"); veil.showPopover(); } if (o.side) { side = o.side.draw(el.querySelector(".sw-rb"), { value: o.value, refresh: () => info.refresh() }) || null; under(); } if (o.body) return info.focus(); if (o.link) return el.querySelector('[data-sw="go"]').focus({ preventScroll: true }); const n = Math.max(0, ALL.findIndex((r) => (o.start ? r.key === o.start : !r.ro))); info.mark(ALL[n].key); const f = el.querySelector('[data-if="' + n + '"] input,[data-if="' + n + '"] [tabindex]') || el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
-    refresh: info.refresh, editing: info.editing, close,
+    at() { const first = !el.dataset.up; el.dataset.up = "1"; if (!first) return; if (veil) { veil.setAttribute("popover", "manual"); veil.showPopover(); } if (o.side) { side = o.side.draw(el.querySelector(".sw-rb"), { value: o.value, refresh: () => info.refresh() }) || null; under(); } if (o.body) return info.focus(); if (o.link) return el.querySelector('[data-sw="go"]').focus({ preventScroll: true }); const n = Math.max(0, ALL.findIndex((r) => (o.start ? r.key === o.start : !r.ro))); if (ALL[n]) info.mark(ALL[n].key); /* 적을 칸이 하나도 없는 창(여러 줄 일 — 값이 모두 줄마다) */ const f = el.querySelector('[data-if="' + n + '"] input,[data-if="' + n + '"] [tabindex]') || el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
+    refresh: info.refresh, editing: info.editing, close, el,
   };
 }

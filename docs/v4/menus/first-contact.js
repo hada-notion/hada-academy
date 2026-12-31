@@ -2,7 +2,7 @@
 //   firstContact(H) → { col 칸, narrow(줄, 열) 그 학생의 보호자만, saved(고친 것들, 저장 약속) 함께 바뀐 줄 다시 읽기, relation 보호자 관계 옵션 }. H = server-list.js 의 own 이 받는 것
 //   고르면 고른 보호자의 「우선」 칸을 켬 — 나머지를 끄고 「보호자 연락처」를 바꾸는 것은 서버
 // 규칙: 서버 저장소 docs/결정/화면/학생-표-우선연락처.md
-import { contactsOf } from "./contacts.mjs?v=87e322b2";
+import { contactsOf } from "./contacts.mjs?v=1f2467d3";
 
 export const FIRST = "우선연락";
 export function firstContact({ STU, option }) {
@@ -10,7 +10,7 @@ export function firstContact({ STU, option }) {
   return {
     relation,
     col: { opts: relation.opts, edit: null, req: true, mark(row, v) {
-      const L = contacts(row), x = L.find((y) => y.v === v); if (!L.length) return { why: "보호자를 먼저 추가해 주세요" }; if (!v) return { why: "우선연락처는 비울 수 없습니다 · 다른 보호자를 골라 주세요" };
+      const L = contacts(row), x = L.find((y) => y.v === v); if (!L.length) return { why: "보호자를 먼저 추가해 주세요" }; if (!v) return { why: "우선연락처는 비울 수 없습니다 · 다른 보호자를 선택해 주세요" };
       return !x ? { why: "이 학생의 보호자에 없는 값입니다" } : { cell: x.on ? null : x.cell };
     } },
     narrow: (row, col) => (col === FIRST ? { opts: () => contacts(row).map((x) => ({ v: x.v, t: x.t, meta: x.meta, c: (relation.opts().find((o) => o.v === x.v) || {}).c })) } : null),

@@ -17,10 +17,11 @@ export const KINDS = {
 const BIG = ["긴글", "파일", "사진", "색", "편집기"];
 export const canPlace = (c) => (c.lead !== true || !!c.owner) && !BIG.includes(c.input);
 const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "날짜";
-/* 처음 자리: 줄 단추 속성(act — 오늘 수업의 「전송」)은 비어 있는 뒷 칸에 뒤에서부터 — 그 뒤로는 보기 설정에서 고르고 뺀다(대표 261230) */
+/* 처음 자리: 줄 단추 속성(act — 전송 · 결제 입력 · 모두 제출 …)은 늘 줄의 오른쪽 끝(목록 = 뒷 칸 1 · 카드 = 뒷 칸 2). 있던 값은 옆 뒷 칸으로, 거기도 차 있었으면 빈 정보 칸으로 밀림(대표 261231 "버튼들은 항상 목록 가장 우측에"). 그 뒤로는 보기 설정에서 고르고 뺀다(대표 261230) */
 function first(kind, cols, h) {
-  const out = first0(kind, cols, h), back = KINDS[kind].slots.filter((x) => x.what === "back").map((x) => x.k).reverse();
-  cols.filter((c) => c.act).forEach((c) => { const k = back.find((b) => !out[b]); if (k && !Object.values(out).includes(c.key)) out[k] = c.key; });
+  const out = first0(kind, cols, h), back = KINDS[kind].slots.filter((x) => x.what === "back").map((x) => x.k), acts = cols.filter((c) => c.act && !Object.values(out).includes(c.key)).map((c) => c.key); if (!back.length || !acts.length) return out;
+  if (kind === "카드") back.reverse(); const were = back.map((k) => out[k]).filter(Boolean), line = acts.slice(0, back.length).concat(were); back.forEach((k, i) => { out[k] = line[i] || ""; });
+  const info = KINDS[kind].slots.filter((x) => x.what === "info").map((x) => x.k).filter((k) => !out[k]); line.slice(back.length).forEach((v, i) => { if (info[i]) out[info[i]] = v; });
   return out;
 }
 function first0(kind, cols, h) {

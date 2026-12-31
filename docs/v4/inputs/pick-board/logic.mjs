@@ -3,7 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=87e322b2';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=1f2467d3';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -13,7 +13,7 @@ const T = {
   findAdd: '검색 · 없으면 Enter로 추가',
   all: '전체',
   recent: '최근',
-  none: '고를 값이 없습니다',
+  none: '선택할 값이 없습니다',
   noHit: (q) => "'" + q + "' 찾는 결과가 없습니다",
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',

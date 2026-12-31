@@ -1,21 +1,21 @@
 // 학생 목록 — 구성(메뉴 · 탭 · 묶음 · 항목)은 서버가 주고(server/menu-spec.mjs), 여기에는 이 메뉴만 가진 부품과 계산만 둔다: 학적 · 보호자 · 형제/자매 작은 창 · 맞추기 ⟳ · 추정 생년월일 · 학년 저장 값 · 붙여 넣기에서 볼 다른 이름.
 //   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call, branch() 이 목록의 관 }
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · 붙여 넣기 이름 = tools/menus/students/stu-block.js SYN
-import { cellText } from "../server/rows.mjs?v=87e322b2";
-import { ask } from "../core/ask.js?v=87e322b2";
-import { EST } from "../paste/own.mjs?v=87e322b2";
-import { bare, findStudents } from "../server/students.mjs?v=87e322b2";
-import "../server/hada-preview.js?v=87e322b2";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { FIRST, firstContact } from "./first-contact.js?v=87e322b2";
-import { familySubs } from "./student-family.js?v=87e322b2";
-import { schoolSub } from "./student-school.js?v=87e322b2";
+import { cellText } from "../server/rows.mjs?v=1f2467d3";
+import { ask } from "../core/ask.js?v=1f2467d3";
+import { EST } from "../paste/own.mjs?v=1f2467d3";
+import { bare, findStudents } from "../server/students.mjs?v=1f2467d3";
+import "../server/hada-preview.js?v=1f2467d3";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { FIRST, firstContact } from "./first-contact.js?v=1f2467d3";
+import { familySubs } from "./student-family.js?v=1f2467d3";
+import { schoolSub } from "./student-school.js?v=1f2467d3";
 
 const NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년", SCHOOL = "학교", SCHOOLS = "학교목록", GRADES = "학년목록";
 /* 학년 ↔ 학년 번호: 이름은 서버와 같은 계산에서. 저장은 늘 학년 기준 해(grade_from) 하나 — 생년월일은 안 건드림(대표 261223) */
 const PV = window.hadaPreview, LAST = PV.rule.stages[PV.rule.stages.length - 1], GRADE_NO = new Map();
 for (let n = PV.rule.pre.below; n <= LAST.off + LAST.span + 1; n++) GRADE_NO.set(PV.gradeLabel(n), n);
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* 'YYYY-MM-DD' */
-const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "고를 수 없는 학년입니다" });
+const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "선택할 수 없는 학년입니다" });
 const gradeOpts = (L) => L.filter((x) => cellText(x.cells["사용"]) !== "false").sort((a, b) => Number(cellText(a.cells["순서"])) - Number(cellText(b.cells["순서"]))).map((x) => cellText(x.cells["이름"])).filter((t) => GRADE_NO.has(t)).map((t) => ({ v: t, t }));
 /* 같은 학생인가: 이름 + 번호(있는 학생은 보호자 번호까지 봄) 또는 이름 + 생년월일(추정 생년월일은 견주지 않음) */
 const digits = (t) => String(t || "").replace(/\D/g, "");
@@ -47,7 +47,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, home,
   const fit = (by, col) => ({
     icon: "sync", done: "맞췄습니다", none: "이미 맞춰져 있습니다",
     async run(rows, how) {
-      if (rows.length > SYNC_MAX) return { ok: false, why: "한 번에 " + SYNC_MAX + "명까지 맞출 수 있습니다 · 지금 고른 학생 " + rows.length + "명" };
+      if (rows.length > SYNC_MAX) return { ok: false, why: "한 번에 " + SYNC_MAX + "명까지 맞출 수 있습니다 · 지금 선택한 학생 " + rows.length + "명" };
       const r = await STU.run((ids) => Object.assign({ op: "schoolSync", ids, by }, how ? { over: how === "alt" ? "all" : "school" } : {}), rows);
       if (r.need_over) {
         const birth = r.ask.some((a) => a.changes.some((x) => x.col === "birth"));
@@ -58,7 +58,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf, home,
     /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
     back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
   });
-  const SCH = schoolSub({ call, STU, schools, toSchool: (id) => goOf(home(SCHOOLS), id) }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation });
+  const SCH = schoolSub({ call, STU, schools, toSchool: (id) => goOf(home(SCHOOLS), id) }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: relation, grades: () => gradeOpts(picks[GRADES] || []) });
   return {
     cols, est, meta: { [SCHOOLS]: "학교구분" }, picks: [SCHOOLS, GRADES],
     base: () => ({ branch_id: branch() }),
