@@ -1,6 +1,6 @@
 // 노션에서 복사한 글 → 블록. 노션이 클립보드에 같이 넣는 자기 꼴(NOTION)을 읽어 색 · 상자 · 아이콘까지 살린다. 꼴이 다르면 null(그때는 보통 글로 붙임)
 //   fromNotion(글) → 블록 배열 | null · 사진과 파일은 노션 안의 주소라 가져오지 못해 뺀다(따로 끌어다 넣음 — 배열의 left = 뺀 개수)
-import { colorOk, esc, linkOk, webOk } from "./logic.mjs?v=cc51152d";
+import { colorOk, esc, linkOk, webOk } from "./logic.mjs?v=2519d3a4";
 export const NOTION = "text/_notion-blocks-v3-production";
 const LINE = { header: "h1", sub_header: "h2", sub_sub_header: "h2", bulleted_list: "ul", numbered_list: "ol", to_do: "todo", quote: "quote" }, MARK = { b: "b", i: "i", _: "u", s: "s" }, day = (d) => (d && d.start_date ? d.start_date + (d.end_date ? " ~ " + d.end_date : "") : "");
 const ink = (c) => { const bg = /_background$/.test(c || ""), k = String(c || "").replace(/_background$/, "").replace("teal", "green"); return colorOk(k) ? [bg ? "bc" : "fc", k] : null; };
