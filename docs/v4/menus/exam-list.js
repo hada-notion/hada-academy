@@ -4,24 +4,24 @@
 //   어떤 시험 · 누가 응시하는가는 서버가 셈(schoolExams · examTakers) — 화면은 만들지 않고 적은 값만 보냄(saveSchoolScore · addExamSubject · addExamRange · addScoreFile)
 //   읽기 모드 = 빈 칸은 바로 적음(이어 적는 목록), 적힌 칸은 편집 모드에서만. 편집 모드 = 모아 두었다가 「저장」
 // 정한 것: 서버 저장소 docs/결정/db/학교시험-자동-생성.md(대표 261209) · docs/결정/db/성적-등급은-시험과-입학-연도로.md · docs/결정/화면/시험성적-화면.md(대표 261231)
-import { dayOf, step, ymd } from "../core/span.mjs?v=07ea50a0";
-import { css, esc, put, style } from "../core/dom.js?v=07ea50a0";
-import { popMenu } from "../core/menu.js?v=07ea50a0";
-import { fillBoard } from "../cross/fill.js?v=07ea50a0";
-import { icon } from "../icons/icon.js?v=07ea50a0";
-import { MODE } from "../info/mode.mjs?v=07ea50a0";
-import { infoModes } from "../info/modes.js?v=07ea50a0";
-import { seg, segCss } from "../page/seg.js?v=07ea50a0";
-import { BRANCH } from "../server/branch.js?v=07ea50a0";
-import { optionLists } from "../server/options.mjs?v=07ea50a0";
-import { cellText, say } from "../server/rows.mjs?v=07ea50a0";
-import { inputOf } from "../view/inputs.js?v=07ea50a0";
-import { listCss, subList } from "../view/sub-list.js?v=07ea50a0";
-import { stepIn } from "../view/sub-win.js?v=07ea50a0";
-import { askForm } from "./form.js?v=07ea50a0";
-import { cuts } from "./fields.mjs?v=07ea50a0";
-import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=07ea50a0";
-import { partList } from "./part-list.js?v=07ea50a0";
+import { dayOf, step, ymd } from "../core/span.mjs?v=909f3c75";
+import { css, esc, put, style } from "../core/dom.js?v=909f3c75";
+import { popMenu } from "../core/menu.js?v=909f3c75";
+import { fillBoard } from "../cross/fill.js?v=909f3c75";
+import { icon } from "../icons/icon.js?v=909f3c75";
+import { MODE } from "../info/mode.mjs?v=909f3c75";
+import { infoModes } from "../info/modes.js?v=909f3c75";
+import { seg, segCss } from "../page/seg.js?v=909f3c75";
+import { BRANCH } from "../server/branch.js?v=909f3c75";
+import { optionLists } from "../server/options.mjs?v=909f3c75";
+import { cellText, say } from "../server/rows.mjs?v=909f3c75";
+import { inputOf } from "../view/inputs.js?v=909f3c75";
+import { listCss, subList } from "../view/sub-list.js?v=909f3c75";
+import { stepIn } from "../view/sub-win.js?v=909f3c75";
+import { askForm } from "./form.js?v=909f3c75";
+import { cuts } from "./fields.mjs?v=909f3c75";
+import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=909f3c75";
+import { partList } from "./part-list.js?v=909f3c75";
 
 const examCss = css`
 .ex-h{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);padding-bottom:var(--간격-기본);color:var(--회색-6)}
@@ -154,7 +154,7 @@ export function examList(m, { call }) {
     rowTitle: (row) => [text(row, "학교"), text(row, "학년")].join(" "), rowSub: (row) => text(row, "제목"), rowState: (row) => badge(text(row, "상태")), rowIcon: () => ({ icon: m.icon, tone }), expand: () => false, aside: info, side, sole: true, tabs: [], item: Object.assign({ tabs: [] }, info),
   });
   /* 자체 모의고사: 이름 · 시험일 · 학년만 적으면 그 학년 학생이 있는 학교마다 줄이 생김 */
-  const FIELDS = () => [{ key: "title", name: "이름", kind: "글", input: "글", need: true }, { key: "on", name: "시험일", kind: "날짜", input: "날짜", need: true, start: "today" }, { key: "grades", name: "학년", kind: "여러 선택", input: "고르기", many: true, need: true, opts: GRADES.map((g) => g.t) }];
+  const FIELDS = () => [{ key: "title", name: "이름", kind: "글", input: "글", need: true }, { key: "on", name: "시험일", kind: "날짜", input: "날짜", need: true, start: "today" }, { key: "grades", name: "학년", kind: "여러 선택", input: "고르기", many: true, need: true, opts: GRADES.map((g) => g.t), tone: chips().map((x) => x.c) }];
   const adder = { name: "모의고사 추가", why: () => (BRANCH.isAll() ? "관을 하나 선택해 주세요" : ""), open: (b) => askForm(H, Object.assign({ fields: FIELDS(), title: "모의고사 추가", label: "추가", of: () => "", day }, b, { async run({ v, t }) {
     const has = new Set(String(t.grades || "").split(",").map((x) => x.trim())), r = await send({ op: "addMock", title: v.title, on: dayOf(t.on), grades: GRADES.filter((g) => has.has(g.t)).map((g) => g.id) }); if (r.ok && b.done) b.done("모의고사를 추가했습니다" + (yearOf(dayOf(t.on)) === yearOf(day) ? "" : " · " + yearOf(dayOf(t.on)) + "학년도에 있습니다")); return r;
   } })) };

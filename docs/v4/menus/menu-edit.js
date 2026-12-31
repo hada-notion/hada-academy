@@ -3,13 +3,13 @@
 //   칸 = 데이터베이스(기본 메뉴)마다 「칸」 단추 → 추가한 칸 목록: 이름 · 종류(글 · 긴 글 · 고르기 · 날짜 · 체크 · 숫자) · 삭제. 기존 칸은 삭제할 수 없음
 //   더한 메뉴 = 탭마다 다른 메뉴(데이터베이스)를 그대로 엶 · 처음 레이아웃을 대시보드로 할 수 있음(그 뒤 꾸미기는 그 페이지의 보기 설정). 모든 페이지는 같은 틀로 그려짐(한 틀 원칙)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 설계 264 · docs/결정/화면/메뉴-구성은-서버-메뉴-DB.md
-import { css, esc, put, style } from "../core/dom.js?v=07ea50a0";
-import { ask } from "../core/ask.js?v=07ea50a0";
-import { icon } from "../icons/icon.js?v=07ea50a0";
-import { glyph } from "../icons/glyphs.mjs?v=07ea50a0";
-import { iconPop } from "../inputs/icon-board/draw.js?v=07ea50a0";
-import { subWin } from "../view/sub-win.js?v=07ea50a0";
-import { calViews, drawable, sheets, sums } from "./fields.mjs?v=07ea50a0";
+import { css, esc, put, style } from "../core/dom.js?v=909f3c75";
+import { ask } from "../core/ask.js?v=909f3c75";
+import { icon } from "../icons/icon.js?v=909f3c75";
+import { glyph } from "../icons/glyphs.mjs?v=909f3c75";
+import { iconPop } from "../inputs/icon-board/draw.js?v=909f3c75";
+import { subWin } from "../view/sub-win.js?v=909f3c75";
+import { calViews, drawable, sheets, sums } from "./fields.mjs?v=909f3c75";
 
 const editCss = css`
 .me{box-sizing:border-box;width:var(--보조창-폭-기본);max-width:100%;padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);min-height:0;flex:1 1 auto;overflow-y:auto}

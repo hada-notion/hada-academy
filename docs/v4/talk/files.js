@@ -3,8 +3,8 @@
 //   split(글) → { text 첨부를 뺀 글, files [{ kind, id, name }] } · tokens(files) → 글 끝에 붙일 꼴 · filePlain(글) → 목록 한 줄에 보일 글
 //   filesHtml(files) → 댓글 아래 첨부(단추 data-tk="file" data-f) · pendHtml(올리는 것들) → 입력 칸 위의 조각(× = data-tk="unfile" data-k)
 //   fill(root, look(id) → Promise<{ url }>) → 그림 주소를 채움(주소는 5분짜리라 4분만 기억)
-import { css, esc } from "../core/dom.js?v=07ea50a0";
-import { icon } from "../icons/icon.js?v=07ea50a0";
+import { css, esc } from "../core/dom.js?v=909f3c75";
+import { icon } from "../icons/icon.js?v=909f3c75";
 export const MAX = 5;   /* 댓글 하나에 붙이는 수 */
 const TOK = /\{(img|file):([0-9a-f-]{36})\|([^}|\n]{1,80})\}/g, KEEP = 240000, URLS = new Map();
 export const filesCss = css`

@@ -5,7 +5,7 @@
 //   열 = { key, label, by 나눌 수 있음, num 숫자, time 날짜, opts 선택 }
 //   구역(제목 줄) = 카드 목록 안의 한 줄 { t: "구역", name, note } — 다음 구역 전까지가 그 구역. band(카드들, 칸 수) → 카드마다 { span 열둘 가운데 몇, join 앞 숫자와 한 줄로 이음, tail 뒤와 이어짐 } · hop(줄들, 자리, 앞뒤, 구역인가) → 옮긴 { L, at } 또는 null(구역은 딸린 카드째)
 // 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 대시보드-구역.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { KINDS } from "../board/logic.mjs?v=07ea50a0";
+import { KINDS } from "../board/logic.mjs?v=909f3c75";
 export const RATIO = "비율", YEAR = "올해";
 export const gridOf = (n) => (+n === 3 ? 3 : 4);   /* 격자 칸 수: 3칸 · 4칸 가운데 고름, 처음은 4칸(대표 261229) */
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];

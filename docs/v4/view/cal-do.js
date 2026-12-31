@@ -1,15 +1,15 @@
 // 캘린더에서 자기 일정에 바로 하는 일 — 옮기기 · 줄 메뉴(그 메뉴의 일 · 고치기 · 지우기) · 되돌리기. 저장 길은 그 메뉴의 명세(server-list.js)를 그대로 쓴다.
 //   자기 일정 = 이 캘린더 메뉴의 표에서 온 줄(예정 회차는 뺌). 다른 분류의 일정은 보기만 — 고치는 것은 원본 화면(서버 저장소 docs/결정/화면/캘린더-한-모델과-단면.md)
 //   calDo({ m 메뉴 구성, form(메뉴 key, 날짜) 그 날짜가 든 기간의 명세, env, home 창이 딸릴 자리, pin(점) → 창을 놓을 자리, set(일정, 자리) 화면에 먼저 그림, load() 다시 읽음, open(일정) 보조창, fixes(일정) 여기서 고치는 자료인가 }) → { own(일정), grab(일정) → { time 시각, stop 끝 시각, days 끝 날 — 바꿀 수 있는 것 } 또는 null, move(일정, 자리), menu(일정, 점), back("was" | "now"), hist() }
-import { ask } from "../core/ask.js?v=07ea50a0";
-import { popMenu } from "../core/menu.js?v=07ea50a0";
-import { changes } from "../cal/drag.mjs?v=07ea50a0";
-import { dayName } from "../cal/draw.js?v=07ea50a0";
-import { clock } from "../cal/logic.mjs?v=07ea50a0";
-import { seats } from "../cal/source.mjs?v=07ea50a0";
-import { editWin } from "./cal-form.js?v=07ea50a0";
-import { stepIn } from "./sub-win.js?v=07ea50a0";
-import { NONE } from "./page.js?v=07ea50a0";
+import { ask } from "../core/ask.js?v=909f3c75";
+import { popMenu } from "../core/menu.js?v=909f3c75";
+import { changes } from "../cal/drag.mjs?v=909f3c75";
+import { dayName } from "../cal/draw.js?v=909f3c75";
+import { clock } from "../cal/logic.mjs?v=909f3c75";
+import { seats } from "../cal/source.mjs?v=909f3c75";
+import { editWin } from "./cal-form.js?v=909f3c75";
+import { stepIn } from "./sub-win.js?v=909f3c75";
+import { NONE } from "./page.js?v=909f3c75";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
@@ -33,7 +33,7 @@ export function calDo(o) {
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
   /* 추가한 줄 — 되돌리면 휴지통, 다시 하면 되살림. 삭제할 수 없는 자료(비용)는 뺌 */
-  function added(row, key, day) { const F = form(key, day); if (F && F.drop) kept({ name: F.noun + " 추가", key, day, go: (G, un) => (un ? G.trash([row], true) : G.restore([row])) }); }
+  function added(rows, key, day) { const F = form(key, day); if (F && F.drop && rows.length) kept({ name: F.noun + (rows.length > 1 ? " " + rows.length + (F.unit || "건") : "") + " 추가", key, day, go: (G, un) => (un ? G.trash(rows, true) : G.restore(rows)) }); }
   const move = (e, z) => { o.set(e, z); return line(async () => {
     const F = await ready(e.from), row = "srv:" + e.src.id, L = F ? changes(C, (k) => F.value(row, k), z).map((x) => Object.assign({ row }, x)) : [], r = F ? await F.save(L) : {};
     if (F && !r.ok) env.notice(r.why); if (r.ok && L.length) { kept({ name: e.title, day: z.from, from: e.from, go: (G, un) => G.save(L.map((x) => ({ row, col: x.col, v: un ? x.was : x.v })), un) }); again("'" + e.title + "' · " + [dayName(z.from) + (z.to > z.from ? " ~ " + dayName(z.to) : ""), clock(z.s) + (z.e != null ? "–" + clock(z.e) : "")].filter(Boolean).join(" ")); }
