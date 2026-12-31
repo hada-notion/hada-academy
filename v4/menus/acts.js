@@ -47,7 +47,7 @@ export function actJobs(L, X) {
       run: (rows) => each(rows, async (row) => { const items = idsOf(text(row)(a.drop.id)).map((id) => ({ t: a.drop.table, id })), r = await put("trash", items); return r.ok ? { ok: true, items } : r; }),
       back: (items, rows, undo) => put(undo ? "restore" : "trash", items) }),
     /* blocks { op, by, list, mine, eq, cls, name, who, from } — 그 수강이 들어갈 시간표 블록을 가운데 창의 주간 캘린더에서 고르고 한 번에 저장(block-win.js). 저장은 창이 하고, 여기서는 목록을 다시 읽게만 함 */
-    blocks: () => ({ icon: "check", numbers: false, more: true, run: async (rows, x) => (x && x.saved ? { ok: true, items: [], n: rows.length } : { ok: false, why: "" }) }),
+    blocks: () => ({ icon: "check", numbers: false, more: true, run: async (rows, x) => { if (!(x && x.saved)) return { ok: false, why: "" }; STU.touch(); await Promise.resolve(STU.sync(rows)).catch(() => {}); return { ok: true, items: [], n: rows.length }; } /* 저장은 창이 했으니 그 줄을 새로 읽음(요일이 옛 값으로 남던 것) */ }),
     copy: (a) => ({ icon: "plus", more: true,
       async run(rows, x) { const items = []; for (let n = 0; n < rows.length; n += 9) { const r = await STU.add(rows.slice(n, n + 9).map((row) => Object.assign(Object.fromEntries(a.copy.map((k) => [k, STU.val(row, k)]).filter(([, v]) => v !== "")), x.t))); if (!r.ok) return items.length ? { ok: true, items, n: items.length, say: "못 한 것 " + (rows.length - items.length) + " · " + r.why } : r; items.push(...r.rows.map((q) => q.row)); } return { ok: true, items, n: items.length }; },
       back: (items, rows, undo) => (undo ? STU.trash(items, true) : STU.restore(items)) }),

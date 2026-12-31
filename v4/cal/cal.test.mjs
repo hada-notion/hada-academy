@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fold, bundle, gather, peek, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
-import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
+import { HALLS, card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { crewOf, painter, tints, editor, events, homes, namedIn, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
 import { homeOf } from "../menus/fields.mjs";
@@ -168,4 +168,10 @@ test("일정을 누르면 열 자료는 서버가 정한 것(대표 261225 일�
   const door = (menu, id, why) => ({ door: Object.assign({ menu, id }, why && { why: true }) }), run = (at2) => events(m, { "옵션항목": OPT, "수업목록": rows([{ row: "l1", 이름: null, 날짜: "2026-12-22" }]), "통합캘린더": { ok: true, rows: [all("수업", "timetables", "t1", { planned: true, row: "l9" }), all("수업", "lessons", "l1", door("수업/수업일정", "l1")), all("생일", "students", "s1", door("학생/학생 목록", "s1", true)), all("휴직", "staff_leaves", "v1", { open: true, ...door("직원/직원 목록", "p1", true) }), all("휴원", "enrollment_pauses", "z1", { end: "2026-12-24", ...door("클래스/수강학생", "n1", true) }), all("결제", "cash_entries", "c1")] } }, O, undefined, (view) => (view === "수업목록" ? "수업/수업일정" : "")).map((e) => { const h = homeOf(m, at2, e); return [e.id === "l9" || e.id === "l1" ? e.id : "", h && [h.key, h.row, h.day, h.why || ""].join(" | ")]; });
   assert.deepEqual(run(at), [["l9", "수업/수업일정 | srv:l9 | 2026-12-22 | "], ["l1", "수업/수업일정 | srv:l1 | 2026-12-22 | "], ["", "학생/학생 목록 | srv:s1 | 2026-12-22 | 생일 · 12월 22일(화)"], ["", "직원/직원 목록 | srv:p1 | 2026-12-22 | 휴직 · 12월 22일(화) ~"], ["", null], ["", null]]);
   assert.equal(homeOf({ key: "운영/운영일정", table: "events", view: "일정목록", fields: [{ key: "제목" }] }, at, { src: { t: "events", id: "e2" }, from: "2026-12-22", to: "2026-12-22" }).row, "srv:e2");   /* 자기 목록에만 있는 줄 */
+});
+test("사용 관 = 관이 적힌 일정이 있을 때만 필터 · 미리보기에 나옴(대표 270101)", () => {
+  const e = (h) => ({ title: "예시", top: "학원", sub: "", from: "2026-12-28", to: "2026-12-28", info: h ? { [HALLS]: h } : {} }), two = e("1관, 2관"), one = e("2관"), has = (L) => columns(L).find((c) => c.key === HALLS), rule = (v) => sift({ any: false, rules: [[HALLS, "is", v]] }, "20261221");
+  assert.equal(has([e("")]), undefined); assert.deepEqual(has([two, one]).opts.map((o) => o.v), ["1관", "2관"]);
+  assert.equal(rule(["1관"])([two, one]).length, 1); assert.equal(rule(["2관"])([two, one]).length, 2);
+  assert.ok(card(two, []).rows.some(([k]) => k === HALLS)); assert.ok(!card(two, [HALLS]).rows.some(([k]) => k === HALLS));
 });

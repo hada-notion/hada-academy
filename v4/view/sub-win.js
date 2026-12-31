@@ -52,6 +52,7 @@ const winCss = css`
 .sl-step{flex:1;min-height:0;flex-direction:column}
 .sl-sh{flex:none;display:flex;align-items:center;gap:var(--간격-붙임);padding:var(--간격-기본) var(--간격-틀);border-bottom:var(--선-구분)}
 .sl-sb{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
+.sl-sb:empty::before{content:"불러오는 중";color:var(--회색-7);animation:st-late var(--시간-느림) var(--시간-느림) both}   /* 고를 것을 읽는 동안 빈 채로 두지 않음(270101) */
 `;
 const TWICE = 600;   /* 창이 뜬 뒤 이 안의 두 번째 누름은 창을 연 두 번 누름(ms) */
 export const LATE = 90;   /* 입력 중이던 칸이 저장될 틈(ms) */

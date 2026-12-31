@@ -12,7 +12,7 @@ import { hues } from "../menus/hues.mjs";
 import { dayOf, step } from "../core/span.mjs";
 import { rowLooks } from "../server/row-looks.mjs";
 import { minutes } from "./logic.mjs";
-import { propName } from "./props.mjs";
+import { HALLS, propName } from "./props.mjs";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", LESSONS = "수업목록", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -22,7 +22,7 @@ const FROM = { students: "학생", records: "학생", enrollments: "학생", enr
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
 /* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 · info = 필터 · 정렬 · 미리보기의 속성 이름 → 칸 */
 const LIST = {
-  "일정목록": { crew: true /* 담당 = 직원 번호들 → 이름 */, sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 담당: "담당자", 장소: "장소", 메모: "기록" } },
+  "일정목록": { crew: true /* 담당 = 직원 번호들 → 이름 */, sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 담당: "담당자", [HALLS]: "관연결", 장소: "장소", 메모: "기록" } },
   "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"], info: { 학교: "학교", 메모: "메모" } },
   "수업목록": { top: "수업", made: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") && at("보강시간") !== "true" ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 영역: "영역", 수업종류: "시간표구분", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 · 보강 체크한 시간표의 수업 */
   "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"], info: { 담당: "직원", 메모: "메모" } },
