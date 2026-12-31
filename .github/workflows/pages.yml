@@ -45,8 +45,7 @@ jobs:
             mv _site/docs/* _site/ 2>/dev/null || true
             mv _site/docs/.nojekyll _site/ 2>/dev/null || true
             rm -rf _site/docs
-            # 첫 주소(/)에서 앱이 바로 열림(대표 270101) — docs/v4 를 첫 자리에도 둠. /v4/ 도 그대로 열림. 옛 첫 화면은 old.html
-            mv _site/index.html _site/old.html
+            # 첫 주소(/)에서 앱이 바로 열림(대표 270101) — docs/v4 를 첫 자리에도 둠. /v4/ 도 그대로 열림
             cp -r _site/v4/. _site/
           fi
           # preview-* 가지를 최근 커밋 순으로 MAX_BRANCHES개까지
