@@ -47,7 +47,7 @@ const byTop = (m) => !!m.chips && m.chips.length > 1 && m.chips.every((c) => TOP
 /* 이 메뉴의 표에서 날짜 · 시각을 적는 칸 { from, to, s, e }(고칠 수 없으면 빈 이름) */
 export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], can = (k) => { const f = F.find((x) => x.key === k); return f && f.c && !f.ro ? k : ""; }; return { from: can(m.date), to: can("끝날짜"), s: can(L.s), e: can(L.e) }; };
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
-export const homes = (m) => (m.whole ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
+export const homes = (m) => (m.whole ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips && m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 export const reach = (name, r) => (name === "학사일정목록" ? { from: step("day", r.from, -31), to: step("day", r.to, 31) } : r);   /* 학사일정은 앞뒤 한 달까지 — 보는 기간에 걸친 방학 · 시험의 다른 학교를 알아야 어디서나 같은 수 · 같은 날짜 */
 const PACKS = ["방학", "시험"];   /* 이름이 같으면 여러 학교를 한 줄로 묶는 학사일정(대표 261231) */
 const LESSON = [SLOTS, LESSONS];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */

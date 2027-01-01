@@ -50,7 +50,7 @@ export function schoolSub({ call, STU, schools, toSchool }) {
       now: (k) => (D.some((x) => x.id === k) ? k : real(k)), value,
       /* 높은 학교구분부터 · 다니는 줄 먼저 · 늦게 들어간 줄 먼저 */
       rows: () => D.slice().sort((a, b) => LV.indexOf(b.level) - LV.indexOf(a.level) || on(b) - on(a) || String(b.starts_on || "").localeCompare(String(a.starts_on || ""))).map((x) => x.id),
-      line(k) { const x = of(k), a = ym(x.starts_on), b = ym(x.ends_on); return { t: school(x.school_id).name || "학교 모름", s: a || b ? (a || "모름") + " ~ " + (b || "모름") : "", c: x.level || "" }; },
+      line(k) { const x = of(k), a = ym(x.starts_on), b = ym(x.ends_on); return { t: school(x.school_id).name || "학교 모름", s: a || b ? (a || "모름") + " ~ " + (b || "모름") : "", c: x.level || "", cc: (schools().find((z) => z.kind === x.level && z.face && z.face.c) || { face: {} }).face.c /* 칩의 색 = 학교구분의 색(대표: 학년 · 학교는 학교 구분의 색) */ }; },
       opts: (k, c) => (c === "level" ? LV.filter((z) => !of(k).school_id || z === of(k).level).map((z) => ({ v: z, t: z })) : c !== "school_id" ? null : schools().filter((z) => (z.on || z.id === of(k).school_id) && (!of(k).level || z.kind === of(k).level)).map((z) => ({ v: z.id, t: z.name, meta: z.kind, ...z.face }))),
       go: (k) => { const to = toSchool(of(k).school_id); return to && { label: "학교 페이지 열기", to }; },
       add() { draft = { id: "new" + ++made, level: null, school_id: null, starts_on: null, ends_on: null }; return draft.id; },

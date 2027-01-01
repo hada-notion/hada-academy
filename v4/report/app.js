@@ -36,7 +36,7 @@ export function start(o) {
     catch (e) { if (my !== seq) return; if (!e || !e.why) console.error(e); draw = null; fail(e || {}); }
   }
   /* 못 여는 까닭: 링크가 꺼짐 · 요청이 많음 · 인터넷. 서버 글은 서버가 준 대로 */
-  function fail(e) { const off = e.status === 404; paint(stateBox({ icon: off ? "lock" : "info", title: off ? (e.why || OFF) : e.status === 429 ? "잠시 뒤 다시 열어 주세요" : "불러오지 못했어요", sub: off ? "받으신 링크를 다시 누르거나 학원에 문의해 주세요" : e.status === 429 ? "짧은 시간에 여러 번 열었어요" : "인터넷 연결을 확인해 주세요", act: off ? null : { do: "again", label: "다시 열기" } })); }
+  function fail(e) { const off = e.status === 404; paint(stateBox({ icon: off ? "lock" : "info", title: off || e.status === 403 ? (e.why || OFF) : e.status === 429 ? "잠시 뒤 다시 열어 주세요" : "불러오지 못했어요", sub: off ? "받으신 링크를 다시 누르거나 학원에 문의해 주세요" : e.status === 403 ? "" : e.status === 429 ? "짧은 시간에 여러 번 열었어요" : "인터넷 연결을 확인해 주세요", act: off || e.status === 403 ? null : { do: "again", label: "다시 열기" } })); }
   function go(to, swap) { S.pick = Object.assign({}, S.pick, { 날: undefined, 장: undefined, 기록: undefined }); S.on = Object.fromEntries(Object.entries(S.on).filter(([k]) => k !== "단원")); history[swap ? "replaceState" : "pushState"](to, ""); return show(to); }
   /* 클래스로 들어감: 최근 보고서(비교과는 소식) · 받은 것이 없으면 학습계획 */
   async function enter(cls) {

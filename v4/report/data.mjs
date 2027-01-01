@@ -73,7 +73,7 @@ export const dday = (from, due) => { const n = Math.round((Date.parse(due) - Dat
 export function planWeeks(weeks, month, now) {
   const by = new Map(weeks.map((w) => [w.from, w])), out = [];
   for (let thu = step("day", month + "-01", (4 - weekday(month + "-01") + 7) % 7); thu.slice(0, 7) === month; thu = step("week", thu, 1)) {
-    const from = step("day", thu, -3), to = step("day", from, 6), w = by.get(from) || {}; out.push({ no: out.length + 1, from, to, topic: (w.topic || "").trim(), items: (w.items || []).filter((x) => String(x || "").trim()), at: now > to ? "past" : now >= from ? "now" : "" });
+    const from = step("day", thu, -3), to = step("day", from, 6), w = by.get(from) || {}; out.push({ no: out.length + 1, from, to, topic: (w.topic || "").trim(), content: w.content || "", items: (w.items || []).filter((x) => String(x || "").trim()), at: now > to ? "past" : now >= from ? "now" : "" });
   }
   return out;
 }

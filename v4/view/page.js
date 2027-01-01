@@ -181,6 +181,7 @@ export function page(box, o, hk) {
   /* 피드를 보는 중(보조창에 자료를 열지 않은 때)에는 하단 바의 「편집」이 없음 — 글마다 「수정」 */
   if (!o.under) BAR.posts(host, { on: () => { const b = !dead && T[P.tab] && T[P.tab].tbl; return !!(b && b.fix && (!P.aside || TP) && b.el.getClientRects().length); }, fix: () => { const b = T[P.tab].tbl, s = b.state().sel; if (s) b.fix(s.row); else hk.notice("수정할 글을 먼저 선택해 주세요"); } });
   function head() {
+    host.setAttribute(NODROP, listOf(P.tab) && !listOf(P.tab).drop ? "1" : "");   /* 목록 · 카드도 표처럼 — 지울 수 없으면 하단바에 Delete 를 안 적음 */
     Promise.resolve().then(() => BAR.again());
     toldAt = told();
     const tab = o.tabs[P.tab], t = T[P.tab]; if (MODE.on() && dashOn(t) && !t.dash0 && t.kept) t.dash0 = { v: dashNow(t), raw: viewNow(t) };   /* 편집 중에 대시보드로 옮겨 온 때 */ t.dirty = isDirty(P.tab) && !(t.mode === DASH && MODE.on()) /* 편집 중의 저장은 하단 바 한 곳 */; t.box.classList.toggle("shut", shut());
