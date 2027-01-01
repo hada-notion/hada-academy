@@ -5,20 +5,20 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "더 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=8d0b251a";
-import { icon } from "../icons/icon.js?v=8d0b251a";
-import { N } from "../values/values.js?v=8d0b251a";
-import { boardCss } from "../board/draw.js?v=8d0b251a";
-import { place as slotPut, slotsOf } from "../board/logic.mjs?v=8d0b251a";
-import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=8d0b251a";
-import { filterPop } from "../view/filter-pop.js?v=8d0b251a";
-import * as T from "../table/logic.mjs?v=8d0b251a";
-import { numCss } from "./num.js?v=8d0b251a";
-import { faceCss, faces, pieceOf } from "./face.js?v=8d0b251a";
-import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=8d0b251a";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=8d0b251a";
-import { fit } from "./fit.js?v=8d0b251a";
-import { MODE } from "../info/mode.mjs?v=8d0b251a";
+import { css, style } from "../core/dom.js?v=ee8e40ed";
+import { icon } from "../icons/icon.js?v=ee8e40ed";
+import { N } from "../values/values.js?v=ee8e40ed";
+import { boardCss } from "../board/draw.js?v=ee8e40ed";
+import { place as slotPut, slotsOf } from "../board/logic.mjs?v=ee8e40ed";
+import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=ee8e40ed";
+import { filterPop } from "../view/filter-pop.js?v=ee8e40ed";
+import * as T from "../table/logic.mjs?v=ee8e40ed";
+import { numCss } from "./num.js?v=ee8e40ed";
+import { faceCss, faces, pieceOf } from "./face.js?v=ee8e40ed";
+import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=ee8e40ed";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=ee8e40ed";
+import { fit } from "./fit.js?v=ee8e40ed";
+import { MODE } from "../info/mode.mjs?v=ee8e40ed";
 
 const dashCss = faceCss + css`
 `;

@@ -2,16 +2,16 @@
 //   waitBox({ mode 보기 이름, cols [열 — 표에 넘기는 것과 같은 꼴], pref 저장한 보기 값, day 보는 날, slots }) → 글 · waitCards([{ sec 구역 이름, note } | { label 카드 이름, t 레이아웃, w, h }], 칸 수) → 글(현황 · 대시보드) · waitDays(캘린더 자리) 일정 자리 막대를 얹음 · waitFill(자리, 글) 이미 있는 틀은 두고 안만 바꿈
 // 어느 메뉴인지 모른다. 크기는 표(table/draw.js) · 줄 보기(board/draw.js) · 캘린더(cal/draw.js) · 현황(dash/face.js)과 같은 값 이름.
 // 규칙: 서버 저장소 docs/결정/화면/기다리는-화면은-실제-틀로.md
-import { css, esc, style } from "../core/dom.js?v=8d0b251a";
-import { ymd } from "../core/span.mjs?v=8d0b251a";
-import { boardCss } from "../board/draw.js?v=8d0b251a";
-import { calCss, monthHtml, weekHtml } from "../cal/draw.js?v=8d0b251a";
-import { DEF } from "../cal/look.mjs?v=8d0b251a";
-import { faceCss } from "../dash/face.js?v=8d0b251a";
-import { band, fits, HEIGHTS, isCal, isChart, SEC, TYPES } from "../dash/logic.mjs?v=8d0b251a";
-import { popCss } from "../dash/pop.js?v=8d0b251a";
-import { loadingRows, stateCss } from "../page/state.js?v=8d0b251a";
-import { cellAlign, cellWidth } from "./cell.js?v=8d0b251a";
+import { css, esc, style } from "../core/dom.js?v=ee8e40ed";
+import { ymd } from "../core/span.mjs?v=ee8e40ed";
+import { boardCss } from "../board/draw.js?v=ee8e40ed";
+import { calCss, monthHtml, weekHtml } from "../cal/draw.js?v=ee8e40ed";
+import { DEF } from "../cal/look.mjs?v=ee8e40ed";
+import { faceCss } from "../dash/face.js?v=ee8e40ed";
+import { band, fits, HEIGHTS, isCal, isChart, SEC, TYPES } from "../dash/logic.mjs?v=ee8e40ed";
+import { popCss } from "../dash/pop.js?v=ee8e40ed";
+import { loadingRows, stateCss } from "../page/state.js?v=ee8e40ed";
+import { cellAlign, cellWidth } from "./cell.js?v=ee8e40ed";
 
 const waitCss = css`
 .wt{flex:1;align-self:stretch;min-width:0;height:100%;overflow:hidden;animation:st-late var(--시간-느림) var(--시간-느림) both}

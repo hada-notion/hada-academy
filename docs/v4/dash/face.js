@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   stacks(자리들, [{ name, n, say, c }]) → 쌓은 막대 · lines(달들, [{ name, n, say, c 색(없으면 정한 차례) }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=8d0b251a";
-import { line, ring } from "../icons/icon.js?v=8d0b251a";
-import { span, ymd } from "../core/span.mjs?v=8d0b251a";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=8d0b251a";
-import { numBody } from "./num.js?v=8d0b251a";
-import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=8d0b251a";
+import { css, esc } from "../core/dom.js?v=ee8e40ed";
+import { line, ring } from "../icons/icon.js?v=ee8e40ed";
+import { span, ymd } from "../core/span.mjs?v=ee8e40ed";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=ee8e40ed";
+import { numBody } from "./num.js?v=ee8e40ed";
+import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=ee8e40ed";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

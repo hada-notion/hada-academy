@@ -3,12 +3,12 @@
 //   키 값은 화면 어디에도 남기지 않는다 — 가린 칸에 적고, 저장을 누르면 바로 비운다. 서버도 끝 네 글자만 돌려준다
 //   관마다 한 줄 더 = 키오스크(등 · 하원 체크 화면): 켜고 끄기 · 주소 복사 · 열기 · 열쇠 새로 내기(옛 주소는 닫힘). 줄 열쇠 = 'kiosk:관 id' — 주소의 열쇠는 표에 보이지 않고 보조창에서만 다룬다
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-26(연동 키) · kioskGet · kioskSet
-import { ask, askCss } from "../core/ask.js?v=8d0b251a";
-import { css, esc, on, style } from "../core/dom.js?v=8d0b251a";
-import { docOf, docRead } from "../inputs/doc/read.js?v=8d0b251a";
-import { textInput } from "../inputs/text/draw.js?v=8d0b251a";
-import { CODEC, say } from "../server/rows.mjs?v=8d0b251a";
-import { N } from "../values/values.js?v=8d0b251a";
+import { ask, askCss } from "../core/ask.js?v=ee8e40ed";
+import { css, esc, on, style } from "../core/dom.js?v=ee8e40ed";
+import { docOf, docRead } from "../inputs/doc/read.js?v=ee8e40ed";
+import { textInput } from "../inputs/text/draw.js?v=ee8e40ed";
+import { CODEC, say } from "../server/rows.mjs?v=ee8e40ed";
+import { N } from "../values/values.js?v=ee8e40ed";
 
 const keyCss = css`
 .ky{display:flex;flex-direction:column;gap:var(--간격-칸여백);padding:var(--간격-기본) 0}

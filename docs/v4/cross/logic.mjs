@@ -10,7 +10,7 @@
 //   solo(줄들, 줄의 축 값들(줄), 글(줄)) → Map(줄 값 → 글) 또는 null(줄 하나에 값이 여럿 = 그 속성으로는 못 묶음)
 //   landing(붙인 줄들, 줄 번호, 열 번호, 줄 축, 열 축) → { list [{ y, x, t }], out 표 밖으로 넘친 수, miss [못 찾은 이름] } 붙여 넣은 글이 들어갈 칸. 첫 칸이 줄 이름이면 이름으로 · 첫 줄이 열 이름이면 열 이름으로 맞춤(차례가 달라도 됨), 아니면 고른 칸부터 차례대로
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1 · 보기-어긋남-261219.md 14장
-import { span, step } from "../core/span.mjs?v=8d0b251a";
+import { span, step } from "../core/span.mjs?v=ee8e40ed";
 const NUM = ["숫자", "금액", "단위"];
 export const isDay = (c) => (c.input === "날짜" || String(c.kind || "").startsWith("날짜")) && c.kind !== "시각", isNum = (c) => (c.input || "글") === "글" && NUM.includes(c.kind);
 export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner || !!c.link || !!c.who : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");

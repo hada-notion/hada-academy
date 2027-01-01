@@ -1,7 +1,7 @@
 // 카드에 다 못 들어가는 것 — 카드 안에는 스크롤을 두지 않는다(대표 261231). 들어가는 줄까지만 보이고 나머지는 「더 보기」가 그 메뉴를 연다. 반쯤 잘린 줄도 보이지 않게 감춤.
 //   fit(격자를 둔 자리) → { destroy } — 카드의 내용이 바뀌거나 폭이 달라질 때마다 다시 맞춤. 줄 하나도 못 들어가면 첫 줄은 둠
 // 규칙: 서버 저장소 docs/결정/화면/카드에는-스크롤이-없다.md
-import { css, style } from "../core/dom.js?v=8d0b251a";
+import { css, style } from "../core/dom.js?v=ee8e40ed";
 
 const fitCss = css`
 .ds-cut{visibility:hidden}

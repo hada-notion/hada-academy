@@ -10,14 +10,14 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 · 노션 글 붙여넣기 = 블록으로(notion.mjs — 상자 · 색 · 아이콘까지) · 알림 상자 안 Enter = 다음 줄, 빈 줄에서 한 번 더 = 상자 밖
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=8d0b251a';
-import { icon } from '../../icons/icon.js?v=8d0b251a';
-import './card.js?v=8d0b251a';
-import { clean } from './clean.js?v=8d0b251a';
-import './table.js?v=8d0b251a';
-import { HANDS } from './hands.mjs?v=8d0b251a';
-import { fromNotion, NOTION } from './notion.mjs?v=8d0b251a';
-import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=8d0b251a';
+import { css } from '../../core/dom.js?v=ee8e40ed';
+import { icon } from '../../icons/icon.js?v=ee8e40ed';
+import './card.js?v=ee8e40ed';
+import { clean } from './clean.js?v=ee8e40ed';
+import './table.js?v=ee8e40ed';
+import { HANDS } from './hands.mjs?v=ee8e40ed';
+import { fromNotion, NOTION } from './notion.mjs?v=ee8e40ed';
+import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=ee8e40ed';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
