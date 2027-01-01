@@ -4,6 +4,7 @@
 //   dueText(날짜, 오늘) → { t: "12일 지남" | "오늘까지" | "3일 남음", c 색 } · order(값 읽기, [열, 차례, 뺄 열]) → 견주는 함수(빈 값은 늘 맨 뒤)
 //   lend(명세, { 열: { value, text } }) → 그 열만 더 가진 같은 명세(원래 것은 그대로) · factList(줄들, 열들, 낱말) → 창구가 준 줄 목록을 표가 읽는 명세로
 // 약속 원본: 서버 저장소 docs/기준/화면/명세-약속표.md 5장 · docs/결정/화면/현황-메뉴-구성.md
+import { esc } from "../core/dom.js";
 import { dayOf, span, step } from "../core/span.mjs";
 export const TODAY = "오늘", THIS = "이번 주", TWO = "두 주", AHEAD = 14;   /* AHEAD = 다음 상담 시각을 찾을 날 수 */
 export const nowSpan = (term, today) => (term === TODAY ? { from: today, to: today } : term === THIS ? pick(span("week", today)) : term === TWO ? { from: span("week", today).from, to: span("week", step("week", today, 1)).to } : null);
@@ -27,5 +28,5 @@ export const lend = (L, F, more) => Object.assign(Object.create(L), more, { valu
 export function factList(rows, cols, { noun = "", unit = "" } = {}) {
   const M = new Map(rows.map((x) => ["srv:" + x.id, x])), lead = cols[0][0], value = (row, k) => { const v = (M.get(row) || {})[k]; return v == null ? "" : v; }, U = Object.fromEntries(cols.map(([k, , u]) => [k, u || ""])), say = (v) => (typeof v === "number" ? v.toLocaleString("ko-KR") : String(v));
   const say2 = (row, k) => { const v = value(row, k); return v === "" ? "" : say(v) + (typeof v === "number" ? U[k] : ""); };
-  return { L: { noun, unit, hint: {}, loose: [], value, text: say2, draw: (row, k) => say2(row, k), rowTitle: (row) => String(value(row, lead)), rowIcon: () => null }, rows: [...M.keys()], cols: cols.map(([key, label]) => ({ key, label, input: "글", kind: rows.some((x) => typeof x[key] === "number") ? "숫자" : "글", lead: key === lead, ro: true })) };
+  return { L: { noun, unit, hint: {}, loose: [], value, text: say2, draw: (row, k) => esc(say2(row, k)), rowTitle: (row) => String(value(row, lead)), rowIcon: () => null }, rows: [...M.keys()], cols: cols.map(([key, label]) => ({ key, label, input: "글", kind: rows.some((x) => typeof x[key] === "number") ? "숫자" : "글", lead: key === lead, ro: true })) };
 }
