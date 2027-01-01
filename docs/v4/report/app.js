@@ -2,13 +2,13 @@
 //   차례: 대문(가정통신문 · 클래스 · 수강료 → 달마다 청구 · 납부 내역 → 납부 확인서) → 클래스를 누르면 그 클래스의 보고서(비교과는 소식 → 보고서 한 장) · 캘린더 · 교재 · 학습계획(대표 261224)
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'class-<이름>' · 'letter-YYYY-MM' · 'fee-YYYY-MM' · 없으면 대문), day 오늘 })
 // 서버: academy-guardian 의 reportLive · letterView · feeView · receiptView(서버 저장소 docs/화면-창구-연결.md 5-15 · 5-22). 보고서 = 지금 값(reportLive, 대표 261227 — 보내지 않아도 그날의 출결 · 학습기록이 보임 · id = 그날의 출결 id 또는 보낸 보고서 id). 연 동안에는 한 번 읽으면 다시 부르지 않음(새로 열면 지금 값) · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=4bc805ed";
-import { icon } from "../icons/icon.js?v=4bc805ed";
-import { loadingBox, stateBox } from "../page/state.js?v=4bc805ed";
-import { N } from "../values/values.js?v=4bc805ed";
-import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=4bc805ed";
-import { fontCss, reportCss } from "./look.js?v=4bc805ed";
-import { PAGES } from "./pages.js?v=4bc805ed";
+import { esc, on, put, style } from "../core/dom.js?v=8d0b251a";
+import { icon } from "../icons/icon.js?v=8d0b251a";
+import { loadingBox, stateBox } from "../page/state.js?v=8d0b251a";
+import { N } from "../values/values.js?v=8d0b251a";
+import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=8d0b251a";
+import { fontCss, reportCss } from "./look.js?v=8d0b251a";
+import { PAGES } from "./pages.js?v=8d0b251a";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, OUT = { home: "", letter: "가정통신문", fee: "수강료", receipt: "수강료" }, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(), fees = new Map(), kinds = new Map(); let R = null, draw = null, seq = 0;
@@ -36,7 +36,7 @@ export function start(o) {
     catch (e) { if (my !== seq) return; if (!e || !e.why) console.error(e); draw = null; fail(e || {}); }
   }
   /* 못 여는 까닭: 링크가 꺼짐 · 요청이 많음 · 인터넷. 서버 글은 서버가 준 대로 */
-  function fail(e) { const off = e.status === 404; paint(stateBox({ icon: off ? "lock" : "info", title: off ? (e.why || OFF) : e.status === 429 ? "잠시 뒤 다시 열어 주세요" : "불러오지 못했어요", sub: off ? "받으신 링크를 다시 누르거나 학원에 문의해 주세요" : e.status === 429 ? "짧은 시간에 여러 번 열었어요" : "인터넷 연결을 확인해 주세요", act: off ? null : { do: "again", label: "다시 열기" } })); }
+  function fail(e) { const off = e.status === 404; paint(stateBox({ icon: off ? "lock" : "info", title: off || e.status === 403 ? (e.why || OFF) : e.status === 429 ? "잠시 뒤 다시 열어 주세요" : "불러오지 못했어요", sub: off ? "받으신 링크를 다시 누르거나 학원에 문의해 주세요" : e.status === 403 ? "" : e.status === 429 ? "짧은 시간에 여러 번 열었어요" : "인터넷 연결을 확인해 주세요", act: off || e.status === 403 ? null : { do: "again", label: "다시 열기" } })); }
   function go(to, swap) { S.pick = Object.assign({}, S.pick, { 날: undefined, 장: undefined, 기록: undefined }); S.on = Object.fromEntries(Object.entries(S.on).filter(([k]) => k !== "단원")); history[swap ? "replaceState" : "pushState"](to, ""); return show(to); }
   /* 클래스로 들어감: 최근 보고서(비교과는 소식) · 받은 것이 없으면 학습계획 */
   async function enter(cls) {

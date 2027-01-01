@@ -1,16 +1,16 @@
 // 학부모 보고서의 화면 — PAGES[이름](C, 길) → Promise(글을 돌려주는 함수). 읽기는 C 로만, 그리기는 look.js 로만.
 //   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , fee(달) 수강료 , receipt(id) 납부 확인서 , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 }
 //   길 = home · feed { cls } 비교과만 · report { id · 받은 것이 없으면 cls } · cal { cls, m } · book { cls } · record { cls, title } · plan { cls } · letter { m } · fee { m } · receipt { id }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서 · 비교과는 소식) · fee(수강료) · receipt(납부 확인서) · rep(앞뒤) · pick · tog · month · book · letter · print
-import { esc } from "../core/dom.js?v=4bc805ed";
-import { icon } from "../icons/icon.js?v=4bc805ed";
-import { step, weekday } from "../core/span.mjs?v=4bc805ed";
-import { seg } from "../page/seg.js?v=4bc805ed";
-import { lanes, monthWeeks } from "../cal/logic.mjs?v=4bc805ed";
-import { docHtml } from "./doc.js?v=4bc805ed";
-import { chart } from "./chart.js?v=4bc805ed";
-import * as D from "./data.mjs?v=4bc805ed";
-import { comma, withUnit } from "../inputs/text/logic.mjs?v=4bc805ed";
-import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=4bc805ed";
+import { esc } from "../core/dom.js?v=8d0b251a";
+import { icon } from "../icons/icon.js?v=8d0b251a";
+import { step, weekday } from "../core/span.mjs?v=8d0b251a";
+import { seg } from "../page/seg.js?v=8d0b251a";
+import { lanes, monthWeeks } from "../cal/logic.mjs?v=8d0b251a";
+import { docHtml } from "./doc.js?v=8d0b251a";
+import { chart } from "./chart.js?v=8d0b251a";
+import * as D from "./data.mjs?v=8d0b251a";
+import { comma, withUnit } from "../inputs/text/logic.mjs?v=8d0b251a";
+import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=8d0b251a";
 const printBtn = '<button type="button" class="rp-bt" data-a="print">' + icon("print", 18, 1.8) + "인쇄 · PDF 저장</button>";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
@@ -127,7 +127,7 @@ const AHEAD = 1, BACK = 6;
 async function plan(C, R) {
   const now = C.day.slice(0, 7), M = Array.from({ length: AHEAD + BACK + 1 }, (_, i) => step("month", now + "-01", AHEAD - i).slice(0, 7));
   const all = await Promise.all(M.map((m) => C.letter(m).then((j) => ({ m, p: (j.plans || []).find((p) => p.class === R.cls) }), (e) => { if (e.status === 404) return { m }; throw e; }))), at = all.find((x) => x.m === now), L = all.filter((x) => x.p && x !== at);
-  const weeks = ({ m, p }) => (!p ? blank("이달 학습계획은 아직 없어요") : (p.weeks || []).length ? D.planWeeks(p.weeks, m, C.day).map((w) => li({ no: w.no + "주", tone: w.at === "now" ? "blue" : "plain", title: w.topic || (w.items.length ? w.no + "주차" : "아직 정해지지 않았어요"), sub: D.range(w.from, w.to), more: w.items.map((x) => "<span>· " + esc(x) + "</span>").join(""), right: w.at === "now" ? mark("blue", "", "이번 주") : "" })).join("") : '<div class="rp-w">' + docHtml(p.memo) + "</div>");
+  const weeks = ({ m, p }) => (!p ? blank("이달 학습계획은 아직 없어요") : (p.weeks || []).length ? D.planWeeks(p.weeks, m, C.day).map((w) => li({ no: w.no + "주", tone: w.at === "now" ? "blue" : "plain", title: w.topic || (w.items.length || w.content ? w.no + "주차" : "아직 정해지지 않았어요"), sub: D.range(w.from, w.to), more: docHtml(w.content) + w.items.map((x) => "<span>· " + esc(x) + "</span>").join(""), right: w.at === "now" ? mark("blue", "", "이번 주") : "" })).join("") : '<div class="rp-w">' + docHtml(p.memo) + "</div>");
   return () => head("학습계획", "이달에 무엇을 배우는지 볼 수 있어요") + sec(D.monthName(now), "이번 달", weeks(at)) +
     (L.length ? sec("월별 학습계획", "", L.map((x) => { const key = "계획:" + x.m, open = C.on(key); return li({ icon: "flag", tone: "plain", title: D.monthName(x.m), sub: (x.p.weeks || []).map((w) => w.topic).filter(Boolean).join(" · "), act: "tog", v: key, open }) + (open ? weeks(x) : ""); }).join("")) : "");
 }

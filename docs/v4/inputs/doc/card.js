@@ -1,10 +1,11 @@
 // 글 안의 카드 하나 — <hada-card data-t="img|file|embed" data-f 파일 id · data-n 이름 · 제목 · data-u 주소 · data-d 설명 · data-g 그림 주소 · small 작게(피드)>. 값이 바뀌면 다시 그림
 //   유튜브 = 그 자리에서 재생 · 그 밖의 주소 = 제목 · 설명 · 그림 카드(새 창) · 사진 · 파일은 볼 때마다 짧은 주소를 받음(hands.mjs)
+//   매뉴얼의 그림 = img 인데 data-f 대신 data-u(manual/이름.webp) — 저장소에 묻지 않고 바로 보이고 아래에 설명
 //   data-wait = 올리는 중 · data-src = 올리기 전의 사진 · 지우기는 사건 card-off(편집기가 받음) — edit 속성이 있을 때만 단추
-import { css } from '../../core/dom.js?v=4bc805ed';
-import { icon } from '../../icons/icon.js?v=4bc805ed';
-import { esc, hostOf, sizeOf, webOk, ytOf } from './logic.mjs?v=4bc805ed';
-import { HANDS } from './hands.mjs?v=4bc805ed';
+import { css } from '../../core/dom.js?v=8d0b251a';
+import { icon } from '../../icons/icon.js?v=8d0b251a';
+import { esc, hostOf, sizeOf, webOk, ytOf } from './logic.mjs?v=8d0b251a';
+import { HANDS } from './hands.mjs?v=8d0b251a';
 const CSS = css`
 :host{display:block;position:relative;margin:var(--간격-6) 0;font-size:var(--글자-13);line-height:1.5;color:var(--회색-9);user-select:none}
 .p{display:block;max-width:100%;max-height:var(--크기-520);border-radius:var(--모서리-4);cursor:default}
@@ -31,6 +32,7 @@ const CSS = css`
 :host([small]) .k{min-height:var(--크기-36);max-width:var(--크기-320);padding:var(--간격-붙임) var(--간격-기본)}
 :host([small]) :is(.t,.k img){display:none}
 `;
+const SHIP = /^manual\/[a-z0-9-]+\.webp$/;   /* 화면과 함께 실리는 그림 파일(v4/manual/) — 서버도 이 꼴만 받음(설계 289) */
 const row = (ic, name, sub, more = '') => icon(ic, 18) + '<span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + more;
 class HadaCard extends HTMLElement {
   static get observedAttributes() { return ['data-t', 'data-f', 'data-n', 'data-u', 'data-d', 'data-g', 'data-wait']; }
@@ -45,6 +47,7 @@ class HadaCard extends HTMLElement {
     const pic = t === 'img', bare = (say) => this._put('<div class="k">' + row(pic ? 'image' : 'file', n || (pic ? '사진' : '파일'), say) + '</div>');
     if (wait != null) { if (pic && src) this._put('<img class="p" alt="" src="' + esc(src) + '"><span class="t">올리는 중</span>'); else bare('올리는 중'); return; }
     if (pic && src) return this._put('<img class="p" alt="' + esc(n) + '" src="' + esc(src) + '">');
+    if (pic && SHIP.test(u)) { this._put('<img class="p" alt="' + esc(n) + '" loading="lazy" src="' + esc(u) + '"><span class="t">' + esc(n) + '</span>'); this.shadowRoot.querySelector('.p').onerror = () => bare('볼 수 없는 사진입니다'); return; }   /* 매뉴얼의 그림 */
     if (!this.shadowRoot.childNodes.length) bare('불러오는 중'); const r = f && HANDS.on() ? await HANDS.look(f) : null; if (this._my !== my) return;
     if (!r) bare(pic ? '볼 수 없는 사진입니다' : '볼 수 없는 파일입니다'); else if (pic) { this._put('<img class="p" alt="' + esc(n) + '" src="' + esc(r.url) + '">'); this.shadowRoot.querySelector('.p').onerror = () => bare('볼 수 없는 사진입니다'); }
     else this._put('<button type="button" class="k">' + row('file', n || r.name, sizeOf(r.bytes)) + '</button>');

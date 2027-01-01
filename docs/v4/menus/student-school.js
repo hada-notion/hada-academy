@@ -3,9 +3,9 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교나 학교구분을 고르는 순간 저장 — 학교를 모르면 학교구분만(대표 261223). 학교를 고르면 학교구분은 그 학교의 것. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=4bc805ed";
-import { shared, sideRows } from "../server/side-rows.mjs?v=4bc805ed";
-import "../server/hada-preview.js?v=4bc805ed";
+import { cellText, say } from "../server/rows.mjs?v=8d0b251a";
+import { shared, sideRows } from "../server/side-rows.mjs?v=8d0b251a";
+import "../server/hada-preview.js?v=8d0b251a";
 
 const PV = window.hadaPreview, LV = ["유치원/어린이집", "초등학교", "중학교", "고등학교"], TABLE = "student_schools";
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }), raw = (c) => (c && c.v != null && c.v !== "" ? c.v : null);
@@ -50,7 +50,7 @@ export function schoolSub({ call, STU, schools, toSchool }) {
       now: (k) => (D.some((x) => x.id === k) ? k : real(k)), value,
       /* 높은 학교구분부터 · 다니는 줄 먼저 · 늦게 들어간 줄 먼저 */
       rows: () => D.slice().sort((a, b) => LV.indexOf(b.level) - LV.indexOf(a.level) || on(b) - on(a) || String(b.starts_on || "").localeCompare(String(a.starts_on || ""))).map((x) => x.id),
-      line(k) { const x = of(k), a = ym(x.starts_on), b = ym(x.ends_on); return { t: school(x.school_id).name || "학교 모름", s: a || b ? (a || "모름") + " ~ " + (b || "모름") : "", c: x.level || "" }; },
+      line(k) { const x = of(k), a = ym(x.starts_on), b = ym(x.ends_on); return { t: school(x.school_id).name || "학교 모름", s: a || b ? (a || "모름") + " ~ " + (b || "모름") : "", c: x.level || "", cc: (schools().find((z) => z.kind === x.level && z.face && z.face.c) || { face: {} }).face.c /* 칩의 색 = 학교구분의 색(대표: 학년 · 학교는 학교 구분의 색) */ }; },
       opts: (k, c) => (c === "level" ? LV.filter((z) => !of(k).school_id || z === of(k).level).map((z) => ({ v: z, t: z })) : c !== "school_id" ? null : schools().filter((z) => (z.on || z.id === of(k).school_id) && (!of(k).level || z.kind === of(k).level)).map((z) => ({ v: z.id, t: z.name, meta: z.kind, ...z.face }))),
       go: (k) => { const to = toSchool(of(k).school_id); return to && { label: "학교 페이지 열기", to }; },
       add() { draft = { id: "new" + ++made, level: null, school_id: null, starts_on: null, ends_on: null }; return draft.id; },

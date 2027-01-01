@@ -1,7 +1,7 @@
 // 키오스크를 서버와 이음 — 주소 ?k=<관의 키오스크 열쇠>(설정에서 켜고, 열쇠를 새로 내면 옛 주소는 닫힘). 로그인 없이 열리는 화면이라 공개 창구만 부른다
 //   창구: view(학원 · 관 이름) · find(번호 끝 네 자리 → 그 번호의 학생과 오늘 수업, 이름은 가려서) · mark(등원 · 하원 기록)
-import { SERVER } from "../server/address.mjs?v=4bc805ed";
-import { start } from "./kiosk.js?v=4bc805ed";
+import { SERVER } from "../server/address.mjs?v=8d0b251a";
+import { start } from "./kiosk.js?v=8d0b251a";
 const k = new URLSearchParams(location.search).get("k") || "";
 async function call(body) {
   let r; try { r = await fetch(SERVER.url + "/functions/v1/academy-guardian", { method: "POST", headers: { "content-type": "application/json", apikey: SERVER.key }, body: JSON.stringify(Object.assign({ kiosk: k }, body)), cache: "no-store", referrerPolicy: "no-referrer" }); } catch (e) { return { ok: false }; }

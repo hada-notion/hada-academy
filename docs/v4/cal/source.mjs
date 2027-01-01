@@ -5,14 +5,14 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=4bc805ed";
-import { plain } from "../inputs/doc/logic.mjs?v=4bc805ed";
-import { spare } from "../server/options.mjs?v=4bc805ed";
-import { hues } from "../menus/hues.mjs?v=4bc805ed";
-import { dayOf, step } from "../core/span.mjs?v=4bc805ed";
-import { rowLooks } from "../server/row-looks.mjs?v=4bc805ed";
-import { minutes } from "./logic.mjs?v=4bc805ed";
-import { HALLS, propName } from "./props.mjs?v=4bc805ed";
+import { idsOf, plainText } from "../server/rows.mjs?v=8d0b251a";
+import { plain } from "../inputs/doc/logic.mjs?v=8d0b251a";
+import { spare } from "../server/options.mjs?v=8d0b251a";
+import { hues } from "../menus/hues.mjs?v=8d0b251a";
+import { dayOf, step } from "../core/span.mjs?v=8d0b251a";
+import { rowLooks } from "../server/row-looks.mjs?v=8d0b251a";
+import { minutes } from "./logic.mjs?v=8d0b251a";
+import { HALLS, propName } from "./props.mjs?v=8d0b251a";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", LESSONS = "수업목록", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -47,7 +47,7 @@ const byTop = (m) => !!m.chips && m.chips.length > 1 && m.chips.every((c) => TOP
 /* 이 메뉴의 표에서 날짜 · 시각을 적는 칸 { from, to, s, e }(고칠 수 없으면 빈 이름) */
 export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], can = (k) => { const f = F.find((x) => x.key === k); return f && f.c && !f.ro ? k : ""; }; return { from: can(m.date), to: can("끝날짜"), s: can(L.s), e: can(L.e) }; };
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
-export const homes = (m) => (m.whole ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
+export const homes = (m) => (m.whole ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips && m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 export const reach = (name, r) => (name === "학사일정목록" ? { from: step("day", r.from, -31), to: step("day", r.to, 31) } : r);   /* 학사일정은 앞뒤 한 달까지 — 보는 기간에 걸친 방학 · 시험의 다른 학교를 알아야 어디서나 같은 수 · 같은 날짜 */
 const PACKS = ["방학", "시험"];   /* 이름이 같으면 여러 학교를 한 줄로 묶는 학사일정(대표 261231) */
 const LESSON = [SLOTS, LESSONS];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */
