@@ -243,6 +243,7 @@ test('유형마다 빈 값 예시: 숫자 1,234 · 금액 10,000원 · 전화 ·
   assert.equal(ph({ kind: '숫자' }), '1,234'); assert.equal(ph({ kind: '금액' }), '10,000원');
   assert.equal(ph({ kind: '단위', unit: '쪽' }), '1,234쪽'); assert.equal(ph({ kind: '전화' }), '010-0000-0000'); assert.equal(ph({ kind: '이메일' }), 'hada@example.com');
   assert.equal(ph({ kind: '숫자', hint: '정원' }), '정원');
+  assert.equal(ph({ kind: '금액', hint: '비우면 적어 둔 가격' }), '비우면 적어 둔 가격');
 });
 test('표 칸의 빈 값은 비워 둔다 — 고르면 예시가 보인다', () => {
   const s = init({ kind: '전화', v: '', size: '칸' });

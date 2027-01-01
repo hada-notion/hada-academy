@@ -20,8 +20,8 @@ export const FOUND = {
       return { note: join(b.title, b.publisher, won(b.price)), fields: [
         ...(names.length ? [Object.assign({ key: "toc", name: "목차 " + names.length + "개 넣기", start: { is: true } }, CHECK)] : []),
         { key: "units", name: "전체 분량", input: "글", kind: "숫자", when: names.length ? { col: "toc", not: ["true"] } : null },
-        Object.assign({ key: "charge", name: "교재비 받기", start: { is: !!b.price } }, CHECK), { key: "price", name: "교재비", input: "글", kind: "금액", start: { is: b.price ? String(b.price) : "" }, when: { col: "charge", is: ["true"] }, need: true },
-      ], op: (v) => Object.assign({ op: "registerBook", found: { isbn13: b.isbn13 }, charge: !!v.charge }, v.toc ? { unit_names: names } : v.units ? { units: v.units } : {}, v.charge ? { price: v.price } : {}) };
+        { key: "price", name: "가격", input: "글", kind: "금액", start: { is: b.price ? String(b.price) : "" } } /* 라이브러리의 가격 — 청구서에 담을 때 들어가는 금액(대표 270101) */,
+      ], op: (v) => Object.assign({ op: "registerBook", found: { isbn13: b.isbn13 }, charge: !!v.price }, v.toc ? { unit_names: names } : v.units ? { units: v.units } : {}, v.price ? { price: v.price } : {}) };
     },
     id: (r) => r.book.id, after: () => "",
   }),

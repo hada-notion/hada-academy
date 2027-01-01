@@ -165,7 +165,7 @@ export function view(s) {
   const unit = L ? ['', ''] : unitOf(s), wrap = (t) => unit[0] + t + unit[1];   /* 단위는 값에 늘 붙는다: 보일 때는 글로 · 입력 중에는 친 글 바로 앞 · 뒤에 따로 */
   return {
     mode: s.mode, kind: s.kind, multiline: L, text: edit ? s.t : s.v === '' ? '' : wrap(show(s.kind, s.v)), empty: !edit && s.v === '',
-    ph: s.size === '칸' && !s.mode ? '' : (s.ph && PH[s.kind] && !edit && !s.ro ? wrap(s.ph) : s.ph), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */
+    ph: s.size === '칸' && !s.mode ? '' : (s.ph && PH[s.kind] && !s.ro && (unit[0] || unit[1]) ? (/\d/.test(s.ph) ? (edit ? s.ph : wrap(s.ph)) : edit ? '' : s.ph) /* 숫자가 아닌 안내 글에는 단위를 붙이지 않음 */ : s.ph), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */
     inputMode: IM[s.kind] || 'text', max: s.max || 0, readOnly: ro, invalid: !!err, errOn: !!err, err, errIcon: err ? '경고' : '',
     unitOn: !!(unit[0] || unit[1]), unit, align: s.align,
     height: L ? '높이-입력-긴글' : SIZES[s.size], userHeight: L ? s.h : 0, lineHeight: L ? '줄높이-긴글' : '',

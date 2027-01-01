@@ -21,11 +21,12 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
-.as-tabs{display:flex;align-items:center;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
-.as-tabs>.pt{flex:1;min-width:0}
+.as-tabs{display:flex;align-items:flex-start;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
+.as-tabs>.pt{flex:1;min-width:0;flex-wrap:wrap}   /* 넘치는 탭은 다음 줄로 — 가려진 탭이 없게 */
+.as-tabs>.as-gear{margin-top:var(--간격-6)}
 .as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
-.as-head .pt:has(>:nth-child(7)){gap:0}
-.as-head .pt:has(>:nth-child(7))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 일곱 이상(학생)이면 사이를 좁혀 다 보이게 */
+.as-head .pt:has(>:nth-child(6)){gap:0}
+.as-head .pt:has(>:nth-child(6))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 여섯 이상(수강 · 학생)이면 사이를 좁혀 다 보이게 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}
