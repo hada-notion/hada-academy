@@ -1,10 +1,10 @@
 // 서버 연결 한 곳 — 로그인(구글) · 처음 설정 · me · 창구 부르기.
 // 원본 tools/server.js 를 그대로 옮김(값 · 이름 · 순서 같음). 걷은 것: 예시 길 판정(V4는 서버 길 하나) · 옛 화면용 옵션 저장 거울 · 실시간 알림(live) — 그것을 쓰는 화면 부품을 붙일 때 원본에서 다시 가져옴.
 // 칸 · 문구 원본 = 서버 저장소 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
-// 쓰는 법: import { SRV } from "./server.js?v=2519d3a4" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
-import { SERVER } from "./address.mjs?v=2519d3a4";
-import { reads } from "./reads.mjs?v=2519d3a4";
-import { BAR } from "../info/bar.mjs?v=2519d3a4";
+// 쓰는 법: import { SRV } from "./server.js?v=ccf1ecce" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
+import { SERVER } from "./address.mjs?v=ccf1ecce";
+import { reads } from "./reads.mjs?v=ccf1ecce";
+import { BAR } from "../info/bar.mjs?v=ccf1ecce";
 export const SRV = (function () {
   var BASE = SERVER.url, REGION = SERVER.region, KEY = SERVER.key;
   /* REGION = 그 DB가 있는 지역(BASE · KEY 와 함께 바뀜). 창구를 DB 옆에서 돌림 — 비우면 부른 사람과 가까운 곳에서 돎. 머리글(x-region)은 CORS 에서 막혀 주소에 붙임 */
@@ -54,7 +54,7 @@ export const SRV = (function () {
 
   /* 직원끼리 주고받는 통로: see(지금 모두 { 로그인 id: [값] }, 내 로그인 id) 접속한 사람 · hear(값 — by = 보낸 로그인 id, 들어가면 null) 지나가는 말. 같은 이름의 통로는 하나를 같이 씀 · 끊기면 세 번까지 다시 들어감(볼 권한이 없는 통로는 서버가 거절 — 조용히 빈 채로)
      say(값) = 내 접속 값(서버가 30초에 다섯 번까지만 받아 네 번이 넘으면 마지막 값을 모았다 보냄) · send(값) = 말 한 번(내 다른 창에는 안 들림) */
-  var ROOMS = {}, SPAN = 30000, SAYS = 4;
+  var ROOMS = {}, SPAN = 30000, SAYS = 4, FIRST = 1000;   /* 통로는 페이지의 목록을 먼저 읽게 잠깐 뒤에 엶 — 들어가는 권한 확인이 목록 조회와 DB 를 나눠 썼음. 지나가는 페이지에서는 아예 열지 않음 */
   function open(topic) {
     var h = { users: [], last: null, on: false, off: false, ch: null, me: '', at: [], wait: 0 };
     function see(all) { h.users.forEach(function (u) { if (u.see) u.see(all, h.me); }); }
@@ -76,7 +76,7 @@ export const SRV = (function () {
         });
       }).catch(function () {});
     }
-    h.start = function () { join(0); };
+    h.start = function () { h.first = setTimeout(function () { if (!h.off) join(0); }, FIRST); };
     return h;
   }
   function room(topic, see, hear) {
@@ -85,7 +85,7 @@ export const SRV = (function () {
     return {
       say: function (o) { h.last = o; h.say(); },
       send: function (o) { if (h.on) h.ch.send({ type: 'broadcast', event: 'spot', payload: Object.assign({ by: h.me }, o) }); },
-      stop: function () { h.users = h.users.filter(function (x) { return x !== u; }); if (h.users.length) return; delete ROOMS[topic]; h.off = true; h.on = false; clearTimeout(h.wait); if (h.ch) sb.removeChannel(h.ch); },
+      stop: function () { h.users = h.users.filter(function (x) { return x !== u; }); if (h.users.length) return; delete ROOMS[topic]; h.off = true; h.on = false; clearTimeout(h.first); clearTimeout(h.wait); if (h.ch) sb.removeChannel(h.ch); },
     };
   }
   // 창구에 한 번 보내기

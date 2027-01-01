@@ -5,30 +5,30 @@
 //       term 오늘 · 이번 주 · 두 주 = 진짜 오늘 기준(보는 달과 상관없이) · note 숫자 아래 덧글 { pre, of 이 카드의 수 | next 이 열의 가장 이른 앞날 시각, unit } · aid 셈에만 쓰는 카드 · go 누르면 여는 메뉴 · badge 상태로 보일 열 · due 며칠 지났나 · gauge [수, 끝] 막대 · look 캘린더의 자리 · all 줄을 자르지 않고 카드가 길어짐 · mine 주인 id 열(현황 탭) · rows + cols 창구 숫자를 표로
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { inputOf } from "./inputs.js?v=2519d3a4";
-import { condOf } from "../core/cond.mjs?v=2519d3a4";
-import { css, esc, on, put, style } from "../core/dom.js?v=2519d3a4";
-import { span, step, ymd } from "../core/span.mjs?v=2519d3a4";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=2519d3a4";
-import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=2519d3a4";
-import { cardBoard, sayIn } from "./card-view.js?v=2519d3a4";
-import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=2519d3a4";
-import { boardCss } from "../board/draw.js?v=2519d3a4";
-import { numBody, numCss } from "../dash/num.js?v=2519d3a4";
-import { toneOf } from "../inputs/pick-board/draw.js?v=2519d3a4";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=2519d3a4";
-import { fit } from "../dash/fit.js?v=2519d3a4";
-import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag } from "./all-cards.js?v=2519d3a4";
-import { MODE } from "../info/mode.mjs?v=2519d3a4";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=2519d3a4";
-import { toolRow, toolsCss } from "../page/tools.js?v=2519d3a4";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=2519d3a4";
-import { spanCss, spanNav } from "../page/span.js?v=2519d3a4";
-import { SOON, stateBox, stateCss } from "../page/state.js?v=2519d3a4";
-import { waitCards } from "./wait.js?v=2519d3a4";
-import { N } from "../values/values.js?v=2519d3a4";
-import { withUnit } from "../inputs/text/logic.mjs?v=2519d3a4";
-import { init as tableState } from "../table/logic.mjs?v=2519d3a4";
+import { inputOf } from "./inputs.js?v=ccf1ecce";
+import { condOf } from "../core/cond.mjs?v=ccf1ecce";
+import { css, esc, on, put, style } from "../core/dom.js?v=ccf1ecce";
+import { span, step, ymd } from "../core/span.mjs?v=ccf1ecce";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=ccf1ecce";
+import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=ccf1ecce";
+import { cardBoard, sayIn } from "./card-view.js?v=ccf1ecce";
+import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=ccf1ecce";
+import { boardCss } from "../board/draw.js?v=ccf1ecce";
+import { numBody, numCss } from "../dash/num.js?v=ccf1ecce";
+import { toneOf } from "../inputs/pick-board/draw.js?v=ccf1ecce";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=ccf1ecce";
+import { fit } from "../dash/fit.js?v=ccf1ecce";
+import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag, ofHalls } from "./all-cards.js?v=ccf1ecce";
+import { MODE } from "../info/mode.mjs?v=ccf1ecce";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=ccf1ecce";
+import { toolRow, toolsCss } from "../page/tools.js?v=ccf1ecce";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=ccf1ecce";
+import { spanCss, spanNav } from "../page/span.js?v=ccf1ecce";
+import { SOON, stateBox, stateCss } from "../page/state.js?v=ccf1ecce";
+import { waitCards } from "./wait.js?v=ccf1ecce";
+import { N } from "../values/values.js?v=ccf1ecce";
+import { withUnit } from "../inputs/text/logic.mjs?v=ccf1ecce";
+import { init as tableState } from "../table/logic.mjs?v=ccf1ecce";
 
 const cardsCss = css`
 .ds.sum{flex:1;min-width:0}
@@ -88,7 +88,7 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   let PM = profit ? null : { no: true }; const won = (c, r) => { const x = PM && PM.months && PM.months.find((q) => q.month === (r || term()).from.slice(0, 7)); return !PM || !PM.months ? null : x && !x.empty ? x[c.profit] : r ? null : 0; }, isMoney = (k) => { const c = IS[k] || {}; return !!c.profit || (c.lines || []).some((q) => (IS[q] || {}).profit); }, shut = (k) => { const c = IS[k] || {}; if (c.see && (FM && FM.see ? !FM.see[c.see] : c.see === "money" && !!PM && !!PM.no)) return true; /* 손익 · 수강료를 못 보는 직책 */ const L = (c.lines || []).map((q) => (IS[q] || {}).menu).concat(c.menu || []).filter(Boolean); return L.length > 0 && !!listOf && L.every((q) => !listOf(q)); } /* 이 직책에게 숨긴 메뉴의 카드(대표 261231) */, hidden = (x) => (!!PM && !!PM.no && isMoney(x.k)) || shut(x.k), hush = (x, i, L) => (isSec(x) ? !!L && ((z) => { const own = L.slice(i + 1, z < 0 ? L.length : i + 1 + z); return own.length > 0 && own.every(hidden); })(L.slice(i + 1).findIndex(isSec)) /* 카드가 모두 숨은 구역은 이름도 숨김 */ : hidden(x));
   /* 카드의 수 하나(보는 달, r 을 주면 그 기간) — less 가 있으면 다른 카드들의 수를 뺌 */
   /* facts = 주인 하나의 숫자(창구 personBoard — 놓인 페이지가 줌): 카드의 fact = 달마다의 값 · fee = 이번 달 수강료의 값(per 이 있으면 그 몫) · rows = 줄 목록 */
-  let FM = null; const factOf = (c, r) => { if (c.all) return r || !FM ? null : FM.sum[c.all] ?? null; const x = FM && FM.months.find((q) => q.month.slice(0, 7) === (r || term()).from.slice(0, 7)); if (c.rows) return FM && !r ? (FM[c.rows] || []).length : null; if (c.fact) return x && x[c.fact] != null ? x[c.fact] : null; const f = FM && FM.fee; return !f || r ? null : c.per ? (f[c.per] ? Math.round((f[c.fee] / f[c.per]) * 1000) / 10 : null) : f[c.fee]; };
+  let FM = null; const factOf = (c, r) => { if (ofHalls(c)) return r || !FM ? null : FM.sum[c.all] ?? null; const x = FM && FM.months.find((q) => q.month.slice(0, 7) === (r || term()).from.slice(0, 7)); if (c.rows) return FM && !r ? (FM[c.rows] || []).length : null; if (c.fact) return x && x[c.fact] != null ? x[c.fact] : null; const f = FM && FM.fee; return !f || r ? null : c.per ? (f[c.per] ? Math.round((f[c.fee] / f[c.per]) * 1000) / 10 : null) : f[c.fee]; };
   const isFact = (c) => !!(c.fact || c.fee || c.rows || c.all), tag = ([k, pre, unit], v) => (v == null || v === "" ? "" : (pre ? pre + " " : "") + (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5).replace("-", ".") : typeof v === "number" ? v.toLocaleString("ko-KR") : v) + (unit || ""));
   function count(k, got, r) {
     const c = IS[k]; if (c && isFact(c)) return factOf(c, r); if (c && c.profit) return won(c, r); if (!c || (r && !c.on && !c.of)) return null; if (c.of) return (c.less || []).reduce((a, q) => { const b = count(q, got, r); return a == null || b == null ? null : a - b; }, count(c.of, got, r));
@@ -135,7 +135,7 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
     return "<div" + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (wide ? " halls" : pic ? "" : " num" + numAt(b) + (c.warn && factOf(c) > 0 ? " warm" : "")) + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (pic || wide ? "" : " nu-t") + '">' + esc(nameOf(k)) + "</span></div>" + (pic && FM ? '<div class="ds-u">' + esc(allUnder(c, FM)) + "</div>" : "") + '<div class="ds-b">' + inner + "</div>" + setBtn + "</div>";
   }
   function face(q, i, got, b) {
-    if (isSec(q)) return secHead(i, q.s, q.n); if ((IS[q.k] || {}).all) return allFace(q.k, i, b); if (isFact(IS[q.k] || {})) { const k = q.k, c = cardOf(k), list = isView(c.t); return "<div" + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (list ? "" : " num" + numAt(b) + (IS[k].hot && factOf(c) > 0 ? " hot" : "")) + (list ? (b.tall ? " tall" : " all") + (c.rows === "halls" ? " low" : "") : "") + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (list ? "" : " nu-t") + '">' + esc(nameOf(k)) + "</span></div>" + (list && FM && c.rows !== "halls" ? '<div class="ds-u">' + (FM[c.rows] || []).length + (["students", "asks"].includes(c.rows) ? "명" : c.rows === "classes" ? "개" : "건") + "</div>" : "") + '<div class="ds-b' + (c.t === "표" ? " rows" : "") + '">' + (!list ? factNum(c) : c.t === "표" && (FM[c.rows] || []).length ? '<div data-part="' + i + '" data-sig="' + esc(JSON.stringify([c.t, c.rows, body.clientWidth])) + '"></div>' : factRows(c)) + "</div>" + (b.tall && list ? '<button type="button" class="ds-m all" data-pg="card" data-k="' + esc(k) + '">더 보기 ›</button>' : "") + setBtn + "</div>"; }
+    if (isSec(q)) return secHead(i, q.s, q.n); if (ofHalls(IS[q.k])) return allFace(q.k, i, b); if (isFact(IS[q.k] || {})) { const k = q.k, c = cardOf(k), list = isView(c.t); return "<div" + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (list ? "" : " num" + numAt(b) + (IS[k].hot && factOf(c) > 0 ? " hot" : "")) + (list ? (b.tall ? " tall" : " all") + (c.rows === "halls" ? " low" : "") : "") + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (list ? "" : " nu-t") + '">' + esc(nameOf(k)) + "</span></div>" + (list && FM && c.rows !== "halls" ? '<div class="ds-u">' + (FM[c.rows] || []).length + (["students", "asks"].includes(c.rows) ? "명" : c.rows === "classes" ? "개" : "건") + "</div>" : "") + '<div class="ds-b' + (c.t === "표" ? " rows" : "") + '">' + (!list ? factNum(c) : c.t === "표" && (FM[c.rows] || []).length ? '<div data-part="' + i + '" data-sig="' + esc(JSON.stringify([c.t, c.rows, body.clientWidth])) + '"></div>' : factRows(c)) + "</div>" + (b.tall && list ? '<button type="button" class="ds-m all" data-pg="card" data-k="' + esc(k) + '">더 보기 ›</button>' : "") + setBtn + "</div>"; }
     const k = q.k, c = cardOf(k), lone = b.join || b.tail ? false : !i, s = source(k, got), n = c.t === "숫자" ? count(k, got) : null, memo = noteOf(k, got), all = c.per && count(c.per, got), many = c.lines && trend(c, got), view = isView(c.t), chart = isSplit(c.t) || view, ok = c.lines ? !!many : chart ? !!s : n != null && all !== null, num = c.t === "숫자", key = ' data-pg="card" data-k="' + esc(k) + '"';
     const inner = !ok ? "<span>" + SOON + "</span>" : many || (view ? (listing(k, c).length || isCal(c.t) ? '<div data-part="' + i + '" data-sig="' + esc(JSON.stringify([c.t, c.menu, c.t === "표" ? body.clientWidth : 0])) + '"></div>' : s.F.none) : chart ? s.F.chart(c, isBoard(c.t) ? listing(k, c, true) /* 카드의 정렬대로 */ : drawn(c, s)) : c.per ? numBody(all ? percent(n / all) : "–", { t: all.toLocaleString("ko-KR") + (c.unit || "") + " 중 " + n.toLocaleString("ko-KR") + (c.unit || "") }, lone) : memo ? numBody(n.toLocaleString("ko-KR") + (c.unit || ""), memo, lone) : s && c.on && s.whole && !nowSpan(c.term, NOW()) ? s.F.number(c, s.rows, lone ? 0 : 1) : numBody(n.toLocaleString("ko-KR") + (c.unit || ""), s && c.sum ? { t: s.F.under(Object.assign({}, c, { t: "선" }), s.rows.filter((row) => Number(String(s.value(row, c.sum) || 0).replace(/,/g, "")))) /* 그 금액이 있는 줄만 — 결제 금액 아래에 안 낸 사람까지 세지 않게 */ } : null, lone));
     return "<div" + (num && ok && s ? ' role="button" tabindex="0"' + key : "") + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (isCal(c.t) ? " cal" : b.tall ? " tall" : "") + (c.all ? " all" : "") + (num ? " num" + numAt(b) + ((IS[k] || {}).hot && n > 0 ? " hot" : "") : "") + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (num ? " nu-t" : "") + '">' + esc(nameOf(k)) + "</span>" + "</div>" +
@@ -182,11 +182,11 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   function reset() { look = JSON.parse(kept); grid = grid0; if (off !== off0) { off = off0; if (navTold) navTold(); } CP.close(); draw(); env.notice("설정 초기화"); }
   const ready = env.prefs ? env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead) return; look = tidy(v); kept = JSON.stringify(look); grid = grid0 = gridOf(v && v.grid); off = off0 = !!v && v.nav === "0"; base0 = ed ? state() : null; if (now.draft && (!now.draft.ed || ed)) ({ look, grid, off } = now.draft); cur = state(); if (off && navTold) navTold(); }) : Promise.resolve().then(() => { cur = state(); base0 = ed ? cur : null; });
   async function load() {
-    syncIs(); const n = ++seq, keys = [...new Set(Object.values(IS).map((c) => c.menu))].filter(Boolean), got = {}; if (!body.firstChild) body.innerHTML = waitCards(list().filter((x, i, L) => !hush(x, i, L)).map((x) => (isSec(x) ? { sec: x.s, note: x.n } : Object.assign({}, cardOf(x.k), { label: nameOf(x.k) }))), body.clientWidth && body.clientWidth < N["대시보드-좁음"] ? 2 : grid); const asked = facts && Object.values(IS).some(isFact) ? facts(now.day) : null;
+    syncIs(); const n = ++seq, keys = [...new Set(Object.values(IS).map((c) => c.menu))].filter(Boolean), got = {}; if (!body.firstChild) body.innerHTML = waitCards(list().filter((x, i, L) => !hush(x, i, L)).map((x) => (isSec(x) ? { sec: x.s, note: x.n } : Object.assign({}, cardOf(x.k), { label: nameOf(x.k) }))), body.clientWidth && body.clientWidth < N["대시보드-좁음"] ? 2 : grid); const asked = facts && Object.values(IS).some(isFact) ? facts(now.day) : null, won1 = profit && Object.keys(IS).some(isMoney) ? profit(step("month", term().from, -Math.max(0, ...Object.values(IS).filter((c) => c.lines).map(back))).slice(0, 7), term().from.slice(0, 7)).catch(() => null) : null;   /* 서버가 세는 값은 목록과 함께 물음 */
     await Promise.all(keys.map(async (key) => { const L = listOf && listOf(key); let wide = false; if (!L || !L.load) return; if (L.span) { L.span.go(now.day); const want = need(key), has = L.span.now(); wide = want.from < term().from || want.to > term().to; if (want.from < has.from || want.to > has.to || (wide && L.span.unit === "day")) L.span.wide(want.from, want.to); }
       const r = await L.load().catch(() => ({ ok: false })); if (L.span && n === seq) L.span.go(now.day); got[key] = { L, r, wide }; })); if (dead || n !== seq) return;
     if (asked) { const r = await asked; if (dead || n !== seq) return; FM = r && r.ok ? r : null; if (!FM) got.facts = { r: { ok: false, why: (r && r.why) || "" } }; }
-    if (profit && Object.keys(IS).some(isMoney)) { const far = Math.max(0, ...Object.values(IS).filter((c) => c.lines).map(back)), p = await profit(step("month", term().from, -far).slice(0, 7), term().from.slice(0, 7)).catch(() => null); if (dead || n !== seq) return; PM = p && p.ok ? p : { no: !!p }; }
+    if (won1) { const p = await won1; if (dead || n !== seq) return; PM = p && p.ok ? p : { no: !!p }; }
     const bad = Object.values(got).find((x) => !x.r.ok); if (bad) { last = null; clear(); body.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "숫자를 읽지 못했습니다", sub: bad.r.why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     last = got; (look || []).forEach((x) => { if (x.c) fill(x.c); }); draw();
   }
@@ -219,5 +219,5 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   body.addEventListener("keydown", (e) => { if (e.key !== "Enter" || ed) return; const el = e.target.closest("[data-open]"); if (el) row(el); else if (e.target.matches(".ds-c[data-pg]")) e.target.click(); });
   const size = new ResizeObserver(draw); size.observe(body);
   const sync = () => { const d = day && day(); if (d && d !== now.day) { move(d); return true; } return false; }; if (day) now.day = day();
-  return { el: body, grid: () => grid, setGrid(n) { grid = gridOf(n); draw(); }, navOff: () => off, setNavOff(x) { off = !!x; draw(); }, show() { ready.then(() => { if (!dead && !sync()) load(); }); }, save, move, redraw() { if (!sync()) draw(); }, send() { sync(); return []; }, focus() {}, state: () => S0, slots: () => ({}), chips: () => [], first: () => ({}), left: () => (dirty() ? 1 : 0), steps: () => ({ undo: was.length > 0, redo: next.length > 0 }), back: backTo, destroy() { dead = true; join(); watch(); unkey(); FT.destroy(); clear(); CP.close(); size.disconnect(); body.innerHTML = ""; } };
+  return { still: true /* 접속한 사람이 바뀌어도 다시 그릴 것이 없음 — 그리면 열어 둔 카드 설정이 닫힘 */, el: body, grid: () => grid, setGrid(n) { grid = gridOf(n); draw(); }, navOff: () => off, setNavOff(x) { off = !!x; draw(); }, show() { ready.then(() => { if (!dead && !sync()) load(); }); }, save, move, redraw() { if (!sync()) draw(); }, send() { sync(); return []; }, focus() {}, state: () => S0, slots: () => ({}), chips: () => [], first: () => ({}), left: () => (dirty() ? 1 : 0), steps: () => ({ undo: was.length > 0, redo: next.length > 0 }), back: backTo, destroy() { dead = true; join(); watch(); unkey(); FT.destroy(); clear(); CP.close(); size.disconnect(); body.innerHTML = ""; } };
 }
