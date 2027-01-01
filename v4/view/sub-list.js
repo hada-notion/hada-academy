@@ -90,7 +90,7 @@ export function subList(host, D, o) {
       side: { title: D.noun, note: "지금 적힌 것", plain: true /* 상자 · 회색 바탕 없이(대표 261227) */, draw(at) { const l = Object.assign(document.createElement("div"), { className: box.className, inert: true }), re = () => { const R = m.rows(); put(l, R.length ? R.map((r) => rowHtml(r, m.line(r), r === me.k, m.out)).join("") : m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : ""); }; at.append(l); re(); return { refresh: re }; } },   /* 오른쪽 = 더하는 목록의 지금 모습(대표 261226) */
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
       subs: !fresh && m.kids ? m.kids(me.k).map((K) => ({ key: K.D.key, draw: (h, x) => subList(h, K.D, { row: K.row, first: x.first, run: o.run, notice: o.notice, go: o.go, goText: o.goText }) })) : [],   /* 그 줄에 딸린 목록(묶음 › 학생마다) */
-      dropSay: m.dropSay, drop: !fresh && m.drop && (!m.drops || m.drops(me.k)) ? () => m.drop(me.k, o.run, o.notice) : null,
+      dropSay: typeof m.dropSay === "function" ? m.dropSay(me.k) : m.dropSay, drop: !fresh && m.drop && (!m.drops || m.drops(me.k)) ? () => m.drop(me.k, o.run, o.notice) : null,
       over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.querySelector("button") || document.body).focus({ preventScroll: true }); } };
     /* 열 자리: 보조창 안 = 한 단계 들어감 · 개별 페이지 본문 = 보조창을 열어 그 안에(o.pane) · 둘 다 없으면 가운데 창 */
     if (!fresh && m.head && m.head(me.k)) W.title = m.head(me.k);
