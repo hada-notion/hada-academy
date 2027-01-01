@@ -22,10 +22,10 @@ function show(x) {
   el.innerHTML = "<span>" + esc(x.msg) + (link ? (x.msg ? " · " : "") + btn("toast-l", esc(link)) : "") + "</span>" + (x.undo ? btn("toast-b", "되돌리기") : "") + (x === stay ? btn("toast-b toast-x", icon("x", 16, 2), "알림 닫기") : "");
   const at = (cls, fn) => { const b = el.querySelector(cls); if (b) b.onclick = fn; };
   at(".toast-l", () => x.link.go()); at(".toast-b", () => { if (x !== stay) x.end(); x.undo(); }); at(".toast-x", x.end);
-  el.classList.add("on"); if (x !== stay) tm = setTimeout(() => (stay ? show(stay) : hide()), x.undo ? 5000 : 3000);
+  el.classList.add("on"); if (x !== stay) tm = setTimeout(() => (stay ? show(stay) : hide()), x.link ? 8000 : x.undo ? 5000 : 3000);
 }
 export function toast(msg, undo, link) {
   const x = { msg, undo, link, end() { if (stay === x) stay = null; if (now === x) hide(); } };
-  if (link && link.text()) stay = x; show(x);
+  if (link && !link.brief && link.text()) stay = x; show(x);   /* brief = 잠깐 떴다 사라지는 누르는 글(안내 보내기) */
   return { close: x.end, rest() { if (stay !== x) return; Object.assign(x, { msg: "", undo: null }); if (now === x) show(x); }, again() { if (stay !== x) return; const t = link.text(); if (!t) x.end(); else if (now === x) el.querySelector(".toast-l").textContent = t; } };
 }

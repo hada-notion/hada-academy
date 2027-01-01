@@ -67,7 +67,7 @@ const BTN = {
 };
 const KEPT = ["search", "add", "send"];
 /* 보내는 메뉴(서버 선언 send)의 단추 열쇠 — 추가 자리에 전송, 추가가 없던 탭이면 보조창 단추 앞에 */
-export const sendKeys = (keys, on) => { if (!on) return keys; const K = keys.filter((k) => k !== "add" && k !== "send"), at = keys.includes("add") ? keys.indexOf("add") : K.includes("aside") ? K.indexOf("aside") : K.length; return K.slice(0, at).concat("send", K.slice(at)); };   /* 접어도 남는 단추 — 나머지(보기 설정 · 인쇄 · 더 보기 · 보조창)는 접기 단추 뒤로(대표 261227) */
+export const sendKeys = (keys, on) => { if (!on) return keys; const K = keys.filter((k) => k !== "add" && k !== "send"), at = keys.includes("add") ? keys.indexOf("add") : K.includes("more") ? K.indexOf("more") : K.includes("aside") ? K.indexOf("aside") : K.length; return K.slice(0, at).concat("send", K.slice(at)); };   /* 접어도 남는 단추 — 나머지(보기 설정 · 인쇄 · 더 보기 · 보조창)는 접기 단추 뒤로(대표 261227) */
 const foldable = (o) => o.fold != null && o.keys.some((k) => !KEPT.includes(k));
 const foldBtn = (o) => { const label = o.fold ? "도구 펼치기" : "도구 접기"; return '<button type="button" class="tbn mid pl-b pl-f' + (o.fold && (o.dirty || o.filter) ? " has" : "") + '" data-pg="toolfold" aria-label="' + label + '" title="' + label + '" aria-expanded="' + !o.fold + '">' + icon(o.fold ? "unfold" : "fold", 18) + "</button>"; };
 const MANY = 3;   /* 칩이 이만큼이면 줄이 넘어갈 수 있음 */

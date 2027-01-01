@@ -30,6 +30,12 @@ export function docState(host, o) {
   el.addEventListener("click", (e) => { const b = e.target.closest("[data-dw]"); if (!b) return; e.stopPropagation(); o.flush(); const to = b.dataset.dw === "1"; if (to !== !!o.on()) o.set(to); draw(); });
   draw(); return { el, draw, destroy() { el.remove(); } };
 }
+/* 작성 상태가 없는 본문을 줄마다 이어 적을 때 — 「저장하고 다음」 하나(Ctrl+Enter 와 같음) */
+export function docNext(host, go) {
+  style(docStCss); const el = document.createElement("div"); el.className = "dw"; el.innerHTML = '<span class="dw-b"><button type="button" class="st-b go" data-dw="next">저장하고 다음</button></span>'; host.append(el);
+  el.addEventListener("mousedown", (e) => e.preventDefault()); el.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest("[data-dw]")) go(); });
+  return { el, draw() {}, destroy() { el.remove(); } };
+}
 export function docInput(host, o, cb) {
   style(docInCss); const el = document.createElement("hada-doc"), md = () => toMd(el.value).replace(/\s+$/, ""), mine = () => document.activeElement === el; let was = String(o.v == null ? "" : o.v), dead = false;
   el.setAttribute("bare", ""); el.setAttribute("grip", "") /* 블록 앞 :: 손잡이 — 잡고 옮김(대표 261228 "노션처럼") */; el.setAttribute("placeholder", o.ph && o.ph !== "비어 있음" ? o.ph : "내용을 입력하세요 · / 로 블록 선택"); if (o.label) el.setAttribute("aria-label", o.label); if (o.ro) el.setAttribute("readonly", ""); host.append(el); el.value = fromMd(was);
