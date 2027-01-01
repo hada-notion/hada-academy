@@ -7,8 +7,9 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=40a13de8";
-import { icon } from "../icons/icon.js?v=40a13de8";
+import { N } from "../values/values.js?v=a097f5f6";
+import { css, esc } from "../core/dom.js?v=a097f5f6";
+import { icon } from "../icons/icon.js?v=a097f5f6";
 export const toolsCss = css`
 .pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -34,7 +35,11 @@ export const toolsCss = css`
 .pl.many{flex-wrap:wrap;justify-content:flex-end;row-gap:var(--간격-붙임)}
 .pl.many .pl-c{flex-shrink:0}
 .pl-k{display:flex;align-items:center;gap:inherit}   /* 넘어갈 때 단추들은 한 덩어리로 */
-.pg-row:has(.pl.many){height:auto;min-height:calc(var(--크기-44) - var(--선-1))}
+.tall .pg-row>.pl{flex-shrink:1;flex-wrap:wrap;justify-content:flex-end;row-gap:var(--간격-붙임)}   /* 탭을 접어도 모자라면 단추를 다음 줄로 — 오른쪽 밖으로 밀려 못 누르지 않게 */
+.tall .pg-row>.pl>.pl-c{flex-shrink:0}
+.tall .pg-row:has(>.pd){flex-wrap:wrap-reverse}
+.tall .pg-row>.pd~.pl{flex:1 1 100%}   /* 기간이 있는 줄: 칩과 단추가 윗줄, 기간이 아랫줄(휴대폰과 같은 차례) */
+.pg-row:has(.pl.many),.tall .pg-row{height:auto;min-height:calc(var(--크기-44) - var(--선-1))}
 /* 칩이 많고 폭이 좁으면 여백을 줄임 */
 @container (width < 72em){.pl:has(.pl-c~.pl-c~.pl-c) .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-2)}}
 .pl-cv *{font-size:inherit;font-weight:inherit}
@@ -72,6 +77,12 @@ const foldable = (o) => o.fold != null && o.keys.some((k) => !KEPT.includes(k));
 const foldBtn = (o) => { const label = o.fold ? "도구 펼치기" : "도구 접기"; return '<button type="button" class="tbn mid pl-b pl-f' + (o.fold && (o.dirty || o.filter) ? " has" : "") + '" data-pg="toolfold" aria-label="' + label + '" title="' + label + '" aria-expanded="' + !o.fold + '">' + icon(o.fold ? "unfold" : "fold", 18) + "</button>"; };
 const MANY = 3;   /* 칩이 이만큼이면 줄이 넘어갈 수 있음 */
 const many = (o) => (o.chips || []).length >= MANY;
+/* 도구 줄이 모자라면(단추가 기간을 덮음 · 오른쪽 밖으로 나감 · 칩 값이 잘림) 다음 줄로 넘김 — 목록 · 달력 · 현황이 같이 씀(대표 270102) */
+export function foldTools(headEl) {
+  headEl.classList.remove("tall"); const b = headEl.querySelector(".pg-row>.pl"), d = headEl.querySelector(".pg-row>.pd"); if (!b || !b.parentNode.clientWidth || document.documentElement.dataset.vw === "phone") return;
+  const at = (x) => x.getBoundingClientRect(), over = !!d && [...b.children].some((x) => x.clientWidth && at(x).left < at(d).right - 1);
+  headEl.classList.toggle("tall", over || !b.classList.contains("many") && (at(b).right > at(b.parentNode).right + 1 || b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pl-c")].some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth < N["크기-200"])));
+}
 export const toolBtns = (o) => '<div class="pl' + (many(o) ? " many" : "") + '" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + (many(o) ? '<span class="pl-k">' : "") + (foldable(o) ? foldBtn(o) : "") + o.keys.filter((k) => !(foldable(o) && o.fold) || KEPT.includes(k)).map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
   return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + (many(o) ? "</span>" : "") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];

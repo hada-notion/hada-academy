@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   stacks(자리들, [{ name, n, say, c }]) → 쌓은 막대 · lines(달들, [{ name, n, say, c 색(없으면 정한 차례) }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=40a13de8";
-import { line, ring } from "../icons/icon.js?v=40a13de8";
-import { span, ymd } from "../core/span.mjs?v=40a13de8";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=40a13de8";
-import { numBody } from "./num.js?v=40a13de8";
-import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=40a13de8";
+import { css, esc } from "../core/dom.js?v=a097f5f6";
+import { line, ring } from "../icons/icon.js?v=a097f5f6";
+import { span, ymd } from "../core/span.mjs?v=a097f5f6";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=a097f5f6";
+import { numBody } from "./num.js?v=a097f5f6";
+import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=a097f5f6";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -28,6 +28,8 @@ export const faceCss = css`
 .ds-t{font-weight:var(--굵기-700)}
 .ds-u{flex:none;height:var(--크기-18);margin:var(--간격-붙임) 0 var(--간격-칸여백);font-size:var(--글자-12);line-height:1.5;color:var(--회색-6)}
 .ds-c.num .ds-h{height:auto}
+.ds-h:has(>.pd){flex-wrap:wrap;height:auto;min-height:var(--크기-24);row-gap:var(--간격-붙임)}   /* 좁은 카드 = 이름 아랫줄에 기간 — 이름이 잘리지 않게 */
+.ds-h:has(>.pd)>.ds-t{flex-shrink:0;max-width:100%}
 .ds-c.num .ds-t{font-weight:var(--굵기-400)}
 .ds-m{flex:none;height:var(--크기-28);display:flex;align-items:center;gap:var(--간격-2);padding:0 var(--간격-6);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-13);color:var(--회색-6);cursor:pointer}
 .ds-m:hover,.ds-m[aria-expanded="true"]{background:var(--회색-2)}

@@ -6,12 +6,12 @@
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=40a13de8";
-import { N } from "../values/values.js?v=40a13de8";
-import { icon } from "../icons/icon.js?v=40a13de8";
-import { span, step, weekday } from "../core/span.mjs?v=40a13de8";
-import { holiday } from "./holidays.mjs?v=40a13de8";
-import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=40a13de8";
+import { css, esc } from "../core/dom.js?v=a097f5f6";
+import { N } from "../values/values.js?v=a097f5f6";
+import { icon } from "../icons/icon.js?v=a097f5f6";
+import { span, step, weekday } from "../core/span.mjs?v=a097f5f6";
+import { holiday } from "./holidays.mjs?v=a097f5f6";
+import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=a097f5f6";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -57,7 +57,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-b.prev::before{display:none}
 .cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
 .cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
-.cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);justify-self:start;max-width:calc(100% - var(--간격-묶음));height:var(--크기-20);margin:0 var(--간격-기본);padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);color:var(--회색-7);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);justify-self:start;max-width:calc(100% - var(--간격-묶음));height:var(--크기-20);margin:0 var(--간격-기본);padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);color:var(--회색-7);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .cx-m>i{font-style:normal}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
@@ -114,6 +114,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-rl .cx-ev>i{flex:none;width:var(--크기-96);font-weight:var(--굵기-400);color:var(--회색-6);white-space:nowrap}
 .cx-rl .cx-ev>span{order:2;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cx-rl .cx-ev>em{order:3;flex:none;padding:0 var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);font-style:normal;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);line-height:var(--크기-20)}
+.cx:is([data-part="월간"],.week){overflow-x:auto}
+.cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-60)*var(--n) + var(--w,0rem));box-sizing:border-box}   /* 보조창 옆 · 태블릿처럼 좁은 자리: 이름이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx{overflow-x:auto}   /* 휴대폰: 모양은 그대로, 글이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-96)*var(--n) + var(--w,0rem));box-sizing:border-box}
 [data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */

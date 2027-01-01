@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=40a13de8";
-import { EST } from "../paste/own.mjs?v=40a13de8";
-import { css, esc, style } from "../core/dom.js?v=40a13de8";
-import { linkAt } from "../core/links.js?v=40a13de8";
-import { popMenu } from "../core/menu.js?v=40a13de8";
-import { icon } from "../icons/icon.js?v=40a13de8";
-import { avatar } from "../icons/avatar.js?v=40a13de8";
-import { linkMark } from "../icons/rowicon.js?v=40a13de8";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=40a13de8";
-import { OPENS, openOf } from "./open.mjs?v=40a13de8";
-import * as L from "./logic.mjs?v=40a13de8";
+import { SOON } from "../page/state.js?v=a097f5f6";
+import { EST } from "../paste/own.mjs?v=a097f5f6";
+import { css, esc, style } from "../core/dom.js?v=a097f5f6";
+import { linkAt } from "../core/links.js?v=a097f5f6";
+import { popMenu } from "../core/menu.js?v=a097f5f6";
+import { icon } from "../icons/icon.js?v=a097f5f6";
+import { avatar } from "../icons/avatar.js?v=a097f5f6";
+import { linkMark } from "../icons/rowicon.js?v=a097f5f6";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=a097f5f6";
+import { OPENS, openOf } from "./open.mjs?v=a097f5f6";
+import * as L from "./logic.mjs?v=a097f5f6";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -37,8 +37,8 @@ export const infoCss = css`
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-n{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);font-size:var(--글자꼴-본문-크기)}
 .if-v.mk .if-n,.if-v:has(.pk .lk-m) .if-n /* 고르기 칸 안의 아이콘(이어진 학생 · 클래스)도 그만큼 밀어 덧글이 이름과 겹치지 않게 */{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
-.if-n i{font-style:normal;visibility:hidden}
-.if-n b{font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
+.if-n i{flex:none;font-style:normal;visibility:hidden}
+.if-n b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}

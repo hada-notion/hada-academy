@@ -2,8 +2,8 @@
 //   h = { id(줄, 열) 서버가 준 값, call 창구 }. 종이는 인쇄 부품(view/print.js)이 그린다 — 여기는 서식 한 장의 글만
 //   영수증원부 = 학원법 시행규칙 [별지 제24호서식] 교습비등 영수증 원부 · 교습비등 영수증 한 쌍(A4 세로 한 장에 두 건 = 위아래 두 쌍 네 장, 자르는 선) — 대표 261230 "실제 법이 요구하는 것과 동일한 양식" · "도장이 필요한 곳에는 도장"
 //   값은 서버가 결제 때 담아 둔 원부 줄 그대로(receiptPrint) · 도장 = 관 정보의 도장 그림(없으면 서식의 (서명 또는 인) 글만)
-import { css, esc, style } from "../core/dom.js?v=40a13de8";
-import { imageLine } from "../server/image-line.mjs?v=40a13de8";
+import { css, esc, style } from "../core/dom.js?v=a097f5f6";
+import { imageLine } from "../server/image-line.mjs?v=a097f5f6";
 
 const paperCss = css`
 .lp-law{font-size:var(--글자-10);color:var(--회색-7)}

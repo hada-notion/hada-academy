@@ -6,11 +6,11 @@
 //              또는 card [{ title, rows [[이름, 글]] }] }) — 표 = A4 가로(열을 고를 수 있음), card = 한 줄의 정보(A4 세로)
 //   인쇄 · PDF 는 브라우저의 인쇄 창이 함(그 창의 '대상'에서 PDF 저장). 인쇄할 때는 종이만 남기고 화면의 나머지를 숨김 · 표 머리는 쪽마다 되풀이
 // 모양 · 규칙 원본: tools/parts/tpl/print-dialog.html · tools/menus/parts/core/06-js.txt prVals(표에 표시할 열 · 머리글 · 쪽 번호 · 연락처 알림). 대상 = 지금 보이는 전체 — 서버 저장소 docs/결정/화면/표-체크-없음.md
-import { askCss } from "../core/ask.js?v=40a13de8";
-import { css, esc, style } from "../core/dom.js?v=40a13de8";
-import { icon } from "../icons/icon.js?v=40a13de8";
-import { N } from "../values/values.js?v=40a13de8";
-import { checkCell } from "../inputs/check/draw.js?v=40a13de8";
+import { askCss } from "../core/ask.js?v=a097f5f6";
+import { css, esc, style } from "../core/dom.js?v=a097f5f6";
+import { icon } from "../icons/icon.js?v=a097f5f6";
+import { N } from "../values/values.js?v=a097f5f6";
+import { checkCell } from "../inputs/check/draw.js?v=a097f5f6";
 
 const printCss = css`
 .pr{padding:var(--간격-틀);box-sizing:border-box;font-size:var(--글자-14)}
@@ -25,6 +25,7 @@ const printCss = css`
 .pr-b thead,.pr-p .cr thead{display:table-header-group}
 .pr-p .cr :is(th,td){position:static;height:auto;padding:var(--간격-붙임);text-align:center;vertical-align:middle}
 .pr-p .cr tr>th:first-child{text-align:left}
+.pr-p .cr-t{max-width:none;white-space:normal}   /* 종이에는 올려 볼 수 없으니 전체 글 */
 .pr-p.card{width:210mm;min-height:297mm}
 .pr-g{display:flex;justify-content:space-between;padding-bottom:var(--간격-기본);border-bottom:var(--선-테두리);font-size:var(--글자-11);color:var(--회색-6)}
 .pr-t{padding:var(--간격-칸여백) 0;font-size:var(--글자-20);font-weight:var(--굵기-700)}

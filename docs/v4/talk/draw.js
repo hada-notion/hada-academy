@@ -2,15 +2,15 @@
 //   talk(host, { at { m 방, off() }(server/thread.mjs), count 읽기 전에 보일 수, me 내 이름, notice, full 모두 보임, dock 채팅 칸 꼴(쓰는 칸이 아래에 붙음 · 원본 Full.dc.html 채팅 입력창) }) → { editing(), destroy() }
 //   키: Enter 보내기 · Shift+Enter 줄바꿈 · Esc 답글 풀기 → 쓰는 칸 닫기
 // 모양 원본: 서버 저장소 docs/기준/화면/시안/보기-시안-41판.html 피드(cm2 · cmBox) · 규칙: 보기-어긋남-261219.md 19장
-import { ask } from "../core/ask.js?v=40a13de8";
-import { css, esc, put, style } from "../core/dom.js?v=40a13de8";
-import { avatar } from "../icons/avatar.js?v=40a13de8";
-import { icon } from "../icons/icon.js?v=40a13de8";
-import { RX, tree } from "../server/thread.mjs?v=40a13de8";
-import { atPop, rich } from "./at.js?v=40a13de8";
-import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=40a13de8";
-import { HOOK } from "./hooks.mjs?v=40a13de8";
-import { planCard, planCss, planDo } from "./plan.js?v=40a13de8";
+import { ask } from "../core/ask.js?v=a097f5f6";
+import { css, esc, put, style } from "../core/dom.js?v=a097f5f6";
+import { avatar } from "../icons/avatar.js?v=a097f5f6";
+import { icon } from "../icons/icon.js?v=a097f5f6";
+import { RX, tree } from "../server/thread.mjs?v=a097f5f6";
+import { atPop, rich } from "./at.js?v=a097f5f6";
+import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=a097f5f6";
+import { HOOK } from "./hooks.mjs?v=a097f5f6";
+import { planCard, planCss, planDo } from "./plan.js?v=a097f5f6";
 const MARK = "[Claude] ", AI = "Claude";   /* 방에서 부른 Claude 의 답 = 부른 사람의 답글 · 글머리 MARK(서버 design.claude.mark) — Claude 의 글로 그림 */
 const talkCss = css`
 .tk{display:flex;flex-direction:column;gap:var(--간격-칸여백);cursor:default;font-size:var(--글자-14);color:var(--회색-9)}
