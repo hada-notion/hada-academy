@@ -1394,6 +1394,14 @@ await t('현황 탭: 보조창 · 개별 페이지가 같은 숫자 · 값 없�
   await imCancel(); await wait(200); await page.locator('.as .ds-l[data-open]').first().click(); await wait(600); assert.match(await page.innerText('.as'), /돌아가기/); eq(new URL(page.url()).hash.includes('?tab='), true);
   F.OPS = null;
 });
+/* 270101: 새 달 첫날 클래스 「현황」(이번 달 값이 빈 선 하나)과 학생현황(보드 카드)이 기다리는 그림에서 멈추던 것 */
+await t('현황이 멈추지 않음: 선 하나인 추이의 이번 달이 비어도 · 보드 카드는 자료가 다 오기 전에도 · 아래 카드까지 모두 그림', async () => {
+  const S0 = menu('학생/학생 목록'), STU = '학생/학생 목록'; S0.pages = [S0.pages[0], { key: 'page:현황', name: '현황', add: false, board: { who: '학생', cards: ['평균 점수', '점수 추이'], cardIs: { '평균 점수': { fact: '평균', unit: '점' }, '점수 추이': { t: '선', w: 2, lines: ['평균 점수'] } } } }];
+  F.OPS = { personBoard: (q) => { const [y, m] = q.month.split('-').map(Number); return { ok: true, months: Array.from({ length: 6 }, (_, i) => ({ month: new Date(Date.UTC(y, m - 6 + i, 1)).toISOString().slice(0, 10), 평균: i === 5 ? null : 80 + i })), classes: [] }; } };
+  await enter('?menus=all' + at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:등록')); await ready(); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector('.as .if-l'); await page.locator('.as .pt-b', { hasText: '현황' }).first().click(); await page.waitForSelector('.as .ds.sum'); eq(await page.locator('.as .wt').count(), 0); eq(await page.locator('.as [data-card="점수 추이"] .ds-ar svg').count(), 1); eq((await page.locator('.as .nu-n').first().innerText()).trim(), '–'); F.OPS = null;
+  cal(); F.spec.push({ key: '요약', name: '요약', icon: F.spec[0].icon, menus: [{ key: '요약/현황', name: '현황', icon: F.spec[0].icon, nav: 'month', views: ['요약'], fields: [], tabs: [], pages: [], sections: [], cards: ['진행', '일정', '학생'], cardIs: { 진행: { menu: STU, t: '보드', by: '상태', w: 4, unit: '명' }, 일정: { menu: '수업/수업일정', t: '월간', w: 3 }, 학생: { menu: STU, t: '목록', w: 1 } } }] });
+  await enter('?menus=all' + at('요약', '현황')); await page.waitForSelector('.ds.sum [data-card="진행"] .ds-kc'); eq(await page.locator('.wt').count(), 0); assert.ok(await page.locator('[data-card="학생"] .bd-r').count()); assert.ok(!(await page.innerText('.ds.sum')).includes('보이지 못했습니다')); await shot('sum-kanban');
+});
 /* ── 상단바: 전체 검색 · 접속한 사람 ── */
 const FI = '.fi ', found = () => txt(FI + '.fi-r>b'), sel = () => page.locator(FI + '[aria-selected="true"]>b').innerText();
 await t('전체 검색: Ctrl+K · 글이 비면 메뉴 · 치면 서버에 한 번 · 맞은 글 표시 · ↑↓ · Enter 로 그 학생 · 다시 열면 최근 찾은 것', async () => {

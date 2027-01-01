@@ -72,9 +72,9 @@ export function tally(rows, c, value, col, until) {
 /* 원 조각의 색: 옵션의 제 색 — 앞 옵션과 겹치는 것만 아직 안 쓴 색으로(완납 초록 · 미납 주황처럼 줄의 배지와 같은 색이라야 뜻이 바로 읽힘). 색이 모두 한 가지거나 없으면 정한 차례(색각 검사를 통과한 다섯) — 값에 매인 색이라 거르거나 차례가 바뀌어도 그대로 */
 export const ORDER = ["파랑-5", "초록-5", "고르기-보라-점", "주황-5", "고르기-분홍-점"];
 export const REST = "회색-4";
-export function tones(keys, opts0, dot, shown) {   /* shown = 그림에 나온 값들 — 색이 겹치는 선택(회색 여럿)은 나온 것끼리만 갈라 다섯 안에서 안 겹치게 */
+export function tones(keys, opts0, dot, shown) {   /* shown = 그림에 나온 값들 — 색이 겹치는 선택(회색 여럿)은 나온 것끼리만 갈라 다섯 안에서 안 겹치게 · 회색으로 정한 상태(청구 전)는 회색 그대로, 색을 안 정한 값만 정한 차례의 색(270101) */
   const opts = opts0 && (shown ? opts0.filter((o) => shown.includes(o.v)) : opts0), own = opts && opts.map((o) => dot(o.c)), K = opts ? opts.map((o) => o.v) : keys.slice().sort(), hue = (c) => String(c).replace(/-[^-]*$/, ""), took = new Set((own || []).map(hue)), free = ORDER.filter((c) => !took.has(hue(c)));
-  const use = own && (took.size > 1 || (shown && own.length === 1)) ? own.map((c, i) => (own.findIndex((x) => hue(x) === hue(c)) === i && !(shown && hue(c) === hue(REST)) ? c : free.shift())) : ORDER;
+  const use = own && (took.size > 1 || (shown && own.length === 1 && opts[0].c)) ? own.map((c, i) => (own.findIndex((x) => hue(x) === hue(c)) === i && !(shown && !opts[i].c) ? c : free.shift())) : ORDER;
   return Object.fromEntries(K.map((k, i) => [k, use[i] || REST]));
 }
 /* 원에는 다섯 조각까지, 나머지는 '그 밖' 하나로 */

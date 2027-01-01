@@ -23,6 +23,7 @@ test('나누기: 보는 날의 달까지만 · 그 달에 줄이 없어도 0', (
 test('원: 다섯 조각까지 · 나머지는 그 밖 하나 · 색은 값에 매임(옵션 색이 겹치면 정한 차례)', () => {
   assert.deepEqual(slices([5, 4, 3, 2, 1, 1, 0].map((n, i) => ({ k: 'k' + i, n }))).slice(-2), [{ k: 'k4', n: 1 }, { k: null, n: 1 }]); const dot = (c) => c + '-점';
   assert.deepEqual(tones(['퇴원'], COLS[1].opts, dot), { 등록: '파랑-점', 퇴원: '회색-점' }); assert.deepEqual(tones([], [{ v: 'a', c: '파랑' }, { v: 'b', c: '파랑' }], dot), { a: '파랑-5', b: '초록-5' }); assert.deepEqual(tones([], [{ v: '미납', c: '주황' }, { v: '부분', c: '주황' }, { v: '완납', c: '초록' }], dot), { 미납: '주황-점', 부분: '파랑-5', 완납: '초록-점' }); /* 겹치는 것만 다른 색 */
+  const FEE = [{ v: '청구 전', c: '회색' }, { v: '완납', c: '초록' }, { v: '취소', c: '회색' }]; assert.deepEqual(tones([], FEE, dot, ['청구 전', '완납']), { '청구 전': '회색-점', 완납: '초록-점' }); assert.deepEqual(tones([], FEE, dot, ['청구 전']), { '청구 전': '회색-점' }); assert.deepEqual(tones([], [{ v: 'a' }, { v: 'b', c: '초록' }], (c) => (c || '회색') + '-점', ['a', 'b']), { a: '파랑-5', b: '초록-점' }); /* 정한 회색은 그대로 · 안 정한 값만 다른 색 */
 });
 test('이번 달 · 지난달(해가 바뀌어도) · 눈금은 1 · 2 · 5 의 배수, 줄 수는 1 아래로 안 나눔', () => {
   assert.deepEqual(monthly(ROWS, { on: '날짜' }, val, '2027.01.20'.replaceAll('.', '-')), { now: 2, was: 0 }); assert.deepEqual(monthly(ROWS, { on: '날짜', agg: '합계', num: '금액' }, val, '2026-12-05'), { now: 0, was: 100 });
