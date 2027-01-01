@@ -1721,6 +1721,15 @@ await t('공지: 줄 단추로 내리고 올림 · 내린 공지는 이전 공�
   await page.locator('.bw input').first().click(); await page.keyboard.type('예시 새 공지'); await page.keyboard.press('Tab'); await page.click('.bw .go'); await wait(700); eq(F.sent.filter((q) => q.op === 'create').pop().items[0].values.notice, '공지 중', '새 공지는 늘 공지 중'); assert.match((await txt('.toast')).join(), /공지 중 탭/);
   await press('예시 공지 1', '다시 올리기'); eq(F.DB['공지목록'][0].상태, '공지 중'); delete VIEW['공지목록']; delete COLS.records;
 });
+await t('보조창 탭이 한 줄에 안 들어가면 고른 탭 하나로 접히고(대표 270101) · 누르면 나머지가 펼쳐져 그 탭으로 가고 · 넓히면 펴짐', async () => {
+  const m = menu('학생/학생 목록'), was = m.pages; m.ready = true; m.views = ['표']; m.tabs = []; VIEW['수강목록'] = 'enrollments'; COLS.enrollments = { 시작: 'starts_on' }; F.DB['수강목록'] = []; m.pages = was.slice(0, 1).concat(['하나', '일정', '셋'].map((n) => ({ key: 'page:' + n, name: n + ' 가나다라', view: '수강목록', by: '학생id', cols: ['클래스', '시작'] })));
+  const see = () => txt('.as .pt-b:visible'), width = async (w) => { await page.evaluate((w) => document.documentElement.style.setProperty('--as-w', w), w); await wait(400); };
+  try {
+    await enter(at('학생', '학생 목록')); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector('.as .pt-b'); await width('380px'); const all = (await page.locator('.as .pt-b').allTextContents()).map((x) => x.trim()); assert.ok(all.length > 2); eq(await see(), ['정보']); await shot('aside-tabs-one');
+    await page.locator('.as .pt-b:visible').click(); await page.waitForSelector('.mn-pop'); eq(await txt('.mn-pop .mn-l'), all); await page.locator('.mn-pop .mn-b', { hasText: '일정' }).click(); await wait(500); eq([await see(), await page.locator('.mn-pop').count()], [[all[2]], 0]);
+    await width('620px'); eq((await see()).length, all.length, '넓히면 모두'); await page.locator('.as .pt-b', { hasText: '정보' }).click(); await wait(400); eq([await page.locator('.mn-pop').count(), await page.locator('.as .pt-b[aria-selected="true"]').innerText()], [0, '정보']);
+  } finally { m.pages = was; delete VIEW['수강목록']; delete COLS.enrollments; await width(''); }
+});
 /* 알림톡 흐름(대표 270101): 전송은 자료의 머리에 · 여러 명에게 한 창에서 · 일을 마친 알림의 「안내 보내기」 · 줄을 펼쳐 이어 적기 */
 await t('알림톡 흐름: 개별 페이지의 「…」과 전송 · 학생 여럿에게 한 번에 · 휴강 뒤 「안내 보내기」 · 맞는 안내만 · 펼쳐 적고 다음으로', async () => {
   const f = (key, c, o) => Object.assign({ key, name: key, input: '글', section: '기본', seq: 1, c }, o), OFF = { col: '상태', is: ['휴강'] }, EACH = { view: '명단', by: '수업id', student: '학생id' }, asked = [], sent = [], toast = () => txt('.toast');

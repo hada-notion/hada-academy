@@ -18,7 +18,7 @@ export const menuCss = css`
 .mn-pop .mn-b:focus{background:var(--회색-2);outline:none}
 `;
 export const menuHtml = (label, items) => '<div class="mn" role="menu" aria-label="' + esc(label) + '">' + items.map((m, i) => (m.line && i /* 맨 위에는 가를 것이 없음 */ ? '<span class="mn-line" role="separator"></span>' : "") +
-  '<button type="button" role="menuitem" class="mn-b' + (m.on ? " on" : "") + (m.off ? " off" : "") + (m.red ? " red" : "") + '" data-mn="' + m.k + '"' + (m.off ? ' aria-disabled="true"' : "") + ">" + icon(m.icon, 16, 2) + '<span class="mn-l">' + esc(m.label) + '</span><span class="mn-s">' + esc(m.sub || "") + "</span></button>").join("") + "</div>";
+  '<button type="button" role="menuitem" class="mn-b' + (m.on ? " on" : "") + (m.off ? " off" : "") + (m.red ? " red" : "") + '" data-mn="' + m.k + '"' + (m.off ? ' aria-disabled="true"' : "") + ">" + (m.icon ? icon(m.icon, 16, 2) : "") + '<span class="mn-l">' + esc(m.label) + '</span><span class="mn-s">' + esc(m.sub || "") + "</span></button>").join("") + "</div>";
 
 let cur = null;   /* 떠 있는 판 하나 { el, from, close } */
 export function popMenu(o) {

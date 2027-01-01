@@ -16,11 +16,11 @@ export const tabsCss = css`
 .pt-b.held{z-index:var(--층-겹침);background:var(--회색-1);box-shadow:var(--그림자-작게);border-radius:var(--모서리-4)}
 /* 도구 줄이 다음 줄로 넘어갈 만큼 좁으면 고른 탭 하나만 남기고 누르면 나머지가 펼쳐짐(대표 261224) — 접을지는 페이지가 재서 머리에 one 을 붙임 */
 .pt-dn{display:none}
-.one .pg-row>.pt>.pt-b:not([aria-selected="true"]){display:none}
-.one .pg-row>.pt .pt-dn{display:flex;color:var(--회색-6)}
-.one .pg-row>.pt>.pt-b{height:var(--크기-36);margin:0 0 var(--간격-붙임);border:var(--선-테두리);border-radius:var(--모서리-4)}   /* 접힌 탭은 누르는 단추로 보이게 */
-.one .pg-row>.pt>.pt-b::after{display:none}
-.one .pg-row>.pt>.pt-b:hover{background:var(--회색-2)}
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b:not([aria-selected="true"]){display:none}
+.one :is(.pg-row,.as-tabs)>.pt .pt-dn{display:flex;color:var(--회색-6)}
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b{height:var(--크기-36);margin:0 0 var(--간격-붙임);border:var(--선-테두리);border-radius:var(--모서리-4)}   /* 접힌 탭은 누르는 단추로 보이게 */
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b::after{display:none}
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b:hover{background:var(--회색-2)}
 [data-vw="phone"] .pt-b{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}   /* 휴대폰: 탭 다섯이 한 폭에 — 아이콘만 뺌 */
 [data-vw="phone"] .pt-b>svg{display:none}
 `;

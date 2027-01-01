@@ -3,7 +3,8 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js";
+import { css, esc, put } from "../core/dom.js";
+import { popMenu } from "../core/menu.js";
 import { slideIn, slideOut, still } from "../core/move.js";
 import { avatar } from "../icons/avatar.js";
 import { icon } from "../icons/icon.js";
@@ -21,8 +22,9 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
+.one>.as-head .pt{margin-left:0}   /* 접힌 단추의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-tabs{display:flex;align-items:flex-start;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
-.as-tabs>.pt{flex:1;min-width:0;flex-wrap:wrap}   /* 넘치는 탭은 다음 줄로 — 가려진 탭이 없게 */
+.as-tabs>.pt{flex:1;min-width:0}   /* 한 줄에 안 들어가면 고른 탭 하나로 접음(asidePut) */
 .as-tabs>.as-gear{margin-top:var(--간격-6)}
 .as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .as-head .pt:has(>:nth-child(6)){gap:0}
@@ -60,6 +62,16 @@ export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? penBadge + "</button>" : "</span>")) +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + (o.note ? '<span class="as-n">' + esc(o.note) + "</span>" : "") + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go' + (x.up ? " up" : "") + '" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? '<div class="as-tabs">' + tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0, ord: o.ord }) + (o.gear ? '<button type="button" class="as-b as-gear" data-pg="asidefind" data-k="search" aria-pressed="' + !!o.gear.find + '" aria-label="검색" title="검색">' + icon("search", 16, 2) + '</button><button type="button" class="as-b as-gear" data-pg="asidebar" aria-pressed="' + !!o.gear.on + '" aria-label="보기 설정" title="보기 설정">' + icon("sliders", 16, 2) + "</button>" : "") + "</div>" : "") + "</div>";
+/* 머리를 그려 넣음(보조창 머리는 모두 이것으로) — 탭이 한 줄에 안 들어가면 고른 탭 하나로 접고, 누르면 나머지가 펼쳐짐(대표 270101). 넓히면 저절로 펴짐 */
+const foldAside = (slot) => { slot.classList.remove("one"); const a = slot.querySelector(".as-tabs>.pt"); slot.classList.toggle("one", !!a && a.children.length > 1 && a.clientWidth > 0 && a.scrollWidth > a.clientWidth + 1); };
+const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((L) => { for (const x of L) foldAside(x.target.querySelector('[data-pslot="ahead"]')); });
+export function asidePut(host, html) {
+  const slot = host.querySelector('[data-pslot="ahead"]'); put(slot, html); foldAside(slot); if (sizes) sizes.observe(slot.parentNode);
+  slot.onclick = (e) => {   /* 접힌 탭을 누름 = 나머지 탭 목록. 고르면 그 탭을 누른 것과 같음 */
+    const b = slot.classList.contains("one") && e.target.closest('.pt-b[aria-selected="true"]'); if (!b) return; e.stopPropagation(); const L = [...b.parentNode.children], at = (i) => slot.querySelector('.pt-b[data-i="' + i + '"]');
+    popMenu({ label: "보기 탭", from: b, left: true, items: L.map((x) => ({ k: x.dataset.i, label: x.firstChild.textContent, on: x === b })), pick: (i) => { const x = at(i); if (x && x.getAttribute("aria-selected") !== "true") x.click(); } });
+  };
+}
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {
   const el = slot.querySelector(".as"); if (how === "in") return slideIn(el, "r"); if (how === "out") return slideOut(el, slot.parentElement, "r");
