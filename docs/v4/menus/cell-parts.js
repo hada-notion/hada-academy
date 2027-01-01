@@ -1,13 +1,14 @@
 // 정보 묶음의 칸 격자 부품 — 서버 구성의 part 이름 → 칸 격자(cells/draw.js) 하나. 어느 op 로 읽고 쓰는지만 적는다.
 //   cellParts({ call 창구, id(줄, 열) 서버가 준 값, sync(줄) 주인 줄을 다시 읽음 }) → { 부품 이름: 딸린 목록 선언 }
-//   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
+//   루틴교차 = 그 수업의 학생 × 루틴 교차표(같은 창구 일, 한 번에 여러 학생) · 진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=f6403e12";
-import { runs } from "../cells/logic.mjs?v=f6403e12";
-import { say } from "../server/rows.mjs?v=f6403e12";
-import { withUnit } from "../inputs/text/logic.mjs?v=f6403e12";
-import { shared, sideRows } from "../server/side-rows.mjs?v=f6403e12";
-import { ON, apply, edits } from "./many.mjs?v=f6403e12";
+import { cellBoard } from "../cells/draw.js?v=40a13de8";
+import { checkBoard } from "../cross/check.js?v=40a13de8";
+import { runs } from "../cells/logic.mjs?v=40a13de8";
+import { say } from "../server/rows.mjs?v=40a13de8";
+import { withUnit } from "../inputs/text/logic.mjs?v=40a13de8";
+import { shared, sideRows } from "../server/side-rows.mjs?v=40a13de8";
+import { ON, apply, edits } from "./many.mjs?v=40a13de8";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
@@ -19,13 +20,13 @@ export function boardPart({ sync }, key, title, K) {
   const make = (row) => {
     let R = null, D = []; const side = sideRows({ fetch: () => K.read(row, R), take(r) { R = r; }, reset() { D = K.cells(R); } });
     const put = async (E, k) => { const r = await K.put(E.map((x) => ({ k: x.k, v: x[k] })), row, R); await side.read(); if (r.ok) sync(row); return r; };
-    return Object.assign(side, { ways: K.ways, cells: () => D, say: () => K.say(R, D), none: () => K.none(R),
+    return Object.assign(side, { ways: K.ways, cells: () => D, say: () => K.say(R, D), none: () => K.none(R), grid: () => K.grid(R),
       set(E, run) {
         const v = E[0].v; D = apply(D, E);
         side.commit(run, { done: (E.length === 1 && D.find((c) => c.k === E[0].k).name || E.length + (K.unit || "칸")) + " " + (K.word ? K.word[v ? 0 : 1] : v || "풀기"), turn: true, run: async () => { const r = await put(E, "v"); return r.ok ? { ok: true, items: E, n: 1 } : r; }, back: (items, rows, undo) => put(items, undo ? "was" : "v").then((r) => { side.again(); return r; }) });
       } }, K.adds && { adds: { ph: K.ph, empty: () => (K.empty ? K.empty(R) : ""), opts: () => (R ? K.adds(R, D) : []), pick(v, run) { const ks = K.took(R, v); D = K.regrow(R, D); const E = edits(D, ks); if (R.lock) side.draw(); else if (E.length) side.set(E, run); } } });
   };
-  const D = { key, title, noun: title, cols: [], live: shared(make) }; return Object.assign(D, { draw(host, o) { return cellBoard(host, this, o); } });
+  const D = { key, title, noun: title, cols: [], live: shared(make) }; return Object.assign(D, { draw(host, o) { return (K.grid ? checkBoard : cellBoard)(host, this, o); } });   /* grid = 줄이 여럿인 것은 교차표로 */
 }
 export function cellParts({ call, id, sync }) {
   const send = sender(call), of = (row) => { const L = id(row, "수업id"); return L ? { lesson: L } : { attendance: row.slice(4) }; }, part = (key, title, K) => boardPart({ sync }, key, title, K);
@@ -42,6 +43,14 @@ export function cellParts({ call, id, sync }) {
       cells: (R) => R.routines.map((x) => ({ k: x.id, t: "", name: x.name, state: x.done ? ON : "", tip: x.name, lock: "" })),
       say: (R, D) => D.filter((c) => c.state).length + "/" + D.length, none: () => "이 클래스에 루틴이 없습니다",
       put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), done = R.routines.filter((x) => (V.has(x.id) ? V.get(x.id) : x.done)).map((x) => x.id); const L = id(row, "수업id"); return send(Object.assign({ op: "saveRoutineChecks", marks: { [row.slice(4)]: done } }, L ? { lesson: L } : {})); },
+    }),
+    /* 수업의 루틴 탭(대표 270102): 줄 = 학생 · 열 = 그날의 루틴(서버가 정함 — 지난 수업은 그때 것). 결석 · 출결 전인 학생은 잠금 */
+    "루틴교차": part("루틴교차", "루틴", {
+      ways: [ON], unit: "칸", word: ["완료", "풀기"], read: (row) => send({ op: "lessonRoutines", lesson: row.slice(4) }).then((r) => (r.ok ? r : null)),
+      cells: (R) => R.rows.flatMap((s) => s.routines.map((x) => ({ k: s.attendance + "|" + x.id, name: s.name + " · " + x.name, state: x.done ? ON : "" }))),
+      grid(R) { const X = new Map(); R.rows.forEach((s) => s.routines.forEach((x) => X.set(x.id, x.name))); return { label: "학생 × 루틴", corner: "학생", all: "모두 완료", end: "완료", xs: [...X].map(([k, t]) => ({ k, t })), ys: R.rows.map((s) => Object.assign({ k: s.attendance, t: s.name }, !s.result ? { s: "출결 전", lock: "출결을 먼저 적어 주세요" } : s.result === "결석" ? { s: "결석", lock: "결석한 학생입니다" } : {})) }; },
+      say: () => "", none: (R) => (R && !R.rows.length ? "이 수업에 학생이 없습니다" : "이 클래스에 루틴이 없습니다 · 클래스의 「루틴」 탭에서 추가해 주세요"),
+      put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), who = new Set(E.map((x) => x.k.split("|")[0])), marks = Object.fromEntries(R.rows.filter((s) => who.has(s.attendance)).map((s) => [s.attendance, s.routines.filter((x) => { const k = s.attendance + "|" + x.id; return V.has(k) ? V.get(k) : x.done; }).map((x) => x.id)])); return send({ op: "saveRoutineChecks", lesson: row.slice(4), marks }); },
     }),
   };
 }

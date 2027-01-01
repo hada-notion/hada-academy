@@ -7,24 +7,25 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=f6403e12";
-import { css, esc, put, style } from "../core/dom.js?v=f6403e12";
-import { docCss, docHtml } from "../report/doc.js?v=f6403e12";
-import "../inputs/doc/card.js?v=f6403e12";
-import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=f6403e12";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=f6403e12";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=40a13de8";
+import { css, esc, put, style } from "../core/dom.js?v=40a13de8";
+import { docCss, docHtml } from "../report/doc.js?v=40a13de8";
+import "../inputs/doc/card.js?v=40a13de8";
+import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=40a13de8";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=40a13de8";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=f6403e12";
-import { icon } from "../icons/icon.js?v=f6403e12";
-import { people } from "../icons/avatar.js?v=f6403e12";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=f6403e12";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=f6403e12";
-import { unitOf } from "../inputs/text/logic.mjs?v=f6403e12";
-import { checkCell } from "../inputs/check/draw.js?v=f6403e12";
-import { kanbanDrag } from "../kanban/draw.js?v=f6403e12";
-import * as T from "../table/logic.mjs?v=f6403e12";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=f6403e12";
+import { linkAt, linkWords } from "../core/links.js?v=40a13de8";
+import { segCss, segHtml } from "./seg.js?v=40a13de8";
+import { icon } from "../icons/icon.js?v=40a13de8";
+import { people } from "../icons/avatar.js?v=40a13de8";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=40a13de8";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=40a13de8";
+import { unitOf } from "../inputs/text/logic.mjs?v=40a13de8";
+import { checkCell } from "../inputs/check/draw.js?v=40a13de8";
+import { kanbanDrag } from "../kanban/draw.js?v=40a13de8";
+import * as T from "../table/logic.mjs?v=40a13de8";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=40a13de8";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -66,11 +67,6 @@ export const boardCss = css`
 .bd-v[data-ed]:hover,.bd-ck[data-bk]:hover{background:var(--회색-3);border-radius:var(--모서리-4)}   /* 줄의 올림 배경(회색-2)보다 한 단계 진하게 — 고를 수 있는 칸임이 보이게(대표 261228) */
 .bd-ck{display:flex;align-items:center;gap:var(--간격-6);height:var(--크기-32);padding:0 var(--간격-6);font-size:var(--글자-14);font-weight:var(--굵기-400);cursor:pointer}
 .bd-ck[aria-disabled]{cursor:default}
-.bd-sg{display:flex;flex:none;height:var(--크기-32);box-sizing:border-box;border:var(--선-테두리);border-radius:var(--모서리-4);overflow:hidden}
-.bd-sg>button{padding:0 var(--간격-칸여백);border:0;background:var(--회색-1);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-7);white-space:nowrap;cursor:pointer}
-.bd-sg>button+button{border-left:var(--선-구분)}
-.bd-sg>button[aria-pressed="true"]{background:var(--bg);color:var(--ink);font-weight:var(--굵기-700)}
-.bd-sg>button:hover:not([aria-pressed="true"]){background:var(--바탕-종이)}
 .bd-br{width:var(--크기-64);height:var(--크기-6);border-radius:var(--모서리-둥근);background:var(--회색-2);overflow:hidden}
 .bd-br::before{content:"";display:block;width:var(--w);height:100%;background:var(--강조)}
 .bd-br[data-c="초록"]::before{background:var(--초록-6)}.bd-br[data-c="주황"]::before{background:var(--주황-5)}.bd-br[data-c="빨강"]::before{background:var(--빨강-6)}
@@ -187,7 +183,7 @@ const CLS = { "목록": "list", "카드": "card", "갤러리": "gal", "피드": 
 const MOVE = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }, STEP = 40;   /* 한 번에 그리는 줄 수 — 끝이 가까워지면 그만큼 더(표의 40줄과 같은 값) */
 
 export function board(box, o) {
-  style(docCss); style(boardCss); style(rowIconCss);
+  style(docCss); style(segCss); style(boardCss); style(rowIconCss);
   const K = KINDS[o.kind], C = Object.fromEntries(o.cols.map((c) => [c.key, c])), lead = (o.cols.find((c) => c.lead) || o.cols[0]).key, small = () => o.tight || o.kind === "카드" || size >= 2, chipped = () => small();   /* 뒷칸의 고르는 단추: 고를 것이 적고 넓으면 단추, 좁은 자리에서는 칩 — 고르는 설정은 두지 않음(대표 261229) */
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: K.group }), size = 0, edit = null, els = new Map(), W = null, sig = "", dead = false, cap = STEP;
   const GRID = o.kind === "카드" || o.kind === "갤러리", plus = (size, w) => '<button type="button" class="bd-new" data-bk="add">' + icon("plus", size, w) + "새 " + esc(o.noun) + "</button>";
@@ -200,7 +196,7 @@ export function board(box, o) {
   const slots = (all) => slotsOf(o.kind, o.cols, o.hint, s.slots, all ? [] : s.group);   /* all = 묶는 동안 비운 자리까지 */
   const optsOf = (k) => (C[k].input === "고르기" ? o.opts(k) : []);
   const form = (k) => (C[k].act ? "값" : shape(C[k], optsOf(k).map((x) => x.t)));   /* act = 줄 단추 속성 — 값이 없음 */
-  const seg = (k, v, at) => '<span class="bd-sg" role="group" aria-label="' + esc(C[k].label) + '">' + optsOf(k).map((x) => { const t = toneOf(x.c); return '<button type="button" tabindex="-1" data-bk="' + at + '" data-c="' + esc(k) + '" data-v="' + esc(x.v) + '" aria-pressed="' + (v === x.v) + '" style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')">' + esc(x.t) + "</button>"; }).join("") + "</span>";
+  const seg = (k, v, at) => segHtml({ label: C[k].label, opts: optsOf(k), v, at: 'data-bk="' + at + '" data-c="' + esc(k) + '"' });
   /* 상자는 체크 입력기의 닫힌 모습 그대로(안에 단추가 있어 겉은 span) */
   const tick = (k, on, at, ro) => '<span class="bd-ck" role="button"' + (ro ? ' aria-disabled="true"' : ' data-bk="' + at + '"') + ' data-c="' + esc(k) + '" aria-pressed="' + on + '">' + checkCell({}, on) + esc(C[k].label) + "</span>";
   /* 다른 자료의 이름 = 누르면 그 자료로(한 번) */

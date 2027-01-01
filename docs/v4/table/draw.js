@@ -12,13 +12,14 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=f6403e12";
-import { together } from "../core/once.mjs?v=f6403e12";
-import { manyCells } from "../core/many-cells.mjs?v=f6403e12";
-import { menuCss, menuHtml } from "../core/menu.js?v=f6403e12";
-import { icon } from "../icons/icon.js?v=f6403e12";
-import { N } from "../values/values.js?v=f6403e12";
-import * as L from "./logic.mjs?v=f6403e12";
+import { css, esc, style } from "../core/dom.js?v=40a13de8";
+import { together } from "../core/once.mjs?v=40a13de8";
+import { manyCells } from "../core/many-cells.mjs?v=40a13de8";
+import { menuCss, menuHtml } from "../core/menu.js?v=40a13de8";
+import { segCss } from "../board/seg.js?v=40a13de8";
+import { icon } from "../icons/icon.js?v=40a13de8";
+import { N } from "../values/values.js?v=40a13de8";
+import * as L from "./logic.mjs?v=40a13de8";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -68,6 +69,10 @@ export const tableCss = css`
 .tb-c.gm{margin-bottom:calc(var(--선-1) * -1);background-color:inherit}
 .tb-c.gn{border-bottom:var(--선-구분)}
 .tb-c.gf,.tb-c.ga,.tb-row:hover .tb-c.gx{color:var(--회색-8)}   /* 표 본문은 굵기 없음 — 이름 칸도 묶음 머리도 보통(대표 261230: 메뉴마다 굵기가 달라 기준이 안 읽힘). 묶음은 선으로 가름 */
+.tb-c .bd-sg{height:var(--크기-24)}   /* 한 번에 누르는 칸(출결) — 칸을 눌러 목록을 열지 않고 단추가 바로 값을 적음(대표 270102) */
+.tb-c .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
+.tb-all{margin-left:auto;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--강조);cursor:pointer}
+.tb-all:hover,.tb-all:focus-visible{background:var(--강조-연한바탕);outline:none}
 .tb-c.gh>.tb-t{visibility:hidden}
 .tb-row:hover .tb-c.gh>.tb-t{visibility:visible}
 .tb-c.gx>.tb-t{opacity:.45}
@@ -102,9 +107,9 @@ const HM_ICON = { sort: "swap", filter: "filter", pin: "pin", hide: "eyeoff", gr
 const DRAG_MIN = 4, COL_MIN = 3, AGAIN_RS = 450, EDGE = 56, EDGE_STEP = 18, SETTLE = 170, HANDLE_HIT = 8;   /* 끌기 문턱 · 구분선 두 번 누르기 · 가장자리 굴림 — 부품 원본 그대로 */
 
 export function table(box, o) {
-  style(tableCss); style(menuCss);
+  style(segCss); style(tableCss); style(menuCss);
   o = o || {};
-  const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead, quick: !!c.quick, via: !!c.via, typed: !!c.typed, sub: !!c.sub }; });
+  const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead, quick: !!c.quick, all: c.all || "", via: !!c.via, typed: !!c.typed, sub: !!c.sub }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, leadAside: o.leadAside, rowH: ROW_H });
   let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, hr = false, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
@@ -119,7 +124,7 @@ export function table(box, o) {
   const riOf = (key) => s.rows.indexOf(key);
   function cellEl(row, col) { const r = rowEls.get(row), ci = V ? V.cols.findIndex((c) => c.key === col) : -1; return r && ci >= 0 ? r.el.querySelector('[data-ci="' + ci + '"]') : null; }
   function headHtml(v) {
-    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? (hr ? " hm hr" : " hm") : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? (hr ? " hm hr" : " hm") : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (meta[c.key].all ? '<button type="button" tabindex="-1" class="tb-all" data-all="' + esc(c.key) + '" title="비어 있는 줄만 채움">모두 ' + esc(meta[c.key].all) + "</button>" : "") + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
   }
   /* 열 머리 메뉴: 줄은 작동 층(headMenu)이 정함 */
   const headMenuHtml = (key) => menuHtml(meta[key].label + " 열 메뉴", L.headMenu(s, key).map((m) => Object.assign({ icon: HM_ICON[m.k] }, m)));
@@ -263,6 +268,7 @@ export function table(box, o) {
   function hit(el) { const c = el && el.closest ? el.closest(".tb-c") : null; if (!c || !body.contains(c)) return null; const ri = +c.parentElement.dataset.ri, ci = +c.dataset.ci, col = V.cols[ci]; return col && s.rows[ri] !== undefined ? { ri, ci, row: s.rows[ri], col: col.key } : null; }
   /* 누른 자리가 그 칸의 체크 상자 안인가(상자는 inert 라 자리로 잼 — 손가락 · 빗누름을 위해 둘레 6px 까지) */
   function onBox(h, e) { const el = e.detail && cellEl(h.row, h.col), k = el && el.querySelector(".in-k-b"); if (!k) return false; const b = k.getBoundingClientRect(); return e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6; }
+  function onSeg(h, e) { const el = e.detail && cellEl(h.row, h.col); return el ? [...el.querySelectorAll(".bd-sg>button")].find((b) => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6; }) : null; }
   function hitAt(x, y) { for (const el of document.elementsFromPoint(x, y)) { const h = hit(el); if (h) return h; } return null; }
   function track(mv, up) { const end = (ev) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); up(ev); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end); }
   function dragged() { noClick = true; setTimeout(() => { noClick = false; }, 0); focus(); }   /* 끈 직후의 누름(click)은 무시 */
@@ -271,7 +277,7 @@ export function table(box, o) {
   box.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     const t = e.target, rs = t.closest(".tb-rs"), hc = t.closest(".tb-hc");
-    if (t.closest(".mn")) return;
+    if (t.closest(".mn,.tb-all")) return;
     if (rs) return colResize(e, +rs.dataset.rs);
     if (hc) return colDown(e, +hc.dataset.ci);
     if (edit || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -313,8 +319,10 @@ export function table(box, o) {
   box.addEventListener("click", (e) => {
     const mb = e.target.closest("[data-mn]"); if (mb) return menuPick(mb.dataset.mn);
     if (e.target.closest("[data-add]")) { if (!edit) apply([{ t: "addRow" }]); return; }
+    const all = e.target.closest(".tb-all"); if (all) { if (!edit) apply([{ t: "segAll", col: all.dataset.all }]); return; }
     if (noClick || edit || e.target.closest(".tb-hr")) return;
     const h = hit(e.target); if (!h) return;
+    const sg = !e.shiftKey && !e.ctrlKey && !e.metaKey && onSeg(h, e); if (sg) { send({ type: "pick", row: h.row, col: h.col }); focus(); return apply([{ t: "seg", row: h.row, col: h.col, v: sg.dataset.v }]); }
     send({ type: "press", row: h.row, col: h.col, box: onBox(h, e), detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
     focus();
   });

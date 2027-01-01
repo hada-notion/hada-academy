@@ -7,21 +7,21 @@
 //     live { col, is, why } = 그 값인 줄만 고치고 뺄 수 있음 · fix { op, by, args { 열: 보낼 이름 }, done } = 고친 칸을 줄마다 한 번에 서버 일로 · drop { op, by, name, ask 물음 창 } = 까닭을 묻고 빼는 일(재무 › 수강료의 결제)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=f6403e12";
-import { plain } from "../inputs/doc/logic.mjs?v=f6403e12";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=f6403e12";
-import { sizeText } from "../inputs/file/logic.mjs?v=f6403e12";
-import { openFile, pickFile, putFile } from "../server/files.js?v=f6403e12";
-import { CODEC, cellText, codec, onTouch, say, touched } from "../server/rows.mjs?v=f6403e12";
-import { shared, sideRows } from "../server/side-rows.mjs?v=f6403e12";
-import { columns } from "./fields.mjs?v=f6403e12";
-import { askForm } from "./form.js?v=f6403e12";
-import { josa } from "../core/josa.mjs?v=f6403e12";
-import { crewOf } from "./crew.js?v=f6403e12";
-import { kindsOf } from "./kinds.mjs?v=f6403e12";
-import { matesOf } from "./mates.js?v=f6403e12";
-import { twins } from "./twins.mjs?v=f6403e12";
-import { enterNew } from "../view/sub-list.js?v=f6403e12";
+import { dayOf } from "../core/span.mjs?v=40a13de8";
+import { plain } from "../inputs/doc/logic.mjs?v=40a13de8";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=40a13de8";
+import { sizeText } from "../inputs/file/logic.mjs?v=40a13de8";
+import { openFile, pickFile, putFile } from "../server/files.js?v=40a13de8";
+import { CODEC, cellText, codec, onTouch, say, touched } from "../server/rows.mjs?v=40a13de8";
+import { shared, sideRows } from "../server/side-rows.mjs?v=40a13de8";
+import { columns } from "./fields.mjs?v=40a13de8";
+import { askForm } from "./form.js?v=40a13de8";
+import { josa } from "../core/josa.mjs?v=40a13de8";
+import { crewOf } from "./crew.js?v=40a13de8";
+import { kindsOf } from "./kinds.mjs?v=40a13de8";
+import { matesOf } from "./mates.js?v=40a13de8";
+import { twins } from "./twins.mjs?v=40a13de8";
+import { enterNew } from "../view/sub-list.js?v=40a13de8";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 const MOVED = new Map();   /* 수정한 줄 → 새로 생긴 줄(결제 수정): 열려 있던 창이 새 줄로 따라감. 저장하면 목록이 새로 그려지므로 목록마다가 아니라 여기 하나 */

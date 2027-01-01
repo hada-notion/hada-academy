@@ -5,20 +5,21 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "더 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=f6403e12";
-import { icon } from "../icons/icon.js?v=f6403e12";
-import { N } from "../values/values.js?v=f6403e12";
-import { boardCss } from "../board/draw.js?v=f6403e12";
-import { place as slotPut, slotsOf } from "../board/logic.mjs?v=f6403e12";
-import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=f6403e12";
-import { filterPop } from "../view/filter-pop.js?v=f6403e12";
-import * as T from "../table/logic.mjs?v=f6403e12";
-import { numCss } from "./num.js?v=f6403e12";
-import { faceCss, faces, pieceOf } from "./face.js?v=f6403e12";
-import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=f6403e12";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=f6403e12";
-import { fit } from "./fit.js?v=f6403e12";
-import { MODE } from "../info/mode.mjs?v=f6403e12";
+import { css, style } from "../core/dom.js?v=40a13de8";
+import { icon } from "../icons/icon.js?v=40a13de8";
+import { N } from "../values/values.js?v=40a13de8";
+import { boardCss } from "../board/draw.js?v=40a13de8";
+import { segCss } from "../board/seg.js?v=40a13de8";
+import { place as slotPut, slotsOf } from "../board/logic.mjs?v=40a13de8";
+import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=40a13de8";
+import { filterPop } from "../view/filter-pop.js?v=40a13de8";
+import * as T from "../table/logic.mjs?v=40a13de8";
+import { numCss } from "./num.js?v=40a13de8";
+import { faceCss, faces, pieceOf } from "./face.js?v=40a13de8";
+import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=40a13de8";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=40a13de8";
+import { fit } from "./fit.js?v=40a13de8";
+import { MODE } from "../info/mode.mjs?v=40a13de8";
 
 const dashCss = faceCss + css`
 `;
@@ -26,7 +27,7 @@ const MANY = 12;   /* 카드가 그리는 줄 수 — 보이는 것은 들어가
 const AGG = ["합계", "평균"], SHARE = "전체에서의 비율", typeName = (t) => t + (isChart(t) ? " 차트" : isCal(t) ? " 캘린더" : "");
 
 export function dash(box, o) {
-  [viewPopCss, boardCss, numCss, popCss, dashCss].forEach(style);
+  [viewPopCss, segCss, boardCss, numCss, popCss, dashCss].forEach(style);
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: 0 }), els = [], pop = null, FP = null, quiet = false, dead = false;
   const C = Object.fromEntries(o.cols.map((c) => [c.key, c])), label = (k) => C[k].label;
   const D = o.cols.map((c) => Object.assign({}, c, { opts: c.input === "고르기" ? o.opts(c.key) : null }));   /* 옵션까지 아는 열 */

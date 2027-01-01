@@ -8,12 +8,13 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=f6403e12";
-import { condOf } from "../core/cond.mjs?v=f6403e12";
-import { groupsOf } from "../info/logic.mjs?v=f6403e12";
-import { page } from "./page.js?v=f6403e12";
-import { subList } from "./sub-list.js?v=f6403e12";
-import { firstOf } from "../page/tabs.js?v=f6403e12";
+import { tabSeat } from "../core/seat.mjs?v=40a13de8";
+import { css, style } from "../core/dom.js?v=40a13de8";
+import { condOf } from "../core/cond.mjs?v=40a13de8";
+import { groupsOf } from "../info/logic.mjs?v=40a13de8";
+import { page } from "./page.js?v=40a13de8";
+import { subList } from "./sub-list.js?v=40a13de8";
+import { firstOf } from "../page/tabs.js?v=40a13de8";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -57,7 +58,7 @@ export function viewSet(host, spec, env) {
   /* 본문 탭은 정보 바로 다음(대표 261228 "본문을 먼저 적고 학습활동을 적을 수도") — 차례는 탭을 끌어 바꿀 수 있음 */
   const boardTab = (t, row, go) => ({ key: t.key, label: t.label, icon: t.icon, keys: [], board: () => Object.assign({ env: Object.assign({}, env, go && { go, side: true }), nav: true }, t.board(row)) });   /* 현황 탭 = 숫자 카드 */
   const docFirst = (P) => P.filter((p) => p.doc).concat(P.filter((p) => !p.doc));
-  const panelOf = (x) => docFirst((x.panels || (x.item || {}).tabs || []).filter((t) => !t.alone && (t.spec || t.wait || t.list || t.board)).map((t) => ({ key: tabKey(t), label: t.label, open: asTab(t, x) })).concat((x.side || []).map((t) => ({ key: tabKey(t), label: t.label, part: t.panel, doc: t.doc }))));
+  const panelOf = (x) => docFirst(tabSeat((x.panels || (x.item || {}).tabs || []).filter((t) => !t.alone && (t.spec || t.wait || t.list || t.board)).map((t) => ({ key: tabKey(t), label: t.label, open: asTab(t, x) })), (x.side || []).map((t) => ({ key: tabKey(t), label: t.label, part: t.panel, doc: t.doc, after: t.after }))));
   /* 이어진 값을 누르면 그 자료를 보조창에 — 끼워진 페이지(nar)는 바깥 보조창이 맡음 */
   const peekOf = (x) => x.peek && !spec.nar && Object.assign(insideOf(x.peek), x.peek);
   /* 명세 하나 → 표 탭 하나(page.js list) */

@@ -5,34 +5,35 @@
 //       term 오늘 · 이번 주 · 두 주 = 진짜 오늘 기준(보는 달과 상관없이) · note 숫자 아래 덧글 { pre, of 이 카드의 수 | next 이 열의 가장 이른 앞날 시각, unit } · aid 셈에만 쓰는 카드 · go 누르면 여는 메뉴 · badge 상태로 보일 열 · due 며칠 지났나 · gauge [수, 끝] 막대 · look 캘린더의 자리 · all 줄을 자르지 않고 카드가 길어짐 · mine 주인 id 열(현황 탭) · rows + cols 창구 숫자를 표로
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { inputOf } from "./inputs.js?v=f6403e12";
-import { condOf } from "../core/cond.mjs?v=f6403e12";
-import { css, esc, on, put, style } from "../core/dom.js?v=f6403e12";
-import { span, step, ymd } from "../core/span.mjs?v=f6403e12";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=f6403e12";
-import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=f6403e12";
-import { cardBoard, roomFor, sayIn, showable, shownIn } from "./card-view.js?v=f6403e12";
-import { canGroup, sortInfo } from "./col-rules.mjs?v=f6403e12";
-import { filterPop } from "./filter-pop.js?v=f6403e12";
-import { byIds, filterTest, kindOf, live, pinIds } from "../table/filter.mjs?v=f6403e12";
-import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=f6403e12";
-import { boardCss } from "../board/draw.js?v=f6403e12";
-import { numBody, numCss } from "../dash/num.js?v=f6403e12";
-import { toneOf } from "../inputs/pick-board/draw.js?v=f6403e12";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=f6403e12";
-import { fit } from "../dash/fit.js?v=f6403e12";
-import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag, ofHalls } from "./all-cards.js?v=f6403e12";
-import { MODE } from "../info/mode.mjs?v=f6403e12";
-import { groupPop, hidePop, slotLine, sortPop, viewPopCss, vpPick } from "../page/viewpop.js?v=f6403e12";
-import { toolRow, toolsCss } from "../page/tools.js?v=f6403e12";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=f6403e12";
-import { spanCss, spanMini, spanNav } from "../page/span.js?v=f6403e12";
-import { icon } from "../icons/icon.js?v=f6403e12";
-import { SOON, stateBox, stateCss } from "../page/state.js?v=f6403e12";
-import { waitBox, waitCards } from "./wait.js?v=f6403e12";
-import { N } from "../values/values.js?v=f6403e12";
-import { withUnit } from "../inputs/text/logic.mjs?v=f6403e12";
-import { SORT_MAX, arrange, init as tableState } from "../table/logic.mjs?v=f6403e12";
+import { inputOf } from "./inputs.js?v=40a13de8";
+import { condOf } from "../core/cond.mjs?v=40a13de8";
+import { css, esc, on, put, style } from "../core/dom.js?v=40a13de8";
+import { span, step, ymd } from "../core/span.mjs?v=40a13de8";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=40a13de8";
+import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=40a13de8";
+import { cardBoard, roomFor, sayIn, showable, shownIn } from "./card-view.js?v=40a13de8";
+import { canGroup, sortInfo } from "./col-rules.mjs?v=40a13de8";
+import { filterPop } from "./filter-pop.js?v=40a13de8";
+import { byIds, filterTest, kindOf, live, pinIds } from "../table/filter.mjs?v=40a13de8";
+import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=40a13de8";
+import { boardCss } from "../board/draw.js?v=40a13de8";
+import { segCss } from "../board/seg.js?v=40a13de8";
+import { numBody, numCss } from "../dash/num.js?v=40a13de8";
+import { toneOf } from "../inputs/pick-board/draw.js?v=40a13de8";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=40a13de8";
+import { fit } from "../dash/fit.js?v=40a13de8";
+import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag, ofHalls } from "./all-cards.js?v=40a13de8";
+import { MODE } from "../info/mode.mjs?v=40a13de8";
+import { groupPop, hidePop, slotLine, sortPop, viewPopCss, vpPick } from "../page/viewpop.js?v=40a13de8";
+import { toolRow, toolsCss } from "../page/tools.js?v=40a13de8";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=40a13de8";
+import { spanCss, spanMini, spanNav } from "../page/span.js?v=40a13de8";
+import { icon } from "../icons/icon.js?v=40a13de8";
+import { SOON, stateBox, stateCss } from "../page/state.js?v=40a13de8";
+import { waitBox, waitCards } from "./wait.js?v=40a13de8";
+import { N } from "../values/values.js?v=40a13de8";
+import { withUnit } from "../inputs/text/logic.mjs?v=40a13de8";
+import { SORT_MAX, arrange, init as tableState } from "../table/logic.mjs?v=40a13de8";
 
 const cardsCss = css`
 .ds.sum{flex:1;min-width:0}
@@ -58,7 +59,7 @@ export function cardsView(host, spec, env) {
 /* 요약 격자 — 대시보드(dash/draw.js)와 같은 이음새(el · send · redraw · focus · show · state · slots · chips · first · destroy)라 페이지 틀의 대시보드 자리에도 그대로 놓임.
    sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 수정 · save() */
 export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, navTold, part, menus, told }) {   /* told() = 되돌릴 것이 생기거나 없어짐(상단 바 단추) */   /* part({ title, key 그 메뉴, groups [{ name, rows [{ id, t, s }] }] }) = 그림의 한 부분을 누르면 그 줄들을 보조창에(놓인 페이지가 줌 — 없으면 그 메뉴를 엶) */   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
-  [spanCss, stateCss, viewPopCss, toolsCss, boardCss, faceCss, numCss, popCss, cardsCss, allCss].forEach(style);
+  [spanCss, stateCss, viewPopCss, toolsCss, segCss, boardCss, faceCss, numCss, popCss, cardsCss, allCss].forEach(style);
   const S0 = tableState({ rows: [], cols: [], groupMax: 0 });   /* 페이지 틀이 읽는 보기 상태 — 줄 · 열이 없는 빈 것 */
   const IS0 = m.cardIs || {}, IS = Object.assign({}, IS0), names = m.cards || Object.keys(IS0); let dead = false, seq = 0, look = null, kept = "null", pop = null, late = false, grid = 4, grid0 = 4, off = false, off0 = false; if (!now.day) now.day = ymd(new Date());
   /* 카드 구성: look = 고친 것 [{ k 카드 이름, w, h, t 차트 종류 }] 또는 null(메뉴 구성 그대로) · kept = 저장해 둔 것 */
