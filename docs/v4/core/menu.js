@@ -2,8 +2,8 @@
 //   menuHtml(이름, 줄들) → 판 글. 줄 = { k, icon, label, sub 오른쪽 흐린 글, on 켜진 것, off 못 누름, red 되돌리기 어려운 일, line 위에 구분선 } · 누름 이름 = data-mn
 //   popMenu({ label, items, x, y, from, pick(k) }) → 누른 자리(창 기준)에 띄움. 창 밖으로 넘치면 안으로 밀어 넣음 · ↑ ↓ Enter · Esc · 바깥 누름 · 굴림 = 닫힘. from = 여는 단추(판은 그 단추의 오른쪽 아래 · left = 왼쪽 끝 맞춤 · 한 번 더 누르면 닫힘)
 // 모양 원본: tools/parts/tpl/table-grid.html 의 열 머리 메뉴(폭 200 · 줄 36 · 아이콘 16 · 켜진 것 강조 글자 · 못 누르는 것 흐린 글자) · 자리 · 닫힘 = tools/menus/parts/core/05-js.txt cmOpen · popPlace(창 끝에서 간격-기본)
-import { css, esc, style } from "./dom.js?v=5973c389";
-import { icon } from "../icons/icon.js?v=5973c389";
+import { css, esc, style } from "./dom.js?v=00688f53";
+import { icon } from "../icons/icon.js?v=00688f53";
 
 export const menuCss = css`
 .mn{font-family:var(--글꼴-기본);width:var(--크기-200);box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);padding:var(--간격-기본);display:flex;flex-direction:column;cursor:default}
@@ -18,7 +18,7 @@ export const menuCss = css`
 .mn-pop .mn-b:focus{background:var(--회색-2);outline:none}
 `;
 export const menuHtml = (label, items) => '<div class="mn" role="menu" aria-label="' + esc(label) + '">' + items.map((m, i) => (m.line && i /* 맨 위에는 가를 것이 없음 */ ? '<span class="mn-line" role="separator"></span>' : "") +
-  '<button type="button" role="menuitem" class="mn-b' + (m.on ? " on" : "") + (m.off ? " off" : "") + (m.red ? " red" : "") + '" data-mn="' + m.k + '"' + (m.off ? ' aria-disabled="true"' : "") + ">" + icon(m.icon, 16, 2) + '<span class="mn-l">' + esc(m.label) + '</span><span class="mn-s">' + esc(m.sub || "") + "</span></button>").join("") + "</div>";
+  '<button type="button" role="menuitem" class="mn-b' + (m.on ? " on" : "") + (m.off ? " off" : "") + (m.red ? " red" : "") + '" data-mn="' + m.k + '"' + (m.off ? ' aria-disabled="true"' : "") + ">" + (m.icon ? icon(m.icon, 16, 2) : "") + '<span class="mn-l">' + esc(m.label) + '</span><span class="mn-s">' + esc(m.sub || "") + "</span></button>").join("") + "</div>";
 
 let cur = null;   /* 떠 있는 판 하나 { el, from, close } */
 export function popMenu(o) {

@@ -3,10 +3,10 @@
 //     o = { at(i) → 그 카드의 .ds-set, now(판 | null) 지금 판 { i, host, at 판 안에서 연 선택, slot, name }, panel() 판 안 그리기, busy() Esc 를 안쪽 입력이 먹는가, back() → 한 겹 뒤로 갔으면 true, shut(판) 닫을 때 치울 것, leave(누른 곳) }
 //   setBtn 카드 오른쪽 위 설정 단추 · addBtn(글, act, 더하기 아이콘) 격자 끝 단추 · card(HTML) 판 껍데기 · seg(이름, act, [[key, 글, 못 고름]], 지금 값) · sizes(카드) 폭 · 높이 · foot(앞으로 됨, 뒤로 됨, 무엇) 앞으로 · 뒤로 · 삭제 · secHead(차례, 이름, 설명) 구역의 제목 줄 · numAt(자리 band) 숫자 줄의 꼴 · undoKeys(box, back) → 떼기
 // 규칙: 서버 저장소 docs/결정/화면/설정-단추-순서.md · 격자-카드-최소-크기.md · 현황도-대시보드-그릇으로.md
-import { css, esc } from "../core/dom.js?v=5973c389";
-import { icon } from "../icons/icon.js?v=5973c389";
-import { N } from "../values/values.js?v=5973c389";
-import { HEIGHTS, TYPES } from "./logic.mjs?v=5973c389";
+import { css, esc } from "../core/dom.js?v=00688f53";
+import { icon } from "../icons/icon.js?v=00688f53";
+import { N } from "../values/values.js?v=00688f53";
+import { HEIGHTS, TYPES } from "./logic.mjs?v=00688f53";
 
 export const popCss = css`
 .ds-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-6)}
