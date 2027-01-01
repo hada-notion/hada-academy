@@ -1,12 +1,12 @@
 // 채우는 교차표 — 줄 × 열 칸을 눌러 바로 적는 표. 무엇의 표인지 모른다(시험 성적이 씀).
 //   fillBoard(host, { label 표 이름, corner, ys [{ k, t }], xs [{ k, t }], text(y, x) 칸의 글, lock(y, x) 적을 수 없는 까닭(없으면 빈 글), input 글 입력기에 넘길 값(kind · check), put(y, x, 글) 저장, seal(y, x) 참이면 지금은 안 열림(읽기 모드의 적힌 칸), name(y) 있으면 줄 이름을 눌러 부름, paste(들어갈 칸들 — cross/logic.mjs landing) 여러 칸 붙여넣기, notice }) → { draw(), editing(), destroy() }
 //   누름 · Enter = 적기, 적고 Enter = 아래 칸 · Tab = 옆 칸(이어서 적음), Esc = 버림. 화살표로 칸을 옮기고 글자를 치면 바로 적힘
-import { css, esc, put, style } from "../core/dom.js?v=ccf1ecce";
-import { textInput } from "../inputs/text/draw.js?v=ccf1ecce";
-import { manyCells } from "../core/many-cells.mjs?v=ccf1ecce";
-import { textRows } from "../paste/read.mjs?v=ccf1ecce";
-import { crossCss, crossHtml } from "./draw.js?v=ccf1ecce";
-import { landing } from "./logic.mjs?v=ccf1ecce";
+import { css, esc, put, style } from "../core/dom.js?v=ff83c730";
+import { textInput } from "../inputs/text/draw.js?v=ff83c730";
+import { manyCells } from "../core/many-cells.mjs?v=ff83c730";
+import { textRows } from "../paste/read.mjs?v=ff83c730";
+import { crossCss, crossHtml } from "./draw.js?v=ff83c730";
+import { landing } from "./logic.mjs?v=ff83c730";
 
 const fillCss = css`
 .cf{overflow:auto}

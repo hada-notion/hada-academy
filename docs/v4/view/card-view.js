@@ -2,16 +2,16 @@
 //   cardBoard(놓을 자리, 보기 이름, o) → { redraw(), destroy() } · o = { L 그 메뉴의 명세, cols 읽은 열, rows 보일 줄, day() 보는 날, title 첫 글로 쓸 열, show 같이 보일 열, wide 칸 수, look 캘린더의 자리(그 메뉴의 것 대신), open(줄) 그 줄을 엶 }
 //   person(명세, 줄, 첫 글 열) → 사람 이름(얼굴을 그릴 줄)이면 그 이름, 아니면 "" — 갤러리 · 피드에서만 씀. 목록 · 카드에는 얼굴도 아이콘도 없음(대표 261231)
 // 규칙: 서버 저장소 docs/결정/화면/현황-카드-보기.md
-import { board } from "../board/draw.js?v=ccf1ecce";
-import { calPart } from "./cal-part.js?v=ccf1ecce";
-import { cellAlign, cellHtml, cellWidth } from "./cell.js?v=ccf1ecce";
-import { table } from "../table/draw.js?v=ccf1ecce";
-import { inputOf } from "./inputs.js?v=ccf1ecce";
-import { blockTone, pickCell } from "../inputs/pick-board/draw.js?v=ccf1ecce";
-import { clock, minutes } from "../cal/logic.mjs?v=ccf1ecce";
-import { dayOf, ymd } from "../core/span.mjs?v=ccf1ecce";
-import { esc } from "../core/dom.js?v=ccf1ecce";
-import { slotsOf } from "../board/logic.mjs?v=ccf1ecce";
+import { board } from "../board/draw.js?v=ff83c730";
+import { calPart } from "./cal-part.js?v=ff83c730";
+import { cellAlign, cellHtml, cellWidth } from "./cell.js?v=ff83c730";
+import { table } from "../table/draw.js?v=ff83c730";
+import { inputOf } from "./inputs.js?v=ff83c730";
+import { blockTone, pickCell } from "../inputs/pick-board/draw.js?v=ff83c730";
+import { clock, minutes } from "../cal/logic.mjs?v=ff83c730";
+import { dayOf, ymd } from "../core/span.mjs?v=ff83c730";
+import { esc } from "../core/dom.js?v=ff83c730";
+import { slotsOf } from "../board/logic.mjs?v=ff83c730";
 
 const val = (x) => (typeof x === "function" ? x() : x), none = () => {}, FEW = [0, 3, 4, 5, 7];   /* 표 = 카드 폭(1 ~ 4칸)마다 보일 열 수 */
 export const sayIn = (L, col, row) => { const say = inputOf(col).say; return say ? say(col, L.value(row, col.key)) : L.text(row, col.key); };   /* 표의 글과 같게(금액의 쉼표 · 원) */
