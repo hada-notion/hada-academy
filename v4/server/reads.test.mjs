@@ -36,8 +36,12 @@ test('메뉴 구성은 혼자 감: 늦어도 같이 부른 표는 먼저 옴 · 
   const F = mk(), Q = names(12); Q.splice(2, 0, { op: 'menuSpec' }); const P = Promise.all(Q.map(F.r.read)); await F.flow(); await P; assert.equal(F.top, 3); assert.equal(F.sent.filter((q) => q.op === 'menuSpec').length, 1); assert.ok(F.sent.every((q) => q.op !== 'reads' || q.asks.every((x) => x.op !== 'menuSpec')));
 });
 test('오래 걸리는 보기는 따로: 빠른 물음과 한 묶음에 들지 않고, 빠른 물음의 자리 하나는 늘 남음', async () => {
-  const F = mk(), slow = ['출석목록', '시간표목록', '수강목록', '통합캘린더'], of = (q) => (q.asks || [q]).map((x) => x.name), P = Promise.all(slow.concat(['a', 'b']).map((n) => F.r.read(S(n)))); await wait();
-  assert.deepEqual(F.sent.map(of), [['a', 'b'], slow.slice(0, 2), slow.slice(2)]); F.hold.shift()(); await wait(); const c = F.r.read(S('c')), d = F.r.read(S('수강료')); await wait(); assert.deepEqual(of(F.sent[3]), ['c']); assert.equal(F.sent.length, 4); await F.flow(); await Promise.all([P, c, d]); assert.equal(F.top, 3);
+  const F = mk(), slow = ['통합캘린더', '시간표목록', '수강료', '출석목록'], of = (q) => (q.asks || [q]).map((x) => x.name), P = Promise.all(slow.toReversed().concat(['a', 'b']).map((n) => F.r.read(S(n)))); await wait();
+  assert.deepEqual(F.sent.map(of), [['a', 'b'], slow.slice(0, 2), slow.slice(2)]); F.hold.shift()(); await wait(); const c = F.r.read(S('c')), d = F.r.read(S('수강목록')); await wait(); assert.deepEqual(of(F.sent[3]), ['c']); assert.equal(F.sent.length, 4); await F.flow(); await Promise.all([P, c, d]); assert.equal(F.top, 3);
+});
+test('기간을 물은 목록: 같은 화면이 같은 달을 또 물으면 한 번만 · 시간이 지나면 묵은 답 없이 새로', async () => {
+  let t = 0, n = 0; const r = reads(async () => ({ ok: true, rows: [++n] }), null, () => t), q = { op: 'slice', name: 'a', range: { from: '1', to: '2' } };
+  assert.deepEqual([(await r.read(q)).rows[0], (await r.read(q)).rows[0], n], [1, 1, 1]); t = 6000; assert.equal((await r.read(q)).rows[0], 2);
 });
 test('저장 · me 는 모으지 않음', () => { const F = mk(); assert.deepEqual([S('a'), { op: 'edits' }, { op: 'me' }, null].map(F.r.is), [true, false, false, false]); });
 test('읽기만 하는 물음(그림 주소 · 댓글 · 찾기)은 저장이 아님', () => {
