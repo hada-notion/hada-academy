@@ -164,6 +164,10 @@ let roomsSeq = 0, BELL = 0;
 /* Claude 방(대표 261230): 채팅 목록 맨 위 — 지금 관의 자료를 읽어 답함(읽기만). 키가 없으면 서버가 알려 준 곳(설정 › 연동)으로 */
 const CLAUDE = claudeRoom(SRV.call, { branch: () => (BRANCH.isAll() ? null : idNow()), where: () => who().where || "", open: (g) => { const m = g && g.menu && (M().find((x) => x.name === g.menu[0]) || { menus: [] }).menus.find((x) => x.name === g.menu[1]); if (m) go(m.key); else toast("설정 › 연동에서 키를 넣어 주세요"); }, wrote: (T) => { T.forEach(touched); window.dispatchEvent(new Event("hada-fresh")); } });
 setInterval(() => { if (!document.hidden && !appEl.hidden) bellRead(); }, 60000);
+/* 쉬다가 다시 움직이면 누르기 전에 서버를 깨움: 창구는 켜진 지 75초면 내려가 첫 답이 늦음 — 마우스 · 자판이 STILL 넘게 쉬었을 때만, GAP 에 한 번 */
+{ const STILL = 8000, GAP = 15000; let seen = Date.now(), asked = 0;
+  const stir = () => { const now = Date.now(), still = now - seen; seen = now; if (still < STILL || now - asked < GAP || document.hidden || appEl.hidden || !SRV.wake) return; asked = now; SRV.wake(); };
+  ["pointermove", "pointerdown", "keydown", "focus"].forEach((k) => window.addEventListener(k, stir, { capture: true, passive: true })); }
 /* 상단 바 종의 숫자 = 안 읽은 글 수(서버 threadList unread). 처음 · 1분마다(보고 있을 때만) · 목록을 읽을 때 · 방을 연 뒤에 다시 셈 */
 const bellSet = (n) => { if (n !== BELL) { BELL = n; paint(); } };
 const bellRead = () => Promise.resolve(SRV.call({ op: "threadList", scope: "all" })).then((r) => { if (!r || !r.ok) return; const rows = (r.rooms || []).filter((x) => x.id), same = JSON.stringify(rows) === JSON.stringify(S.rooms.rows); if (!same) S.rooms = { st: "ok", why: "", rows }; BELL = rows.reduce((a, x) => a + (x.unread || 0), 0); if (!same) paint(); }, () => {});   /* 종의 숫자와 접힌 바에 쌓이는 방을 같이 읽음 */

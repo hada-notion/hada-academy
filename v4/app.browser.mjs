@@ -78,6 +78,7 @@ const ans = (q) => {
   if (q.op === 'threadPost') { F.TALK.push({ id: 'k' + ++made + '_', reply_to: q.replyTo || null, author: '예시 직원', body: q.body, at: '2026-12-01T02:00:00Z', reactions: {}, my_reactions: [] }); return { ok: true }; }
   if (q.op === 'threadReact' || q.op === 'threadResolve') { const x = F.TALK.find((y) => y.id === q.id); if (q.kind) Object.assign(x, { reactions: { [q.kind]: 1 }, my_reactions: [q.kind] }); else x.resolved_at = q.on ? '2026-12-01T03:00:00Z' : null; return { ok: true }; }
   if (q.op === 'threadDrop') { F.TALK = F.TALK.filter((y) => y.id !== q.id && y.reply_to !== q.id); return { ok: true }; }
+  if (q.op === 'ready') return { ok: true };
   return { ok: false, why: '모르는 일 ' + q.op };
 };
 /* 가짜 접속자 통로: 내가 알린 값은 나(me)로, 다른 사람은 시험이 PEERS 로 넣고 sync() 를 부름 */
@@ -1847,6 +1848,13 @@ await t('다른 창에서 관을 바꿔도 이 창은 그대로 · 연결이 잠
   await page.evaluate(() => { localStorage.setItem('hada-v3-branch', '1'); window.dispatchEvent(new StorageEvent('storage', { key: 'hada-v3-branch', newValue: '1' })); }); await wait(); eq(await nameNow(), was);
   await wait(5200); /* 방금 읽은 기간은 5초 동안 다시 묻지 않음 */ const n = await page.locator(CA + '.cx-ev').count(), sent = F.sent.length; F.no.slice = '서버 오류'; await page.evaluate(() => window.dispatchEvent(new Event('hada-fresh'))); await page.waitForSelector('.toast.on'); assert.ok(F.sent.length > sent); eq(await page.locator(CA + '.cx-ev').count(), n); F.no = {};
   F.no.me = '확인하지 못함'; await page.reload(); await page.waitForFunction(() => /다시 시도해 주세요/.test(document.body.innerText)); F.no = {}; await page.reload(); await page.waitForSelector(CA + '.cx-ev'); F.BR = [{ id: 'b1', name: '예시 1관' }];
+});
+await t('깨우기: 쉬다가 다시 움직이면 누르기 전에 한 번만 · 계속 움직이는 동안과 방금 깨운 뒤에는 보내지 않음', async () => {
+  const n = () => F.sent.filter((q) => q.op === 'ready').length, later = (ms) => page.evaluate((v) => { const D = Date.now; Date.now = () => D() + v; }, ms);
+  await enter(at('학교', '학교 목록')); await ready(); await page.mouse.move(300, 300); await wait(300); const was = n(); await page.mouse.move(320, 320); await wait(200); eq(n(), was);
+  await later(9000); await page.mouse.move(340, 340); await page.mouse.move(360, 360); await wait(300); eq(n(), was + 1);
+  await later(9000); await page.mouse.move(380, 380); await wait(300); eq(n(), was + 1);
+  await later(9000); await page.keyboard.press('Shift'); await wait(300); eq(n(), was + 2);
 });
 await t('알림 종 · Claude 방(대표 261230): 종 = 채팅 목록의 안 읽음 탭 · 목록 맨 위 Claude 방 · 답과 수정 제안 카드 · 「적용」을 눌러야 칸 수정(edits) · 「안 함」은 저장 없음', async () => {
   const was = F.OPS, plan = [{ title: '예시 학생 · 12/30 · 예시 반', column: '결과', from: null, to: '출석', src: { t: 'attendances', id: 'a1', c: 'result' }, expect: null }], asked = () => F.sent.filter((q) => q.op === 'claudeAsk'), saved = () => F.sent.filter((q) => q.op === 'edits' && q.items.some((x) => x.src.id === 'a1'));
