@@ -4,17 +4,17 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음. 수강은 어느 클래스인지도
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, artOf, events, needs, reach, tones, withClasses } from "../cal/source.mjs?v=eb02f395";
-import { clock, plainName } from "../cal/logic.mjs?v=eb02f395";
-import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=eb02f395";
-import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=eb02f395";
-import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=eb02f395";
-import { optionLists } from "../server/options.mjs?v=eb02f395";
-import { plainText, say } from "../server/rows.mjs?v=eb02f395";
-import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs?v=eb02f395";
-import { CLASS } from "./hues.mjs?v=eb02f395";
-import { addWin } from "../view/cal-form.js?v=eb02f395";
-import { boxes } from "./server-list.js?v=eb02f395";
+import { ONCE, artOf, events, needs, reach, tones, withClasses } from "../cal/source.mjs?v=5973c389";
+import { clock, plainName } from "../cal/logic.mjs?v=5973c389";
+import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=5973c389";
+import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=5973c389";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=5973c389";
+import { optionLists } from "../server/options.mjs?v=5973c389";
+import { plainText, say } from "../server/rows.mjs?v=5973c389";
+import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs?v=5973c389";
+import { CLASS } from "./hues.mjs?v=5973c389";
+import { addWin } from "../view/cal-form.js?v=5973c389";
+import { boxes } from "./server-list.js?v=5973c389";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["roll", "출결"], ["sum", "요약"], ["more", "누구", { hidden: true }], ["made", "수업 구분", { input: "고르기", hidden: true }], ["crew", "담당", { hidden: true }], ["room", "강의실", { hidden: true }]];
 export function dayList(m, SPEC, whose, { call, branch, halls = () => null }) {   /* halls() = 전체 관일 때 [{ id, name, hue 색 이름 }] — 관마다 읽어 합치고 관 색 · 관 이름을 붙임, 두 관이 같이 쓰는 일정은 한 번만 */

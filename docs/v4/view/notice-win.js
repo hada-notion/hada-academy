@@ -6,12 +6,12 @@
 //     people [{ who, sub 흐린 글(끝 번호 · 받는 사람 수), vars { 변수: 값 }, tpl(사람마다 다르면), why 건너뛰는 까닭, again 까닭이 있어도 체크하면 보냄 }],
 //     send(보낼 사람들, { 변수: 적은 글 }) → Promise<{ ok, sent, failed, why }>, over() 닫힌 뒤 }) → { close }
 // 약속 원본: 서버 저장소 docs/결정/화면/알림톡-창은-하나.md · 작은-창은-가운데-두-칸.md
-import { css, esc, style } from "../core/dom.js?v=eb02f395";
-import { checkCell } from "../inputs/check/draw.js?v=eb02f395";
-import { longText } from "../inputs/long-text/draw.js?v=eb02f395";
-import { tabs, tabsCss } from "../page/tabs.js?v=eb02f395";
-import { alimHtml } from "./alim.js?v=eb02f395";
-import { subWin } from "./sub-win.js?v=eb02f395";
+import { css, esc, style } from "../core/dom.js?v=5973c389";
+import { checkCell } from "../inputs/check/draw.js?v=5973c389";
+import { longText } from "../inputs/long-text/draw.js?v=5973c389";
+import { tabs, tabsCss } from "../page/tabs.js?v=5973c389";
+import { alimHtml } from "./alim.js?v=5973c389";
+import { subWin } from "./sub-win.js?v=5973c389";
 
 export const LIMIT = 1000;   /* 알림톡 한 건의 글자 수 한도 */
 const nwCss = css`
