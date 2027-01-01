@@ -3,9 +3,9 @@
 //   고른 것은 입력 칸에 「@이름 」으로 들어가고, 보낼 때: 직원 = mentions 로 + 글 안에 @[이름](@) · 페이지 = 글 안의 누르는 링크 @[제목](주소) 로 · Claude = 글에 @클로드 가 있으면 부름
 //   rich(글) → 댓글에 보일 글(링크는 단추 data-tk="go" data-u) · plain(글) → 목록의 한 줄(링크 꼴을 벗김) · CALL = Claude 를 부르는 말
 //   키: ↑ ↓ 고르기 · Enter · Tab 넣기 · Esc 닫기(목록이 열려 있을 때만 — 닫혀 있으면 Enter 는 보내기)
-import { css, esc, style } from "../core/dom.js?v=00688f53";
-import { icon } from "../icons/icon.js?v=00688f53";
-import { filePlain } from "./files.js?v=00688f53";
+import { css, esc, style } from "../core/dom.js?v=f6403e12";
+import { icon } from "../icons/icon.js?v=f6403e12";
+import { filePlain } from "./files.js?v=f6403e12";
 export const CALL = "@클로드";
 const LINK = /@\[([^\]\n]{1,80})\]\((#[^)\s]{1,400}|@)\)/g, MAX = 8, WORD = /(^|\s)@([^\s@]{0,20})$/;
 export const plain = (s) => filePlain(String(s == null ? "" : s).replace(LINK, "@$1"));

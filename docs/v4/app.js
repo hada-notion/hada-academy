@@ -1005,9 +1005,7 @@ svg:has(+.in-fd){flex:none;margin-left:var(--간격-칸여백);color:var(--회�
 .pt-dn{display:none}
 .one :is(.pg-row,.as-tabs)>.pt>.pt-b:not([aria-selected="true"]){display:none}
 .one :is(.pg-row,.as-tabs)>.pt .pt-dn{display:flex;color:var(--회색-6)}
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b{height:var(--크기-36);margin:0 0 var(--간격-붙임);border:var(--선-테두리);border-radius:var(--모서리-4)}   /* 접힌 탭은 누르는 단추로 보이게 */
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b::after{display:none}
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b:hover{background:var(--회색-2)}
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b:hover .pt-dn{color:var(--회색-9)}   /* 접힌 탭도 다른 탭과 같은 모양(굵은 글자 + 강조 줄) — 화살표만 더함. 네모 단추로 두지 않음(대표 270102) */
 [data-vw="phone"] .pt-b{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}   /* 휴대폰: 탭 다섯이 한 폭에 — 아이콘만 뺌 */
 [data-vw="phone"] .pt-b>svg{display:none}
 `,LC=t=>t==null?"":'<span class="pt-n'+(t?"":" zero")+'">'+t.toLocaleString("ko-KR")+"</span>",IL="hada.tabs.",MC=t=>{try{return JSON.parse(localStorage.getItem(IL+t))||[]}catch{return[]}},BL=t=>{let e=t.tabs.map((a,o)=>[a,o]),n=t.ord?MC(t.ord):[];if(!n.length)return e;let r=a=>{let o=n.indexOf(a.label);return o<0?n.length:o};return e.slice().sort((a,o)=>r(a[0])-r(o[0])||a[1]-o[1])},uh=null;if(typeof document<"u"){let t=a=>a.target.closest?a.target.closest(".pt[data-ord]>.pt-b"):null,n=a=>{for(let o of a.all)o.style.transform="",o.classList.remove("held","shift");a.box.classList.remove("drag")};document.addEventListener("pointerdown",a=>{let o=t(a);if(!o||a.button!==0||o.closest(".one"))return;let s=o.parentNode,i=[...s.querySelectorAll(":scope>.pt-b")].filter(d=>d.offsetParent),c=i.map(d=>d.getBoundingClientRect()),l=i.indexOf(o);i.length<2||(uh={b:o,box:s,all:i,R:c,n:l,to:l,x:a.clientX,on:!1,step:c[l].width+(i[1]?c[1].left-c[0].right:0),id:a.pointerId})}),document.addEventListener("pointermove",a=>{let o=uh;if(!o||a.pointerId!==o.id)return;if(!o.on){if(Math.abs(a.clientX-o.x)<4)return;o.on=!0,o.box.classList.add("drag"),o.b.classList.add("held");for(let d of o.all)d!==o.b&&d.classList.add("shift");try{o.b.setPointerCapture(o.id)}catch{}}let s=o.R[o.n],i=Math.max(o.R[0].left-s.left,Math.min(o.R[o.R.length-1].right-s.right,a.clientX-o.x)),c=s.left+s.width/2+i,l=o.n;o.all.forEach((d,f)=>{let m=o.R[f],w=m.left+m.width/2;f<o.n&&c<w&&(l=Math.min(l,f)),f>o.n&&c>w&&(l=Math.max(l,f))}),o.to=l,o.b.style.transform="translateX("+i+"px)",o.all.forEach((d,f)=>{d!==o.b&&(d.style.transform=f>=l&&f<o.n?"translateX("+o.step+"px)":f<=l&&f>o.n?"translateX("+-o.step+"px)":"")}),a.preventDefault()});let r=(a,o)=>{let s=uh;if(!s||a.pointerId!==s.id||(uh=null,!s.on))return;if(n(s),o&&s.to!==s.n){let c=s.all[s.to];s.box.insertBefore(s.b,s.to<s.n?c:c.nextSibling);try{localStorage.setItem(IL+s.box.dataset.ord,JSON.stringify([...s.box.querySelectorAll(":scope>.pt-b")].map(l=>l.dataset.l)))}catch{}}let i=c=>{c.stopPropagation(),c.preventDefault()};document.addEventListener("click",i,{capture:!0,once:!0}),setTimeout(()=>document.removeEventListener("click",i,!0),0)};document.addEventListener("pointerup",a=>r(a,!0)),document.addEventListener("pointercancel",a=>r(a,!1))}var Cw=(t,e)=>e.length?BL({ord:t,tabs:e.map(n=>({label:n}))})[0][1]:0,zd=t=>'<div class="pt" role="tablist" aria-label="보기 탭"'+(t.ord?' data-ord="'+_(t.ord)+'"':"")+">"+BL(t).map(([e,n])=>'<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="'+n+'"'+(t.ord?' data-l="'+_(e.label)+'"':"")+' aria-selected="'+(n===t.cur?"true":"false")+'">'+(e.icon?It(e.icon,16,2):"")+_(e.label)+LC(e.num)+'<span class="pt-dn" aria-hidden="true">'+It("down",14,2)+"</span></button>").join("")+"</div>";var Bo=_t`
@@ -1069,13 +1067,13 @@ html:not([data-vw="phone"]) .one .pg-row>.pt{flex-shrink:0;min-width:0}   /* 하
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
-.one>.as-head .pt{margin-left:0}   /* 접힌 단추의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-tabs{display:flex;align-items:flex-start;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
 .as-tabs>.pt{flex:1;min-width:0}   /* 한 줄에 안 들어가면 고른 탭 하나로 접음(asidePut) */
 .as-tabs>.as-gear{margin-top:var(--간격-6)}
 .as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .as-head .pt:has(>:nth-child(6)){gap:0}
 .as-head .pt:has(>:nth-child(6))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 여섯 이상(수강 · 학생)이면 사이를 좁혀 다 보이게 */
+.one>.as-head .pt>.pt-b{padding:0 var(--간격-칸여백)}   /* 접히면 하나뿐이라 좁히지 않음 — 글자의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}

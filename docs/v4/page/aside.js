@@ -3,14 +3,14 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc, put } from "../core/dom.js?v=00688f53";
-import { popMenu } from "../core/menu.js?v=00688f53";
-import { slideIn, slideOut, still } from "../core/move.js?v=00688f53";
-import { avatar } from "../icons/avatar.js?v=00688f53";
-import { icon } from "../icons/icon.js?v=00688f53";
-import { picOf } from "../icons/rowicon.js?v=00688f53";
-import { tabs } from "./tabs.js?v=00688f53";
-import { penBadge } from "./frame.js?v=00688f53";
+import { css, esc, put } from "../core/dom.js?v=f6403e12";
+import { popMenu } from "../core/menu.js?v=f6403e12";
+import { slideIn, slideOut, still } from "../core/move.js?v=f6403e12";
+import { avatar } from "../icons/avatar.js?v=f6403e12";
+import { icon } from "../icons/icon.js?v=f6403e12";
+import { picOf } from "../icons/rowicon.js?v=f6403e12";
+import { tabs } from "./tabs.js?v=f6403e12";
+import { penBadge } from "./frame.js?v=f6403e12";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -22,13 +22,13 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
-.one>.as-head .pt{margin-left:0}   /* 접힌 단추의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-tabs{display:flex;align-items:flex-start;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
 .as-tabs>.pt{flex:1;min-width:0}   /* 한 줄에 안 들어가면 고른 탭 하나로 접음(asidePut) */
 .as-tabs>.as-gear{margin-top:var(--간격-6)}
 .as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .as-head .pt:has(>:nth-child(6)){gap:0}
 .as-head .pt:has(>:nth-child(6))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 여섯 이상(수강 · 학생)이면 사이를 좁혀 다 보이게 */
+.one>.as-head .pt>.pt-b{padding:0 var(--간격-칸여백)}   /* 접히면 하나뿐이라 좁히지 않음 — 글자의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}
