@@ -3,10 +3,10 @@
 //     o = { at(i) → 그 카드의 .ds-set, now(판 | null) 지금 판 { i, host, at 판 안에서 연 선택, slot, name }, panel() 판 안 그리기, busy() Esc 를 안쪽 입력이 먹는가, back() → 한 겹 뒤로 갔으면 true, shut(판) 닫을 때 치울 것, leave(누른 곳) }
 //   setBtn 카드 오른쪽 위 설정 단추 · addBtn(글, act, 더하기 아이콘) 격자 끝 단추 · card(HTML) 판 껍데기 · seg(이름, act, [[key, 글, 못 고름]], 지금 값) · sizes(카드) 폭 · 높이 · foot(앞으로 됨, 뒤로 됨, 무엇) 앞으로 · 뒤로 · 삭제 · secHead(차례, 이름, 설명) 구역의 제목 줄 · numAt(자리 band) 숫자 줄의 꼴 · undoKeys(box, back) → 떼기
 // 규칙: 서버 저장소 docs/결정/화면/설정-단추-순서.md · 격자-카드-최소-크기.md · 현황도-대시보드-그릇으로.md
-import { css, esc } from "../core/dom.js?v=ff83c730";
-import { icon } from "../icons/icon.js?v=ff83c730";
-import { N } from "../values/values.js?v=ff83c730";
-import { HEIGHTS, TYPES } from "./logic.mjs?v=ff83c730";
+import { css, esc } from "../core/dom.js?v=66539b90";
+import { icon } from "../icons/icon.js?v=66539b90";
+import { N } from "../values/values.js?v=66539b90";
+import { HEIGHTS, TYPES } from "./logic.mjs?v=66539b90";
 
 export const popCss = css`
 .ds-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-6)}
@@ -25,6 +25,7 @@ export const popCss = css`
 .ds-nm{flex:1;min-width:0;height:var(--크기-32);border:var(--선-테두리);border-radius:var(--모서리-4)}
 .vp.card{width:var(--크기-320);gap:var(--간격-6);cursor:default}
 .vp.card .bd-sg{flex:1}
+.ds-bk{align-self:flex-start;display:flex;align-items:center;gap:var(--간격-붙임);padding:0}
 .vp.card .bd-sg>button{flex:1;padding:0}
 .vp.card button:disabled{color:var(--회색-3);cursor:default}
 `;
@@ -45,7 +46,7 @@ export function undoKeys(box, back) {
 }
 export function cardPop(box, o) {
   let pop = null;
-  const away = (e) => { if (o.leave) o.leave(e.target); if (!e.target.closest || (!pop.host.contains(e.target) && !e.target.closest("[popover]"))) close(); };
+  const away = (e) => { if (o.leave) o.leave(e.target); if (!e.target.closest || (!pop.host.contains(e.target) && !e.target.closest("[popover]"))) { const p = pop; window.addEventListener("pointerup", () => setTimeout(() => { if (pop === p) close(); }), { once: true, capture: true }); } };   /* 누름이 끝난 뒤 닫음 — 판이 먼저 사라져 화면이 밀리면 누르던 단추를 놓침 */
   /* Esc = 한 겹씩: 입력 중인 칸 → 판 안에서 연 선택 → 판 */
   const onKey = (e) => { if (e.key !== "Escape" || e.isComposing || (o.busy && o.busy())) return; e.preventDefault(); e.stopPropagation(); if (o.back && o.back()) return; const b = pop.host.previousElementSibling; close(); b.focus(); };
   function close() { if (!pop) return; if (o.shut) o.shut(pop); const b = pop.host.previousElementSibling; pop.host.parentNode.classList.remove("open"); b.setAttribute("aria-expanded", "false"); pop.host.remove(); pop = null; o.now(null); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", onKey, true); }

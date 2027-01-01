@@ -5,30 +5,34 @@
 //       term 오늘 · 이번 주 · 두 주 = 진짜 오늘 기준(보는 달과 상관없이) · note 숫자 아래 덧글 { pre, of 이 카드의 수 | next 이 열의 가장 이른 앞날 시각, unit } · aid 셈에만 쓰는 카드 · go 누르면 여는 메뉴 · badge 상태로 보일 열 · due 며칠 지났나 · gauge [수, 끝] 막대 · look 캘린더의 자리 · all 줄을 자르지 않고 카드가 길어짐 · mine 주인 id 열(현황 탭) · rows + cols 창구 숫자를 표로
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { inputOf } from "./inputs.js?v=ff83c730";
-import { condOf } from "../core/cond.mjs?v=ff83c730";
-import { css, esc, on, put, style } from "../core/dom.js?v=ff83c730";
-import { span, step, ymd } from "../core/span.mjs?v=ff83c730";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=ff83c730";
-import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=ff83c730";
-import { cardBoard, sayIn } from "./card-view.js?v=ff83c730";
-import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=ff83c730";
-import { boardCss } from "../board/draw.js?v=ff83c730";
-import { numBody, numCss } from "../dash/num.js?v=ff83c730";
-import { toneOf } from "../inputs/pick-board/draw.js?v=ff83c730";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=ff83c730";
-import { fit } from "../dash/fit.js?v=ff83c730";
-import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag, ofHalls } from "./all-cards.js?v=ff83c730";
-import { MODE } from "../info/mode.mjs?v=ff83c730";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=ff83c730";
-import { toolRow, toolsCss } from "../page/tools.js?v=ff83c730";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=ff83c730";
-import { spanCss, spanMini, spanNav } from "../page/span.js?v=ff83c730";
-import { SOON, stateBox, stateCss } from "../page/state.js?v=ff83c730";
-import { waitBox, waitCards } from "./wait.js?v=ff83c730";
-import { N } from "../values/values.js?v=ff83c730";
-import { withUnit } from "../inputs/text/logic.mjs?v=ff83c730";
-import { init as tableState } from "../table/logic.mjs?v=ff83c730";
+import { inputOf } from "./inputs.js?v=66539b90";
+import { condOf } from "../core/cond.mjs?v=66539b90";
+import { css, esc, on, put, style } from "../core/dom.js?v=66539b90";
+import { span, step, ymd } from "../core/span.mjs?v=66539b90";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=66539b90";
+import { band, calc, COLS, fits, gridOf, HALF, HEIGHTS, hop, isBoard, isCal, isChart, isRows, isSplit, SEC, TYPES, YEAR } from "../dash/logic.mjs?v=66539b90";
+import { cardBoard, roomFor, sayIn, showable, shownIn } from "./card-view.js?v=66539b90";
+import { canGroup, sortInfo } from "./col-rules.mjs?v=66539b90";
+import { filterPop } from "./filter-pop.js?v=66539b90";
+import { byIds, filterTest, kindOf, live, pinIds } from "../table/filter.mjs?v=66539b90";
+import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs?v=66539b90";
+import { boardCss } from "../board/draw.js?v=66539b90";
+import { numBody, numCss } from "../dash/num.js?v=66539b90";
+import { toneOf } from "../inputs/pick-board/draw.js?v=66539b90";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js?v=66539b90";
+import { fit } from "../dash/fit.js?v=66539b90";
+import { allCss, allDraw, allNum, allUnder, HALLS, hallCards, hallTag, ofHalls } from "./all-cards.js?v=66539b90";
+import { MODE } from "../info/mode.mjs?v=66539b90";
+import { groupPop, hidePop, slotLine, sortPop, viewPopCss, vpPick } from "../page/viewpop.js?v=66539b90";
+import { toolRow, toolsCss } from "../page/tools.js?v=66539b90";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=66539b90";
+import { spanCss, spanMini, spanNav } from "../page/span.js?v=66539b90";
+import { icon } from "../icons/icon.js?v=66539b90";
+import { SOON, stateBox, stateCss } from "../page/state.js?v=66539b90";
+import { waitBox, waitCards } from "./wait.js?v=66539b90";
+import { N } from "../values/values.js?v=66539b90";
+import { withUnit } from "../inputs/text/logic.mjs?v=66539b90";
+import { SORT_MAX, arrange, init as tableState } from "../table/logic.mjs?v=66539b90";
 
 const cardsCss = css`
 .ds.sum{flex:1;min-width:0}
@@ -68,16 +72,20 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   const autoName = (k) => { const c = IS[k] || {}, o = IS0[k]; if (!c.menu || c === o) return k; const by = isSplit(c.t) && byCols(c.menu).find((q) => q.key === c.by); if (o && o.menu === c.menu && (!o.by || !by || o.by === c.by)) return k + (by && !o.by ? " · " + by.label : "");
     const s = last && source(k, last); return s ? s.F.nameOf(Object.assign({}, s.c, { name: "" })) : menuName(c.menu).split(" › ").pop(); };
   const nameOf = (k) => (list().find((x) => x.k === k && !isSec(x)) || {}).n || autoName(k);
-  const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x)).map((x) => isSec(x) ? Object.assign({ k: String(x.k || SEC), s: x.s }, x.n ? { n: String(x.n) } : {}) : Object.assign({ k: x.k }, own(x.c) ? { c: x.c } : {}, x.n ? { n: String(x.n) } : {}, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {})) : null; return L && L.length ? L : null; };
+  const tidy = (v) => { const L = Array.isArray(v && v.cards) ? v.cards.filter((x) => x && known(x)).map((x) => isSec(x) ? Object.assign({ k: String(x.k || SEC), s: x.s }, x.n ? { n: String(x.n) } : {}) : Object.assign({ k: x.k }, own(x.c) ? { c: x.c } : {}, x.n ? { n: String(x.n) } : {}, x.w >= 1 && x.w <= COLS ? { w: +x.w } : {}, HEIGHTS.includes(x.h) ? { h: x.h } : {}, KIND.includes(x.t) ? { t: x.t } : {}, x.v && typeof x.v === "object" ? { v: x.v } : {})) : null; return L && L.length ? L : null; };
   const list = () => look || names.flatMap((k) => (m.sects || []).filter((q) => q.at === k).map((q) => ({ k: SEC + ":" + q.name, s: q.name, n: q.note || "" })).concat({ k })),   /* 구역 = 구성의 sects [{ name, note, at 이 카드 앞에 }] */ moved = () => JSON.stringify(look) !== kept || grid !== grid0 || off !== off0, spare = () => [...new Set(names.concat(Object.keys(IS0)))].filter((k) => !(IS0[k] || {}).aid && !list().some((x) => x.k === k) && !(PM && PM.no && isMoney(k)));
   const term = () => span("month", now.day), year = () => span("year", now.day);
-  const cardOf = (k) => { const c = IS[k] || {}, x = list().find((q) => q.k === k) || {}, t = TYPES[c.t] ? c.t : "숫자"; if (c.t === HALLS) return Object.assign({}, c, { w: COLS, h: HEIGHTS[0], name: k }); return fits(Object.assign({}, c, { t: isChart(t) && !c.lines && x.t ? x.t : t, name: k, agg: c.sum ? "합계" : "", num: c.sum }, x.w ? { w: x.w } : {}, x.h ? { h: x.h } : {})); }, back = (c) => (c.months || HALF) - 1, NOW = () => ymd(new Date()), dates = (c) => nowSpan(c.term, NOW()) || (c.term === YEAR ? year() : term()), dayFor = (c) => (nowSpan(c.term, NOW()) ? NOW() : now.day);
+  const cardOf = (k) => { const c = IS[k] || {}, x = list().find((q) => q.k === k) || {}, t = TYPES[c.t] ? c.t : "숫자"; if (c.t === HALLS) return Object.assign({}, c, { w: COLS, h: HEIGHTS[0], name: k }); return fits(Object.assign({}, c, { t: isChart(t) && !c.lines && x.t ? x.t : t, name: k, agg: c.sum ? "합계" : "", num: c.sum }, x.v && x.v.h ? { show: x.v.h } : {}, x.v && x.v.s ? { sort: x.v.s[0] } : {}, x.w ? { w: x.w } : {}, x.h ? { h: x.h } : {})); }, back = (c) => (c.months || HALF) - 1, NOW = () => ymd(new Date()), dates = (c) => nowSpan(c.term, NOW()) || (c.term === YEAR ? year() : term()), dayFor = (c) => (nowSpan(c.term, NOW()) ? NOW() : now.day);
   /* 숫자 카드가 여는 조건 = 센 조건 그대로(그 달만 세면 그 달까지) */
   const whenOf = (c) => { const L = [].concat(c.when || [], c.on ? { col: c.on, from: dates(c).from, to: dates(c).to } : []); return L.length > 1 ? { and: L } : L[0]; };
   /* 카드 하나가 읽는 것: 그 메뉴의 줄 가운데 조건에 맞는 것과 그림에 넘길 열. 모르는 메뉴 · 열이면 null(준비 중). 한 달씩 읽는 메뉴는 그 달 줄만 있어 달끼리 견주는 그림도 null */
-  function source(k, got) {
+  /* 카드마다의 기본 도구(대표 270101): 구성 줄의 v { f 필터, s 정렬 [[열, 차례]], h 보일 열, g 묶을 열 · gr 묶음 순서, d 캘린더에 보일 요일 }. 필터는 그 카드에만 — 그 카드의 수를 가져다 쓰는 다른 카드(비율 · 선)는 그대로 */
+  const extra = (k) => (list().find((q) => q.k === k && !isSec(q)) || {}).v || {}, optsIn = (x) => (key) => val((x.r.cols.find((q) => q.key === key) || {}).opts) || [], kindIn = (x) => (key) => { const q = x.r.cols.find((c) => c.key === key); return q ? kindOf(q) : ""; };
+  const siftOf = (k, x) => { const f = extra(k).f; return (f && x && x.r.ok && filterTest(byIds(f, optsIn(x)), kindIn(x), (get, key) => get(key), NOW())) || null; }, sifted = (k, x) => { const t = siftOf(k, x); return t ? (row) => t((key) => x.L.value(row, key)) : () => true; };
+  const withSift = (k, when) => { const t = siftOf(k, last && last[(IS[k] || {}).menu]); return !t ? when : when ? { and: [].concat(when, t) } : t; }, sifts = (k) => ((extra(k).f || {}).rules || []).filter(live).length;
+  function source(k, got, own) {
     const c = cardOf(k), x = got[c.menu], col = (key) => x.r.cols.find((q) => q.key === key); if (!x || (isSplit(c.t) ? !col(c.by) || ((x.L.span || isBoard(c.t)) && col(c.by).input === "날짜") : !LAY.includes(c.t)) || [c.sum, c.on, c.title, c.badge, c.due, (c.sort || [])[0], (c.sort || [])[2]].concat(c.show || [], c.gauge || []).some((q) => q && !col(q))) return null;
-    const hit = condOf(c.when, ymd(new Date())), month = keepMonth(c, x), rows = x.r.rows.filter((row) => hit((q) => x.L.value(row, q)) && month(row)), D = x.r.cols.map((q) => Object.assign({}, q, { opts: q.input === "고르기" ? val(q.opts) || [] : null, time: q.input === "날짜" }));
+    const hit = condOf(c.when, ymd(new Date())), month = keepMonth(c, x), mine = own ? sifted(k, x) : () => true, rows = x.r.rows.filter((row) => hit((q) => x.L.value(row, q)) && month(row) && mine(row)), D = x.r.cols.map((q) => Object.assign({}, q, { opts: q.input === "고르기" ? val(q.opts) || [] : null, time: q.input === "날짜" }));
     return { c, rows, D, whole: !x.L.span, F: faces({ rows, noun: x.L.noun, unit: (!c.sum && c.unit) || x.L.unit || "건", hint: {}, value: x.L.value, title: (row) => (c.title && sayIn(x.L, col(c.title), row)) || x.L.rowTitle(row), sub: (row) => under2(x, c, row), sayNum: (q, n) => n.toLocaleString("ko-KR") + (c.unit || ""), day: () => now.day }, D), value: x.L.value };
   }
   /* 다른 카드 때문에 보는 달보다 넓게 읽은 메뉴: 기간을 안 정한 카드는 보는 달의 줄만 */
@@ -90,9 +98,9 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   /* facts = 주인 하나의 숫자(창구 personBoard — 놓인 페이지가 줌): 카드의 fact = 달마다의 값 · fee = 이번 달 수강료의 값(per 이 있으면 그 몫) · rows = 줄 목록 */
   let FM = null; const factOf = (c, r) => { if (ofHalls(c)) return r || !FM ? null : FM.sum[c.all] ?? null; const x = FM && FM.months.find((q) => q.month.slice(0, 7) === (r || term()).from.slice(0, 7)); if (c.rows) return FM && !r ? (FM[c.rows] || []).length : null; if (c.fact) return x && x[c.fact] != null ? x[c.fact] : null; const f = FM && FM.fee; return !f || r ? null : c.per ? (f[c.per] ? Math.round((f[c.fee] / f[c.per]) * 1000) / 10 : null) : f[c.fee]; };
   const isFact = (c) => !!(c.fact || c.fee || c.rows || c.all), tag = ([k, pre, unit], v) => (v == null || v === "" ? "" : (pre ? pre + " " : "") + (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5).replace("-", ".") : typeof v === "number" ? v.toLocaleString("ko-KR") : v) + (unit || ""));
-  function count(k, got, r) {
+  function count(k, got, r, own) {
     const c = IS[k]; if (c && isFact(c)) return factOf(c, r); if (c && c.profit) return won(c, r); if (!c || (r && !c.on && !c.of)) return null; if (c.of) return (c.less || []).reduce((a, q) => { const b = count(q, got, r); return a == null || b == null ? null : a - b; }, count(c.of, got, r));
-    const s = source(k, got); if (!s) return null; const month = condOf(c.on ? { col: c.on, from: (r || dates(c)).from, to: (r || dates(c)).to } : null); return calc(s.rows.filter((row) => month((q) => s.value(row, q))), s.c, s.value) || 0;
+    const s = source(k, got, own); if (!s) return null; const month = condOf(c.on ? { col: c.on, from: (r || dates(c)).from, to: (r || dates(c)).to } : null); return calc(s.rows.filter((row) => month((q) => s.value(row, q))), s.c, s.value) || 0;
   }
   /* 그림 · 목록 머리에 넣을 줄: on 이 있으면 보는 달만(날짜로 나눈 그림은 달끼리 견주므로 모두) */
   const drawn = (c, s) => { const by = s.D.find((q) => q.key === c.by); if (!c.on || (by && by.time)) return s.rows; const hit = condOf({ col: c.on, ...dates(c) }); return s.rows.filter((row) => hit((q) => s.value(row, q))); };
@@ -105,10 +113,11 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
     const money = c.lines.some((k) => (IS[k] || {}).profit), tag = (r) => r.from.slice(0, 7).replace("-", ".");
     return !c.lines.every((k) => isFact(IS[k] || {})) && (money ? !PM || !PM.months : L.some((x) => x.n.includes(null))) ? null : lines(M.map((r) => (money ? { t: Number(tag(r).slice(5)) + "월", tip: tag(r) } /* 자료 없는 달은 빈 자리 · 점은 누르지 않음 */ : tag(r))), L);
   }
+  const sorted = (R, x, S) => { const V = S.filter((q) => x.r.cols.some((c) => c.key === q[0])); return arrange(R, { sort: V, group: [], cols: Object.fromEntries(V.map(([key]) => [key, sortInfo(x.r.cols.find((c) => c.key === key))])), text: (row, key) => { const t = x.L.value(row, key); return t == null ? "" : Array.isArray(t) ? t.join(", ") : String(t); } }).rows; };
   /* 줄 · 캘린더 카드가 그릴 줄: 열둘 · 캘린더는 모두(칸이 알아서 줄임) */
   function listing(k, c, all) {
-    const hit = condOf(isCal(c.t) ? IS[k].when : whenOf(IS[k]), ymd(new Date())), x = readAt(k), { L, r } = x, month = keepMonth(c, x), R = r.rows.filter((row) => hit((q) => L.value(row, q)) && month(row)), by = order(L.value, c.sort); if (by) R.sort(by);
-    return all || isCal(c.t) ? R : R.slice(0, MANY);
+    const hit = condOf(isCal(c.t) ? IS[k].when : whenOf(IS[k]), ymd(new Date())), x = readAt(k), { L, r } = x, month = keepMonth(c, x), mine = sifted(k, x), v = extra(k), R0 = r.rows.filter((row) => hit((q) => L.value(row, q)) && month(row) && mine(row)), by = v.s ? null : order(L.value, c.sort), R = v.s ? sorted(R0, x, v.s) : R0; if (by) R.sort(by);
+    return all || isCal(c.t) || v.g /* 묶음 머리의 수가 맞게 */ ? R : R.slice(0, MANY);
   }
   const factNum = (c) => { const v = factOf(c), x = FM.months.find((q) => q.month.slice(0, 7) === term().from.slice(0, 7)) || {}, was = c.fact && factOf(c, span("month", step("month", term().from, -1))), d = v != null && was != null ? Math.round((v - was) * 10) / 10 : null, won = (n) => n.toLocaleString("ko-KR");
     const base = c.of && v != null ? (c.of[1] ? won(x[c.of[1]] || 0) + c.of[2] + " 중 " + won(x[c.of[0]] || 0) + c.of[2] : c.of[0] + " " + won(x[c.of[0]] || 0) + c.of[2]) : c.per && v != null ? "청구 " + won(FM.fee[c.per]) + "원 중 " + won(FM.fee[c.fee]) + "원" : c.n && FM.fee ? "수강료 " + won(FM.fee[c.n]) + "건" : "", diff = d == null ? "" : d ? (d > 0 ? "▲\u00a0" : "▼\u00a0") + won(Math.abs(d)) + (c.unit === "%" ? "%p" : c.unit) : "지난달과 같음";
@@ -136,23 +145,24 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   }
   function face(q, i, got, b) {
     if (isSec(q)) return secHead(i, q.s, q.n); if (ofHalls(IS[q.k])) return allFace(q.k, i, b); if (isFact(IS[q.k] || {})) { const k = q.k, c = cardOf(k), list = isView(c.t); return "<div" + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (list ? "" : " num" + numAt(b) + (IS[k].hot && factOf(c) > 0 ? " hot" : "")) + (list ? (b.tall ? " tall" : " all") + (c.rows === "halls" ? " low" : "") : "") + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (list ? "" : " nu-t") + '">' + esc(nameOf(k)) + "</span></div>" + (list && FM && c.rows !== "halls" ? '<div class="ds-u">' + (FM[c.rows] || []).length + (["students", "asks"].includes(c.rows) ? "명" : c.rows === "classes" ? "개" : "건") + "</div>" : "") + '<div class="ds-b' + (c.t === "표" ? " rows" : "") + '">' + (!list ? factNum(c) : c.t === "표" && (FM[c.rows] || []).length ? '<div data-part="' + i + '" data-sig="' + esc(JSON.stringify([c.t, c.rows, body.clientWidth])) + '"></div>' : factRows(c)) + "</div>" + (b.tall && list ? '<button type="button" class="ds-m all" data-pg="card" data-k="' + esc(k) + '">더 보기 ›</button>' : "") + setBtn + "</div>"; }
-    const k = q.k, c = cardOf(k), lone = b.join || b.tail ? false : !i, s = source(k, got), n = c.t === "숫자" ? count(k, got) : null, memo = noteOf(k, got), all = c.per && count(c.per, got), many = c.lines && trend(c, got), view = isView(c.t), chart = isSplit(c.t) || view, ok = c.lines ? !!many : chart ? !!s : n != null && all !== null, num = c.t === "숫자", key = ' data-pg="card" data-k="' + esc(k) + '"';
+    const k = q.k, c = cardOf(k), lone = b.join || b.tail ? false : !i, s = source(k, got, true), n = c.t === "숫자" ? count(k, got, null, true) : null, memo = noteOf(k, got), all = c.per && count(c.per, got), many = c.lines && trend(c, got), view = isView(c.t), chart = isSplit(c.t) || view, ok = c.lines ? !!many : chart ? !!s : n != null && all !== null, num = c.t === "숫자", key = ' data-pg="card" data-k="' + esc(k) + '"';
     const inner = !ok ? "<span>" + SOON + "</span>" : many || (view ? (listing(k, c).length || isCal(c.t) ? '<div data-part="' + i + '" data-sig="' + esc(JSON.stringify([c.t, c.menu, c.t === "표" ? body.clientWidth : 0, (shift(k) || {}).day, (shift(k) || {}).wait])) + '"></div>' : s.F.none) : chart ? s.F.chart(c, isBoard(c.t) ? listing(k, c, true) /* 카드의 정렬대로 */ : drawn(c, s)) : c.per ? numBody(all ? percent(n / all) : "–", { t: all.toLocaleString("ko-KR") + (c.unit || "") + " 중 " + n.toLocaleString("ko-KR") + (c.unit || "") }, lone) : memo ? numBody(n.toLocaleString("ko-KR") + (c.unit || ""), memo, lone) : s && c.on && s.whole && !nowSpan(c.term, NOW()) ? s.F.number(c, s.rows, lone ? 0 : 1) : numBody(n.toLocaleString("ko-KR") + (c.unit || ""), s && c.sum ? { t: s.F.under(Object.assign({}, c, { t: "선" }), s.rows.filter((row) => Number(String(s.value(row, c.sum) || 0).replace(/,/g, "")))) /* 그 금액이 있는 줄만 — 결제 금액 아래에 안 낸 사람까지 세지 않게 */ } : null, lone));
     return "<div" + (num && ok && s ? ' role="button" tabindex="0"' + key : "") + ' data-i="' + i + '" class="ds-c h' + HEIGHTS.indexOf(c.h) + (isCal(c.t) ? " cal" : b.tall ? " tall" : "") + (c.all ? " all" : "") + (num ? " num" + numAt(b) + ((IS[k] || {}).hot && n > 0 ? " hot" : "") : "") + '" data-card="' + esc(k) + '" style="--w:' + b.span + '"><div class="ds-h"><span class="ds-t' + (num ? " nu-t" : "") + '">' + esc(nameOf(k)) + "</span>" + calNav(k, c) + "</div>" +
-      (chart && ok ? '<div class="ds-u">' + esc(many ? "최근 " + (back(c) + 1) + "달" : s.F.under(Object.assign({}, c, { sort: isRows(c.t) && c.sort ? [c.sort] : null }), chart ? drawn(c, s) : s.rows)) + "</div>" : "") + '<div class="ds-b' + (view && ok && inner !== s.F.none /* 빈 카드의 글은 가운데 */ ? " rows" : "") + '">' + inner + "</div>" + (chart && ok && !many && !(FM && FM.places) /* 전체 관에는 갈 한 메뉴가 없음 */ ? '<button type="button" class="ds-m all"' + key + ">더 보기 ›</button>" : "") + setBtn + "</div>";
+      (chart && ok ? '<div class="ds-u">' + esc(many ? "최근 " + (back(c) + 1) + "달" : s.F.under(Object.assign({}, c, { sort: isRows(c.t) && c.sort ? [c.sort] : null }), chart ? drawn(c, s) : s.rows) + (sifts(k) ? " · 필터 " + sifts(k) + "개" : "")) + "</div>" : "") + '<div class="ds-b' + (view && ok && inner !== s.F.none /* 빈 카드의 글은 가운데 */ ? " rows" : "") + '">' + inner + "</div>" + (chart && ok && !many && !(FM && FM.places) /* 전체 관에는 갈 한 메뉴가 없음 */ ? '<button type="button" class="ds-m all"' + key + ">더 보기 ›</button>" : "") + setBtn + "</div>";
   }
   /* 그 메뉴를 어느 달부터 읽을까: 선 여럿 = 그 몇 달 · 올해 = 1월 · 그 밖 = 보는 달. 카드가 가리키는 카드(of · less · per · lines)까지 따라감 */
   const reach = (k) => { const c = IS[k] || {}; return [k].concat(...[c.of, c.per].concat(c.less || [], c.lines || [], (c.note || {}).of || []).filter((q) => q && q !== k).map(reach)); };
   const need = (key) => union(list().flatMap(({ k }) => { const c = IS[k] || {}, E = { term: term(), year: year(), today: NOW() }; return reach(k).filter((q) => (IS[q] || {}).menu === key && !IS[q].profit /* 손익은 서버가 셈 — 그 메뉴의 줄을 여러 달 읽지 않음 */).map((q) => (c.lines ? { from: step("month", term().from, -back(c)), to: term().to } : needOf(IS[q], E, now.day))); })) || term();
-  let last = null, parts = [], html = "", from = null; const clear = () => { parts.forEach((x) => x.destroy()); parts = []; html = ""; };
+  let last = null, parts = [], html = "", from = null; const clear = () => { parts.forEach((x) => x.v.destroy()); parts = []; html = ""; };
   /* 글이 같으면 다시 그리지 않고 꽂은 보기만 자리에 맞춤(폭이 바뀔 때마다 다시 꽂지 않게) */
-  const show = (h) => { if (h === html && from === last && parts.length) return parts.forEach((x) => x.redraw()); clear(); put(body, h); html = h; from = last;
-    body.querySelectorAll("[data-part][data-sig]").forEach((el) => { const k = list()[+el.dataset.part].k, c = cardOf(k), put1 = (x) => parts.push(cardBoard(el, c.t, Object.assign({ day: () => dayIn(k), title: c.title, wide: c.w, open: (row) => goRow(k, row) }, x))); el.removeAttribute("data-part"); el.removeAttribute("data-sig");
+  const show = (h) => { if (h === html && from === last && parts.length) return parts.forEach((x) => x.v.redraw()); clear(); put(body, h); html = h; from = last; plug(); };
+  const plug = () => {
+    body.querySelectorAll("[data-part][data-sig]").forEach((el) => { const i = +el.dataset.part, k = list()[i].k, c = cardOf(k), v = extra(k), put1 = (x) => parts.push({ i, v: cardBoard(el, c.t, Object.assign({ only: !!v.h, days: v.d, group: v.g ? { by: v.g, rank: v.gr } : null, day: () => dayIn(k), title: c.title, wide: c.w, open: (row) => goRow(k, row) }, x)) }); el.removeAttribute("data-part"); el.removeAttribute("data-sig");
       if (isFact(IS[k] || {})) { const T = factList(factSort(c).slice(0, MANY), c.cols); return put1({ L: T.L, cols: T.cols, rows: T.rows, show: c.cols.slice(1).map((q) => q[0]) }); }
       if ((shift(k) || {}).wait) { el.innerHTML = waitBox({ mode: c.t, cols: [], day: dayIn(k) }); return; }
       const { L, r } = readAt(k); put1(Object.assign({ cols: r.cols, rows: listing(k, c), look: c.look }, dressed(c, L))); }); };
   /* 캘린더 카드는 저마다 기간을 넘김(대표 270101): 다른 카드의 숫자가 따라 움직이지 않게 그 카드만의 명세로 따로 읽음. SH = 카드 → { day 보는 날, at 메뉴와 보기, x 읽은 것, from · to 읽은 기간 } · 위의 달을 넘기면 모두 처음으로 */
-  const SH = new Map(), sigOf = (c) => c.menu + "|" + c.t, unitAt = (c) => (c.t === "주간" ? "week" : "month"), shift = (k) => { const s = SH.get(k); return s && s.at === sigOf(IS[k] || {}) ? s : null; };
+  const SH = new Map(), sigOf = (c) => c.menu + "|" + c.t, unitAt = (c) => (c.t !== "주간" ? "month" : extra(c.name).d === 1 ? "day" : "week"), shift = (k) => { const s = SH.get(k); return s && s.at === sigOf(IS[k] || {}) ? s : null; };
   const readAt = (k, got = last) => { const s = shift(k); return (s && s.x) || got[IS[k].menu]; }, dayIn = (k) => (shift(k) || { day: dayFor(cardOf(k)) }).day;
   const calNav = (k, c) => { const x = last && last[c.menu]; if (!isCal(c.t) || !x || x.L.free) return ""; const r = span(unitAt(c), dayIn(k)), t = NOW(); return spanMini({ name: nameOf(k), at: k, unit: unitAt(c), label: r.label, now: r.from <= t && t <= r.to }); };
   /* 그 명세가 이 기간을 읽게 함(한 해를 넘거나 하루씩 읽는 메뉴는 기간을 넓힘) → 넓혔는가 */
@@ -167,24 +177,59 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
     const was = shift(k), s = { day, at: sigOf(c), x: was && was.x, from: was && was.from, to: was && was.to }; SH.set(k, s); if (!last[c.menu].L.span || (s.x && s.from <= r.from && s.to >= r.to)) return draw();
     s.x = null; s.wait = true; draw(); await fetchAt(k); if (!dead) draw();
   }
-  const draw = () => { syncIs(); note(); now.draft = moved() ? { look, grid, off, ed } : null;   /* 저장 전 구성 — 달을 넘겨 다시 그려도 남게 */ if (!last) return; const L9 = list(), L0 = L9.filter((x, i, L) => !hush(x, i, L)), small = body.clientWidth && body.clientWidth < N["대시보드-좁음"], cols = small ? 2 : grid; CP.close(); show('<div class="ds sum' + (small ? " nar" : "") + '"><div class="ds-in">' + (nav && m.nav === "month" ? '<div class="ds-end">' + spanNav({ unit: "month", label: term().label }) + "</div>" : "") + (moved() && !ed ? '<div class="ds-end">' + toolRow({ dirty: true, chips: [], was: {}, on: {}, only: [] }) + "</div>" : "") + ((L, B) => L.map((x, i) => face(x, L9.indexOf(x), last, B[i])).join(""))(L0, band(L0.map((x) => { if (isSec(x)) return { t: SEC }; return cardOf(x.k); }), cols).map((b) => (small ? Object.assign(b, { slim: true }) : b))) +
+  const draw = () => { syncIs(); note(); now.draft = moved() ? { look, grid, off, ed } : null;   /* 저장 전 구성 — 달을 넘겨 다시 그려도 남게 */ if (!last) return; const L9 = list(), L0 = L9.filter((x, i, L) => !hush(x, i, L)), small = body.clientWidth && body.clientWidth < N["대시보드-좁음"], cols = small ? 2 : grid; CP.close(); show('<div class="ds sum' + (small ? " nar" : "") + '"><div class="ds-in">' + (nav && m.nav === "month" ? '<div class="ds-end">' + spanNav({ unit: "month", label: term().label }) + "</div>" : "") + (moved() && !ed ? '<div class="ds-end">' + toolRow({ dirty: true, chips: [], was: {}, on: {}, only: [] }) + "</div>" : "") + ((L, B) => L.map((x, i) => face(x, L9.indexOf(x), last, B[i])).join(""))(L0, (BANDS = band(L0.map((x) => { if (isSec(x)) return { t: SEC }; return cardOf(x.k); }), cols).map((b) => (small ? Object.assign(b, { slim: true }) : b)))) +
     '<div class="ds-end ds-new">' + (MENUS().length ? addBtn("카드 추가", "new") : "") + addBtn("구역 추가", "sec") + spare().map((k) => addBtn(k)).join("") + (look ? addBtn("처음 구성으로", "first", false) : "") + "</div></div></div>"); };
+  /* 카드 하나만 다시 그림 — 열어 둔 설정 판은 그대로 */
+  let BANDS = [];
+  function renew(i) {
+    const el = body.querySelector('.ds-c[data-i="' + i + '"]'), L9 = list(), at = L9.filter((x, n, L) => !hush(x, n, L)).indexOf(L9[i]); if (!el || at < 0) return; const t = document.createElement("template"); t.innerHTML = face(L9[i], i, last, BANDS[at]); const fresh = t.content.firstElementChild, set = el.querySelector(":scope>.ds-set");
+    parts = parts.filter((p) => p.i !== i || (p.v.destroy(), false)); [...el.children].forEach((x) => { if (x !== set) x.remove(); }); [...fresh.children].forEach((x) => { if (!x.matches(".ds-set")) set.before(x); }); el.className = fresh.className; html = ""; plug();
+  }
   /* 카드 설정 판(대시보드와 같은 것): 차트면 종류 · 폭 · 높이 · 차례 · 빼기. 뺀 카드는 격자 끝의 단추로 다시 넣음 */
-  const CP = cardPop(body, { at: (i) => body.querySelector('[data-i="' + i + '"]>.ds-set'), now: (p) => { pop = p; }, panel: () => panel(), busy: () => !!pop.name && pop.name.view().mode === "edit", shut: (p) => { if (p.name) p.name.destroy(); if (late) { late = false; queueMicrotask(() => { if (!dead && !pop) draw(); }); } }, back: () => { if (!pop.at) return false; pop.at = null; panel(); return true; } });
+  const CP = cardPop(body, { at: (i) => body.querySelector('[data-i="' + i + '"]>.ds-set'), now: (p) => { pop = p; }, panel: () => panel(), busy: () => (FP && FP.inner()) || (!!pop.name && pop.name.view().mode === "edit"), leave: (t) => { if (FP) FP.leave(t); }, shut: (p) => { if (FP) { FP.destroy(); FP = null; } if (p.name) p.name.destroy(); if (late) { late = false; queueMicrotask(() => { if (!dead && !pop) draw(); }); } }, back: () => { if (FP && FP.back()) return true; if (!pop.at) return false; if (pop.pick != null) pop.pick = null; else pop.at = null; panel(); return true; } });
   const feet = () => { const L = list(), i = pop.i; return foot(!!hop(L, i, -1, isSec), !!hop(L, i, 1, isSec), isSec(L[i]) ? SEC : "카드"); };
   /* 이름 칸: 제자리에서 바꾸고 판을 닫을 때 다시 그림 — 이어서 누른 단추가 사라지지 않게 */
   const nameRow = '<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>', nameIn = (o, put1, el) => { const at = pop.i; pop.name = inputOf({}).open(pop.host.querySelector(".ds-nm"), o, (f) => { if (f.t !== "save") return; look = list().map((q, n) => (n === at ? Object.assign({}, q, put1(f.v)) : q)); late = true; const e = body.querySelector(el(at)); if (e) e.textContent = f.v || o.ph; note(); }); };
-  function panel() { const x = list()[pop.i]; if (pop.name) { pop.name.destroy(); pop.name = null; } if (isSec(x)) { pop.host.innerHTML = popCard(nameRow + feet()); return nameIn({ v: x.s, label: "구역 이름", ph: SEC }, (v) => ({ s: v || SEC }), (n) => '.ds-sec[data-i="' + n + '"]>b'); } const c = cardOf(x.k), raw = IS[x.k] || {}, by = splitBy({ menu: raw.menu, t: c.t }), P = { kind: ["레이아웃", LAY.filter((k) => (isCal(k) ? datedAt(raw.menu) : !isSplit(k) || splitBy({ menu: raw.menu, t: k }).length)).map((k) => ({ key: k, label: layName(k) }))], db: ["데이터베이스", MENUS()], by: ["기준", by.map((q) => ({ key: q.key, label: q.label }))] }[pop.at];
-    pop.host.innerHTML = popCard(P ? vpPick(P[0], P[0], P[1], "set") : nameRow + (MENUS().length ? slotLine("데이터베이스", raw.menu ? menuName(raw.menu) : "여러 메뉴를 셈", "db") : "") + (isFact(raw) || (raw.lines || []).some((q) => isFact(IS[q] || {})) ? "" : slotLine("레이아웃", layName(c.t), "kind")) + (isSplit(c.t) && raw.menu && by.length ? slotLine("기준", (by.find((q) => q.key === raw.by) || { label: "고르기" }).label, "by") : "") + (c.t === HALLS ? "" : sizes(c)) + feet()); if (!P) nameIn({ v: x.n || "", label: "카드 이름", ph: autoName(x.k) }, (v) => ({ n: v || undefined }), (n) => '.ds-c[data-i="' + n + '"] .ds-t'); }
+  /* 기본 도구 — 메뉴의 보기 설정과 같은 판(정렬 · 그룹화 · 보이기 · 숨기기 · 필터). 고르면 그 카드에 바로 보임. 여러 메뉴의 수를 모은 카드 · 서버가 센 카드에는 없음 */
+  let FP = null; const toolIn = (k) => { const c = IS[k] || {}, x = last && last[c.menu]; return x && x.r.ok && !isFact(c) && !c.of && !c.per && !c.lines && !c.profit ? x : null; };
+  const WEEKS = [[7, "7일"], [5, "5일(평일)"], [1, "1일"]], daysOf = (t) => (t === "주간" ? WEEKS : WEEKS.slice(0, 2));
+  const setV = (d) => { const i = pop.i; look = list().map((q, n) => { if (n !== i) return q; const v = Object.fromEntries(Object.entries(Object.assign({}, q.v, d)).filter(([, x]) => x != null)), z = Object.assign({}, q, { v }); if (!Object.keys(v).length) delete z.v; return z; }); renew(i); note(); };
+  const TOOLS = ["filter", "sort", "hide", "group", "days"], groupable = (t) => ["표", "목록", "카드", "갤러리"].includes(t), nameIn2 = (x, key) => (x.r.cols.find((c) => c.key === key) || { label: key }).label, named = (x) => x.r.cols.filter((c) => c.label && !c.hidden && !c.extra && !c.act);
+  const nowShown = (k, x) => { const c = cardOf(k); return shownIn(x.L, c.t, x.r.cols, { title: c.title, show: c.show, wide: c.w }); };
+  function toolLines(k, c) {
+    const x = toolIn(k), v = extra(k); if (!x) return ""; const S = v.s || (c.sort ? [c.sort] : []), rows = isRows(c.t), h = rows ? nowShown(k, x) : [];
+    return slotLine("필터", sifts(k) ? sifts(k) + "개" : "없음", "filter") + (rows || isBoard(c.t) ? slotLine("정렬", S.length ? S.map((q) => nameIn2(x, q[0])).join(" · ") : "기본 순서", "sort") : "") + (rows ? slotLine("보이기 · 숨기기", h.length ? h.length + "개 보임" : "이름만", "hide") : "") + (groupable(c.t) ? slotLine("그룹화", v.g ? nameIn2(x, v.g) : "없음", "group") : "") + (isCal(c.t) && !x.L.free ? slotLine("보이는 요일", daysOf(c.t).find((q) => q[0] === (v.d || 7))[1], "days") : "");
+  }
+  function toolPanel(k) {
+    const c = cardOf(k), x = toolIn(k), v = extra(k), at = pop.at, one = (q) => ({ key: q.key, label: q.label }); if (FP) { FP.destroy(); FP = null; }
+    if (at === "filter") { pop.host.innerHTML = ""; FP = filterPop(pop.host, { chips: false, cols: () => named(x).filter((q) => kindOf(q)), note: () => "", get: () => (extra(k).f ? byIds(extra(k).f, optsIn(x)) : NO_RULE), set: (f) => setV({ f: f && f.rules.length ? pinIds(f, optsIn(x)) : null }), close: () => { FP.destroy(); FP = null; pop.at = null; panel(); CP.inView(); } }); return; }
+    const S = v.s || (c.sort ? [c.sort.slice(0, 2)] : []), on = at === "hide" ? nowShown(k, x) : [], can = at === "hide" ? showable(x.r.cols, c.title) : [], lead = x.r.cols.find((q) => q.key === c.title) || x.r.cols.find((q) => q.lead === true) || x.r.cols[0];
+    const h = at === "sort" ? sortPop({ pick: pop.pick != null, rows: S.map(([key, dir]) => ({ label: nameIn2(x, key), dir: dir || "asc" })), cols: named(x).filter((q) => q.input !== "파일" && !S.some((y, n) => y[0] === q.key && n !== pop.pick)).map(one), max: SORT_MAX })
+      : at === "group" ? groupPop({ rank: v.gr || "asc", cur: [v.g].filter(Boolean), max: 1, cols: named(x).filter(canGroup).map(one) })
+      : at === "hide" ? hidePop({ rows: [{ key: lead.key, label: lead.label, on: true, fixed: true }].concat(on.map((key) => can.find((q) => q.key === key)), can.filter((q) => !on.includes(q.key))).filter(Boolean).map((q) => Object.assign({ on: on.includes(q.key) }, q.fixed ? q : one(q))) })
+      : vpPick("보이는 요일", "보이는 요일", daysOf(c.t).map(([key, label]) => ({ key: String(key), label })), "days");
+    const y = pop.host.firstChild ? pop.host.firstChild.scrollTop : 0; pop.host.innerHTML = popCard('<button type="button" class="vp-fb ds-bk" data-ds="back">' + icon("left", 14, 2) + "카드 설정</button>" + h); pop.host.firstChild.scrollTop = y;
+  }
+  const NO_RULE = { any: false, rules: [] };
+  /* 판 안의 누름 — 이름은 메뉴의 보기 설정과 같음 */
+  function toolPick(act, el) {
+    const k = list()[pop.i].k, c = cardOf(k), x = toolIn(k), v = extra(k), key = el.dataset.k, i = +el.dataset.i, S = (v.s || (c.sort ? [[c.sort[0], c.sort[1] || "asc"]] : [])).map((q) => q.slice()), shown = isRows(c.t) ? nowShown(k, x) : [], sortSet = (L) => setV({ s: L.length ? L : null }), max = roomFor(c.t, c.w);
+    const F = { sortadd: () => { pop.pick = S.length; }, sortcol: () => { pop.pick = i; }, sortdir: () => { S[i][1] = S[i][1] === "desc" ? "asc" : "desc"; sortSet(S); }, sortdel: () => sortSet(S.filter((_, n) => n !== i)), sortclear: () => sortSet([]), sortpick: () => { const n = pop.pick; pop.pick = null; S[n] = [key, S[n] ? S[n][1] : "asc"]; sortSet(S); },
+      group: () => setV(key && key !== v.g ? { g: key } : { g: null, gr: null }), rank: () => setV({ gr: key === "asc" ? null : key }), showall: () => setV({ h: showable(x.r.cols, c.title).map((q) => q.key).slice(0, max) }), hideall: () => setV({ h: [] }), days: () => { SH.delete(k); pop.at = null; setV({ d: +key === 7 ? null : +key }); },
+      eye: () => { if (shown.includes(key)) return setV({ h: shown.filter((q) => q !== key) }); if (shown.length >= max) return env.notice("이 카드에는 " + max + "개까지 보입니다 · 하나를 숨기고 선택해 주세요"); setV({ h: shown.concat(key) }); } }[act];
+    if (F) { F(); panel(); CP.inView(); }
+  }
+  function panel() { const x = list()[pop.i]; if (TOOLS.includes(pop.at)) { if (pop.name) { pop.name.destroy(); pop.name = null; } return toolPanel(x.k); } if (pop.name) { pop.name.destroy(); pop.name = null; } if (isSec(x)) { pop.host.innerHTML = popCard(nameRow + feet()); return nameIn({ v: x.s, label: "구역 이름", ph: SEC }, (v) => ({ s: v || SEC }), (n) => '.ds-sec[data-i="' + n + '"]>b'); } const c = cardOf(x.k), raw = IS[x.k] || {}, by = splitBy({ menu: raw.menu, t: c.t }), P = { kind: ["레이아웃", LAY.filter((k) => (isCal(k) ? datedAt(raw.menu) : !isSplit(k) || splitBy({ menu: raw.menu, t: k }).length)).map((k) => ({ key: k, label: layName(k) }))], db: ["데이터베이스", MENUS()], by: ["기준", by.map((q) => ({ key: q.key, label: q.label }))] }[pop.at];
+    pop.host.innerHTML = popCard(P ? vpPick(P[0], P[0], P[1], "set") : nameRow + (MENUS().length ? slotLine("데이터베이스", raw.menu ? menuName(raw.menu) : "여러 메뉴를 셈", "db") : "") + (isFact(raw) || (raw.lines || []).some((q) => isFact(IS[q] || {})) ? "" : slotLine("레이아웃", layName(c.t), "kind")) + (isSplit(c.t) && raw.menu && by.length ? slotLine("기준", (by.find((q) => q.key === raw.by) || { label: "고르기" }).label, "by") : "") + toolLines(x.k, c) + (c.t === HALLS ? "" : sizes(c)) + feet()); if (!P) nameIn({ v: x.n || "", label: "카드 이름", ph: autoName(x.k) }, (v) => ({ n: v || undefined }), (n) => '.ds-c[data-i="' + n + '"] .ds-t'); }
   /* 카드의 데이터베이스 · 레이아웃 · 기준을 바꿈 — 메뉴 구성의 카드도 바꾸면 그 줄에 c 가 생김. 데이터베이스를 바꾸면 앞 메뉴의 조건 · 셈은 버림. 그림의 기준이 없으면 나눌 수 있는 첫 열 */
   const KEEP = ["menu", "when", "on", "sum", "unit", "show", "sort", "by", "term"];
   function change(d) { const at = pop.i, x = list()[at], o = IS[x.k] || {}; let c = Object.assign({ t: cardOf(x.k).t }, x.c || Object.fromEntries(KEEP.filter((q) => o[q] != null).map((q) => [q, o[q]])));
     if (d.menu && d.menu !== c.menu) c = { menu: d.menu, t: c.t }; else Object.assign(c, d); if (!c.menu) c.menu = d.menu || (MENUS()[0] || {}).key; if (!c.menu) return; if (!isSplit(c.t)) delete c.by; if (c.t !== "숫자") delete c.sum;
-    const fresh = !last || !last[c.menu]; fill(c); turn(list().map((q, n) => (n === at ? Object.assign({ k: q.k, c }, q.n ? { n: q.n } : {}, q.w ? { w: q.w } : {}, q.h ? { h: q.h } : {}) : q)), at); if (fresh) load().then(() => { if (!dead && !pop && body.querySelector('.ds-c[data-i="' + at + '"]')) CP.open(at); }); }
+    const fresh = !last || !last[c.menu]; fill(c); turn(list().map((q, n) => (n === at ? Object.assign({ k: q.k, c }, q.n ? { n: q.n } : {}, q.w || o.w ? { w: q.w || o.w } : {}, q.h || o.h ? { h: q.h || o.h } : {} /* 처음 구성의 크기도 그대로 */, q.v && !d.menu ? { v: q.v } : {}) : q)), at); if (fresh) load().then(() => { if (!dead && !pop && body.querySelector('.ds-c[data-i="' + at + '"]')) CP.open(at); }); }
   const fill = (c) => { if (isSplit(c.t) && !splitBy(c).some((q) => q.key === c.by)) { const q = splitBy(c)[0]; if (q) c.by = q.key; } };
   const turn = (L, i) => { late = false; CP.close(); look = L; draw(); if (i != null) CP.open(i); }, patch = (x) => turn(list().map((q, n) => (n === pop.i ? Object.assign({}, q, x) : q)), pop.i);
   const base = () => (Object.values(IS0).find((c) => c.menu && !c.aid && MENUS().some((x) => x.key === c.menu)) || {}).menu || (MENUS()[0] || {}).key;
-  const ACT = { new: () => { const L = list().concat({ k: "카드-" + Date.now().toString(36), c: { menu: base(), t: "숫자" } }); turn(L, L.length - 1); }, set: (b) => CP.open(+b.closest("[data-i]").dataset.i), wide: (b) => patch({ w: +b.dataset.k }), tall: (b) => patch({ h: b.dataset.k }), kind: (b) => patch({ t: b.dataset.k }), sec: () => { const L = list().concat({ k: SEC + "-" + Date.now().toString(36), s: "새 구역" }); turn(L, L.length - 1); }, move: (b) => { const r = hop(list(), pop.i, +b.dataset.k, isSec); turn(r.L, r.at); },
+  const ACT = { back: () => { pop.at = pop.pick = null; panel(); CP.inView(); }, new: () => { const L = list().concat({ k: "카드-" + Date.now().toString(36), c: { menu: base(), t: "숫자" } }); turn(L, L.length - 1); }, set: (b) => CP.open(+b.closest("[data-i]").dataset.i), wide: (b) => patch({ w: +b.dataset.k }), tall: (b) => patch({ h: b.dataset.k }), kind: (b) => patch({ t: b.dataset.k }), sec: () => { const L = list().concat({ k: SEC + "-" + Date.now().toString(36), s: "새 구역" }); turn(L, L.length - 1); }, move: (b) => { const r = hop(list(), pop.i, +b.dataset.k, isSec); turn(r.L, r.at); },
     del: () => turn(list().filter((q, n) => n !== pop.i)), add: (b) => turn(list().concat({ k: b.dataset.k })), first: () => turn(null) };
   /* 저장 · 취소 · 되돌리기(대표 261231): 고친 구성은 편집 모드에서 모았다가 하단 바의 [저장]에 한 번에 — [취소]는 편집을 시작한 때로, Ctrl+Z 는 한 걸음씩 */
   let ed = MODE.on(), cur = null, base0 = null; const was = [], next = [], state = () => JSON.stringify({ look, grid, off });
@@ -216,11 +261,11 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
     last = got; (look || []).forEach((x) => { if (x.c) fill(x.c); }); draw(); const S = [...SH.keys()].filter(shift); if (S.length) { await Promise.all(S.map(fetchAt)); if (!dead && n === seq) draw(); }
   }
   const move = (day) => { now.day = day; SH.clear(); load(); };
-  const open = (c, label, when) => { const t = NOW(), same = (!c.go || c.go === c.menu) && !(last && last[c.menu] && last[c.menu].L.away); env.go({ key: c.go || c.menu, row: null, tab: "", day: nowSpan(c.term, t) || (term().from <= t && t <= term().to) ? t : now.day, only: when && same /* 다른 메뉴로 보내면 그 메뉴의 열이 아니라 조건은 두고 감 */ ? { label, when } : null }); };
+  const open = (c, label, when, k) => { const t = NOW(), s = k && shift(k), same = (!c.go || c.go === c.menu) && !(last && last[c.menu] && last[c.menu].L.away); env.go({ key: c.go || c.menu, row: null, tab: "", day: s ? s.day : nowSpan(c.term, t) || (term().from <= t && t <= term().to) ? t : now.day, only: when && same /* 다른 메뉴로 보내면 그 메뉴의 열이 아니라 조건은 두고 감 */ ? { label, when } : null }); };
   /* 원 조각 · 막대 하나를 누름 = 그 값의 줄만(날짜로 나눈 것이면 그 달) */
   const items = (key, R, c) => { const { L, r } = last[key], at = (q, row) => { const col = r.cols.find((x) => x.key === q); return col ? sayIn(L, col, row) : ""; };   /* 줄의 첫 글은 카드의 목록과 같은 말(title), 보일 정보를 안 정한 카드는 보조창 둘째 줄(누구의 · 무엇)을 같이 */
     return R.map((row) => { const t = (c.title && at(c.title, row)) || L.rowTitle(row); return { id: row, t, s: (c.show ? c.show.map((q) => at(q, row)) : L.rowSubs ? L.rowSubs(row).map((x) => x.label) : []).filter((x) => x && x !== t).join(" · ") }; }); };
-  const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], s = source(k, last), p = pieceOf(s.D.find((q) => q.key === c.by), el.dataset.v); if (!part) return open(c, p.label, c.when ? { and: [].concat(c.when, p.when) } : p.when);
+  const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], s = source(k, last, true), p = pieceOf(s.D.find((q) => q.key === c.by), el.dataset.v); if (!part) return open(c, p.label, withSift(k, c.when ? { and: [].concat(c.when, p.when) } : p.when));
     const hit = condOf(p.when, ymd(new Date())), R = drawn(cardOf(k), s).filter((row) => hit((q) => s.value(row, q))); part({ title: nameOf(k) + " · " + p.label, key: c.menu, groups: [{ name: p.label, rows: items(c.menu, R, c) }] }); };
   /* 달마다의 선: 점 하나 = 그 달 그 선의 줄 · 점 밖의 그 달 자리 = 그 달의 선 모두 */
   const dot = (el, one) => { const k = el.closest("[data-card]").dataset.card, c = cardOf(k), M = span("month", step("month", term().from, +el.dataset.mo - back(c))), names = one ? [c.lines[+one.dataset.s]] : c.lines;
@@ -232,9 +277,9 @@ export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, na
   const goFact = (c, id, day) => c.rows === "halls" ? id.slice(4) && env.go({ key: c.go, branch: id.slice(4), row: null, tab: "", day: now.day }) : env.go(env.side ? { key: c.go, row: id, tab: "" } /* 보조창 안 = 그 안에서 한 단계 더 */ : { key: c.go, row: null, tab: "", day: day || now.day, spot: { row: id, aside: true } });
   const goMenu = (k, id) => env.go({ key: IS[k].menu, row: null, tab: "", day: shift(k) ? dayIn(k) : now.day, spot: { row: id, aside: true } });
   const row = (el) => isFact(IS[el.closest("[data-card]").dataset.card] || {}) ? goFact(IS[el.closest("[data-card]").dataset.card], el.dataset.open, el.dataset.day) : goRow(el.closest("[data-card]").dataset.card, el.dataset.open);
-  const PG = { cardspan: (el) => turnAt(el.closest("[data-k]").dataset.k, +el.dataset.d), span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), again: load, card: (el) => { const k = el.dataset.k; open(IS[k], nameOf(k), whenOf(IS[k])); }, view: (el) => ({ save, reset })[el.dataset.k]() };   /* 격자 안의 단추는 여기서 끝냄 — 놓인 페이지의 같은 이름 단추로 넘기지 않음 */
+  const PG = { cardspan: (el) => turnAt(el.closest("[data-k]").dataset.k, +el.dataset.d), span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), again: load, card: (el) => { const k = el.dataset.k; open(IS[k], nameOf(k), withSift(k, whenOf(IS[k])), k); }, view: (el) => ({ save, reset })[el.dataset.k]() };   /* 격자 안의 단추는 여기서 끝냄 — 놓인 페이지의 같은 이름 단추로 넘기지 않음 */
   body.addEventListener("click", (e) => { const v = e.target.closest(".vp.card [data-vp]"), d = e.target.closest("[data-ds]");   /* 카드 설정은 여기서 끝 — 카드를 누른 것(그 메뉴 열기)으로 넘기지 않음 */
-    if (v || d || e.target.closest(".ds-set")) { e.stopPropagation(); if (v && pop) { if (pop.at) { const k = pop.at; pop.at = null; change(k === "db" ? { menu: v.dataset.k } : k === "by" ? { by: v.dataset.k } : { t: v.dataset.k }); } else { pop.at = v.dataset.k; panel(); CP.inView(); } } else if (d) ACT[d.dataset.ds](d); return; }
+    if (v || d || e.target.closest(".ds-set")) { e.stopPropagation(); if (v && pop) { if (TOOLS.includes(pop.at)) return toolPick(v.dataset.vp, v); if (pop.at) { const k = pop.at; pop.at = null; change(k === "db" ? { menu: v.dataset.k } : k === "by" ? { by: v.dataset.k } : { t: v.dataset.k }); } else { pop.at = v.dataset.k; panel(); CP.inView(); } } else if (d) ACT[d.dataset.ds](d); return; }
     if (ed && !e.target.closest("[data-pg=span],[data-pg=cardspan],[data-pg=again]")) { const c = e.target.closest("[data-i]"); if (c) { e.stopPropagation(); CP.open(+c.dataset.i); return; } }   /* 편집 중에는 카드를 누르면 그 카드의 설정 — 다른 메뉴로 떠나지 않음 */
     if (e.target.closest(".ds-b.rows") || (e.target.closest(".pd.mini") && !e.target.closest("[data-pg]"))) return e.stopPropagation();   /* 꽂은 보기 안의 누름은 그 보기가 맡음 */
     const mo = part && e.target.closest("[data-mo]"); if (mo) return dot(mo, e.target.closest("i[data-s]"));
