@@ -1,9 +1,9 @@
 // 운영 › 법정서류 › 금전출납부의 목록 — 인쇄와 같은 서버 답(legalDoc cashbook)을 그대로 보임: 전기 이월 · 수강료 결제와 환불(날짜 · 수단마다 한 줄) · 그 밖 매출과 지출 · 잔액. 읽기만
 //   cashList(m 메뉴 구성, { call 창구, branch() 지금 관 id, paper 인쇄 서식 }) → 명세(server-list.js 와 같은 꼴)
 //   기간은 올해 1월 1일 ~ 오늘(papers.js cashAsk — 인쇄와 한 곳). 고치는 곳은 재무의 수강료 · 장부
-import { BRANCH } from "../server/branch.js?v=a097f5f6";
-import { say } from "../server/rows.mjs?v=a097f5f6";
-import { cashAsk } from "./papers.js?v=a097f5f6";
+import { BRANCH } from "../server/branch.js?v=846def1f";
+import { say } from "../server/rows.mjs?v=846def1f";
+import { cashAsk } from "./papers.js?v=846def1f";
 const RO = "수강료 결제와 장부에서 저절로 모인 줄입니다 · 수정하려면 재무 메뉴로 가 주세요", TONE = ["강조-연함", "강조-진함"], WON = { kind: "금액" }, WAYS = [["현금", "초록"], ["계좌이체", "파랑"], ["카드", "보라"], ["기타", "회색"]];
 const COLS = [["내용", "내용", "글", { lead: true, pinned: true }], ["날짜", "날짜", "날짜", { kind: "날짜" }], ["수입", "수입", "글", WON], ["지출", "지출", "글", WON], ["잔액", "잔액", "글", WON], ["수단", "수단", "고르기", { opts: WAYS.map(([v, c]) => ({ v, t: v, c })) }]];
 export function cashList(m, { call, branch, paper }) {
