@@ -2,9 +2,9 @@
 //   docInput(host, o, cb) → 다른 입력기와 같은 약속 { send, value, view, el, destroy } — 치다가 멈추면 · 벗어나면 저장(save), Ctrl+Enter = enter
 //     o = { v 글, ph 자리 글, label, ro 보기만 }
 //   docCell(값) → 표 · 목록에 보이는 글(꾸밈 기호를 뺌)
-import { css, style } from "../../core/dom.js?v=1f998062";
-import { fromMd, plain, toMd } from "./logic.mjs?v=1f998062";
-import "./hada-doc.js?v=1f998062";
+import { css, style } from "../../core/dom.js?v=eb02f395";
+import { fromMd, plain, toMd } from "./logic.mjs?v=eb02f395";
+import "./hada-doc.js?v=eb02f395";
 const docInCss = css`
 hada-doc{display:block;min-width:0;cursor:text}
 hada-doc[readonly]{cursor:auto}
@@ -29,6 +29,12 @@ export function docState(host, o) {
   el.addEventListener("mousedown", (e) => { if (e.target.closest("[data-dw]")) e.preventDefault(); });   /* 누르는 사이 글에서 커서가 빠지면 글이 먼저 저장되어 줄이 다시 그려지고 누름이 사라짐 — 커서를 두고 한 번에 */
   el.addEventListener("click", (e) => { const b = e.target.closest("[data-dw]"); if (!b) return; e.stopPropagation(); o.flush(); const to = b.dataset.dw === "1"; if (to !== !!o.on()) o.set(to); draw(); });
   draw(); return { el, draw, destroy() { el.remove(); } };
+}
+/* 작성 상태가 없는 본문을 줄마다 이어 적을 때 — 「저장하고 다음」 하나(Ctrl+Enter 와 같음) */
+export function docNext(host, go) {
+  style(docStCss); const el = document.createElement("div"); el.className = "dw"; el.innerHTML = '<span class="dw-b"><button type="button" class="st-b go" data-dw="next">저장하고 다음</button></span>'; host.append(el);
+  el.addEventListener("mousedown", (e) => e.preventDefault()); el.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest("[data-dw]")) go(); });
+  return { el, draw() {}, destroy() { el.remove(); } };
 }
 export function docInput(host, o, cb) {
   style(docInCss); const el = document.createElement("hada-doc"), md = () => toMd(el.value).replace(/\s+$/, ""), mine = () => document.activeElement === el; let was = String(o.v == null ? "" : o.v), dead = false;

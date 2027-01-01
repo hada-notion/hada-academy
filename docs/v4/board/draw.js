@@ -7,24 +7,24 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=1f998062";
-import { css, esc, put, style } from "../core/dom.js?v=1f998062";
-import { docCss, docHtml } from "../report/doc.js?v=1f998062";
-import "../inputs/doc/card.js?v=1f998062";
-import { docInput, docState } from "../inputs/doc/draw.js?v=1f998062";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=1f998062";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=eb02f395";
+import { css, esc, put, style } from "../core/dom.js?v=eb02f395";
+import { docCss, docHtml } from "../report/doc.js?v=eb02f395";
+import "../inputs/doc/card.js?v=eb02f395";
+import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=eb02f395";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=eb02f395";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=1f998062";
-import { icon } from "../icons/icon.js?v=1f998062";
-import { people } from "../icons/avatar.js?v=1f998062";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=1f998062";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=1f998062";
-import { unitOf } from "../inputs/text/logic.mjs?v=1f998062";
-import { checkCell } from "../inputs/check/draw.js?v=1f998062";
-import { kanbanDrag } from "../kanban/draw.js?v=1f998062";
-import * as T from "../table/logic.mjs?v=1f998062";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=1f998062";
+import { linkAt, linkWords } from "../core/links.js?v=eb02f395";
+import { icon } from "../icons/icon.js?v=eb02f395";
+import { people } from "../icons/avatar.js?v=eb02f395";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=eb02f395";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=eb02f395";
+import { unitOf } from "../inputs/text/logic.mjs?v=eb02f395";
+import { checkCell } from "../inputs/check/draw.js?v=eb02f395";
+import { kanbanDrag } from "../kanban/draw.js?v=eb02f395";
+import * as T from "../table/logic.mjs?v=eb02f395";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=eb02f395";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -226,7 +226,7 @@ export function board(box, o) {
   }
   const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k && o.say(row, k) !== o.title(row) /* 타이틀과 같은 말은 한 번만 */ ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
   /* 펼친 목록 줄에서 바로 적기(대표 261228 "기록도 바로 할수 있어?"): 본문 칸이 고칠 수 있는 본문이면 펼친 자리에 편집기를 둠 — 줄을 다시 그려도 남도록 줄 글(face) 밖에 따로 붙임 */
-  const foldKey = () => (o.kind === "목록" && !o.tight ? ((o.hint.look || {})["목록"] || {}).body : ""), writes = (k, row) => !!(k && C[k] && C[k].doc && !C[k].ro && (!o.can || o.can(row, k)));   /* 줄마다 물음 — 고칠 주소가 없는 줄(이어 붙인 과제 · 테스트)은 적는 자리가 없음 */
+  const foldKey = () => (o.kind === "목록" && !o.tight ? ((o.hint.look || {})["목록"] || {}).body : ""), writes = (k, row) => !!(k && C[k] && (C[k].doc || (o.hint.tap === "fold" && C[k].input === "긴글")) && !C[k].ro && (!o.can || o.can(row, k)));   /* 줄마다 물음 — 고칠 주소가 없는 줄(이어 붙인 과제 · 테스트)은 적는 자리가 없음 */
   /* 펼친 본문은 제목 글자와 같은 선에서 시작(대표 261228 "본문은 타이틀과 라인을 맞추는게") — 앞 칸 · 아이콘 폭이 줄마다 달라 그려진 자리를 재서 맞춤 */
   const obFit = (b) => { const row = b.closest(".bd-r"); if (row && row.classList.contains("op") && !box.classList.contains("solo")) { const h = b.offsetHeight + "px"; row.style.paddingBottom = "calc(2 * var(--간격-칸여백) + " + h + ")"; row.style.minHeight = "calc(var(--크기-64) + var(--간격-칸여백) + " + h + ")"; } }, obRo = new ResizeObserver((L) => L.forEach((e) => obFit(e.target)));   /* 펼친 본문의 높이 → 줄 아래 여백 · 최소 높이 */
   function lineUp(r) {
@@ -234,11 +234,13 @@ export function board(box, o) {
     const d = b.querySelector("hada-doc"), w = (d && d.shadowRoot && d.shadowRoot.querySelector(".ed")) || b, x = (w.firstElementChild || w).getBoundingClientRect().left;
     b.style.paddingLeft = Math.max(0, t.getBoundingClientRect().left - x) + "px"; obRo.observe(b); obFit(b);
   }
+  /* 이어 적는 목록(next): 저장하고 접은 뒤 다음 줄을 펼쳐 커서까지(수업의 「보고서」 탭 — 대표 270101) */
+  const nextOf = (row) => setTimeout(() => { if (dead) return; open.delete(row); const n = s.rows[s.rows.indexOf(row) + 1]; if (n !== undefined) open.add(n); draw(); if (n === undefined) return focus(); pick(n); show(n); const r = els.get(n); if (r && r.ob) r.ob.send({ type: "focus" }); }, 0);
   function inline(r, row) {
     const k = foldKey(), on = writes(k, row) && open.has(row);
     const dk = C[k] && C[k].done && C[C[k].done] ? C[k].done : ""; r.orow = row;
     if (!on) { if (r.ob) { if (r.os) r.os.destroy(); r.ob.destroy(); r.obEl.remove(); r.ob = r.obEl = r.os = null; } return; }
-    if (!r.ob) { r.obEl = document.createElement("div"); r.obEl.className = "bd-body bd-ob bd-oe"; r.el.append(r.obEl) /* 편집기는 화면에 붙은 뒤에 값을 받음 */; r.ob = docInput(r.obEl, { v: o.value(row, k), label: C[k].label }, (f) => { if (f.t === "save") o.set([r.el.dataset.row], k, f.v); }); if (dk) r.os = docState(r.obEl, { on: () => o.value(r.orow, dk) === true, flush: () => r.ob.value(), set: (v) => o.set([r.el.dataset.row], dk, v) }); }   /* 본문 아래 「임시저장 · 저장」 */
+    if (!r.ob) { r.obEl = document.createElement("div"); r.obEl.className = "bd-body bd-ob bd-oe"; r.el.append(r.obEl) /* 편집기는 화면에 붙은 뒤에 값을 받음 */; r.ob = docInput(r.obEl, { v: o.value(row, k), label: C[k].label }, (f) => { if (f.t === "save") o.set([r.el.dataset.row], k, f.v); else if (f.t === "enter" && o.hint.next) nextOf(r.el.dataset.row); }); if (!dk && o.hint.next) r.os = docNext(r.obEl, () => { r.ob.value(); nextOf(r.el.dataset.row); }); if (dk) r.os = docState(r.obEl, { on: () => o.value(r.orow, dk) === true, flush: () => r.ob.value(), set: (v) => o.set([r.el.dataset.row], dk, v) }); }   /* 본문 아래 「임시저장 · 저장」 */
     else { r.ob.send({ type: "set", v: o.value(row, k) }); if (r.os) r.os.draw(); }
     if (r.obEl.parentNode !== r.el) r.el.append(r.obEl);
   }

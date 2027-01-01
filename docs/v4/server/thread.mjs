@@ -3,7 +3,7 @@
 //     m = { state() "" 읽는 중 | "ok" | "no", why() 못 읽은 까닭, rows() 서버가 준 차례, load() 처음 한 번, watch(fn) → 그만 부르는 함수, post(글, 답글 달 댓글, 멘션할 직원 id 들), edit(id, 글) 내 글 수정, claude(부른 댓글 id, { where, branch }) @클로드 — 서버가 그 방에 답글을 달고 { ok, id, plan, used }, react(id, 종류), resolve(id, 켬), drop(id) } 일은 모두 → Promise{ ok, why }
 //   tree(줄들) → [{ x 첫 댓글, re [답글] }] — 첫 댓글을 못 받은 답글은 첫 댓글처럼
 // 창구 원본: 서버 저장소 docs/화면-창구-연결.md 판 97(thread …)
-import { shared } from "./side-rows.mjs?v=1f998062";
+import { shared } from "./side-rows.mjs?v=eb02f395";
 export const LIKE = "좋아요";
 /* 반응 셋(원본 Full.dc.html 채팅 틀) — kind 는 서버에 남는 이름, tone 은 내가 누른 것의 색 */
 export const RX = [{ kind: LIKE, icon: "like", tone: "a" }, { kind: "고마워요", icon: "heart", tone: "r" }, { kind: "확인했어요", icon: "okc", tone: "g" }];

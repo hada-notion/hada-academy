@@ -7,8 +7,8 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=1f998062";
-import { icon } from "../icons/icon.js?v=1f998062";
+import { css, esc } from "../core/dom.js?v=eb02f395";
+import { icon } from "../icons/icon.js?v=eb02f395";
 export const toolsCss = css`
 .pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -67,7 +67,7 @@ const BTN = {
 };
 const KEPT = ["search", "add", "send"];
 /* 보내는 메뉴(서버 선언 send)의 단추 열쇠 — 추가 자리에 전송, 추가가 없던 탭이면 보조창 단추 앞에 */
-export const sendKeys = (keys, on) => { if (!on) return keys; const K = keys.filter((k) => k !== "add" && k !== "send"), at = keys.includes("add") ? keys.indexOf("add") : K.includes("aside") ? K.indexOf("aside") : K.length; return K.slice(0, at).concat("send", K.slice(at)); };   /* 접어도 남는 단추 — 나머지(보기 설정 · 인쇄 · 더 보기 · 보조창)는 접기 단추 뒤로(대표 261227) */
+export const sendKeys = (keys, on) => { if (!on) return keys; const K = keys.filter((k) => k !== "add" && k !== "send"), at = keys.includes("add") ? keys.indexOf("add") : K.includes("more") ? K.indexOf("more") : K.includes("aside") ? K.indexOf("aside") : K.length; return K.slice(0, at).concat("send", K.slice(at)); };   /* 접어도 남는 단추 — 나머지(보기 설정 · 인쇄 · 더 보기 · 보조창)는 접기 단추 뒤로(대표 261227) */
 const foldable = (o) => o.fold != null && o.keys.some((k) => !KEPT.includes(k));
 const foldBtn = (o) => { const label = o.fold ? "도구 펼치기" : "도구 접기"; return '<button type="button" class="tbn mid pl-b pl-f' + (o.fold && (o.dirty || o.filter) ? " has" : "") + '" data-pg="toolfold" aria-label="' + label + '" title="' + label + '" aria-expanded="' + !o.fold + '">' + icon(o.fold ? "unfold" : "fold", 18) + "</button>"; };
 const MANY = 3;   /* 칩이 이만큼이면 줄이 넘어갈 수 있음 */

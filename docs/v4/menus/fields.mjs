@@ -4,14 +4,14 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=1f998062";
-import { KINDS } from "../board/logic.mjs?v=1f998062";
-import { snapDay } from "../core/span.mjs?v=1f998062";
-import { glyph } from "../icons/glyphs.mjs?v=1f998062";
-import { byName } from "../inputs/color/own.mjs?v=1f998062";
-import { listCodec } from "../server/rows.mjs?v=1f998062";
-import { seen } from "../server/menu-spec.mjs?v=1f998062";
-import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=1f998062";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=eb02f395";
+import { KINDS } from "../board/logic.mjs?v=eb02f395";
+import { snapDay } from "../core/span.mjs?v=eb02f395";
+import { glyph } from "../icons/glyphs.mjs?v=eb02f395";
+import { byName } from "../inputs/color/own.mjs?v=eb02f395";
+import { listCodec } from "../server/rows.mjs?v=eb02f395";
+import { seen } from "../server/menu-spec.mjs?v=eb02f395";
+import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs?v=eb02f395";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -120,11 +120,11 @@ const kept = (y, say) => Object.assign(y, { keep: true, seal: say, acts: (y.acts
 export const frozen = (m, say) => kept(Object.assign({}, m, { add: false, fields: m.fields.map((f) => (f.once ? Object.assign({}, f, { once: say }) : f)) }), say);
 export const pages = (m, at) => seen((m.pages || []).concat(m.solo || [])).map((p) => {
   const T = Object.assign({ key: p.key, label: p.name }, p.only === "page" && { alone: true }), x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.board) return Object.assign(T, { board: p.board });   /* 현황 = 이 주인 하나의 숫자 카드(view/cards.js) */ if (p.open && !x) return null;
-  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.only === true && { only: true } /* 적힌 보기만 */, p.dated === false && x.weekly && { weekly: Object.assign({}, x.weekly, { dated: false, live: true }) } /* 이 탭에서는 날짜 없는 한 주(지금 쓰는 블록만) */, seem(p, x), p.add === false && { add: false }, p.first && { first: p.first } /* 처음 필터 { 열: [값] } — 저장한 적 없는 보기의 처음 꼴(클래스의 진도 탭 = 진행 중만, 대표 261226) */, p.eq && { eqBy: p.by }, p.chart && { chart: p.chart } /* 표 위의 변화 선(dash/trend.js) */, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) && !p.match ? (m.nav === "tab" || p.free || p.fill ? "month" : "tab") : "tab" } : {}, p.fill && { fill: p.fill } /* fill { op, own } = 탭을 열 때 보는 기간의 빈 줄을 마련하는 창구 일(학습계획의 주차) — 그 탭은 한 달씩 넘김 */, p.free && { where: Object.assign({}, x.where, p.where), acts: [], press: p.press || null, add: false });   /* free = 주인 줄로 거르지 않고 고를 것을 늘어놓는 탭(보강의 보강일정 = 보강 수업 캘린더) — 한 달씩 넘기고, 줄을 누르면 press 의 일 */   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
+  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.only === true && { only: true } /* 적힌 보기만 */, p.dated === false && x.weekly && { weekly: Object.assign({}, x.weekly, { dated: false, live: true }) } /* 이 탭에서는 날짜 없는 한 주(지금 쓰는 블록만) */, seem(p, x), p.add === false && { add: false }, p.tap && { tap: p.tap } /* 이 탭에서는 줄을 눌러 펼쳐 적음 */, p.next && { next: true }, p.first && { first: p.first } /* 처음 필터 { 열: [값] } — 저장한 적 없는 보기의 처음 꼴(클래스의 진도 탭 = 진행 중만, 대표 261226) */, p.eq && { eqBy: p.by }, p.chart && { chart: p.chart } /* 표 위의 변화 선(dash/trend.js) */, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) && !p.match ? (m.nav === "tab" || p.free || p.fill ? "month" : "tab") : "tab" } : {}, p.fill && { fill: p.fill } /* fill { op, own } = 탭을 열 때 보는 기간의 빈 줄을 마련하는 창구 일(학습계획의 주차) — 그 탭은 한 달씩 넘김 */, p.free && { where: Object.assign({}, x.where, p.where), acts: [], press: p.press || null, add: false });   /* free = 주인 줄로 거르지 않고 고를 것을 늘어놓는 탭(보강의 보강일정 = 보강 수업 캘린더) — 한 달씩 넘기고, 줄을 누르면 press 의 일 */   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
   if (y && p.say) kept(y, p.say);
   if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by, adds: whoAdds(m, p, at) });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
   if (y && p.free && p.open && drawable(Object.assign({}, y, { tabs: [] }))) return Object.assign(T, { menu: Object.assign({}, y, { tabs: [], pages: [], groupBy: null }), by: "", free: true }, p.term && { term: p.term });
-  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? Object.assign(owned(y, p.by, p.drop), p.own && { own: p.own }) : y, by: p.by }, p.adder && p.add !== false && { adder: p.adder }, p.match && { match: p.match }, p.idBy && { idBy: p.idBy }, p.term && { term: p.term } /* term "owner" = 주인 목록이 보는 기간을 그대로 따름(학습계획) · "row" = 주인 줄의 날짜가 든 달(가정통신문의 일정 · 학생 — 대표 261228) */) : Object.assign(T, { wait: true });   /* 빈 탭 · 준비 중 탭은 그대로 둠(대표 261227) */
+  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? Object.assign(owned(y, p.by, p.drop), p.own && { own: p.own }, (p.groupBy || []).length && { groupBy: p.groupBy } /* 이 탭도 처음부터 묶음(수업의 출결 — 머리의 「출석」 한 번으로 모두) */) : y, by: p.by }, p.adder && p.add !== false && { adder: p.adder }, p.match && { match: p.match }, p.idBy && { idBy: p.idBy }, p.term && { term: p.term } /* term "owner" = 주인 목록이 보는 기간을 그대로 따름(학습계획) · "row" = 주인 줄의 날짜가 든 달(가정통신문의 일정 · 학생 — 대표 261228) */) : Object.assign(T, { wait: true });   /* 빈 탭 · 준비 중 탭은 그대로 둠(대표 261227) */
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
 export function way(m, at, row, cell, panel) {   /* panel = 개별 페이지가 없는 자료여도(보조창만 있는 자료 — 이음 줄이 가는 시간표) */
