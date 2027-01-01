@@ -58,8 +58,9 @@ const ans = (q) => {
   if (q.op === 'examTakers') return { ok: true, rows: F.TAKERS[q.area] };
   if (q.op === 'saveSchoolScore') { Object.assign(F.TAKERS[q.area].find((x) => x.student_id === q.student), 'score' in q ? { score: q.score } : { grade_rank: q.grade_rank }); return { ok: true }; }
   if (q.op === 'markProgressCells') { F.CELLS.forEach((c) => { if (c.no >= q.from && c.no <= q.to) Object.assign(c, { state: q.state || null, by: q.state ? '직접' : null }); }); return { ok: true }; }
+  if (q.op === 'lessonRoutines' && F.RTS) return { ok: true, rows: F.RTS };
   if (q.op === 'lessonRoutines') return { ok: true, rows: [{ attendance: q.attendance || 's1', routines: F.RT }] };
-  if (q.op === 'saveRoutineChecks') { F.RT.forEach((x) => { x.done = Object.values(q.marks)[0].includes(x.id); }); return { ok: true }; }
+  if (q.op === 'saveRoutineChecks') { if (F.RTS) F.RTS.forEach((y) => { if (q.marks[y.attendance]) y.routines.forEach((x) => { x.done = q.marks[y.attendance].includes(x.id); }); }); else F.RT.forEach((x) => { x.done = Object.values(q.marks)[0].includes(x.id); }); return { ok: true }; }
   if (q.op === 'saveBlockStudents') {
     const E = F.DB['수강목록'].filter((x) => q.enrollments.includes(x.수강id)), cls = [...new Set(E.map((x) => x.클래스id))].sort(), T = F.DB['시간표목록'], B = q.block, id = q.timetable || 'nt' + ++made; if (B) T.push(Object.assign(Object.fromEntries(Object.keys(T[0]).map((k) => [k, null])), { row: id, 요일: '일월화수목금토'[B.weekday], 시작: B.start_time, 끝: B.end_time, 적용시작: B.starts_on, 강의실id: B.room_id }));
     Object.assign(T.find((x) => x.row === id), { 클래스: cls.map((c) => F.DB['클래스목록'].find((x) => x.row === c).이름).join(' · '), 클래스ids: '{' + cls + '}' }); F.DB['블록학생'] = (F.DB['블록학생'] || []).filter((x) => x.시간표id !== id).concat(E.map((x) => ({ row: 'b' + id + x.수강id, 시간표id: id, 수강id: x.수강id, 학생: x.학생, 학생id: x.학생id }))); return { ok: true, timetable: id, classes: cls };
@@ -1088,6 +1089,21 @@ await t('수강료 명세서 탭(대표 261231): 더하면 청구 금액 · 이�
     await page.locator('.as .sg button', { hasText: '이번 달 모두' }).click(); await wait(); eq((await L()).filter((x) => /소계|청구 금액/.test(x)), ['소계 240,000원', '소계 240,000원', '청구 금액 480,000원']); assert.match(await page.locator('.as .fs-w').innerText(), /아직 확정하지 않은 금액입니다/); eq(await page.locator('.bb [data-bb="act"]').count(), 0, '확정 전이 섞이면 인쇄 없음');
     await page.locator('.as .pt-b', { hasText: '정보' }).click(); await wait(300); eq(await page.locator('.fs').count(), 0);
   } finally { F.RAW = null; }
+});
+await t('표의 나란한 단추(rest 칸): 읽기 모드에서 한 번에 · 머리의 「모두 …」는 빈 줄만 · Ctrl+Z / 루틴 교차표: 탭 차례 · 칸 · 모두 완료 · 잠긴 학생(대표 270102)', async () => {
+  const f = (key, c, o) => Object.assign({ key, name: key, input: '글', section: '기본', seq: 1, c }, o), opts = ['출석', '지각', '결석'];
+  F.spec.push({ key: '한표', name: '한표', icon: 'M3 3h7v7H3z', menus: [{ ready: true, nav: 'tab', pages: [], tabs: [], sections: [{ key: '기본', name: '기본' }], icon: 'M3 3h7v7H3z', key: '한표/한표', name: '한표', noun: '줄', view: '한표목록', views: ['표', '목록'], table: 'events', need: ['제목'], title: '제목', side: [{ name: '루틴', part: '루틴교차', after: '정보' }], fields: [f('제목', 'title', { lock: true }), f('결과', 'done', { input: '고르기', opts, rest: true })] }] });
+  VIEW['한표목록'] = 'events'; const C0 = COLS.events; COLS.events = { 제목: 'title', 결과: 'done' }; F.DB['한표목록'] = [{ row: 'w1', 제목: '예시 하나', 결과: null }, { row: 'w2', 제목: '예시 둘', 결과: '결석' }, { row: 'w3', 제목: '예시 셋', 결과: null }];
+  const R = (...L) => L.map(([id, name, done]) => ({ id, name, done })); F.RTS = [{ attendance: 'a1', name: '예시 하나', result: '출석', routines: R(['r1', '단어', true], ['r2', '오답', null]) }, { attendance: 'a2', name: '예시 둘', result: '결석', routines: R(['r1', '단어', null], ['r2', '오답', null]) }, { attendance: 'a3', name: '예시 셋', result: '지각', routines: R(['r1', '단어', null], ['r2', '오답', null]) }];
+  try {
+    const edits = () => F.sent.filter((q) => q.op === 'edits').map((q) => q.items.map((x) => [x.src.id, x.value])), marks = () => F.sent.filter((q) => q.op === 'saveRoutineChecks').map((q) => q.marks);
+    await enter(at('한표', '한표')); await page.waitForSelector(M + '.tb-row .bd-sg'); await wait(300); F.sent.length = 0;
+    const row = (n) => page.locator(M + '.tb-row').nth(n), B = (n, t) => row(n).locator('.bd-sg button', { hasText: t }); await B(0, '지각').click({ force: true }); await wait(500); eq(edits(), [[['w1', '지각']]], '표에서도 한 번에 저장'); eq(await B(0, '지각').getAttribute('aria-pressed'), 'true');
+    await page.click(M + '.tb-all'); await wait(500); eq(edits()[1], [['w3', '출석']], '모두 출석 = 빈 줄만'); eq(await B(1, '결석').getAttribute('aria-pressed'), 'true'); await page.keyboard.press('Control+z'); await wait(500); eq(await row(2).locator('[aria-pressed="true"]').count(), 0); await shot('table-seg');
+    await row(0).locator('.tb-c').first().click(); await page.waitForSelector('.as .pt-b'); eq((await page.locator('.as .pt-b').allInnerTexts()).slice(0, 2), ['정보', '루틴']); await page.locator('.as .pt-b', { hasText: '루틴' }).click(); await page.waitForSelector('.as .ck-c'); await wait(300); F.sent.length = 0;
+    const C = (r, c) => page.locator('.as [data-r="' + r + '"][data-c="' + c + '"]'); eq(await C(0, 0).getAttribute('aria-checked'), 'true'); await C(0, 1).click(); await wait(500); eq(marks(), [{ a1: ['r1', 'r2'] }], '그 학생의 목록 모두를 보냄');
+    await C(1, 0).click({ force: true }); await wait(300); eq(marks().length, 1, '결석한 학생은 잠김'); await page.locator('.as .ck-a').first().click(); await wait(500); eq(Object.keys(marks()[1]), ['a3'], '모두 완료 = 아직인 학생만 · 결석은 뺌'); await shot('routine-cross');
+  } finally { F.RTS = null; COLS.events = C0; F.spec.pop(); }
 });
 await t('피드가 비면: 안내 없이 쓰기 상자만(대표 261225)', async () => {
   const m = menu('학교/학교 목록'); m.ready = true; m.views = ['피드']; F.DB[m.view] = []; await enter(at('학교', '학교 목록')); await page.waitForSelector('.bd-fd'); await wait(300); eq(await page.locator('.bd-end .st:visible').count(), 0); await shot('feed-empty');

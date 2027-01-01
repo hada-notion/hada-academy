@@ -9,6 +9,7 @@ import { css, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { N } from "../values/values.js";
 import { boardCss } from "../board/draw.js";
+import { segCss } from "../board/seg.js";
 import { place as slotPut, slotsOf } from "../board/logic.mjs";
 import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js";
 import { filterPop } from "../view/filter-pop.js";
@@ -26,7 +27,7 @@ const MANY = 12;   /* 카드가 그리는 줄 수 — 보이는 것은 들어가
 const AGG = ["합계", "평균"], SHARE = "전체에서의 비율", typeName = (t) => t + (isChart(t) ? " 차트" : isCal(t) ? " 캘린더" : "");
 
 export function dash(box, o) {
-  [viewPopCss, boardCss, numCss, popCss, dashCss].forEach(style);
+  [viewPopCss, segCss, boardCss, numCss, popCss, dashCss].forEach(style);
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: 0 }), els = [], pop = null, FP = null, quiet = false, dead = false;
   const C = Object.fromEntries(o.cols.map((c) => [c.key, c])), label = (k) => C[k].label;
   const D = o.cols.map((c) => Object.assign({}, c, { opts: c.input === "고르기" ? o.opts(c.key) : null }));   /* 옵션까지 아는 열 */

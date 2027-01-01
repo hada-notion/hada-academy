@@ -17,6 +17,7 @@ import { filterPop } from "./filter-pop.js";
 import { byIds, filterTest, kindOf, live, pinIds } from "../table/filter.mjs";
 import { dueText, factList, lend, loose, needOf, nowSpan, order, union } from "./sum-read.mjs";
 import { boardCss } from "../board/draw.js";
+import { segCss } from "../board/seg.js";
 import { numBody, numCss } from "../dash/num.js";
 import { toneOf } from "../inputs/pick-board/draw.js";
 import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, setBtn, sizes, undoKeys } from "../dash/pop.js";
@@ -58,7 +59,7 @@ export function cardsView(host, spec, env) {
 /* 요약 격자 — 대시보드(dash/draw.js)와 같은 이음새(el · send · redraw · focus · show · state · slots · chips · first · destroy)라 페이지 틀의 대시보드 자리에도 그대로 놓임.
    sumDash(놓을 자리, { m, listOf, now, env { prefs, notice, go } }) — 더: move(날) 보는 달 수정 · save() */
 export function sumDash(body, { m, listOf, facts, profit, now, env, nav, day, navTold, part, menus, told }) {   /* told() = 되돌릴 것이 생기거나 없어짐(상단 바 단추) */   /* part({ title, key 그 메뉴, groups [{ name, rows [{ id, t, s }] }] }) = 그림의 한 부분을 누르면 그 줄들을 보조창에(놓인 페이지가 줌 — 없으면 그 메뉴를 엶) */   /* nav = 달 넘기기를 격자 맨 위에(페이지 틀의 대시보드 자리 — 머리에 놓을 곳이 없을 때) · day() = 놓인 페이지가 보는 날(그 페이지의 달 넘기기를 따름) */
-  [spanCss, stateCss, viewPopCss, toolsCss, boardCss, faceCss, numCss, popCss, cardsCss, allCss].forEach(style);
+  [spanCss, stateCss, viewPopCss, toolsCss, segCss, boardCss, faceCss, numCss, popCss, cardsCss, allCss].forEach(style);
   const S0 = tableState({ rows: [], cols: [], groupMax: 0 });   /* 페이지 틀이 읽는 보기 상태 — 줄 · 열이 없는 빈 것 */
   const IS0 = m.cardIs || {}, IS = Object.assign({}, IS0), names = m.cards || Object.keys(IS0); let dead = false, seq = 0, look = null, kept = "null", pop = null, late = false, grid = 4, grid0 = 4, off = false, off0 = false; if (!now.day) now.day = ymd(new Date());
   /* 카드 구성: look = 고친 것 [{ k 카드 이름, w, h, t 차트 종류 }] 또는 null(메뉴 구성 그대로) · kept = 저장해 둔 것 */

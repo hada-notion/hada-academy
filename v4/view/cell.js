@@ -33,7 +33,8 @@ export function cellWidth(c, texts = []) {
   const mark = c.who ? N["크기-20"] + N["간격-붙임"] + N["간격-칸여백"] : c.kind || c.link ? N["크기-16"] + N["간격-붙임"] + N["간격-칸여백"] : N["간격-묶음"];   /* 여럿일 때 하나 늘 때마다 */
   const most = c.input === "긴글" ? N["크기-520"] : N["크기-300"], said = Math.ceil(Math.min(most, Math.max(0, ...texts.map((t) => wide(t) + (c.multi ? (String(t).split(", ").length - 1) * mark : 0))) + N["간격-묶음"] + N["간격-칸여백"] + ((c.who ? N["크기-20"] + N["간격-붙임"] : c.kind && c.input === "고르기" || c.link ? N["크기-16"] + N["간격-붙임"] : 0)) + (c.input === "고르기" ? N["간격-묶음"] : 0)));
   const I = inputOf(c), minW = I.minW ? I.minW(c) : 0;
-  return Object.assign({ minW, w: Math.max(c.slim ? 0 : I.w || N["크기-120"], minW, said, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["크기-20"] + N["간격-기본"] : 0) }, c);
+  const sg = c.rest && !c.ro && Array.isArray(c.opts) ? Math.ceil(c.opts.reduce((a, x) => a + wide(x.t) + N["간격-기본"] * 2, 0) + N["간격-묶음"] * 2) : 0;   /* 나란한 단추가 다 보이는 폭 */
+  return Object.assign({ minW: Math.max(minW, sg), w: Math.max(sg, c.slim ? 0 : I.w || N["크기-120"], minW, said, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["크기-20"] + N["간격-기본"] : 0) }, c);
 }
 export function cellOpen(c, req, x) {
   const I = inputOf(c); let shut = false;

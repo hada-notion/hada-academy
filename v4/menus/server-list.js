@@ -36,6 +36,7 @@ import { threads } from "../server/thread.mjs";
 import { talk } from "../talk/draw.js";
 import { actJobs } from "./acts.js";
 import { cellParts } from "./cell-parts.js";
+import { tabSeat } from "../core/seat.mjs";
 import { noticeParts } from "./notice-part.js";
 import { askForm, startOf } from "./form.js";
 import { ask } from "../core/ask.js";
@@ -369,8 +370,8 @@ export function serverList(m, own, SPEC, whose) {
   const dayAdds = (p, row) => p.adds.map(({ menu, by }) => { let s = null; return { key: menu.key, label: menu.name, icon: menu.icon, form: () => (s = s || serverList(menu, SPEC.own(menu), SPEC, { by, id: row.slice(4) })) }; });
   const asideTab = (key, label, D) => D && { key, label, panel: D.title === label ? Object.assign({}, D, { title: "" }) : D };   /* 보조창의 정보 옆에 부품 하나를 그리는 탭(구성의 side · 글로 온 panel) */
   /* 보조창에만 있던 부품 탭(구성의 side)은 개별 페이지에도 같은 이름의 탭으로 — 같은 페이지는 어디서 열어도 똑같이(대표 261224). 페이지에서만 보이는 탭(변경이력) 앞에 놓음 */
-  const SIDE = (m.side || []).map((x) => { const t = asideTab("side:" + x.name, x.name, subs[x.part]), M = (x.more || []).map((k) => subs[k]).filter(Boolean); return t && M.length ? Object.assign(t, { panel: [t.panel].concat(M) }) : t; }).filter(Boolean);   /* more = 같은 탭 아래에 이어 놓는 부품(수업의 학습기록 아래 과제 · 테스트, 대표 261226) */
-  const withSide = (T) => { if (!T.length || !SIDE.length) return T; const n = T.findIndex((t) => t.alone), at = n < 0 ? T.length : n; return T.slice(0, at).concat(SIDE, T.slice(at)); };
+  const SIDE = (m.side || []).map((x) => { const t = asideTab("side:" + x.name, x.name, subs[x.part]), M = (x.more || []).map((k) => subs[k]).filter(Boolean); if (t && x.after) t.after = x.after; return t && M.length ? Object.assign(t, { panel: [t.panel].concat(M) }) : t; }).filter(Boolean);   /* more = 같은 탭 아래에 이어 놓는 부품(수업의 학습기록 아래 과제 · 테스트, 대표 261226) */
+  const withSide = (T) => { if (!T.length || !SIDE.length) return T; const n = T.findIndex((t) => t.alone), at = n < 0 ? T.length : n; return tabSeat(T, SIDE, at); };
   /* 탭의 추가 = 주인의 딸린 선언에서 추가 창만 빌림(구성의 탭 adder — 목록은 레이아웃이 그림, 대표 261228 "정보탭 말고는 딸린 부품은 없을거야") */
   const lend = (p, row) => { const D = p.adder && !SEAL && subs[p.adder]; return D && D.live ? { name: D.noun + " 추가", why: () => "", open: async (o) => { const L = D.live(row); await L.m.load(); const end = () => L.off(); if (!L.m.start) return end(), null; return L.m.start(o.at, (job) => job.run(), o.notice, (meta, go) => go({ over: () => { end(); if (o.over) o.over(); }, flat: o.flat, home: o.home, at: o.at, now: o.now }), (said) => { if (o.done) o.done(said); }   /* said = 다른 구분으로 적었을 때의 알림 글(과제를 추가했습니다) */); } } : null; };
   /* 현황 탭의 메뉴 카드(mine = 주인 id 가 든 열) = 그 메뉴를 이 주인의 것만 — 탭마다 한 번만 만듦 */
