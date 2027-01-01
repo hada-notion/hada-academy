@@ -661,5 +661,5 @@ test('줄 메뉴가 받을 줄: 여러 줄에 걸친 칸 범위 안에서 열면
 test('이어 적는 표(down): Enter = 다음 줄의 같은 칸 · 끝 줄이면 그대로 · 좁아도 적을 칸이 남으면 이름을 붙여 둠(대표 270102)', () => {
   const shut = (s) => on(s, { type: 'closed', how: 'enter' }).s.sel, pins = (more, w) => view(on(mk(['r1', 'memo'], more), { type: 'viewport', w, h: 400, x: 0, y: 0 }).s).cols.filter((c) => c.pinned).map((c) => c.key);
   assert.deepEqual(shut(mk(['r1', 'memo'], { down: true })), { row: 'r2', col: 'memo' }); assert.deepEqual(shut(mk(['r4', 'memo'], { down: true })), { row: 'r4', col: 'memo' }); assert.deepEqual(shut(mk(['r1', 'memo'])), { row: 'r1', col: 'memo' });
-  assert.deepEqual(pins({ down: true }, 368), ['name']); assert.deepEqual(pins({ down: true }, 280), []); assert.deepEqual(pins({}, 368), []); assert.deepEqual(pins({}, 900), ['name']);
+  assert.deepEqual(pins({ down: true }, 368), ['name']); assert.deepEqual(pins({ down: true }, 270), []); const wide = init({ rows: ROWS, cols: COLS.map((c) => (c.key === 'name' ? { ...c, w: 260 } : c)), down: true }); assert.deepEqual(view(on(wide, { type: 'viewport', w: 368, h: 400, x: 0, y: 0 }).s).cols.slice(0, 1).map((c) => [c.w, c.pinned]), [[228, true]]); assert.deepEqual(pins({}, 368), []); assert.deepEqual(pins({}, 900), ['name']);
 });

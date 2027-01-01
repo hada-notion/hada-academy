@@ -81,6 +81,8 @@ export const tableCss = css`
 .tb-row.dm .tb-t{opacity:.5}
 .tb-row.ls,.tb-row.ls .tb-c.can:hover{background-color:var(--강조-연한바탕)}
 .tb-c.pinl,.tb-hc.pinl,.tb-sc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
+.tb-row>.pin:first-child,.tb-hr>.pin:first-child,.tb-sum>.pin:first-child{box-shadow:calc(var(--선-1) * -1) 0 0 var(--회색-1)}   /* 화면 배율이 125%처럼 어중간하면 밀려난 칸이 왼쪽 끝 1픽셀로 비쳐서 덮음 */
+.tb-row>.pinl:first-child,.tb-hr>.pinl:first-child,.tb-sum>.pinl:first-child{box-shadow:calc(var(--선-1) * -1) 0 0 var(--회색-1),inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
 .tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
 .tb-c.sel::before,.tb-c.rg::before{display:none}
