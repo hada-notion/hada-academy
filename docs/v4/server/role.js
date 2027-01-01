@@ -4,7 +4,7 @@
  * 권한 구분 없음(me 의 open — window.hadaMe.open, 서버 저장소 docs/결정/권한/지금은-권한-구분-없음.md)이면 역할과 상관없이 모두 수정 · 범위 'all'. role() 은 진짜 역할 그대로.
  * 걷은 것: 기기 저장 'hada-v3-role' 읽기 · set()(예시 길의 '강사로 보기' 임시 역할) · 끼운 화면이 위 창을 찾아 올라가던 고리.
  */
-import { BRANCH } from './branch.js?v=66539b90';
+import { BRANCH } from './branch.js?v=4e2858db';
 var PERM = 'hada-v3-perm', ROLES = ['원장', '실장', '강사', '조교'];
 function me() { try { var m = window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
 var rMemo = null;   /* 역할 = 한 작업 안에서 한 번(칸마다 불림, 작업이 끝나면 다시 읽음) */
