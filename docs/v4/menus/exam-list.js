@@ -4,24 +4,24 @@
 //   어떤 시험 · 누가 응시하는가는 서버가 셈(schoolExams · examTakers) — 화면은 만들지 않고 적은 값만 보냄(saveSchoolScore · addExamSubject · addExamRange · addScoreFile)
 //   읽기 모드 = 빈 칸은 바로 적음(이어 적는 목록), 적힌 칸은 편집 모드에서만. 편집 모드 = 모아 두었다가 「저장」
 // 정한 것: 서버 저장소 docs/결정/db/학교시험-자동-생성.md(대표 261209) · docs/결정/db/성적-등급은-시험과-입학-연도로.md · docs/결정/화면/시험성적-화면.md(대표 261231)
-import { dayOf, step, ymd } from "../core/span.mjs?v=ee8e40ed";
-import { css, esc, put, style } from "../core/dom.js?v=ee8e40ed";
-import { popMenu } from "../core/menu.js?v=ee8e40ed";
-import { fillBoard } from "../cross/fill.js?v=ee8e40ed";
-import { icon } from "../icons/icon.js?v=ee8e40ed";
-import { MODE } from "../info/mode.mjs?v=ee8e40ed";
-import { infoModes } from "../info/modes.js?v=ee8e40ed";
-import { seg, segCss } from "../page/seg.js?v=ee8e40ed";
-import { BRANCH } from "../server/branch.js?v=ee8e40ed";
-import { optionLists } from "../server/options.mjs?v=ee8e40ed";
-import { cellText, say } from "../server/rows.mjs?v=ee8e40ed";
-import { inputOf } from "../view/inputs.js?v=ee8e40ed";
-import { listCss, subList } from "../view/sub-list.js?v=ee8e40ed";
-import { stepIn } from "../view/sub-win.js?v=ee8e40ed";
-import { askForm } from "./form.js?v=ee8e40ed";
-import { cuts } from "./fields.mjs?v=ee8e40ed";
-import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=ee8e40ed";
-import { partList } from "./part-list.js?v=ee8e40ed";
+import { dayOf, step, ymd } from "../core/span.mjs?v=dd87dd6c";
+import { css, esc, put, style } from "../core/dom.js?v=dd87dd6c";
+import { popMenu } from "../core/menu.js?v=dd87dd6c";
+import { fillBoard } from "../cross/fill.js?v=dd87dd6c";
+import { icon } from "../icons/icon.js?v=dd87dd6c";
+import { MODE } from "../info/mode.mjs?v=dd87dd6c";
+import { infoModes } from "../info/modes.js?v=dd87dd6c";
+import { seg, segCss } from "../page/seg.js?v=dd87dd6c";
+import { BRANCH } from "../server/branch.js?v=dd87dd6c";
+import { optionLists } from "../server/options.mjs?v=dd87dd6c";
+import { cellText, say } from "../server/rows.mjs?v=dd87dd6c";
+import { inputOf } from "../view/inputs.js?v=dd87dd6c";
+import { listCss, subList } from "../view/sub-list.js?v=dd87dd6c";
+import { stepIn } from "../view/sub-win.js?v=dd87dd6c";
+import { askForm } from "./form.js?v=dd87dd6c";
+import { cuts } from "./fields.mjs?v=dd87dd6c";
+import { WHAT, bad, percent, saved, shown } from "./exam.mjs?v=dd87dd6c";
+import { partList } from "./part-list.js?v=dd87dd6c";
 
 const examCss = css`
 .ex-h{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);padding-bottom:var(--간격-기본);color:var(--회색-6)}
