@@ -9,6 +9,7 @@ import { clean, live, sayRule } from './filter.mjs';
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
 const NARROW = 600;     // 표 상자가 이보다 좁으면 고정 열을 잠시 풂(설정은 그대로)
+const LEFT = 140;   /* 이름을 고정한 뒤 남아야 할 폭 */
 const AGAIN_MS = 600;   // 이 안의 둘째 누름(더블클릭)은 첫 누름의 칸으로 봄 — 첫 누름에 보조창이 열려 표가 밀려도 같은 칸
 const WIN_ROWS = 40;    // 줄이 이 수 이상이면 보이는 줄만 그림
 const WIN_BUF = 12;     // 보이는 줄 위아래 여유 줄
@@ -44,7 +45,7 @@ export function init(o) {
   /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · filter 필터 값(filter.mjs) · dim 거름에서 벗어났지만 잠시 남겨 둔 줄(흐리게) · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
   return { rows, cols, base: { cols, all: ord }, all: ord, order: ord.filter((k) => !cols[k].hidden), sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
     slots: null, groupMax: o.groupMax == null ? GROUP_MAX : o.groupMax,   /* slots = 줄 보기(board/)의 자리 — 표는 늘 null */
-    multiCol: !!o.multiCol, linkGo: !!o.linkGo, leadAside: !!o.leadAside, rowH: o.rowH || 0 };
+    multiCol: !!o.multiCol, linkGo: !!o.linkGo, leadAside: !!o.leadAside, down: !!o.down, rowH: o.rowH || 0 };
 }
 
 // ── 자리 계산 ──
@@ -265,8 +266,8 @@ export function on(s, ev) {
       const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
       return none(up(s, { sel: cellOf(s, A.ri, A.ci), end: A.ri === B.ri && A.ci === B.ci ? null : cellOf(s, B.ri, B.ci), fd: null }));
     }
-    case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝 칸이면 그 줄 첫 칸) · Esc와 그 밖 = 고른 채 */
-      if (ev.how === 'enter') return moveFrom(s, 0, 0, false);
+    case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾(down = 이어 적는 표 — 다음 줄의 같은 칸) · Tab = 오른쪽(줄 끝 칸이면 그 줄 첫 칸) · Esc와 그 밖 = 고른 채 */
+      if (ev.how === 'enter') return moveFrom(s, 0, s.down ? 1 : 0, false);
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
       if (s.sel && !s.rows.includes(s.sel.row)) return moveFrom(s, 0, 0, false);   /* 입력 중에 그 줄이 사라졌음 = 그 자리에 온 줄 */
       return none(up(s, { hold: null }));
@@ -357,7 +358,7 @@ export function rowScroll(i, rowH, vp) {
 
 /* 그릴 값. 색 · 선 · 층은 값 이름 */
 export function view(s) {
-  const narrow = !!(s.vp && s.vp.w && s.vp.w < NARROW); let x = 0;
+  const pw = s.order.reduce((a, k) => a + (pinOn(s, k) ? s.cols[k].w : 0), 0), narrow = !!(s.vp && s.vp.w && s.vp.w < NARROW) && !(s.down && s.vp.w - pw >= LEFT); let x = 0;   /* 좁으면 고정을 풂 — 이어 적는 표는 적을 칸이 보일 만큼 남으면 이름을 붙여 둠(누구 것을 적는지) */
   const cols = s.order.map((k) => { const c = s.cols[k], pinned = pinOn(s, k) && !narrow, o = { key: k, kind: c.kind, w: c.w, ro: !!c.ro, pinned, left: pinned ? x : null, movable: !pinOn(s, k) && !s.group.includes(k) }; if (pinned) x += c.w; return o; });
   const np = cols.filter((c) => c.pinned).length; cols.forEach((c, i) => { c.lastPinned = c.pinned && i === np - 1; });
   const R = rect(s), A = at(s, s.sel), widths = cols.map((c) => c.w);

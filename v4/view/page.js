@@ -93,7 +93,6 @@ import { calPart } from "./cal-part.js";
 import { subList } from "./sub-list.js";
 import { inputOf, idle } from "./inputs.js";
 import { josa } from "../core/josa.mjs";
-import { segHtml, segOne } from "../board/seg.js";
 import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js";
 import { cellFx } from "./cell-fx.js";
 import { EST } from "../paste/own.mjs"; import { manyCells } from "../core/many-cells.mjs";
@@ -208,8 +207,7 @@ export function page(box, o, hk) {
     headEl.classList.remove("one", "tall"); const a = headEl.querySelector(".pg-row>.pt"), b = headEl.querySelector(".pg-row>.pl"), tall = () => foldTools(headEl); if (!(a || b) || !(a || b).parentNode.clientWidth || document.documentElement.dataset.vw === "phone") return; if (!a || a.children.length < 2) return tall();
     const L = b ? b.children : [], wraps = L.length > 1 && L[L.length - 1].getBoundingClientRect().top >= L[0].getBoundingClientRect().bottom; headEl.classList.toggle("one", wraps || a.scrollWidth > a.clientWidth + 1); tall();
   }
-  const tightOf = (t) => t.raw.some((c) => c.rest && !c.ro) && bodyEl.parentNode.clientWidth < N["크기-520"];   /* 나란한 단추가 다 못 들어가는 폭 = 드롭다운 */
-  let TABL = null, wideAt = 0; const headSize = new ResizeObserver(() => { const w = bodyEl.parentNode.clientWidth; if (!dead && w !== wideAt) { wideAt = w; headWas = null; foldTabs(); T.forEach((t, i) => { if (t.tbl && t.raw && !t.edit && t.mode !== DASH && tightOf(t) !== t.tight) { const look = { now: viewNow(t), kept: t.kept }; build(i, { rows: t.rows, cols: t.raw, nums: t.nums }); reorder(i); dress(i, look); } }); } }); headSize.observe(bodyEl.parentNode);
+  let TABL = null, wideAt = 0; const headSize = new ResizeObserver(() => { const w = bodyEl.parentNode.clientWidth; if (!dead && w !== wideAt) { wideAt = w; headWas = null; foldTabs(); } }); headSize.observe(bodyEl.parentNode);
   /* 머리 아래 층의 것을 머리 안의 그 자리 위에 놓음 */
   function over(el, at) { const b = at.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); el.style.setProperty("--w", b.width + "px"); }
 
@@ -827,8 +825,9 @@ export function page(box, o, hk) {
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──
+  /* 표의 칸에 놓인 전송 단추(구성의 acts 가운데 전송) — 목록 줄의 단추와 같은 일(대표 270102 "표에 개별 발송까지") */
+  const sendAt = (L, k) => { const A = (L.acts || {})[k]; return A && A.list ? A.list.find((j) => j.key === "send") : null; }, actHtml = (i, row, col) => { const t = T[i], j = sendAt(listOf(i), col); return j && !t.U.isNew(row) && j.fits(row) ? '<button type="button" class="tb-ab" tabindex="-1">' + esc(j.label) + "</button>" : ""; };
   const cellOf = (i, row, col) => { const t = T[i], L = listOf(i), c = t.colOf[col], b = t.U.bad(row, col), s = b && t.tbl ? t.tbl.state() : null; if (c.when && !b && !fits(i, row, c.when)) return ""; const own = L.draw ? L.draw(row, col) : null; if (own != null) return own;
-    if (c.rest && !c.ro && !b && !t.U.isNew(row) && !(L.fixed && L.fixed(row, col))) return (t.tight ? segOne : segHtml)({ label: c.label, opts: val(c.opts) || [], v: L.value(row, col), at: "" });   /* 표에서도 목록처럼 한 번에(출결) */
     return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && !(Array.isArray(c.opts) && c.opts.some((x) => x && x.dot)) /* 첫 칸이 상태 배지면 줄 아이콘 없음(대표 261226 — 수강료 탭) */ ? (L.leadIcon && L.leadIcon(row)) || (L.icon && L.icon(row)) : null, mark: c.link && c.lead !== true && L.markOf ? L.markOf(row, col) : null, notes: L.notes ? L.notes(row, col) : null, links: c.link ? L.links(row, col).length : 0, est: L.est ? L.est(row, col) : "", bad: b && { t: b.t, err: b.err, on: !!s && !!s.sel && !s.end && !s.line && s.sel.row === row && s.sel.col === col } }); };
 
   /* 목록 뒤의 단추 · 표의 나란한 단추 · 머리의 「모두 …」 — 편집과 상관없이 바로 적음(대표 261231). all = 여러 줄 한 번에(rest 칸은 빈 줄만) */
@@ -853,8 +852,7 @@ export function page(box, o, hk) {
     else if (f.t === "addRow") addRow(i);
     else if (f.t === "filterCol") { P.tools = true; popSet("filter"); FP.want(f.col); }
     else if (f.t === "rowDelete") dropRows(i, f.rows);
-    else if (f.t === "segPop") popMenu({ label: t.colOf[f.col].label, from: f.el, left: true, items: (val(t.colOf[f.col].opts) || []).map((x) => ({ k: x.v, label: x.t, on: x.v === L.value(f.row, f.col) })), pick: (v) => tapMany(i, [f.row], f.col, v) });
-    else if (f.t === "seg") tapMany(i, [f.row], f.col, f.v); else if (f.t === "segAll") tapMany(i, t.tbl.state().rows.filter((row) => !t.U.isNew(row) && !(L.fixed && L.fixed(row, f.col))), f.col, ((val(t.colOf[f.col].opts) || [])[0] || {}).v, true);
+    else if (f.t === "act") pressAct(i, sendAt(L, f.col), f.row, f.el); else if (f.t === "segAll") tapMany(i, t.tbl.state().rows.filter((row) => !t.U.isNew(row) && !(L.fixed && L.fixed(row, f.col))), f.col, ((val(t.colOf[f.col].opts) || [])[0] || {}).v, true);
     else if (f.t === "rowMenu") { rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col }, picksOf(t.tbl.state(), f.row)); }
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");
     else if (f.t === "redo") back(i, t.redo, t.undo, "now");
@@ -873,7 +871,7 @@ export function page(box, o, hk) {
   const gridBox = (L) => '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
   function build(i, r) {
     const t = T[i], L = listOf(i), D = t.early; if (t.tbl) t.tbl.destroy(); t.early = null; if (D && t.mode !== DASH) D.destroy();
-    t.st = "ok"; t.read = Date.now(); t.rows = r.rows.slice(); t.free = r.cols.filter((c) => !c.w) /* 너비를 정하지 않은 열 */; t.raw = r.cols; t.tight = tightOf(t); t.cols = r.cols.map((c, k) => { const lean = t.tight && !k; return cellWidth(t.tight && (lean || c.rest) ? Object.assign({}, c, { slim: true, tight: true }) : c, r.rows.slice(0, SEEN).map((row) => L.text(row, c.key) + (L.notes && !lean /* 좁은 판에서는 이름 열이 이름만큼만 — 학교 학년 때문에 출결이 밀리지 않게 */ ? Object.values(L.notes(row, c.key) || {}).join("  ") : ""))); }); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
+    t.st = "ok"; t.read = Date.now(); t.rows = r.rows.slice(); t.free = r.cols.filter((c) => !c.w) /* 너비를 정하지 않은 열 */; t.cols = r.cols.map((c) => cellWidth(sendAt(L, c.key) ? Object.assign({}, c, { actSay: sendAt(L, c.key).label }) : c, r.rows.slice(0, SEEN).map((row) => L.text(row, c.key) + (L.notes ? Object.values(L.notes(row, c.key) || {}).join("  ") : "")))); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
     t.nums = r.nums; const top = t.nums && t.nums.length && t.mode !== DASH;   /* 숫자 카드가 하나도 없으면 띠도 없음(빈 띠가 표 위에 한 줄 뜸 — 대표 261228) */ t.box.classList.toggle("num", !!top); if (top) style(numCss); const over = L.over && t.mode !== DASH ? L.over(r.rows) : "";   /* over = 표 위의 그림(성적의 점수 변화) — 숫자 카드와 같은 띠 */ if (over) t.box.classList.add("num"); if (!D || t.mode !== DASH) t.box.innerHTML = (top ? numCards(t.nums) : "") + over + gridBox(L); const grid = t.box.lastChild;   /* 줄들 위의 숫자 카드(서버가 센 합) */
     t.cellFx = cellFx({ isNew: t.U.isNew, tbl: () => t.tbl, cols: () => t.cols, noun: L.noun, make: L.make, text: L.text, value: L.value, est: L.est, change: (list) => change(i, list), notice: hk.notice, put: (p) => pasteIn(i, p),
       have: () => (L.make && L.make.have ? L.make.have().concat(t.rows.filter(t.U.isNew).flatMap((row) => L.make.keys(Object.fromEntries(t.cols.map((c) => [c.key, t.U.value(row, c.key)]))))) : []) });
@@ -882,8 +880,8 @@ export function page(box, o, hk) {
   /* 보기 하나를 그 자리에 세움. onSel 을 받음 = 대시보드의 카드 */
   const isCal = (k) => DAYS4.includes(k), viewOf = (i, el, kind, rows, onSel) => (kind === TABLE ? tableOf : isCal(kind) ? calOf : kind === CROSS ? crossOf : kind === BOARD ? kanbanOf : KINDS[kind] ? boardOf : gridOf)(i, el, kind, rows, onSel);
   function tableOf(i, grid, kind, rows, onSel) {
-    const t = T[i], L = listOf(i);
-    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", long: c.input === "긴글", all: c.rest && !c.ro && !onSel ? ((val(c.opts) || [])[0] || {}).t : "", via: !!c.via || !!c.tab, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, text: L.text, html: (row, col) => cellOf(i, row, col), peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), onMany: onSel ? null : () => barSync(i), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
+    const t = T[i], L = listOf(i), down = !!(L.hint && L.hint.next), name = down && !t.cols.some((c) => c.pinned && !c.hidden) ? (t.cols.find((c) => !c.hidden) || {}).key : null;   /* 이어 적는 표(학생마다 한 줄) = 맨 앞의 이름은 옆으로 밀어도 보이고, Enter 로 다음 줄(대표 270102) */
+    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { pinned: !!c.pinned || c.key === name, lead: c.lead === true, quick: quick(c), typed: c.input === "글" || c.input === "긴글", long: c.input === "긴글", all: c.rest && !c.ro && !onSel ? ((val(c.opts) || [])[0] || {}).t : "", via: !!c.via || !!c.tab, sub: !!c.sub, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, leadAside: !!o.under, down, text: L.text, html: (row, col) => { const h = cellOf(i, row, col), a = actHtml(i, row, col); return a ? (h == null ? esc(L.text(row, col)) : h) + a : h; /* 없음(null) = 표가 글로 그림 */ }, peer: hk.peer, keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), onMany: onSel ? null : () => barSync(i), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps,[data-bb]') /* 하단 바의 편집 · 저장 · 취소 · 완료를 눌러도 고른 칸 그대로 — 이어서 Enter · 글자로 고침 */ });
   }
   /* 줄 보기가 쓰는 열 = 표의 열 + 머리에만 있는 글(수강 …). 제목이 따로 있으면 주인 열도 자리에 놓을 수 있음 */
   /* 줄 단추(구성의 acts — 오늘 수업의 「전송」)도 속성: 목록 · 카드의 뒷 칸에서 고르고 뺀다(대표 261230 "버튼 속성을 만들어 놓고 뒷칸에 지정") */

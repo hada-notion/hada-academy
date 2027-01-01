@@ -3,7 +3,7 @@
 //   bulkSend(spec, X) → { name, run({ home, notice }) } — spec = 서버 메뉴 선언의 send { name, kind 무엇을(letter 가정통신문 · report 보고서 · daily 그 날 수업의 일일 보고서 · bill 수강료 안내), cycle 보고서 구분 }
 //     X = { call 창구, here() 지금 관, span() 지금 보는 기간 { from, to }, id 줄 단추면 그 줄 }
 //   noticeJob(def, X) → 줄의 일 — 서버 선언 notice [{ name, kind 발송 구분, id 그 줄의 id 열(없으면 줄 자신), student 학생 id 열 }]: 그 줄 하나의 안내를 미리 보고 보냄(rowNoticePreview · sendRowNotice). X.val(줄, 열) → 글
-//   sendJob(spec, X) → 줄의 일(view/page.js jobs) — spec.row { at 단추가 붙을 열, name, kind } 가 있을 때 그 줄 하나의 확인 창을 엶
+//   sendJob(spec, X) → 줄의 일(view/page.js jobs) — spec.row { at 단추가 붙을 열, name, kind, id 수업 id 열(있으면 그 수업에서 이 줄의 학생만) } 가 있을 때 그 줄 하나의 확인 창을 엶
 // 약속 원본: 서버 저장소 docs/결정/화면/전송은-도구모음-단추와-확인-창.md
 import { docCell } from "../inputs/doc/draw.js";
 import { noticeWin } from "../view/notice-win.js";
@@ -61,8 +61,11 @@ const KIND = {
     show: (r) => [["클래스", r.class], ["기간", r.from && r.to ? md(r.from) + " ~ " + md(r.to) : ""], ["반 본문", docCell(r.class_memo)], ["학생 본문", docCell(r.memo)]],
   },
 };
-const NAME = { bill: () => "수강료 안내", letter: () => "가정통신문", daily: () => "일일 보고서", lesson: () => "일일 보고서", report: (s) => (s.cycle || "") + " 보고서" };
-const AGAIN = { report: true, lesson: true };   /* 이미 보낸 사람을 체크해 다시 보낼 수 있는 것(보고서는 다시 보내면 새 줄) */
+/* 학생 한 명의 주간 · 월간 · 수료 보고서(학생 줄의 단추) — 나머지는 일괄 전송과 같음. X.one = 그 줄의 칸 글 */
+KIND.student = Object.assign({}, KIND.report, { ask: (K, X) => ({ op: "reportList", branch: X.here(), cycle: X.one("구분"), period: X.one("구분") === "수료" ? null : X.one("기간").slice(0, 10), class: X.one("클래스id") }),
+  mine: (r, X) => sid(r) === X.one("학생id") && (X.one("구분") !== "수료" || !r.book_id || r.book_id === X.one("교재id")) });
+const NAME = { bill: () => "수강료 안내", letter: () => "가정통신문", daily: () => "일일 보고서", lesson: () => "일일 보고서", report: (s) => (s.cycle || "") + " 보고서", student: () => "보고서" };
+const AGAIN = { report: true, lesson: true, student: true };   /* 이미 보낸 사람을 체크해 다시 보낼 수 있는 것(보고서는 다시 보내면 새 줄) */
 /* 줄 하나 → 알림톡 창의 한 사람: 서식 글 대신 그 줄의 값을 이름과 함께 늘어놓은 글(서식 글은 서버가 보낼 때 끼움) */
 const person = (spec, K, r) => { const F = K.show(r).filter((x) => has(x[1])), vars = {}; for (const x of F) vars[x[0]] = x[1];
   return { who: K.who(r), sub: Array.isArray(r.to) && r.to.length > 1 ? "받는 사람 " + r.to.length + "명" : "", why: r.why || "", again: r.why === "이미 보냄" && !!AGAIN[spec.kind], vars, tpl: "[" + NAME[spec.kind](spec) + "]" + F.map((x) => "\n\n■ " + x[0] + "\n#{" + x[0] + "}").join(""), raw: r }; };
@@ -91,7 +94,7 @@ export function bulkSend(spec, X) {
   return { name: spec.name || "일괄 전송", run(o) {
     if (!X.here() || (!X.id && spec.cycle !== "수료" && !(X.span() && X.span().from))) return o.notice("관과 기간을 선택한 뒤에 보낼 수 있습니다");
     Promise.all([ask(K.ask(spec, X)), K.also ? ask(K.also(spec, X)) : null]).then(([r, r2]) => {
-      if (!r.ok) return o.notice(r.why);
+      if (!r.ok) return o.notice(r.why); if (K.mine) r = Object.assign({}, r, { rows: r.rows.filter((x) => K.mine(x, X)) }); if (X.only) { r = Object.assign({}, r, { rows: r.rows.filter((x) => x.attendance === X.only) }); if (r2 && r2.ok) r2 = Object.assign({}, r2, { rows: r2.rows.filter((x) => (x.row || x.start) === X.only) }); }   /* 학생 한 명(출결 줄의 단추) */
       const L = (K.rows ? K.rows(r) : (r.rows || []).map((x) => Object.assign({}, x, { why: K.skip(x) }))).concat(r2 && r2.ok ? K.lack(r2) : []); if (K.none && L.every((x) => x.why === BLANK)) return o.notice(K.none);
       const stop = K.stop ? K.stop(r) : "", P = L.map((x) => person(spec, K, x)), go = P.filter((p) => !p.why), see = P.filter((p) => !p.why || p.again);
       (stop || !see.length ? Promise.resolve(null) : withPreview(ask, K.send(spec, X, see.map((p) => p.raw)), P)).then((T) => {
@@ -107,7 +110,7 @@ export function bulkSend(spec, X) {
 }
 const JOB = { many: false, adds: false, danger: false, numbers: false, icon: "send", run: () => Promise.resolve({ ok: false, why: "" }) };   /* 줄의 전송 단추 둘이 같이 쓰는 꼴 — 창을 여는 일이라 run 은 빈 답 */
 export const sendJob = (spec, X) => Object.assign({}, JOB, { key: "send", at: spec.row.at, label: spec.row.name, done: spec.row.name, fits: (row) => condOf(spec.row.when, ymd(new Date()))((k) => (X.val ? X.val(row, k) : "")),
-  open: (rows, o) => bulkSend({ name: spec.row.name, kind: spec.row.kind }, Object.assign({}, X, { id: rows[0].slice(4) })).run({ home: document.body, notice: o.notice }) });
+  open: (rows, o) => bulkSend({ name: spec.row.name, kind: spec.row.kind }, Object.assign({}, X, spec.row.id ? { id: X.val(rows[0], spec.row.id), only: rows[0].slice(4) } : { id: rows[0].slice(4), one: (col) => X.val(rows[0], col) })).run({ home: document.body, notice: o.notice }) });
 /* 안내 하나가 갈 곳 [{ kind, id, student }]: 줄마다 하나 · each { view, by, student, where } 가 있으면 그 줄(수업 · 클래스)에 딸린 학생 모두 */
 const one = (v) => String(v || "").split(", ")[0], aims = async (def, X, rows) => {
   if (!def.each) return rows.map((row) => ({ kind: def.kind, id: one(X.val(row, def.id)), student: def.student ? one(X.val(row, def.student)) : null }));
