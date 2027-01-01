@@ -18,9 +18,7 @@ export const tabsCss = css`
 .pt-dn{display:none}
 .one :is(.pg-row,.as-tabs)>.pt>.pt-b:not([aria-selected="true"]){display:none}
 .one :is(.pg-row,.as-tabs)>.pt .pt-dn{display:flex;color:var(--회색-6)}
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b{height:var(--크기-36);margin:0 0 var(--간격-붙임);border:var(--선-테두리);border-radius:var(--모서리-4)}   /* 접힌 탭은 누르는 단추로 보이게 */
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b::after{display:none}
-.one :is(.pg-row,.as-tabs)>.pt>.pt-b:hover{background:var(--회색-2)}
+.one :is(.pg-row,.as-tabs)>.pt>.pt-b:hover .pt-dn{color:var(--회색-9)}   /* 접힌 탭도 다른 탭과 같은 모양(굵은 글자 + 강조 줄) — 화살표만 더함. 네모 단추로 두지 않음(대표 270102) */
 [data-vw="phone"] .pt-b{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}   /* 휴대폰: 탭 다섯이 한 폭에 — 아이콘만 뺌 */
 [data-vw="phone"] .pt-b>svg{display:none}
 `;

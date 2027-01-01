@@ -22,13 +22,13 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
-.one>.as-head .pt{margin-left:0}   /* 접힌 단추의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-tabs{display:flex;align-items:flex-start;gap:var(--간격-붙임)}   /* 탭 줄 오른쪽 끝 = 그 탭의 돋보기 · 보기 설정 — 한 번에 열림(대표 261227) */
 .as-tabs>.pt{flex:1;min-width:0}   /* 한 줄에 안 들어가면 고른 탭 하나로 접음(asidePut) */
 .as-tabs>.as-gear{margin-top:var(--간격-6)}
 .as-gear[aria-pressed="true"],.as-gear[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .as-head .pt:has(>:nth-child(6)){gap:0}
 .as-head .pt:has(>:nth-child(6))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 여섯 이상(수강 · 학생)이면 사이를 좁혀 다 보이게 */
+.one>.as-head .pt>.pt-b{padding:0 var(--간격-칸여백)}   /* 접히면 하나뿐이라 좁히지 않음 — 글자의 왼쪽 끝 = 본문의 왼쪽 끝 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}
