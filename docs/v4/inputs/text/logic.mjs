@@ -3,7 +3,7 @@
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=dd87dd6c';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=1f998062';
 export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
@@ -165,7 +165,7 @@ export function view(s) {
   const unit = L ? ['', ''] : unitOf(s), wrap = (t) => unit[0] + t + unit[1];   /* 단위는 값에 늘 붙는다: 보일 때는 글로 · 입력 중에는 친 글 바로 앞 · 뒤에 따로 */
   return {
     mode: s.mode, kind: s.kind, multiline: L, text: edit ? s.t : s.v === '' ? '' : wrap(show(s.kind, s.v)), empty: !edit && s.v === '',
-    ph: s.size === '칸' && !s.mode ? '' : (s.ph && PH[s.kind] && !edit && !s.ro ? wrap(s.ph) : s.ph), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */
+    ph: s.size === '칸' && !s.mode ? '' : (s.ph && PH[s.kind] && !s.ro && (unit[0] || unit[1]) ? (/\d/.test(s.ph) ? (edit ? s.ph : wrap(s.ph)) : edit ? '' : s.ph) /* 숫자가 아닌 안내 글에는 단위를 붙이지 않음 */ : s.ph), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */
     inputMode: IM[s.kind] || 'text', max: s.max || 0, readOnly: ro, invalid: !!err, errOn: !!err, err, errIcon: err ? '경고' : '',
     unitOn: !!(unit[0] || unit[1]), unit, align: s.align,
     height: L ? '높이-입력-긴글' : SIZES[s.size], userHeight: L ? s.h : 0, lineHeight: L ? '줄높이-긴글' : '',

@@ -4,18 +4,18 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=dd87dd6c";
-import { ask } from "../core/ask.js?v=dd87dd6c";
-import { manyCells } from "../core/many-cells.mjs?v=dd87dd6c";
-import { check as checkText } from "../inputs/text/logic.mjs?v=dd87dd6c";
-import { plan } from "../paste/logic.mjs?v=dd87dd6c";
-import { textRows } from "../paste/read.mjs?v=dd87dd6c";
-import { josa } from "../core/josa.mjs?v=dd87dd6c";
-import { dayOf, step, ymd } from "../core/span.mjs?v=dd87dd6c";
-import { cellText, codec } from "../server/rows.mjs?v=dd87dd6c";
-import { cellBoard } from "../cells/draw.js?v=dd87dd6c";
-import { subWin } from "../view/sub-win.js?v=dd87dd6c";
-import { columns } from "./fields.mjs?v=dd87dd6c";
+import { condOf } from "../core/cond.mjs?v=1f998062";
+import { ask } from "../core/ask.js?v=1f998062";
+import { manyCells } from "../core/many-cells.mjs?v=1f998062";
+import { check as checkText } from "../inputs/text/logic.mjs?v=1f998062";
+import { plan } from "../paste/logic.mjs?v=1f998062";
+import { textRows } from "../paste/read.mjs?v=1f998062";
+import { josa } from "../core/josa.mjs?v=1f998062";
+import { dayOf, step, ymd } from "../core/span.mjs?v=1f998062";
+import { cellText, codec } from "../server/rows.mjs?v=1f998062";
+import { cellBoard } from "../cells/draw.js?v=1f998062";
+import { subWin } from "../view/sub-win.js?v=1f998062";
+import { columns } from "./fields.mjs?v=1f998062";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */

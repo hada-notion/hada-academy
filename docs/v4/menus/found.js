@@ -2,10 +2,10 @@
 //   FOUND[이름](send 창구) → { ph, min, find(글) → { why, rows [{ t, s, no, row 이미 있는 줄 id, x 찾은 것 }] }, ask(찾은 것) → Promise{ note, fields 물을 칸(menus/form.js), op(값) → 창구에 보낼 것 }, after(답) → 알릴 글 }
 //   finder(이름, { call, form 물을 칸 창에 넘길 H, noun }) → { open({ home, at, notice, own(찾던 글) 직접 적기, done(줄, 알릴 글) }) }
 // 정한 것: 서버 저장소 docs/기준/화면/기획결정-261214.md 흐름 07(교재) · docs/결정/db/학교시험-자동-생성.md(학교는 나이스 검색, 학사일정 가져오기 기본 켬) · 교재비 받기 기본 켬(대표 261209)
-import { josa } from "../core/josa.mjs?v=dd87dd6c";
-import { say } from "../server/rows.mjs?v=dd87dd6c";
-import { findWin } from "../view/find-win.js?v=dd87dd6c";
-import { askForm } from "./form.js?v=dd87dd6c";
+import { josa } from "../core/josa.mjs?v=1f998062";
+import { say } from "../server/rows.mjs?v=1f998062";
+import { findWin } from "../view/find-win.js?v=1f998062";
+import { askForm } from "./form.js?v=1f998062";
 
 const won = (n) => (n ? Number(n).toLocaleString("ko-KR") + "원" : ""), join = (...a) => a.filter(Boolean).join(" · "), CHECK = { input: "체크" };
 export const FOUND = {
@@ -20,8 +20,8 @@ export const FOUND = {
       return { note: join(b.title, b.publisher, won(b.price)), fields: [
         ...(names.length ? [Object.assign({ key: "toc", name: "목차 " + names.length + "개 넣기", start: { is: true } }, CHECK)] : []),
         { key: "units", name: "전체 분량", input: "글", kind: "숫자", when: names.length ? { col: "toc", not: ["true"] } : null },
-        Object.assign({ key: "charge", name: "교재비 받기", start: { is: !!b.price } }, CHECK), { key: "price", name: "교재비", input: "글", kind: "금액", start: { is: b.price ? String(b.price) : "" }, when: { col: "charge", is: ["true"] }, need: true },
-      ], op: (v) => Object.assign({ op: "registerBook", found: { isbn13: b.isbn13 }, charge: !!v.charge }, v.toc ? { unit_names: names } : v.units ? { units: v.units } : {}, v.charge ? { price: v.price } : {}) };
+        { key: "price", name: "가격", input: "글", kind: "금액", start: { is: b.price ? String(b.price) : "" } } /* 라이브러리의 가격 — 청구서에 담을 때 들어가는 금액(대표 270101) */,
+      ], op: (v) => Object.assign({ op: "registerBook", found: { isbn13: b.isbn13 }, charge: !!v.price }, v.toc ? { unit_names: names } : v.units ? { units: v.units } : {}, v.price ? { price: v.price } : {}) };
     },
     id: (r) => r.book.id, after: () => "",
   }),
