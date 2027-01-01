@@ -28,6 +28,8 @@ export const faceCss = css`
 .ds-t{font-weight:var(--굵기-700)}
 .ds-u{flex:none;height:var(--크기-18);margin:var(--간격-붙임) 0 var(--간격-칸여백);font-size:var(--글자-12);line-height:1.5;color:var(--회색-6)}
 .ds-c.num .ds-h{height:auto}
+.ds-h:has(>.pd){flex-wrap:wrap;height:auto;min-height:var(--크기-24);row-gap:var(--간격-붙임)}   /* 좁은 카드 = 이름 아랫줄에 기간 — 이름이 잘리지 않게 */
+.ds-h:has(>.pd)>.ds-t{flex-shrink:0;max-width:100%}
 .ds-c.num .ds-t{font-weight:var(--굵기-400)}
 .ds-m{flex:none;height:var(--크기-28);display:flex;align-items:center;gap:var(--간격-2);padding:0 var(--간격-6);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-13);color:var(--회색-6);cursor:pointer}
 .ds-m:hover,.ds-m[aria-expanded="true"]{background:var(--회색-2)}

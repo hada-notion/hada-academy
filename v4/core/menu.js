@@ -39,5 +39,5 @@ export function popMenu(o) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); B[(n + (e.key === "ArrowDown" ? 1 : -1) + B.length) % B.length].focus(); }
     else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); close(true); }
   });
-  B[0].focus({ preventScroll: true });
+  (B.find((b) => b.classList.contains("on")) || B[0]).focus({ preventScroll: true });   /* 지금 값에서 시작 */
 }

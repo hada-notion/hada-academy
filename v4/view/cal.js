@@ -24,7 +24,7 @@ import { infoRows } from "../info/rows.js";
 import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { asideCss, asideFrame, asideGrip, asideHead, asideMove, asidePut } from "../page/aside.js";
 import { spanCss, spanNav } from "../page/span.js";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
+import { toolsCss, toolBtns, toolRow, foldTools } from "../page/tools.js";
 import { optPop, viewPopCss, LAY } from "../page/viewpop.js";
 import { popMenu } from "../core/menu.js";
 import { tabsCss } from "../page/tabs.js";
@@ -126,7 +126,7 @@ export function calView(host, spec, env) {
     const L = CHIPS(), t = term(), was = differ(), dirty = Object.values(was).filter(Boolean).length;
     put(headEl, pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, twin: TWIN && TWIN.name, help: m.help, row: spanNav({ unit: t.unit, label: t.label, seg: { list: V, cur: look().cal } }) + toolBtns({ keys: ["search", "settings", "print"].concat(adds().length ? "add" : [], "aside"), add: (m.make || {}).name || (m.noun ? m.noun + " 추가" : ""), on: { settings: tools, aside: asideOn(), search: !!q }, find: finding, dirty, chips: L.map((c, i) => {
       const on = picked(c), one = on.length ? c.opts().find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, all: !on.length, dirty: c.rule != null ? on.length > 0 : !same(on, FIRST[c.k]), name: c.name, t: c.name + " " + (on.map((v) => (c.opts().find((o) => o.v === v) || { t: v }).t).join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0 }; }) }), under: tools ? toolRow({ icon: "cal", dirty, still: !moved(), chips: offChips(), on: { filter: now.filter.rules.some(live), sort: look().sort.length > 0, group: groups() && !!look().group }, was: Object.assign({}, was, { filter: ruled() }), open: TOOLS.at() }) : "" }));
-    const f = headEl.querySelector(".pl-find"); FI.box.hidden = !f; if (f) over(FI.box, f); TOOLS.draw();
+    foldTools(headEl); const f = headEl.querySelector(".pl-find"); FI.box.hidden = !f; if (f) over(FI.box, f); TOOLS.draw();
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
   function draw() {
@@ -331,7 +331,7 @@ export function calView(host, spec, env) {
   }
   /* Alt+휠 = 확대 · 축소(위로 = 크게): 주간은 눈금 간격, 월간은 보이는 주 */
   lookWheel(box, look, setLook);
-  const size = new ResizeObserver(() => { if (!dead && read && !why) draw(); }); size.observe(box);
+  const size = new ResizeObserver(() => { if (!dead && read && !why) { head(); draw(); } }); size.observe(box);
   window.addEventListener("pointerdown", away, true); window.addEventListener("keydown", key); window.addEventListener("focus", renew); window.addEventListener(FRESH, renew);
   head(); box.innerHTML = "";
   if (!isTable(look())) box.innerHTML = waitBox({ mode: look().cal, day: now.day });   /* 저장한 보기를 읽는 동안 */

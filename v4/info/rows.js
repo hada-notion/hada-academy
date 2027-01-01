@@ -37,8 +37,8 @@ export const infoCss = css`
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-n{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);font-size:var(--글자꼴-본문-크기)}
 .if-v.mk .if-n,.if-v:has(.pk .lk-m) .if-n /* 고르기 칸 안의 아이콘(이어진 학생 · 클래스)도 그만큼 밀어 덧글이 이름과 겹치지 않게 */{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
-.if-n i{font-style:normal;visibility:hidden}
-.if-n b{font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
+.if-n i{flex:none;font-style:normal;visibility:hidden}
+.if-n b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}

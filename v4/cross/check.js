@@ -12,13 +12,14 @@ const checkCss = css`
 .ck-b.ck-b{max-width:none}   /* 개별 페이지의 정보 줄 너비에 갇히지 않게 — 루틴이 많으면 끝 열까지 보임 */
 .ck-b .cr-f{width:fit-content;min-width:min(100%,var(--크기-520))}
 .ck-b .cr{width:100%}
-.ck-b .cr.live thead th{height:auto;padding-block:var(--간격-기본);white-space:normal;vertical-align:top}
+.ck-b .cr.live thead th{height:auto;padding-block:var(--간격-기본);vertical-align:top}
 .ck-b .cr.live thead th:first-child{vertical-align:middle}
 .ck-b .cr.live tr>th:first-child{min-width:var(--크기-80);padding-inline:var(--간격-기본)}   /* 보조창 기본 폭에서 루틴 셋과 끝 열이 다 보이게 */
-.ck-b .cr.live .x{min-width:var(--크기-64);padding-inline:var(--간격-붙임)}
-.ck-b .cr.live tbody th{white-space:nowrap}
+.ck-b .cr.live .x{min-width:var(--크기-56);padding-inline:var(--간격-2)}
+.ck-b .cr.live thead .x{font-size:var(--글자-12)}
+.ck-b .cr.live thead .n{min-width:var(--크기-44);padding-inline:var(--간격-2)}
+.ck-b .cr-t{max-width:var(--크기-96)}
 .ck-b .cr.live tbody th small{display:inline;margin-left:var(--간격-붙임);font-weight:var(--굵기-400)}
-.ck-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}   /* 긴 이름 = 단어에서 줄을 바꿔 두 줄까지, 나머지는 올리면 보임 */
 .ck-c{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer;outline:none}
 .ck-c i{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);border:var(--선-테두리);border-radius:var(--모서리-4);color:var(--초록-6)}
 .ck-c:hover i,.ck-c:focus-visible i{border-color:var(--강조)}
@@ -39,7 +40,6 @@ export function checkBoard(host, D, o) {
     put(host, framed(crossHtml({ name: G.label, live: true, corner: G.corner, ys: YS, xs: XS,
       cell: (y, x) => { const c = at.get(y.k + "|" + x.k), no = why(y); return c ? '<button type="button" role="checkbox" class="ck-c' + (no ? " no" : "") + '" data-r="' + y.r + '" data-c="' + x.c + '" aria-checked="' + on(c) + '" aria-label="' + esc(y.t + " · " + x.t) + '"' + (no ? ' aria-disabled="true" title="' + esc(no) + '"' : "") + "><i>" + (on(c) ? icon("check", 14, 2) : "") + "</i></button>" : "–"; },
       ends: [{ k: "n", t: G.end, at: (y) => { const L = G.xs.map((x) => at.get(y.k + "|" + x.k)).filter(Boolean); return why(y) && !L.some(on) ? "" : L.filter(on).length + "/" + L.length; } }] })));
-    [...host.querySelectorAll("thead th.x")].forEach((th, c) => { const b = document.createElement("span"); b.className = "ck-t"; b.textContent = th.title = G.xs[c].t; th.replaceChildren(b); });
     if (G.all) [...host.querySelectorAll("thead th.x")].forEach((th, c) => { if (!open(G.xs[c]).length) return; const b = document.createElement("button"); b.type = "button"; b.className = "ck-a"; b.dataset.all = c; b.textContent = G.all; b.setAttribute("aria-label", G.xs[c].t + " " + G.all); th.appendChild(b); });
     const back = had && (had.all != null ? host.querySelector('[data-all="' + had.all + '"]') : box(had.r, had.c)); if (back) back.focus({ preventScroll: true });
   }

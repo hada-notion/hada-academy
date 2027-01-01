@@ -322,7 +322,7 @@ export function table(box, o) {
     const all = e.target.closest(".tb-all"); if (all) { if (!edit) apply([{ t: "segAll", col: all.dataset.all }]); return; }
     if (noClick || edit || e.target.closest(".tb-hr")) return;
     const h = hit(e.target); if (!h) return;
-    const sg = !e.shiftKey && !e.ctrlKey && !e.metaKey && onSeg(h, e); if (sg) { send({ type: "pick", row: h.row, col: h.col }); focus(); return apply([{ t: "seg", row: h.row, col: h.col, v: sg.dataset.v }]); }
+    const sg = !e.shiftKey && !e.ctrlKey && !e.metaKey && onSeg(h, e); if (sg) { send({ type: "pick", row: h.row, col: h.col }); focus(); return apply([sg.dataset.v === undefined ? { t: "segPop", row: h.row, col: h.col, el: sg } : { t: "seg", row: h.row, col: h.col, v: sg.dataset.v }]); }
     send({ type: "press", row: h.row, col: h.col, box: onBox(h, e), detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
     focus();
   });

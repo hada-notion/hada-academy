@@ -25,6 +25,7 @@ const printCss = css`
 .pr-b thead,.pr-p .cr thead{display:table-header-group}
 .pr-p .cr :is(th,td){position:static;height:auto;padding:var(--간격-붙임);text-align:center;vertical-align:middle}
 .pr-p .cr tr>th:first-child{text-align:left}
+.pr-p .cr-t{max-width:none;white-space:normal}   /* 종이에는 올려 볼 수 없으니 전체 글 */
 .pr-p.card{width:210mm;min-height:297mm}
 .pr-g{display:flex;justify-content:space-between;padding-bottom:var(--간격-기본);border-bottom:var(--선-테두리);font-size:var(--글자-11);color:var(--회색-6)}
 .pr-t{padding:var(--간격-칸여백) 0;font-size:var(--글자-20);font-weight:var(--굵기-700)}

@@ -33,6 +33,9 @@ export const crossCss = css`
 .cr.full tbody th small{font-size:var(--글자-12);font-weight:var(--굵기-400)}
 .cr.full .n{background:var(--회색-1);font-weight:var(--굵기-600);color:var(--회색-7)}
 .cr.live{font-variant-numeric:tabular-nums}
+.cr-t{display:inline-block;max-width:var(--크기-120);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}   /* 줄 · 열 이름은 한 줄 — 길면 … 로 줄이고 마우스를 올리면 전체 글(대표 270102) */
+.cr tbody .cr-t{max-width:var(--크기-200)}
+.cr.wide .cr-t{max-width:100%}
 .cr.live tr>:last-child{border-right:0}
 .cr.live tbody tr:last-child>*{border-bottom:0}
 .cr.live tr>th:first-child{box-shadow:var(--선-1) 0 0 var(--회색-3)}   /* 옆으로 굴려도 첫 열의 경계가 보이게 */
@@ -89,10 +92,11 @@ export const book = (L) => L.map((x) => '<section class="cr-b" aria-label="' + e
 export const keys = (L, act) => '<div class="cr-k">' + L.map(([m, t]) => "<span>" + m + esc(t) + "</span>").join("") + (act ? '<button type="button" class="xp-l" data-xp="icons">' + esc(act) + "</button>" : "") + "</div>";
 export const card = (id, t, s) => '<button type="button" tabindex="-1" class="cr-c" data-id="' + esc(id) + '" title="' + esc(t) + '"><b>' + esc(t) + "</b>" + small(s) + "</button>";
 export const blank = (id, t) => '<button type="button" class="cr-c cr-p" data-put="' + esc(id) + '">' + esc(t) + "</button>";
+const named = (o, t) => (o.full ? esc(t) : '<span class="cr-t" title="' + esc(t) + '">' + esc(t) + "</span>");
 export function crossHtml(o) {
   const ax = (a, k) => (o.more || o.live ? (o.more ? ' tabindex="0"' : "") + ' data-ax="' + a + '" data-k="' + esc(k) + '"' : ""), more = (a) => '<button type="button" class="cr-a" data-more="' + a + '">' + esc(o.more[a]) + "</button>", last = o.more ? '<td class="x"></td>' : "";
-  const E = o.ends || [], th = (x) => '<th class="x' + (x.hue || "") + '" scope="col"' + ax("x", x.k) + ">" + esc(x.t) + small(x.s) + "</th>", n = (t) => '<td class="n">' + esc(t) + "</td>", live = (y, x, i, j) => (o.live ? (/ now/.test(x.hue) ? " now" : "") + (o.mine ? o.mine(y, x) : "") + '" data-c="' + i + "," + j : "");
+  const E = o.ends || [], th = (x) => '<th class="x' + (x.hue || "") + '" scope="col"' + ax("x", x.k) + ">" + named(o, x.t) + small(x.s) + "</th>", n = (t) => '<td class="n">' + esc(t) + "</td>", live = (y, x, i, j) => (o.live ? (/ now/.test(x.hue) ? " now" : "") + (o.mine ? o.mine(y, x) : "") + '" data-c="' + i + "," + j : "");
   return (o.say ? '<div class="cr-s">' + esc(o.say) + "</div>" : "") + (o.frame ? '<div class="cr-f">' : "") + '<table class="cr' + (o.full ? " full" : (o.live ? " live" : "") + (o.low ? " low" : "") + (o.wide ? " wide" : "")) + '" style="--n:' + o.xs.length + '" aria-label="' + esc(o.name) + '"><thead><tr><th scope="col">' + esc(o.corner) + "</th>" + o.xs.map(th).join("") + E.map((x) => '<th class="n" scope="col"' + ax("e", x.k) + ">" + (x.face || esc(x.t)) + small(x.face && x.t) + "</th>").join("") + (o.more ? '<td class="x">' + more("x") + "</td>" : "") + "</tr></thead><tbody>" +
-    o.ys.map((y, i) => (y.group ? '<tr class="g"><th scope="row" data-ax="g" data-k="' + esc(y.k) + '" aria-expanded="' + !y.fold + '">' + icon(y.fold ? "right" : "down", 14) + esc(y.t) + small(y.s) + "</th>" + o.xs.map((x) => "<td>" + esc(o.total(y, x)) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + "</tr>" : '<tr><th scope="row"' + ax("y", y.k) + ">" + (y.face || esc(y.t)) + small(y.s) + "</th>" + o.xs.map((x, j) => '<td class="x' + live(y, x, i, j) + '">' + o.cell(y, x) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + last + "</tr>")).join("") + (o.more ? '<tr><td class="x" colspan="' + (o.xs.length + 2) + '">' + more("y") + "</td></tr>" : "") +
+    o.ys.map((y, i) => (y.group ? '<tr class="g"><th scope="row" data-ax="g" data-k="' + esc(y.k) + '" aria-expanded="' + !y.fold + '">' + icon(y.fold ? "right" : "down", 14) + esc(y.t) + small(y.s) + "</th>" + o.xs.map((x) => "<td>" + esc(o.total(y, x)) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + "</tr>" : '<tr><th scope="row"' + ax("y", y.k) + ">" + (y.face || named(o, y.t)) + small(y.s) + "</th>" + o.xs.map((x, j) => '<td class="x' + live(y, x, i, j) + '">' + o.cell(y, x) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + last + "</tr>")).join("") + (o.more ? '<tr><td class="x" colspan="' + (o.xs.length + 2) + '">' + more("y") + "</td></tr>" : "") +
     (o.foot || []).map((f) => '<tr class="sum"><th scope="row">' + esc(f.t) + "</th>" + o.xs.map((x) => n(f.at(x))).join("") + E.map((e) => n(e.all || "")).join("") + "</tr>").join("") + "</tbody></table>" + (o.frame ? "</div>" : "");
 }

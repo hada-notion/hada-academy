@@ -57,7 +57,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-b.prev::before{display:none}
 .cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
 .cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
-.cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);justify-self:start;max-width:calc(100% - var(--간격-묶음));height:var(--크기-20);margin:0 var(--간격-기본);padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);color:var(--회색-7);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);justify-self:start;max-width:calc(100% - var(--간격-묶음));height:var(--크기-20);margin:0 var(--간격-기본);padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);color:var(--회색-7);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .cx-m>i{font-style:normal}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
@@ -114,6 +114,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-rl .cx-ev>i{flex:none;width:var(--크기-96);font-weight:var(--굵기-400);color:var(--회색-6);white-space:nowrap}
 .cx-rl .cx-ev>span{order:2;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cx-rl .cx-ev>em{order:3;flex:none;padding:0 var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);font-style:normal;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);line-height:var(--크기-20)}
+.cx:is([data-part="월간"],.week){overflow-x:auto}
+.cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-60)*var(--n) + var(--w,0rem));box-sizing:border-box}   /* 보조창 옆 · 태블릿처럼 좁은 자리: 이름이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx{overflow-x:auto}   /* 휴대폰: 모양은 그대로, 글이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-96)*var(--n) + var(--w,0rem));box-sizing:border-box}
 [data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */

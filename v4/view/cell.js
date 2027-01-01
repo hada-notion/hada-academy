@@ -19,7 +19,7 @@ import { N } from "../values/values.js";
 export const cellCss = css`
 .cl-lead{min-width:0;display:flex;align-items:center;gap:var(--간격-붙임)}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cl-n{flex:none;margin-left:var(--간격-6);white-space:nowrap;color:var(--회색-7)}
+.cl-n{flex:0 9999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:var(--간격-6);white-space:nowrap;color:var(--회색-7)}
 .cl-hot{color:var(--주황-7)}
 .cl-dim{color:var(--회색-5)}
 .cl-bad{position:absolute;inset:var(--칸선);z-index:var(--층-겹침-위);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7);pointer-events:none}
@@ -33,7 +33,7 @@ export function cellWidth(c, texts = []) {
   const mark = c.who ? N["크기-20"] + N["간격-붙임"] + N["간격-칸여백"] : c.kind || c.link ? N["크기-16"] + N["간격-붙임"] + N["간격-칸여백"] : N["간격-묶음"];   /* 여럿일 때 하나 늘 때마다 */
   const most = c.input === "긴글" ? N["크기-520"] : N["크기-300"], said = Math.ceil(Math.min(most, Math.max(0, ...texts.map((t) => wide(t) + (c.multi ? (String(t).split(", ").length - 1) * mark : 0))) + N["간격-묶음"] + N["간격-칸여백"] + ((c.who ? N["크기-20"] + N["간격-붙임"] : c.kind && c.input === "고르기" || c.link ? N["크기-16"] + N["간격-붙임"] : 0)) + (c.input === "고르기" ? N["간격-묶음"] : 0)));
   const I = inputOf(c), minW = I.minW ? I.minW(c) : 0;
-  const sg = c.rest && !c.ro && Array.isArray(c.opts) ? Math.ceil(c.opts.reduce((a, x) => a + wide(x.t) + N["간격-기본"] * 2, 0) + N["간격-묶음"] * 2) : 0;   /* 나란한 단추가 다 보이는 폭 */
+  const sg = c.rest && !c.ro && Array.isArray(c.opts) ? Math.ceil((c.tight ? Math.max(...c.opts.map((x) => wide(x.t))) + N["크기-20"] + N["간격-기본"] * 2 : c.opts.reduce((a, x) => a + wide(x.t) + N["간격-기본"] * 2, 0)) + N["간격-묶음"] * 2) : 0;   /* 나란한 단추가 다 보이는 폭 */
   return Object.assign({ minW: Math.max(minW, sg), w: Math.max(sg, c.slim ? 0 : I.w || N["크기-120"], minW, said, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["크기-20"] + N["간격-기본"] : 0) }, c);
 }
 export function cellOpen(c, req, x) {
