@@ -9,6 +9,7 @@ import { numBody } from "../dash/num.js";
 import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
 import { BRANCH } from "../server/branch.js";
 
+export const ofHalls = (c) => !!c && !!c.all && c.all !== true;   /* all 이 글자 · 목록 = 모든 관의 값을 그리는 카드 · true = 줄을 자르지 않는 보통 카드 */
 export const HALLS = "관", FEW_HALLS = 4;   /* 이보다 많으면 숫자 아래는 관 수만, 관마다는 한 줄에 한 관 */
 export const allCss = css`
 .ds-c.halls{height:auto;padding:0;border:0;background:none}
