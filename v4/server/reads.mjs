@@ -1,26 +1,26 @@
 // 읽기 모아 보내기 — 같은 때 부른 읽기를 몇 묶음으로 보내고, 똑같은 물음은 한 번만 물음. 저장은 여기를 거치지 않고 바로 감.
 //   reads(send) → { read(op) → 답(Promise), is(op) 모을 수 있는 읽기인지 · quiet(op) 읽기만 하는 다른 물음인지, saves(op) 사람이 한 저장인지, stir(op) 저장을 보낼 때 · 끝날 때 부름(그 앞에 보낸 읽기의 답을 뒤의 물음과 나누지 않게) }
-//   목록 한 벌(조건 · 기간이 없는 slice)은 답을 기억함: 다시 물으면 기억한 답을 바로 주고 뒤에서 다시 읽어, 줄이 달라졌으면 changed() 를 부름. 저장하면 모두 잊음(옵션 목록은 그 표를 고친 저장일 때만)
+//   목록 한 벌(조건이 없는 slice — 기간을 물은 것도)은 답을 기억함: 다시 물으면 기억한 답을 바로 주고 뒤에서 다시 읽어, 줄이 달라졌으면 changed() 를 부름. 저장하면 모두 잊음(옵션 목록은 그 표를 고친 저장일 때만)
 //   서버가 묶음(op reads)을 모르면 하나씩 LANES 개까지만 나란히 보냄
 // 기준: 서버 저장소 docs/결정/화면/읽기는-모아서-한-번에.md
-const LANES = 3, PACK = 8, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables"];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
-const QUIET = ["imageUrl", "imageUrls", "readDocFiles", "addDocFile", "linkCard", "thread", "search", "searchSchools", "searchBooks", "progressCells", "lessonRoutines", "trashPreview", "trashList", "findSame", "schoolExams", "examTakers", "integrations", "roleList", "reportView", "letterView", "noticeLook", "profitView"];   /* 모으지는 않지만 바꾸는 것도 없는 물음 — 기억한 목록을 잊지 않음 */
+const LANES = 3, PACK = 8, ONE = ["profitView", "personBoard"] /* 서버의 묶음에는 못 들어가 혼자 가지만 목록처럼 기억함(현황이 부름) */, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables", ...ONE];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
+const QUIET = ["imageUrl", "imageUrls", "readDocFiles", "addDocFile", "linkCard", "thread", "search", "searchSchools", "searchBooks", "progressCells", "lessonRoutines", "trashPreview", "trashList", "findSame", "schoolExams", "examTakers", "integrations", "roleList", "reportView", "letterView", "noticeLook", "billNoticeCheck", "claudeAsk", "claudeReady", "customValues", "dailyReports", "fetchBookDetail", "kioskGet", "legalDoc", "letterList", "me", "receiptPrint", "reportList", "threadList"];   /* 모으지는 않지만 바꾸는 것도 없는 물음 — 기억한 목록을 잊지 않음 */
 const SAVES = /^(edits|create|save|set|add|confirm|correct|cancel|pay|refund|fix|move|submit|turn|give|assign|copy|complete|send|register|import|link|remove|revoke|trash|restore|undo|revert|apply|sweep|decide|mark)/, NOT_SAVE = /Preview$|^(linkCard|addDocFile|setViewPref|markRead)$/;   /* 하단 바의 「저장 중」이 셀 일 — 사람이 눌러 바뀌는 것만(저절로 나가는 마련 · 읽음 · 보기 설정은 아님) */
-const ALONE = (x) => x.op.op === "menuSpec";   /* 메뉴 구성은 혼자 감 — 화면은 기기에 둔 구성으로 먼저 그리는데, 같은 묶음의 표가 이것을 기다리지 않게 */
+const ALONE = (x) => x.op.op === "menuSpec" || ONE.includes(x.op.op);   /* 메뉴 구성은 혼자 감 — 화면은 기기에 둔 구성으로 먼저 그리는데, 같은 묶음의 표가 이것을 기다리지 않게 */
 /* 기억: SURE 안에 읽은 것은 다시 묻지 않음(옵션 목록은 어느 화면이나 쓰고 드물게 바뀌어 STEADY) · OLD 가 지난 것은 보이지 않고 새로 읽음 */
 /* 읽는 데 오래 걸리는 보기 — 서버는 묶음을 차례로 읽고 한꺼번에 답하므로, 빠른 물음이 이것을 기다리지 않게 따로 보냄(빠른 물음의 자리 하나는 늘 남김) */
 export const SLOW = ["통합캘린더", "시간표목록", "수강목록", "수강료", "전체관", "출석목록"] /* 이 차례로 나눔 — 가장 오래 걸리는 둘(통합캘린더 · 수강료)이 한 묶음에 들지 않게 */, slowly = (x) => x.op.op === "slice" && SLOW.includes(x.op.name);
-const SURE = 5000, STEADY = 60000, OLD = 600000, MANY = 60, OPTION = "옵션항목", keeps = (op) => op.op === "slice" && !op.eq, life = (op) => (op.range ? SURE : OLD);   /* 기간을 물은 목록은 SURE 안에서만 씀 — 한 화면을 여는 동안 같은 달을 두 번 묻지 않게 · 지나면 묵은 답을 보이지 않고 새로 물음 */
+const SURE = 5000, STEADY = 60000, OLD = 600000, MANY = 150, OPTION = "옵션항목", keeps = (op) => (op.op === "slice" && !op.eq) || ONE.includes(op.op);   /* 한 번 연 페이지는 뒤로 와도 기다리지 않음: 기간을 물은 목록도 OLD 까지 기억한 것을 먼저 보이고 뒤에서 다시 읽음(대표 270101) */
 export function reads(send, changed, now = Date.now) {
   let Q = [], busy = 0, slow = 0, soon = false, single = false, turn = 0;
   const LIVE = new Map();   /* 물음 글 → 아직 답이 안 온 물음 */
   const copy = (x) => (x && typeof x === "object" ? structuredClone(x) : x);
   const MEM = new Map();   /* 물음 글 → { v 답, at 읽은 때, name 보기 } */
-  let told = false; const tell = () => { if (told || !changed) return; told = true; setTimeout(() => { told = false; changed(); }, 30); };
+  const said = (op, v) => (op.op === "slice" ? [v.rows, v.sum] : v); let told = false; const tell = () => { if (told || !changed) return; told = true; setTimeout(() => { told = false; changed(); }, 30); };
   function learn(x, v) {
     if (!keeps(x.op) || x.sent !== turn) return; const was = MEM.get(x.key); MEM.delete(x.key); if (!v || !v.ok) return;
     MEM.set(x.key, { v: copy(v), at: now(), name: x.op.name }); if (MEM.size > MANY) MEM.delete(MEM.keys().next().value);
-    if (x.back && was && JSON.stringify([was.v.rows, was.v.sum]) !== JSON.stringify([v.rows, v.sum])) tell();
+    if (x.back && was && JSON.stringify(said(x.op, was.v)) !== JSON.stringify(said(x.op, v))) tell();
   }
   const done = (A, f) => A.forEach((x) => { if (LIVE.get(x.key) === x) LIVE.delete(x.key); f(x); });
   const give = (x, v) => { learn(x, v); x.eyes.forEach(([res], i) => res(i ? copy(v) : v)); };
@@ -44,11 +44,11 @@ export function reads(send, changed, now = Date.now) {
   function run() { for (let A; busy < LANES && (A = next()).length;) { Q = Q.filter((x) => !A.includes(x)); A.forEach((x) => { x.sent = turn; }); go(A); } }
   return {
     is: (op) => !!op && READ.includes(op.op),
-    quiet: (op) => QUIET.includes(op.op),
+    quiet: (op) => QUIET.includes(op.op) || /Preview$/.test(op.op),
     saves: (op) => SAVES.test(op.op) && !NOT_SAVE.test(op.op),
     stir: (op) => { turn++; const own = !op || !["edits", "create"].includes(op.op) || JSON.stringify(op).includes("option_items"); MEM.forEach((m, k) => { if (own || m.name !== OPTION) MEM.delete(k); }); },
     read: (op) => new Promise((res, rej) => {
-      const key = JSON.stringify(op), had = MEM.get(key), age = had ? now() - had.at : OLD, back = age < life(op); if (back) { res(copy(had.v)); if (age < (op.name === OPTION ? STEADY : SURE)) return; res = rej = () => {}; }
+      const key = JSON.stringify(op), had = MEM.get(key), age = had ? now() - had.at : OLD, back = age < OLD; if (back) { res(copy(had.v)); if (age < (op.name === OPTION ? STEADY : SURE)) return; res = rej = () => {}; }
       const was = LIVE.get(key); if (was && (was.sent === undefined || was.sent === turn)) { was.eyes.push([res, rej]); return; }
       const x = { op: JSON.parse(key), key, eyes: [[res, rej]], back }; LIVE.set(key, x); Q.push(x);
       if (!soon) { soon = true; setTimeout(() => { soon = false; run(); }, 0); }

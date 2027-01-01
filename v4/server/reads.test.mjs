@@ -39,11 +39,16 @@ test('오래 걸리는 보기는 따로: 빠른 물음과 한 묶음에 들지 �
   const F = mk(), slow = ['통합캘린더', '시간표목록', '수강료', '출석목록'], of = (q) => (q.asks || [q]).map((x) => x.name), P = Promise.all(slow.toReversed().concat(['a', 'b']).map((n) => F.r.read(S(n)))); await wait();
   assert.deepEqual(F.sent.map(of), [['a', 'b'], slow.slice(0, 2), slow.slice(2)]); F.hold.shift()(); await wait(); const c = F.r.read(S('c')), d = F.r.read(S('수강목록')); await wait(); assert.deepEqual(of(F.sent[3]), ['c']); assert.equal(F.sent.length, 4); await F.flow(); await Promise.all([P, c, d]); assert.equal(F.top, 3);
 });
-test('기간을 물은 목록: 같은 화면이 같은 달을 또 물으면 한 번만 · 시간이 지나면 묵은 답 없이 새로', async () => {
-  let t = 0, n = 0; const r = reads(async () => ({ ok: true, rows: [++n] }), null, () => t), q = { op: 'slice', name: 'a', range: { from: '1', to: '2' } };
-  assert.deepEqual([(await r.read(q)).rows[0], (await r.read(q)).rows[0], n], [1, 1, 1]); t = 6000; assert.equal((await r.read(q)).rows[0], 2);
+test('기간을 물은 목록: 같은 화면이 같은 달을 또 물으면 한 번만 · 뒤로 오면 기억한 것을 먼저 보이고 뒤에서 새로 읽어 달라졌으면 알림 · 10분이 지나면 새로', async () => {
+  let t = 0, n = 0, told = 0; const r = reads(async () => ({ ok: true, rows: [++n] }), () => told++, () => t), q = { op: 'slice', name: 'a', range: { from: '1', to: '2' } };
+  assert.deepEqual([(await r.read(q)).rows[0], (await r.read(q)).rows[0], n], [1, 1, 1]); t = 6000; assert.equal((await r.read(q)).rows[0], 1); await new Promise((ok) => setTimeout(ok, 60)); assert.deepEqual([n, told, (await r.read(q)).rows[0]], [2, 1, 2]); t = 700000; assert.equal((await r.read(q)).rows[0], 3);
 });
 test('저장 · me 는 모으지 않음', () => { const F = mk(); assert.deepEqual([S('a'), { op: 'edits' }, { op: 'me' }, null].map(F.r.is), [true, false, false, false]); });
+test('현황이 부르는 읽기(손익 · 학생 · 클래스 현황): 혼자 가지만 기억함 · 열어도 다른 목록의 기억이 남음', async () => {
+  const sent = [], r = reads(async (q) => { sent.push(q); return q.op === 'reads' ? { ok: true, answers: q.asks.map(() => ({ ok: true, rows: [] })) } : { ok: true, rows: [], months: [1] }; }), P = { op: 'personBoard', month: '2027-01-01' };
+  await Promise.all([r.read(S('a')), r.read(P), r.read(S('b'))]); assert.ok(sent.every((q) => q.op !== 'reads' || q.asks.every((x) => x.op === 'slice'))); const n = sent.length; await Promise.all([r.read(S('a')), r.read(P)]); assert.equal(sent.length, n);
+  assert.deepEqual(['personBoard', 'profitView'].map((op) => r.is({ op })), [true, true]); assert.deepEqual(['reportList', 'sendPreview', 'threadList'].map((op) => r.quiet({ op })), [true, true, true]);
+});
 test('읽기만 하는 물음(그림 주소 · 댓글 · 찾기)은 저장이 아님', () => {
   const R = reads(async () => ({ ok: true })); assert.deepEqual(['imageUrls', 'thread', 'search'].map((op) => R.quiet({ op })), [true, true, true]); assert.deepEqual(['edits', 'create', 'imageSave', 'threadPost', 'trash'].map((op) => R.quiet({ op })), [false, false, false, false, false]);
 });
