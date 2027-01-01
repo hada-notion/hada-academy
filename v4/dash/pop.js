@@ -25,6 +25,7 @@ export const popCss = css`
 .ds-nm{flex:1;min-width:0;height:var(--크기-32);border:var(--선-테두리);border-radius:var(--모서리-4)}
 .vp.card{width:var(--크기-320);gap:var(--간격-6);cursor:default}
 .vp.card .bd-sg{flex:1}
+.ds-bk{align-self:flex-start;display:flex;align-items:center;gap:var(--간격-붙임);padding:0}
 .vp.card .bd-sg>button{flex:1;padding:0}
 .vp.card button:disabled{color:var(--회색-3);cursor:default}
 `;
@@ -45,7 +46,7 @@ export function undoKeys(box, back) {
 }
 export function cardPop(box, o) {
   let pop = null;
-  const away = (e) => { if (o.leave) o.leave(e.target); if (!e.target.closest || (!pop.host.contains(e.target) && !e.target.closest("[popover]"))) close(); };
+  const away = (e) => { if (o.leave) o.leave(e.target); if (!e.target.closest || (!pop.host.contains(e.target) && !e.target.closest("[popover]"))) { const p = pop; window.addEventListener("pointerup", () => setTimeout(() => { if (pop === p) close(); }), { once: true, capture: true }); } };   /* 누름이 끝난 뒤 닫음 — 판이 먼저 사라져 화면이 밀리면 누르던 단추를 놓침 */
   /* Esc = 한 겹씩: 입력 중인 칸 → 판 안에서 연 선택 → 판 */
   const onKey = (e) => { if (e.key !== "Escape" || e.isComposing || (o.busy && o.busy())) return; e.preventDefault(); e.stopPropagation(); if (o.back && o.back()) return; const b = pop.host.previousElementSibling; close(); b.focus(); };
   function close() { if (!pop) return; if (o.shut) o.shut(pop); const b = pop.host.previousElementSibling; pop.host.parentNode.classList.remove("open"); b.setAttribute("aria-expanded", "false"); pop.host.remove(); pop = null; o.now(null); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", onKey, true); }

@@ -14,6 +14,7 @@ export function fit(root) {
     b.querySelectorAll(".ds-cut").forEach((x) => x.classList.remove("ds-cut")); const kb = b.querySelector(":scope>.ds-kb");
     if (kb) for (let i = kb.children.length - 1; i > 0 && kb.scrollWidth > kb.clientWidth + GAP; i--) kb.children[i].classList.add("ds-cut");   /* 보드의 열 */
     const L = [...b.querySelectorAll(ROWS)]; if (L.length < 2) return; const end = b.getBoundingClientRect().bottom + GAP, gone = L.map((r, i) => i > 0 && r.getBoundingClientRect().bottom > end); L.forEach((r, i) => { if (gone[i]) r.classList.add("ds-cut"); });
+    b.querySelectorAll(".bd-g").forEach((h) => { const g = h.nextElementSibling, R = g ? [...g.querySelectorAll(ROWS)] : []; if (R.length && R.every((r) => r.matches(".ds-cut"))) h.classList.add("ds-cut"); });   /* 줄이 하나도 안 보이는 묶음은 머리도 감춤 */
   };
   const all = () => root.querySelectorAll(".ds-c:not(.cal,.num,.all)>.ds-b").forEach(one), mo = new MutationObserver(all), ro = new ResizeObserver(all);
   mo.observe(root, { childList: true, subtree: true }); ro.observe(root); all();
