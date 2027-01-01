@@ -3,11 +3,11 @@
 //   claudeRoom(call 창구, { branch() 지금 관 id(전체 관이면 null), where() 지금 관 이름, open(go) 서버가 알려 준 가는 곳(설정 › 연동) 열기, wrote(표 이름들) 적용한 뒤 그 표를 보이는 화면이 다시 읽게 }) → 방 { key, name, path, icon, mount(host, { me, notice }) → { destroy() } }
 //   대화는 이 화면에만 있다(서버에 두지 않음 — 새로 고치면 비워짐). 방을 닫았다 열어도 그대로 · 「새 대화」로 비움
 //   모양 = 채팅 칸의 댓글 부품(talk/draw.js)과 같은 말풍선 · 같은 입력 칸. 키: Enter 보내기 · Shift+Enter 줄바꿈
-import { css, esc, put, style } from "../core/dom.js?v=da333217";
-import { avatar } from "../icons/avatar.js?v=da333217";
-import { icon } from "../icons/icon.js?v=da333217";
-import { talkLook, field, btn } from "./draw.js?v=da333217";
-import { planCard, planCss, planDo } from "./plan.js?v=da333217";
+import { css, esc, put, style } from "../core/dom.js?v=4bc805ed";
+import { avatar } from "../icons/avatar.js?v=4bc805ed";
+import { icon } from "../icons/icon.js?v=4bc805ed";
+import { talkLook, field, btn } from "./draw.js?v=4bc805ed";
+import { planCard, planCss, planDo } from "./plan.js?v=4bc805ed";
 const claudeCss = css`
 .tk-cl{display:flex;flex-direction:column;gap:var(--간격-붙임);color:var(--회색-6);line-height:1.6}
 .tk-cl b{font-weight:var(--굵기-700);color:var(--회색-9)}

@@ -2,9 +2,9 @@
 //   Tab = 다음 칸(끝 칸이면 줄을 더함) · Shift+Tab = 앞 칸 · Enter = 칸 안 다음 줄 · Esc = 표를 통째로 고름
 //   el.value = { t: 'table', r, e? } · el.at(줄, 칸) = 그 칸에 커서 · 사건 table-change · table-esc · card-off(지우기 — 편집기가 받음)
 // 규칙: 서버 저장소 docs/기준/화면/편집기-261219.md 2장
-import { css, esc } from "../../core/dom.js?v=da333217";
-import { clean } from "./clean.js?v=da333217";
-import { inkCss, tableFit } from "./logic.mjs?v=da333217";
+import { css, esc } from "../../core/dom.js?v=4bc805ed";
+import { clean } from "./clean.js?v=4bc805ed";
+import { inkCss, tableFit } from "./logic.mjs?v=4bc805ed";
 const CSS = css`
 :host{display:block;position:relative;margin:var(--간격-6) 0;font-size:var(--글자-14);line-height:1.6;color:var(--회색-9)}
 .s{overflow-x:auto}
