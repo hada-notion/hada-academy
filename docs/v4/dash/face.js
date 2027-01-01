@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   stacks(자리들, [{ name, n, say, c }]) → 쌓은 막대 · lines(달들, [{ name, n, say, c 색(없으면 정한 차례) }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=4e2858db";
-import { line, ring } from "../icons/icon.js?v=4e2858db";
-import { span, ymd } from "../core/span.mjs?v=4e2858db";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=4e2858db";
-import { numBody } from "./num.js?v=4e2858db";
-import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=4e2858db";
+import { css, esc } from "../core/dom.js?v=da333217";
+import { line, ring } from "../icons/icon.js?v=da333217";
+import { span, ymd } from "../core/span.mjs?v=da333217";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=da333217";
+import { numBody } from "./num.js?v=da333217";
+import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=da333217";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -140,7 +140,7 @@ function plot(X, S, { dot, mon, whole, hot, piles }) {   /* piles = 막대 하�
   const all = S.flatMap((s) => s.n).filter((n) => n != null) /* 빈 자리(그 시험에 없는 과목)는 건너뛰고 이음 */, T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
   const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', pile = (i) => { let sum = 0; return piles.map((s) => { if (!s.n[i]) return ""; const a = pct(sum), b = pct((sum += s.n[i])); return '<i class="pi" style="--s:' + a + "%;--h:" + (b - a).toFixed(1) + "%;--c:" + s.c + '"></i>'; }).join(""); }, solo = S.length === 1, far = T.some((n) => short(n).length > 4) ? " far" : "";
   return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => (n == null ? null : [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)])).filter(Boolean), s.c)).join("") : "") +
-    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i], S[0].cs && S[0].cs[i]) : "") + ">" + (piles ? pile(i) : S.map((s, j) => s.n[i] == null ? "" : "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("")) + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
+    '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i], S[0].cs && S[0].cs[i]) : "") + ">" + (piles ? pile(i) : S.map((s, j) => s.n[i] == null ? "" : "<i data-s=\"" + j + "\"" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("")) + (solo && S[0].n[i] != null /* 이제 막 시작한 달은 아직 값이 없음(270101 — 오류로 현황이 통째로 멈추던 것) */ && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
     '</div></div><div class="ds-x' + far + '">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
 }
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] 또는 달이 아닌 차례 [{ t 아래 글, tip }](시험마다 — dash/trend.js) · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */

@@ -1,12 +1,12 @@
 // 보드 보기 — 줄 목록을 '열(그룹화 1) × 줄 띠(그룹화 2)'의 칸에 카드로 놓고, 카드를 끌어 다른 칸에 놓으면 그 두 속성 값이 바뀐다. 어느 메뉴 · 어떤 속성인지 모른다.
 //   kanbanHtml(o) → 글 · o = { more { x, y } 머리에서 바로 더할 수 있는 축의 말(「+ 단계」 — 머리에 data-ax · data-k, 더하기에 data-more: menus/map-edit.js 가 받음), xs [{ v 값, t 머리 글, id }] 열, ys [{ v, t }] | null 줄 띠(없으면 한 줄), x · y 축 이름(머리 모서리), at(줄) → { x, y }, face(줄) → { cls, img, html } 줄 보기 부품이 그린 카드 한 장 · cls 칸의 이름(그 부품의 모양이 걸리는 자리) · (옛) { title, sub, img 표지 주소, tone 표지가 없을 때의 색 이름 }, rows, dim(줄) 흐리게, none 열이 없을 때의 글, tray 아직 칸에 놓지 않은 줄(값이 빈 줄) 묶음의 이름, noY 줄 띠 값이 하나도 없을 때의 글 }
 //   nest = 줄 띠를 표 전체가 아니라 열마다 따로 세움(그 열에 있는 2단 묶음만 그 열 안에 차례로 — 대표 261226 "영어는 영어대로 수학은 수학대로"). 축을 고치는 지도(코스 × 단계)가 아닌 보드에 씀
-//   아직 칸에 놓지 않은 줄은 보드에 그리지 않음 — 부르는 쪽(view/page.js)이 칸을 누르면 보조창에 같은 목록의 갤러리 보기로 펼침(.kb-z = 그 자리 · 놓으면 비움, 대표 261226)
+//   아직 칸에 놓지 않은 줄은 보드에 그리지 않고 아래에 몇 건인지만(탭의 숫자와 어긋나 보이지 않게) — 부르는 쪽(view/page.js)이 칸을 누르면 보조창에 같은 목록의 갤러리 보기로 펼침(.kb-z = 그 자리 · 놓으면 비움, 대표 261226)
 //   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy, add(다른 자리) → 떼기 } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음. add = 보조창의 묶음에서도 끌고 놓음
 //   갤러리 묶음의 보기 하나(page/viewpop.js GROUPS) · 이음새는 view/plain.js(누름 = 보조창 · 방향키 · 줄 메뉴)
 // 정한 것: 서버 저장소 docs/결정/화면/커리큘럼은-진행-라인.md(대표 261226 — 그룹화 1 = 열 · 그룹화 2 = 줄, 표지 카드, 끌어 놓기)
-import { josa } from "../core/josa.mjs?v=4e2858db";
-import { css, esc, style } from "../core/dom.js?v=4e2858db";
+import { josa } from "../core/josa.mjs?v=da333217";
+import { css, esc, style } from "../core/dom.js?v=da333217";
 
 export const kanbanCss = css`
 .kb{align-self:flex-start;max-width:100%;box-sizing:border-box;overflow:auto;font-family:var(--글꼴-기본);font-size:var(--글자-13);color:var(--회색-9)}
@@ -106,7 +106,7 @@ export function kanbanHtml(o) {
   if (o.nest && o.ys) return '<div class="kb-w">' + kb + '<table><thead><tr>' + o.xs.map((x) => '<th scope="col">' + hd(x) + n(of(x.v, null)) + "</th>").join("") + "</tr></thead><tbody><tr>" +
     o.xs.map((x) => '<td><div class="kb-col" data-kx="' + esc(x.v) + '">' + o.ys.map((y) => [y, of(x.v, y.v)]).filter((p) => p[1].length).map(([y, L]) => '<div class="kb-s" data-kx="' + esc(x.v) + '" data-ky="' + esc(y.v) + '"><div class="kb-sh" title="' + esc(y.t) + '">' + esc(y.t) + n(L) + '</div><div class="kb-c ' + (o.cls || "") + '">' + L.map((r) => cardHtml(o, r)).join("") + "</div></div>").join("") + "</div></td>").join("") + "</tr></tbody></table></div></div>";
   return '<div class="kb-w">' + kb + '<table><thead><tr>' + (o.ys ? '<th aria-label="' + esc(o.y + " \\ " + o.x) + '"></th>' : "") + o.xs.map((x) => '<th scope="col"' + ax("x", x) + ">" + hd(x) + n(of(x.v, null)) + "</th>").join("") + (M.x ? plus("x") : "") + "</tr></thead><tbody>" +
-    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row"' + ax("y", y) + ">" + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + (M.x ? '<td class="kb-e"></td>' : "") + "</tr>").join("") + (ys.length || (o.ys && M.y) ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 2) + '">' + esc(o.noY) + "</td></tr>") + (o.ys && M.y ? "<tr>" + plus("y") + '<td colspan="' + (o.xs.length + 1) + '"></td></tr>' : "") + "</tbody></table></div>" + (lack.length ? '<div class="kb-n">' + esc(lack.join(" · ") + josa(lack[lack.length - 1], "을", "를")) + " 먼저 추가하면 여기에 놓을 수 있습니다</div>" : "") +
+    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row"' + ax("y", y) + ">" + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + (M.x ? '<td class="kb-e"></td>' : "") + "</tr>").join("") + (ys.length || (o.ys && M.y) ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 2) + '">' + esc(o.noY) + "</td></tr>") + (o.ys && M.y ? "<tr>" + plus("y") + '<td colspan="' + (o.xs.length + 1) + '"></td></tr>' : "") + "</tbody></table></div>" + (lack.length ? '<div class="kb-n">' + esc(lack.join(" · ") + josa(lack[lack.length - 1], "을", "를")) + " 먼저 추가하면 여기에 놓을 수 있습니다</div>" : "") + ((M.x || M.y) && OUT.length ? '<div class="kb-n">아직 칸에 놓지 않은 것 ' + OUT.length + "건</div>" : "") +
     "</div>";
 }
 /* 끌기: 카드를 집어 칸 위에 놓음. 놓는 곳이 제자리면 아무 일도 없음 */
