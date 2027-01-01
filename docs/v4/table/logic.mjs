@@ -4,12 +4,12 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=dbd033a1';
+import { clean, live, sayRule } from './filter.mjs?v=51344734';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
 const NARROW = 600;     // 표 상자가 이보다 좁으면 고정 열을 잠시 풂(설정은 그대로)
-const LEFT = 140;   /* 이름을 고정한 뒤 남아야 할 폭 */
+const LEFT = 140, NAME = 140;   /* 이름을 고정한 뒤 남아야 할 폭 · 이름 열이 좁아져도 되는 끝 */
 const AGAIN_MS = 600;   // 이 안의 둘째 누름(더블클릭)은 첫 누름의 칸으로 봄 — 첫 누름에 보조창이 열려 표가 밀려도 같은 칸
 const WIN_ROWS = 40;    // 줄이 이 수 이상이면 보이는 줄만 그림
 const WIN_BUF = 12;     // 보이는 줄 위아래 여유 줄
@@ -358,8 +358,8 @@ export function rowScroll(i, rowH, vp) {
 
 /* 그릴 값. 색 · 선 · 층은 값 이름 */
 export function view(s) {
-  const pw = s.order.reduce((a, k) => a + (pinOn(s, k) ? s.cols[k].w : 0), 0), narrow = !!(s.vp && s.vp.w && s.vp.w < NARROW) && !(s.down && s.vp.w - pw >= LEFT); let x = 0;   /* 좁으면 고정을 풂 — 이어 적는 표는 적을 칸이 보일 만큼 남으면 이름을 붙여 둠(누구 것을 적는지) */
-  const cols = s.order.map((k) => { const c = s.cols[k], pinned = pinOn(s, k) && !narrow, o = { key: k, kind: c.kind, w: c.w, ro: !!c.ro, pinned, left: pinned ? x : null, movable: !pinOn(s, k) && !s.group.includes(k) }; if (pinned) x += c.w; return o; });
+  const slim = !!(s.vp && s.vp.w && s.vp.w < NARROW), held = s.order.filter((k) => pinOn(s, k)), room = slim && s.down && held.length === 1 ? s.vp.w - LEFT : 0, narrow = slim && room < NAME; let x = 0;   /* 좁으면 고정을 풂 — 이어 적는 표는 적을 칸이 보일 만큼 남기고 이름을 붙여 둠(누구 것을 적는지 · 긴 이름 열은 그만큼 좁혀 그림) */
+  const cols = s.order.map((k) => { const c = s.cols[k], pinned = pinOn(s, k) && !narrow, w = pinned && room ? Math.min(c.w, room) : c.w, o = { key: k, kind: c.kind, w, ro: !!c.ro, pinned, left: pinned ? x : null, movable: !pinOn(s, k) && !s.group.includes(k) }; if (pinned) x += w; return o; });
   const np = cols.filter((c) => c.pinned).length; cols.forEach((c, i) => { c.lastPinned = c.pinned && i === np - 1; });
   const R = rect(s), A = at(s, s.sel), widths = cols.map((c) => c.w);
   const hc = R ? s.cols[s.order[R.c1]] : null;

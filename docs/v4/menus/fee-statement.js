@@ -2,12 +2,12 @@
 //   feeStatement({ call, branch() 관 id, place() 관 이름, who(줄) → { name, sub 학교 학년 }, watch(fn) 줄이 바뀜 → 끊기 }) → 딸린 부품 { key, draw(자리, { row }) → { destroy, editing } } — 구성의 side { part: "수강료명세" } 가 이 부품
 //   인쇄 = 보고 있는 것 그대로. 확정하지 않은 달은 인쇄하지 않음. 종이에서는 '수강료'를 '교습비'로 적음(서류 표기)
 // 셈 = fee-statement.mjs · 정한 것: 서버 저장소 docs/결정/화면/수강료-명세서-탭.md · 화면은-수강료-서류는-교습비.md
-import { css, esc, style } from "../core/dom.js?v=dbd033a1";
-import { BAR } from "../info/bar.mjs?v=dbd033a1";
-import { seg, segCss } from "../page/seg.js?v=dbd033a1";
-import { stateBox, stateCss } from "../page/state.js?v=dbd033a1";
-import { printOut } from "../view/print.js?v=dbd033a1";
-import { billsOf, feeLines } from "./fee-statement.mjs?v=dbd033a1";
+import { css, esc, style } from "../core/dom.js?v=51344734";
+import { BAR } from "../info/bar.mjs?v=51344734";
+import { seg, segCss } from "../page/seg.js?v=51344734";
+import { stateBox, stateCss } from "../page/state.js?v=51344734";
+import { printOut } from "../view/print.js?v=51344734";
+import { billsOf, feeLines } from "./fee-statement.mjs?v=51344734";
 
 const KEY = "수강료명세", ALL = "all";
 const feeCss = css`

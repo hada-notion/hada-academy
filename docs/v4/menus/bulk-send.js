@@ -5,11 +5,11 @@
 //   noticeJob(def, X) → 줄의 일 — 서버 선언 notice [{ name, kind 발송 구분, id 그 줄의 id 열(없으면 줄 자신), student 학생 id 열 }]: 그 줄 하나의 안내를 미리 보고 보냄(rowNoticePreview · sendRowNotice). X.val(줄, 열) → 글
 //   sendJob(spec, X) → 줄의 일(view/page.js jobs) — spec.row { at 단추가 붙을 열, name, kind, id 수업 id 열(있으면 그 수업에서 이 줄의 학생만) } 가 있을 때 그 줄 하나의 확인 창을 엶
 // 약속 원본: 서버 저장소 docs/결정/화면/전송은-도구모음-단추와-확인-창.md
-import { docCell } from "../inputs/doc/draw.js?v=dbd033a1";
-import { noticeWin } from "../view/notice-win.js?v=dbd033a1";
-import { sender } from "./cell-parts.js?v=dbd033a1";
-import { condOf } from "../core/cond.mjs?v=dbd033a1";
-import { ymd } from "../core/span.mjs?v=dbd033a1";
+import { docCell } from "../inputs/doc/draw.js?v=51344734";
+import { noticeWin } from "../view/notice-win.js?v=51344734";
+import { sender } from "./cell-parts.js?v=51344734";
+import { condOf } from "../core/cond.mjs?v=51344734";
+import { ymd } from "../core/span.mjs?v=51344734";
 
 const has = (v) => typeof v === "string" && v.trim() !== "", sent = (r) => r.state === "발송 완료" || r.state === "발송됨", MAX = 100 /* 창구가 한 번에 받는 수 */;
 const monthOf = (S) => { const d = new Date(S.from + "T00:00:00"); d.setDate(d.getDate() + 6); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };   /* 달 보기의 첫 날이 앞 달 끝에 걸려도 그 달 */

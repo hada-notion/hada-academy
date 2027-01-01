@@ -2,11 +2,11 @@
 //   noticeParts({ call 창구 }) → { 부품 이름: 딸린 목록 선언(D.draw) } — 지금은 접수안내 하나(창구 op inquiryNoticePreview · sendInquiryNotice, 내역 = 보기 발송기록을 학생id 로 거름)
 //   자리: 어디서 누르든 화면 가운데 알림톡 창(대표 261228 — 알림톡이 나가는 곳은 모두 같은 창)
 // 약속 원본: 서버 저장소 docs/결정/화면/신청서-학교-찾기와-접수안내.md · 설계 230
-import { css, esc, style } from "../core/dom.js?v=dbd033a1";
-import { pickCell } from "../inputs/pick-board/draw.js?v=dbd033a1";
-import { cellText } from "../server/rows.mjs?v=dbd033a1";
-import { noticeWin } from "../view/notice-win.js?v=dbd033a1";
-import { sender } from "./cell-parts.js?v=dbd033a1";
+import { css, esc, style } from "../core/dom.js?v=51344734";
+import { pickCell } from "../inputs/pick-board/draw.js?v=51344734";
+import { cellText } from "../server/rows.mjs?v=51344734";
+import { noticeWin } from "../view/notice-win.js?v=51344734";
+import { sender } from "./cell-parts.js?v=51344734";
 
 const partCss = css`
 .np-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);min-height:var(--크기-36)}
