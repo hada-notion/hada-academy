@@ -2,7 +2,7 @@
 //   catchLink()   앱이 켜질 때 맨 먼저: 주소의 번호를 이 탭에 적어 두고 주소에서 지움(구글 로그인을 다녀와도 남음)
 //   askLink(SRV, toast)   로그인한 뒤: 적어 둔 번호가 있으면 묻는다. 없으면 아무 일도 없음
 // 허락하는 곳은 서버가 알려 준 Claude 앱의 주소 하나(callback)뿐 — 다른 프로그램의 부탁은 묻지도 않고 거절
-import { ask } from "../core/ask.js?v=84a95104";
+import { ask } from "../core/ask.js?v=c4bd0948";
 const KEEP = "hada-v3-link", ID = /^[\w-]{8,128}$/;
 export function catchLink() {
   const q = new URLSearchParams(location.search), id = q.get("authorization_id"); if (!id) return;

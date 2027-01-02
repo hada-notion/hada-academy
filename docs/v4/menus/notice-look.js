@@ -3,9 +3,9 @@
 //   「변수」 = 변수가 #{이름} 그대로 든 서식 + 그 변수에 이어져 들어가는 값(대표 270102 — 변수 하나는 작은 묶음을 이어 만든다)
 //   noticeLook({ call }) · noticeVars({ call }) → 딸린 부품 { key, draw(자리, { row 줄 }) → { destroy, editing } } — 구성의 side { part } 가 부르는 이름이 key(menus/server-list.js)
 //   창구: { op: "noticeLook", id } → { ok, kind, channel 관 이름, body 서식 글(없으면 null), buttons, vars { 변수: 예시 값 }, of { 변수: { desc 무엇인지, of [이어지는 값] } } }
-import { css, esc, style } from "../core/dom.js?v=84a95104";
-import { stateBox, stateCss } from "../page/state.js?v=84a95104";
-import { alimHtml } from "../view/alim.js?v=84a95104";
+import { css, esc, style } from "../core/dom.js?v=c4bd0948";
+import { stateBox, stateCss } from "../page/state.js?v=c4bd0948";
+import { alimHtml } from "../view/alim.js?v=c4bd0948";
 const lookCss = css`
 .nsm{min-height:var(--크기-320);border-radius:var(--모서리-8);overflow:hidden}
 .nsv{display:flex;flex-direction:column;gap:var(--간격-칸여백);margin:0;padding:var(--간격-묶음) 0 0;font-size:var(--글자-14);line-height:1.5}

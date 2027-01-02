@@ -4,13 +4,13 @@
 //   더한 메뉴 = 탭마다 다른 메뉴(데이터베이스)를 그대로 엶 · 처음 레이아웃을 대시보드로 할 수 있음(그 뒤 꾸미기는 그 페이지의 보기 설정). 모든 페이지는 같은 틀로 그려짐(한 틀 원칙)
 //   탭 · 섹션 = 기본 메뉴마다 「탭 · 섹션」 단추 → 개별 페이지의 탭(순서 · 숨김 · 추가)과 정보 탭의 섹션(이름 · 순서 · 숨김 · 추가), 속성의 섹션 · 순서(대표 270102 「섹션은 우리가 지정, 필요하면 학원이 편집」). 같은 데이터베이스를 여는 곳에 함께 — 묶는 것은 서버
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 설계 264 · 302 · docs/결정/화면/메뉴-구성은-서버-메뉴-DB.md
-import { css, esc, put, style } from "../core/dom.js?v=84a95104";
-import { ask } from "../core/ask.js?v=84a95104";
-import { icon } from "../icons/icon.js?v=84a95104";
-import { glyph } from "../icons/glyphs.mjs?v=84a95104";
-import { iconPop } from "../inputs/icon-board/draw.js?v=84a95104";
-import { subWin } from "../view/sub-win.js?v=84a95104";
-import { calViews, drawable, sheets, sums } from "./fields.mjs?v=84a95104";
+import { css, esc, put, style } from "../core/dom.js?v=c4bd0948";
+import { ask } from "../core/ask.js?v=c4bd0948";
+import { icon } from "../icons/icon.js?v=c4bd0948";
+import { glyph } from "../icons/glyphs.mjs?v=c4bd0948";
+import { iconPop } from "../inputs/icon-board/draw.js?v=c4bd0948";
+import { subWin } from "../view/sub-win.js?v=c4bd0948";
+import { calViews, drawable, sheets, sums } from "./fields.mjs?v=c4bd0948";
 
 const editCss = css`
 .me{box-sizing:border-box;width:var(--보조창-폭-기본);max-width:100%;padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);min-height:0;flex:1 1 auto;overflow-y:auto}
