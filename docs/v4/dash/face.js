@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   stacks(자리들, [{ name, n, say, c }]) → 쌓은 막대 · lines(달들, [{ name, n, say, c 색(없으면 정한 차례) }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=4a5f2ed3";
-import { line, ring } from "../icons/icon.js?v=4a5f2ed3";
-import { span, ymd } from "../core/span.mjs?v=4a5f2ed3";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=4a5f2ed3";
-import { numBody } from "./num.js?v=4a5f2ed3";
-import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=4a5f2ed3";
+import { css, esc } from "../core/dom.js?v=8e4f408a";
+import { line, ring } from "../icons/icon.js?v=8e4f408a";
+import { span, ymd } from "../core/span.mjs?v=8e4f408a";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=8e4f408a";
+import { numBody } from "./num.js?v=8e4f408a";
+import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=8e4f408a";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -148,7 +148,7 @@ function plot(X, S, { dot, mon, whole, hot, piles }) {   /* piles = 막대 하�
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] 또는 달이 아닌 차례 [{ t 아래 글, tip }](시험마다 — dash/trend.js) · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
   if (!L.some((x) => x.n.some((n) => n))) return none; const S = L.map((x, i) => ({ n: x.n, c: pale(x.c || ORDER[i]) })), last = months.length - 1;
-  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last] ?? x.n.findLast((n) => n != null))) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => (typeof m === "object" ? { t: m.t, mark: "", tip: [m.tip].concat(L.filter((x) => x.n[i] != null).map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") } : { t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
+  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last] ?? x.n.findLast((n) => n != null))) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => (typeof m === "object" ? { t: m.t, mark: m.on ? ' data-mo="' + i + '"' : "", tip: [m.tip].concat(L.filter((x) => x.n[i] != null).map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") } : { t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 /* 쌓은 막대 — 자리마다 L 의 수를 아래부터 쌓음: X = [{ t 아래 글, tip }] · L = [{ name, n [자리마다], c 색, say }]. 색의 뜻은 위 한 줄에 */
 export function stacks(X, L) {

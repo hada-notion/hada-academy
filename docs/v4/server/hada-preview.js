@@ -18,18 +18,30 @@
   }
   function copy(rows) { return rows.map(function (x) { return { id: x.id, level: x.level, school_id: x.school_id || null, starts_on: x.starts_on || null, ends_on: x.ends_on || null }; }); }
   function month(today) { return today.slice(0, 7) + '-01'; }
-  function live(x, m) { return !x.ends_on || x.ends_on > m; }
-  // 지금 학교(서버 school_now 와 같은 절차): 끝 달이 비었거나 이번 달보다 뒤인 줄 가운데 가장 높은 단계 · 끝 달 빈 줄 먼저 · 늦은 끝 달 먼저
-  function currentSchool(rows, today) {
+  function live(x, m) { return !x.ends_on || x.ends_on >= m; }   // 끝 달까지 다님(설계 301)
+  // 지금 다니는 줄(서버 school_now 와 같은 절차): 시작 달이 왔고 끝 달이 지나지 않은 줄 가운데 가장 높은 단계 · 끝 달 빈 줄 먼저 · 늦게 시작한 줄 먼저
+  function currentRow(rows, today) {
     var m = today.slice(0, 7) + '-01';
-    var live = rows.filter(function (x) { return !x.ends_on || x.ends_on > m; });
+    var live = rows.filter(function (x) { return (!x.starts_on || x.starts_on <= m) && (!x.ends_on || x.ends_on >= m); });
     live.sort(function (x, y) {
       var d = LEVELS.indexOf(y.level) - LEVELS.indexOf(x.level); if (d) return d;
       if (!x.ends_on !== !y.ends_on) return x.ends_on ? 1 : -1;
+      if (x.starts_on !== y.starts_on) return !x.starts_on ? 1 : !y.starts_on ? -1 : x.starts_on < y.starts_on ? 1 : -1;
       if (x.ends_on !== y.ends_on) return x.ends_on < y.ends_on ? 1 : -1;
       return String(x.id || '') < String(y.id || '') ? -1 : 1;
     });
-    return live.length ? live[0].school_id || null : null;
+    return live[0] || null;
+  }
+  function currentSchool(rows, today) { var x = currentRow(rows, today); return x ? x.school_id || null : null; }
+  // 학적 줄의 상태(서버 school_row_state 와 같은 규칙): 입학 예정 · 재학 중 · 전학 · 졸업. gradeFrom = 학생의 학년 기준 해(모르면 null)
+  function rowState(rows, row, gradeFrom, today) {
+    var m = today.slice(0, 7) + '-01', now = currentRow(rows, today), at = function (x) { return LEVELS.indexOf(x.level); }, rest = rows.filter(function (y) { return y !== row; });
+    if (row.starts_on && row.starts_on > m) return '입학 예정';
+    if (row === now) return '재학 중';
+    if (rest.some(function (y) { return (y.level || null) === (row.level || null) && ((y.starts_on && (!row.starts_on || y.starts_on > row.starts_on)) || (row.ends_on && (!y.ends_on || y.ends_on > row.ends_on))); })) return '전학';
+    if (rest.some(function (y) { return at(y) > at(row); })) return '졸업';
+    var g = R.stages.filter(function (z) { return z.level === row.level; })[0];
+    return g && gradeFrom != null && gradeFrom !== '' && row.ends_on && row.ends_on < (Number(gradeFrom) + 1 + g.off + g.span) + '-' + p2(R.yearStarts - 1) + '-01' ? '전학' : '졸업';
   }
   // 학생 칸(생년월일 · 학년)을 바꾼 뒤의 모습: 그 칸만 바뀜 — 학적 · 지금 학교는 그대로
   function student(was, change, rows, today) {
@@ -67,15 +79,13 @@
     return done();
   }
   // 학적 줄을 직접 고친 뒤의 모습(서버: 줄 저장 + school_mirror): op = { kind: 'edit', id, col: 'school_id' | 'starts_on' | 'ends_on', value, level? } | { kind: 'add', school_id?, level, starts_on?, ends_on? } | { kind: 'trash', id }
-  // now = 그 학생의 지금 학교 id. 다른 줄의 달을 고치거나 지운 것으로는 지금 학교가 바뀌지 않음. 서버 규칙이 막는 경우는 여기서 가리지 않음 — 서버가 거절하면 서버 값으로 되돌릴 것
-  function history(rows, op, today, now) {
-    var out = copy(rows), hit = out.filter(function (x) { return x.id === op.id; })[0], was = hit ? hit.school_id : null;
+  // 지금 학교는 늘 재학 중인 줄의 학교(설계 301). 서버 규칙이 막는 경우는 여기서 가리지 않음 — 서버가 거절하면 서버 값으로 되돌릴 것
+  function history(rows, op, today) {
+    var out = copy(rows), hit = out.filter(function (x) { return x.id === op.id; })[0];
     if (op.kind === 'trash') out = out.filter(function (x) { return x.id !== op.id; });
     else if (op.kind === 'add') out.push({ id: null, isNew: true, level: op.level || null, school_id: op.school_id || null, starts_on: op.starts_on || null, ends_on: op.ends_on || null });
     else if (hit) { hit[op.col] = op.value || null; if (op.col === 'school_id' && op.value && op.level) hit.level = op.level; }
-    var same = hit && op.kind !== 'add' && was !== (now || null) && hit.school_id === was;
-    var keep = now && same && out.some(function (x) { return x.school_id === now; });
-    return { rows: out, school_id: keep ? now : currentSchool(out, today) };
+    return { rows: out, school_id: currentSchool(out, today) };
   }
   // 맞추기(⟳, 서버 school_plan · school_put 과 같은 절차): by = 'birth' | 'grade', over = 'school'(적어 둔 생년월일은 두고 학적만) | 'all'(생년월일도) | 비움(아직 안 물음)
   // 답 { skip } = 기준 칸이 비어 못 맞춤 / 그 밖에는 바뀐 모습 + ask = 바뀌는 적어 둔 값들(over 없이 ask가 있으면 서버는 저장하지 않고 물음)
@@ -113,8 +123,7 @@
       if (n <= g.off || src.some(function (x) { return x.level === g.level; })) return;
       out.push({ id: null, isNew: true, level: g.level, school_id: null, starts_on: span(g)[0], ends_on: span(g)[1] });
     });
-    var now = was.school_id || null, stay = now && out.some(function (x) { return x.school_id === now && live(x, m); });
-    return { birth: bd, birth_estimated: est, grade_from: gf, grade_n: n, grade: gradeLabel(n), rows: out, school_id: stay ? now : currentSchool(out, today), ask: ask };
+    return { birth: bd, birth_estimated: est, grade_from: gf, grade_n: n, grade: gradeLabel(n), rows: out, school_id: currentSchool(out, today), ask: ask };
   }
   // 학교급 어긋남(서버 계산 칸 school_mismatch 와 같은 규칙): 학교가 있고 학년이 초 · 중 · 고일 때, 학년 첫 글자와 학교 구분 첫 글자가 다르면 true
   function mismatch(grade, schoolLevel, hasSchool) {
@@ -123,7 +132,7 @@
     if (!R.stages.some(function (z) { return z.short === g; })) return false;
     return g !== String(schoolLevel || '').slice(0, 1) || !schoolLevel;
   }
-  // 학년 선택(no: 초1 = 1, 비우면 null): 저장할 칸은 학년 기준 해 하나 — 생년월일은 안 건드림
+  // 학년 고르기(no: 초1 = 1, 비우면 null): 저장할 칸은 학년 기준 해 하나 — 생년월일은 안 건드림
   function pickGrade(no, today) { return { grade_from: no == null || no === '' ? null : schoolYear(today) - Number(no) }; }
   // 생년월일 입력: 연도만 적으면 그 해 1월 1일 + 추정, 날짜까지 적으면 정확한 값. 읽지 못하면 null
   function parseBirth(text) {
@@ -146,5 +155,5 @@
     var mod = cost + sum(mods, function (x) { return x.kind === '할인' ? -x.amount : x.amount * (x.qty || 1); }), total = Math.max(0, own + mod);
     return { 학생조정: full - (V('정가') || 0), 학생수강료: full, 일할금액: own, 청구조정: mod, 청구액: total, 남은금액: V('남은금액') == null ? null : total - (V('결제액') || 0) };
   }
-  root.hadaPreview = { fee: fee, relations: ["어머니","아버지","할머니","할아버지","기타"], rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
+  root.hadaPreview = { fee: fee, relations: ["어머니","아버지","할머니","할아버지","기타"], rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, rowState: rowState, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -9,7 +9,7 @@
 //   given(필터 값, 성격(열)) → { 열: 값 } 걸린 필터가 하나로 정해 주는 값(새 줄에 미리 넣을 것) — 고르기 한 개 '이다' · 글 '이다' · 숫자 '같음' · 체크함
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
-import { span } from "../core/span.mjs?v=4a5f2ed3";
+import { span } from "../core/span.mjs?v=8e4f408a";
 export const FILTER_MAX = 50;   /* 칩 개수는 막지 않음(대표 261224) — 망가진 저장값만 자름 */
 const NUM = ['숫자', '금액', '단위'], EMPTY = [['empty', '비어 있음'], ['some', '비어 있지 않음']];
 export const OPS = {
@@ -81,9 +81,10 @@ function pass(kind, op, want, v, now) {
   const [a, b] = op === 'week' ? week(now) : op === 'mid' ? want.map((w) => (w === '' ? null : of(w))) : [op === 'le' ? null : of(want), op === 'ge' ? null : of(want)];
   return (a === null || x >= a) && (b === null || x <= b);
 }
-export function filterTest(f, kind, value, now) {
+/* all(열) = 참이면 그 열이 빈 줄은 모두에 해당함(학년이 빈 학사일정 = 전교 일정) — 어느 값을 골라도 함께 나옴 */
+export function filterTest(f, kind, value, now, all) {
   const R = f.rules.filter(live); if (!R.length) return null;
-  const ok = (row) => (r) => pass(kind(r[0]), r[1], r[2], value(row, r[0]), now);
+  const ok = (row) => (r) => (all && r[1] === 'is' && all(r[0]) && str(value(row, r[0])) === '') || pass(kind(r[0]), r[1], r[2], value(row, r[0]), now);
   return (row) => (f.any ? R.some(ok(row)) : R.every(ok(row)));
 }
 export function sayRule(r, kind, name) {

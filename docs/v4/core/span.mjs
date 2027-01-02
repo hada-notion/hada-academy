@@ -14,10 +14,11 @@ export function span(unit, day) {
   if (unit === "day") return { from: day, to: day, label: kor(d) + " (" + "일월화수목금토"[d.getDay()] + ")" };
   if (unit === "month") return { from: day.slice(0, 8) + "01", to: ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)), label: d.getFullYear() + "년 " + (d.getMonth() + 1) + "월" };
   if (unit === "year") return { from: day.slice(0, 4) + "-01-01", to: day.slice(0, 4) + "-12-31", label: d.getFullYear() + "년" };
+  if (unit === "schoolyear") { const y = d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); return { from: y + "-03-01", to: ymd(new Date(y + 1, 2, 0)), label: y + "학년도" }; }   /* 한 학년도 = 3월 ~ 다음 해 2월(대표 270102 학사일정) */
   const from = plus(day, -((d.getDay() - first + 7) % 7)), to = plus(from, 6);
   return { from, to, label: fromTo(from, to) };
 }
-export const step = (unit, day, n) => (unit === "month" || unit === "year" ? ((d) => ymd(new Date(d.getFullYear(), d.getMonth() + n * (unit === "year" ? 12 : 1), 1)))(at(day)) : plus(day, unit === "week" ? n * 7 : n));
+export const step = (unit, day, n) => (unit === "month" || unit === "year" || unit === "schoolyear" ? ((d) => ymd(new Date(d.getFullYear(), d.getMonth() + n * (unit === "month" ? 1 : 12), 1)))(at(day)) : plus(day, unit === "week" ? n * 7 : n));
 export const dayOf = (t) => { const s = String(t == null ? "" : t); if (/^\d{4}-\d{2}-\d{2}[ T]\d/.test(s)) { const d = new Date(s.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")); return isNaN(d) ? "" : ymd(d); } const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(s); return m ? m[1] + "-" + p2(m[2]) + "-" + p2(m[3] || 1) : ""; };
 /* 그 주 월요일 · 그 달 1일로 맞춘 날짜 글(주나 달 하나를 가리키는 칸 — 구성의 snap). 날짜가 아니면 그대로 */
 export const snapDay = (unit, t) => { const d = dayOf(t); return !d ? t : (unit === "month" ? d.slice(0, 8) + "01" : plus(d, -((weekday(d) + 6) % 7))).replace(/-/g, "."); };

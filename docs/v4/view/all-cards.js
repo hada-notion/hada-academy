@@ -3,11 +3,11 @@
 //   allNum(카드, 답, 관 수를 적을 폭인가) · allDraw(카드, 답) · hallCards(카드, 카드들, 답, 이름 → 글) → 글 · hallTag(관 id, 이름) → 이름표 글
 //   누를 자리: data-hall 관 id · data-k 카드 이름(없으면 그 관의 첫 화면)
 // 규칙: 서버 저장소 docs/결정/화면/전체-관-현황-대시보드.md
-import { css, esc } from "../core/dom.js?v=4a5f2ed3";
-import { lines, stacks } from "../dash/face.js?v=4a5f2ed3";
-import { numBody } from "../dash/num.js?v=4a5f2ed3";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=4a5f2ed3";
-import { BRANCH } from "../server/branch.js?v=4a5f2ed3";
+import { css, esc } from "../core/dom.js?v=8e4f408a";
+import { lines, stacks } from "../dash/face.js?v=8e4f408a";
+import { numBody } from "../dash/num.js?v=8e4f408a";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=8e4f408a";
+import { BRANCH } from "../server/branch.js?v=8e4f408a";
 
 export const ofHalls = (c) => !!c && !!c.all && c.all !== true;   /* all 이 글자 · 목록 = 모든 관의 값을 그리는 카드 · true = 줄을 자르지 않는 보통 카드 */
 export const HALLS = "관", FEW_HALLS = 4;   /* 이보다 많으면 숫자 아래는 관 수만, 관마다는 한 줄에 한 관 */
@@ -61,10 +61,10 @@ export function allNum(name, c, F) {
   return big + (P.length > FEW_HALLS ? '<div class="nu-s">관 ' + P.length + "곳의 합</div>" : '<div class="ac-p">' + P.map((b) => "<button" + at(b.id, name) + ">" + ink(b.id) + "<span>" + esc(b.name) + "</span><b>" + say(b[c.all], c.unit === "%" ? "%" : "") + "</b></button>").join("") + "</div>");
 }
 const tick = (m) => ({ t: Number(m.slice(5)) + "월", tip: m.replace("-", ".") });
-export function allDraw(c, F) {
+export function allDraw(c, F, on) {
   const say1 = (n) => say(n, c.unit), P = F.places;
   if (c.t === "막대") return stacks(F.grades.map((g) => ({ t: g.name, tip: g.name + " · " + say1(g.n) })), P.map((b) => ({ name: b.name, n: F.grades.map((g) => g.by[b.id] || 0), c: dot(b.id), say: say1 })));
-  return lines(F.months.map((m) => tick(m.month)), Array.isArray(c.all) ? c.all.map((k) => ({ name: k, n: F.months.map((m) => m.sum[k]), say: say1 })) : P.map((b) => ({ name: b.name, n: F.months.map((m) => m.by[c.all][b.id]), c: dot(b.id), say: say1 })));
+  return lines(F.months.map((m) => Object.assign({}, tick(m.month), { on: !!on /* 점을 누르면 그 달 내역 */ })), Array.isArray(c.all) ? c.all.map((k) => ({ name: k, n: F.months.map((m) => m.sum[k]), say: say1 })) : P.map((b) => ({ name: b.name, n: F.months.map((m) => m.by[c.all][b.id]), c: dot(b.id), say: say1 })));
 }
 export const allUnder = (c, F) => (c.t === "막대" ? say(F.sum.재원생, c.unit) + (F.places.length > 1 ? " · 관마다 색" : "") : "최근 " + F.months.length + "달 · " + (Array.isArray(c.all) ? "모든 관의 합" : "관마다"));
 /* 관마다: 카드 한 장(많으면 한 줄) — 이름 = 그 관의 첫 화면, 숫자 = 그 관의 그 메뉴 */

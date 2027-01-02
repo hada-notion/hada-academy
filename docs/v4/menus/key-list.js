@@ -4,12 +4,12 @@
 //   관마다 한 줄 더 = 키오스크(등 · 하원 체크 화면): 켜고 끄기 · 주소 복사 · 열기 · 열쇠 새로 내기(옛 주소는 닫힘). 줄 열쇠 = 'kiosk:관 id' — 주소의 열쇠는 표에 보이지 않고 보조창에서만 다룬다
 //   맨 끝 한 줄 = Claude 앱(커넥터): 원장이 자기 Claude 계정을 잇는 주소와 차례 · 연결 끊기. 줄 열쇠 = 'claude:app' — 키가 없고, 허락은 entry/consent.js 가 물음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-26(연동 키) · kioskGet · kioskSet
-import { ask, askCss } from "../core/ask.js?v=4a5f2ed3";
-import { css, esc, on, style } from "../core/dom.js?v=4a5f2ed3";
-import { docOf, docRead } from "../inputs/doc/read.js?v=4a5f2ed3";
-import { textInput } from "../inputs/text/draw.js?v=4a5f2ed3";
-import { CODEC, say } from "../server/rows.mjs?v=4a5f2ed3";
-import { N } from "../values/values.js?v=4a5f2ed3";
+import { ask, askCss } from "../core/ask.js?v=8e4f408a";
+import { css, esc, on, style } from "../core/dom.js?v=8e4f408a";
+import { docOf, docRead } from "../inputs/doc/read.js?v=8e4f408a";
+import { textInput } from "../inputs/text/draw.js?v=8e4f408a";
+import { CODEC, say } from "../server/rows.mjs?v=8e4f408a";
+import { N } from "../values/values.js?v=8e4f408a";
 
 const keyCss = css`
 .ky{display:flex;flex-direction:column;gap:var(--간격-칸여백);padding:var(--간격-기본) 0}

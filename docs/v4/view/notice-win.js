@@ -6,12 +6,12 @@
 //     people [{ who, sub 흐린 글(끝 번호 · 받는 사람 수), vars { 변수: 값 }, tpl(사람마다 다르면), why 건너뛰는 까닭, again 까닭이 있어도 체크하면 보냄 }],
 //     send(보낼 사람들, { 변수: 적은 글 }) → Promise<{ ok, sent, failed, why }>, over() 닫힌 뒤 }) → { close }
 // 약속 원본: 서버 저장소 docs/결정/화면/알림톡-창은-하나.md · 작은-창은-가운데-두-칸.md
-import { css, esc, style } from "../core/dom.js?v=4a5f2ed3";
-import { checkCell } from "../inputs/check/draw.js?v=4a5f2ed3";
-import { longText } from "../inputs/long-text/draw.js?v=4a5f2ed3";
-import { tabs, tabsCss } from "../page/tabs.js?v=4a5f2ed3";
-import { alimHtml } from "./alim.js?v=4a5f2ed3";
-import { subWin } from "./sub-win.js?v=4a5f2ed3";
+import { css, esc, style } from "../core/dom.js?v=8e4f408a";
+import { checkCell } from "../inputs/check/draw.js?v=8e4f408a";
+import { longText } from "../inputs/long-text/draw.js?v=8e4f408a";
+import { tabs, tabsCss } from "../page/tabs.js?v=8e4f408a";
+import { alimHtml } from "./alim.js?v=8e4f408a";
+import { subWin } from "./sub-win.js?v=8e4f408a";
 
 export const LIMIT = 1000;   /* 알림톡 한 건의 글자 수 한도 */
 const nwCss = css`
@@ -79,7 +79,7 @@ export function noticeWin(home, o) {
     box = host;
     box.innerHTML = '<div class="nw" data-part="알림톡 창"><div class="nw-top"></div><div class="nw-tabs"></div>' +
       '<div class="nw-p" data-nw-p="in">' + (edit.length ? edit.map((k) => '<div class="nw-e" data-nw-e="' + esc(k) + '"><small>' + esc(k) + (P.length > 1 ? " · 모두에게 같은 글" : "") + '</small><div class="nw-i"></div></div>').join("") : '<div class="nw-none">이 안내는 여기서 적는 칸이 없습니다. 글은 그 줄 · 본문에서 온 값입니다.</div>') + '</div><div class="nw-p" data-nw-p="to"></div></div>';
-    for (const h of box.querySelectorAll("[data-nw-e]")) { const k = h.dataset.nwE, T = longText(h.lastChild, { v: "", ph: "비우면 - 로 나갑니다", label: k, frame: true, max: 500, size: "기본" }, (f) => { if (f.t === "save") { typed[k] = f.v; right(); paintTo(); } });
+    for (const h of box.querySelectorAll("[data-nw-e]")) { const k = h.dataset.nwE, T = longText(h.lastChild, { v: "", ph: k === "전달사항" ? "비우면 「없음」으로 나갑니다" : "비우면 - 로 나갑니다", label: k, frame: true, max: 500, size: "기본" }, (f) => { if (f.t === "save") { typed[k] = f.v; right(); paintTo(); } });
       ins.push(T); h.lastChild.addEventListener("click", (e) => { if (!e.target.closest("textarea,button")) T.send({ type: "open" }); }); }   /* 칸을 누르면 바로 적기 */
     box.addEventListener("input", (e) => { const t = e.target.closest("[data-nw-e]"); if (t) { typed[t.dataset.nwE] = e.target.value; right(); } });
     box.addEventListener("click", (e) => { const t = e.target.closest(".nw-tabs [data-i]"); if (t) { tab = TABS[Number(t.dataset.i)]; return show(); }
