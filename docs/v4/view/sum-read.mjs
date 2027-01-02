@@ -4,8 +4,8 @@
 //   dueText(날짜, 오늘) → { t: "12일 지남" | "오늘까지" | "3일 남음", c 색 } · order(값 읽기, [열, 차례, 뺄 열]) → 견주는 함수(빈 값은 늘 맨 뒤)
 //   lend(명세, { 열: { value, text } }) → 그 열만 더 가진 같은 명세(원래 것은 그대로) · factList(줄들, 열들, 낱말) → 창구가 준 줄 목록을 표가 읽는 명세로
 // 약속 원본: 서버 저장소 docs/기준/화면/명세-약속표.md 5장 · docs/결정/화면/현황-메뉴-구성.md
-import { esc } from "../core/dom.js?v=b80e95f3";
-import { dayOf, span, step } from "../core/span.mjs?v=b80e95f3";
+import { esc } from "../core/dom.js?v=9ceedcc8";
+import { dayOf, span, step } from "../core/span.mjs?v=9ceedcc8";
 export const TODAY = "오늘", THIS = "이번 주", TWO = "두 주", AHEAD = 14;   /* AHEAD = 다음 상담 시각을 찾을 날 수 */
 export const nowSpan = (term, today) => (term === TODAY ? { from: today, to: today } : term === THIS ? pick(span("week", today)) : term === TWO ? { from: span("week", today).from, to: span("week", step("week", today, 1)).to } : null);
 const pick = (r) => ({ from: r.from, to: r.to }), conds = (w) => (!w ? [] : Array.isArray(w) ? w.flatMap(conds) : [w].concat((w.and || []).flatMap(conds)));

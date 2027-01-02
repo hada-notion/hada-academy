@@ -230,6 +230,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       }
       CLOCK.forEach((id) => { const el = $(id);
         el.addEventListener('focus', () => { st.mode = 't'; st.tf = id; st.tpart = 'h'; board(); setTimeout(() => { if (SR.activeElement === el && !el.dataset.d) selPart(el); }, 0); });
+        el.addEventListener('beforeinput', (e) => { if (e.inputType === 'insertText' && /^\d$/.test(e.data || '') && st.tpart === 'h' && el.selectionStart === 2 && el.selectionEnd === 2 && /^\d{2}:\d{2}$/.test(el.value)) { st.tpart = 'm'; board(); el.setSelectionRange(3, 5); } });   /* 있던 시각에서 시만 고쳐 친 뒤 이어 친 숫자는 분으로(14:00 에서 1710 → 17:10) */
         el.addEventListener('input', (e) => { if (/::/.test(el.value)) el.value = el.value.replace(/:+/, ':'); if (e.inputType === 'insertText' && /^\d{2}$/.test(el.value) && +el.value < 24) { el.value += ':'; st.tpart = 'm'; board(); } });   /* 시 두 자리를 치면 분으로(이어 친 : 은 하나로) */
         el.addEventListener('change', () => { const t = el.value.trim(), v = t === (id === 't1' ? st.ts : st.te) ? t : timeNorm(t, STEP);   /* 손대지 않은 시각은 눈금에 맞추지 않음(14:32 그대로) */ if (t && !v) { el.classList.add('er'); st.err = fieldErr('time', 't', t); return; } el.classList.remove('er'); setTime(id, v || null); all(); });
         el.addEventListener('keydown', (e) => {

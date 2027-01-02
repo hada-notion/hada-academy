@@ -73,6 +73,7 @@ await T('날짜+시각: 날짜와 시각을 한 번에 적음 · 저장(Ctrl+S �
   eq(await p.evaluate(() => document.activeElement.finish()), true); eq(await h.saved(), '2027.01.15 14:10'); eq(await h.open(), null); await h.pick(); eq(await h.focused(), 'i1'); await ty(p, '20271340'); eq(await p.evaluate(() => document.activeElement.finish()), false); eq(await h.focused(), 'i1'); await K(p, 'Escape'); eq(await h.saved(), '2027.01.15 14:10'); });
 await T('날짜+시각: 틀린 글 = 그 칸에 붙잡음, 고치면 넘어감 · 저장', async (p) => { const h = H(p, 'datetime'); await h.enter(); await ty(p, '20271340'); await K(p, 'Enter'); eq(await h.focused(), 'i1'); eq(await h.foot(), '!없는 날짜·시각이에요'); await K(p, 'Control+a'); await ty(p, '20270116'); await K(p, 'Enter'); eq(await h.focused(), 't1');
   await K(p, 'Control+a'); await ty(p, '2575'); await out(p); eq(await h.focused(), 't1'); eq(await h.foot(), '!예: 14:30 꼴로 적어 주세요'); await K(p, 'Control+a'); await ty(p, '0910'); await out(p); eq(await h.saved(), '2027.01.16 09:10'); });
+await T('날짜+시각: 있던 시각에 1710 을 이어 치면 17:10(시 → 분으로 넘어감)', async (p) => { const h = H(p, 'datetime'); await h.enter(); await K(p, 'Tab'); await ty(p, '1710'); await K(p, 'Enter'); assert.match(await h.saved(), / 17:10$/); });
 await T('날짜+시각: 시각 칸 ↑↓ = 한 시간 · → 뒤에는 5분씩', async (p) => { const h = H(p, 'datetime'); await h.enter(); await K(p, 'Tab', 'ArrowDown'); eq((await h.val()).ts, '15:30'); await K(p, 'ArrowRight', 'ArrowUp'); eq((await h.val()).ts, '15:25'); });
 
 // ── 기간 · 한 칸 ──

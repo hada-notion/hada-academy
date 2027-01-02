@@ -58,7 +58,7 @@ export const calViewCss = css`
 .cv-l[hidden]{display:none}
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
-const FRESH = "hada-fresh", RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
+const FRESH = "hada-fresh", RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 수정합니다";
 const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "일정명"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], FAR = 3;
 const dot = (d) => d.replace(/-/g, ".");
 

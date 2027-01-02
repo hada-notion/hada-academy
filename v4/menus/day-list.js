@@ -39,7 +39,7 @@ export function dayList(m, SPEC, whose, { call, branch, halls = () => null }) { 
       const main = got["통합캘린더"]; if (!main.ok) return { ok: false, why: say(main.why) }; if (!R) return { ok: false, why: "출결을 읽지 못했습니다" }; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got);
       E = events(m, got, ITEMS, SPEC.at, SPEC.homeOf).map((e) => { const k = e.top !== "수업" ? "" : e.plan ? e.src.id + "|" + e.from : e.src.id; return k && R.has(k) ? Object.assign({}, e, { who: (e.who || []).concat(whose.id), roll: R.get(k) }) : e; }).filter((e) => !whose || (e.who || []).includes(whose.id)); M = new Map(E.map((e) => [e.id, e]));
       const near = (e) => !e.pack || (e.to >= range.from && e.from <= range.to), far = E.filter((e) => !near(e)); E = E.filter(near); E.forEach((e) => { if (e.pack) e.mates = far.filter((x) => x.pack === e.pack && plainName(x) === plainName(e)); });   /* 기간 밖의 것은 줄로 세지 않고 묶음에만 */
-      return { ok: true, E, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: key === "made" ? made : picks(key) })) };
+      return { ok: true, E, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 수정합니다" }, x, x && x.input === "고르기" && { opts: key === "made" ? made : picks(key) })) };
     });
   }
   /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 저장 전 수업도 그 수업 */

@@ -33,6 +33,7 @@ import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss, railFit } from "./frame/chat.js";
 import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
+import { askCss } from "./core/ask.js";
 import { MODE } from "./info/mode.mjs";
 import { finishAdd } from "./view/sub-win.js";
 import { BAR } from "./info/bar.mjs";
@@ -224,7 +225,8 @@ function go(key, stay) { picked = key; if (!stay) S.drawer = false; S.aca = S.pr
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; if (!onNow && !S.room) return chatList();   /* 열어 둔 방이 없으면 목록부터 */ S.chat = !onNow; S.cuser = S.chat; paint(); };
 
-style(css`.app-wait{padding:var(--간격-틀)}`); style(stateCss); style(iconBtnCss); style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(findBtnCss); style(onlineCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
+style(css`.app-wait{padding:var(--간격-틀)}`); style(askCss);   /* 하단 바의 「완료 · 저장」이 이 단추 — 묻는 창을 한 번 띄우기 전에는 모양 없이 회색이던 것(270103) */
+  style(stateCss); style(iconBtnCss); style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(findBtnCss); style(onlineCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
 env.start(); vwTag(); skin.start(); put(appEl, layout());
 on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, menuedit: () => menuEdit(appEl, { all: SPEC.all, call: (op) => SRV.call(op), notice: (t) => toast(t), done: syncMenus }), chatlist: chatList, chatclaude: () => chatRoom(CLAUDE), bell: () => { S.ctab = 3; S.aca = S.prof = S.on = false; chatList(); }, chattab: (t) => { S.ctab = +t.dataset.i; const here = S.ctab === 0 && [...appEl.querySelectorAll('[data-pg="asidetalk"],[data-pg="talk"]')].find((e) => e.offsetWidth);   /* 이 화면 = 지금 연 줄(보조창 먼저 · 없으면 개별 페이지)의 댓글 방을 바로(대표 261230) — 연 줄이 없으면 이 메뉴의 방 목록 */ if (here) return here.click(); paint(); }, chatroom: (t) => { const r = (t.dataset.rail ? railRows() : roomsShown())[+t.dataset.i], L = r && roomLine(r); if (r) chatRoom(Object.assign(rowRoom(r.table, r.id), { name: L.name, path: L.path, icon: L.icon, menu: r.menu })); },

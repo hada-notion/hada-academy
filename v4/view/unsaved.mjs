@@ -23,6 +23,7 @@ export function unsaved(o) {
   const must = (row, k) => need.includes(k) && !(o.make.free && o.make.free(k, (c) => N.get(row).v[c]));   /* free(열, 이 줄의 값) = 이 줄에는 해당하지 않는 칸이라 비워도 됨(정규 클래스의 시즌) */
   const full = (row) => need.every((k) => !must(row, k) || !empty(N.get(row).v[k]));
   const some = (row) => { const n = N.get(row); return Object.keys(n.v).some((k) => !empty(n.v[k]) && n.v[k] !== n.pre[k]) || B.has(row); };   /* 미리 넣어 준 값은 적은 것으로 치지 않음 */
+  const lack = (row) => (isNew(row) && N.get(row).st === "" ? need.filter((k) => must(row, k) && empty(N.get(row).v[k])) : []);   /* 아직 비어 있는 꼭 적을 칸 */
   const ready = (row) => isNew(row) && N.get(row).st === "" && full(row);
   function bad(row, col) {
     row = now(row); const b = wrongs(row)[col], n = N.get(row); if (b) return { t: b.t, err: b.err };
@@ -81,9 +82,10 @@ export function unsaved(o) {
   }
 
   return {
-    now, isNew, get, value, bad, put, ready, send,
+    now, isNew, get, value, bad, put, ready, lack, send,
     add(v, pre = {}) { const row = "new:" + (++seq); N.set(row, { pre, v: Object.assign({}, pre, v), st: "", why: "", sure: false, hit: false }); return row; },
     state: (row) => (isNew(row) ? N.get(row).st : ""),
+    why: (row) => (isNew(row) && N.get(row).st === "no" && N.get(row).why !== REST ? N.get(row).why : ""),   /* 서버가 받지 않은 까닭(연결이 끊겨 못 보낸 것은 빼고) */
     hit: (row) => isNew(row) && N.get(row).hit,
     rest: (row) => { if (ready(row)) Object.assign(N.get(row), { st: "no", why: REST }); },
     again(row, rows) { const L = N.get(row).why === REST ? rows.filter((k) => isNew(k) && N.get(k).why === REST) : [row]; L.forEach((k) => { const x = N.get(k); Object.assign(x, { st: "", why: "", sure: x.sure || x.hit }); }); return L; },

@@ -6,59 +6,59 @@
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
 // 자기 일정 = 끌어 옮기기 · 끝을 끌어 늘리기 · 우클릭 메뉴 · Ctrl+Z(cal-do.js). 빈 곳을 끌거나 두 번 누르면 그 자리가 채워진 추가 창
-import { css, on, put, style } from "../core/dom.js?v=b80e95f3";
-import { place, unplace } from "../core/pop.js?v=b80e95f3";
-import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=b80e95f3";
-import { once, pieces, span, step, ymd } from "../core/span.mjs?v=b80e95f3";
-import { HOUR, bundle, clock, gather, onDay, peek, weekOf } from "../cal/logic.mjs?v=b80e95f3";
-import { CREW, PLAN, STAFF, rosterOf } from "../cal/roster.mjs?v=b80e95f3";
-import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=b80e95f3";
-import { HALLS, card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=b80e95f3";
-import { tipOn } from "../cal/tip.js?v=b80e95f3";
-import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, reach, tops, withClasses } from "../cal/source.mjs?v=b80e95f3";
-import { weekTable } from "../cal/week-table.js?v=b80e95f3";
-import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=b80e95f3";
-import { findInput } from "../inputs/find/draw.js?v=b80e95f3";
-import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=b80e95f3";
-import { infoRows } from "../info/rows.js?v=b80e95f3";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=b80e95f3";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove, asidePut } from "../page/aside.js?v=b80e95f3";
-import { spanCss, spanNav } from "../page/span.js?v=b80e95f3";
-import { toolsCss, toolBtns, toolRow, foldTools } from "../page/tools.js?v=b80e95f3";
-import { optPop, viewPopCss, LAY } from "../page/viewpop.js?v=b80e95f3";
-import { popMenu } from "../core/menu.js?v=b80e95f3";
-import { tabsCss } from "../page/tabs.js?v=b80e95f3";
-import { stateBox } from "../page/state.js?v=b80e95f3";
-import { waitBox, waitDays } from "./wait.js?v=b80e95f3";
-import { N } from "../values/values.js?v=b80e95f3";
-import { BRANCH } from "../server/branch.js?v=b80e95f3";
-import { optionLists } from "../server/options.mjs?v=b80e95f3";
-import { plainText, say } from "../server/rows.mjs?v=b80e95f3";
-import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=b80e95f3";
-import { SRV } from "../server/server.js?v=b80e95f3";
-import { addWin } from "./cal-form.js?v=b80e95f3";
-import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=b80e95f3";
-import { dragOn } from "../cal/drag.js?v=b80e95f3";
-import { calDo } from "./cal-do.js?v=b80e95f3";
-import { typing as inked, word } from "./look-steps.mjs?v=b80e95f3";
-import { dayClick } from "./day-click.js?v=b80e95f3";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=b80e95f3";
-import { calTools } from "./cal-tools.js?v=b80e95f3";
-import { carried, named } from "../menus/weekly.mjs?v=b80e95f3";
-import { inputOf } from "./inputs.js?v=b80e95f3";
-import { viewPageCss } from "./page.js?v=b80e95f3";
-import { printOut } from "./print.js?v=b80e95f3";
-import { spanPick } from "./span-pick.js?v=b80e95f3";
-import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=b80e95f3";
-import { boxOf, viewSet, viewSetCss } from "./set.js?v=b80e95f3";
-import { MODE } from "../info/mode.mjs?v=b80e95f3";
+import { css, on, put, style } from "../core/dom.js?v=9ceedcc8";
+import { place, unplace } from "../core/pop.js?v=9ceedcc8";
+import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=9ceedcc8";
+import { once, pieces, span, step, ymd } from "../core/span.mjs?v=9ceedcc8";
+import { HOUR, bundle, clock, gather, onDay, peek, weekOf } from "../cal/logic.mjs?v=9ceedcc8";
+import { CREW, PLAN, STAFF, rosterOf } from "../cal/roster.mjs?v=9ceedcc8";
+import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=9ceedcc8";
+import { HALLS, card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=9ceedcc8";
+import { tipOn } from "../cal/tip.js?v=9ceedcc8";
+import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, reach, tops, withClasses } from "../cal/source.mjs?v=9ceedcc8";
+import { weekTable } from "../cal/week-table.js?v=9ceedcc8";
+import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=9ceedcc8";
+import { findInput } from "../inputs/find/draw.js?v=9ceedcc8";
+import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=9ceedcc8";
+import { infoRows } from "../info/rows.js?v=9ceedcc8";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=9ceedcc8";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove, asidePut } from "../page/aside.js?v=9ceedcc8";
+import { spanCss, spanNav } from "../page/span.js?v=9ceedcc8";
+import { toolsCss, toolBtns, toolRow, foldTools } from "../page/tools.js?v=9ceedcc8";
+import { optPop, viewPopCss, LAY } from "../page/viewpop.js?v=9ceedcc8";
+import { popMenu } from "../core/menu.js?v=9ceedcc8";
+import { tabsCss } from "../page/tabs.js?v=9ceedcc8";
+import { stateBox } from "../page/state.js?v=9ceedcc8";
+import { waitBox, waitDays } from "./wait.js?v=9ceedcc8";
+import { N } from "../values/values.js?v=9ceedcc8";
+import { BRANCH } from "../server/branch.js?v=9ceedcc8";
+import { optionLists } from "../server/options.mjs?v=9ceedcc8";
+import { plainText, say } from "../server/rows.mjs?v=9ceedcc8";
+import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=9ceedcc8";
+import { SRV } from "../server/server.js?v=9ceedcc8";
+import { addWin } from "./cal-form.js?v=9ceedcc8";
+import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=9ceedcc8";
+import { dragOn } from "../cal/drag.js?v=9ceedcc8";
+import { calDo } from "./cal-do.js?v=9ceedcc8";
+import { typing as inked, word } from "./look-steps.mjs?v=9ceedcc8";
+import { dayClick } from "./day-click.js?v=9ceedcc8";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=9ceedcc8";
+import { calTools } from "./cal-tools.js?v=9ceedcc8";
+import { carried, named } from "../menus/weekly.mjs?v=9ceedcc8";
+import { inputOf } from "./inputs.js?v=9ceedcc8";
+import { viewPageCss } from "./page.js?v=9ceedcc8";
+import { printOut } from "./print.js?v=9ceedcc8";
+import { spanPick } from "./span-pick.js?v=9ceedcc8";
+import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=9ceedcc8";
+import { boxOf, viewSet, viewSetCss } from "./set.js?v=9ceedcc8";
+import { MODE } from "../info/mode.mjs?v=9ceedcc8";
 
 export const calViewCss = css`
 .cv-l{position:absolute;z-index:var(--층-고정-위);top:50%;left:50%;transform:translateX(-50%);padding:var(--간격-6) var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-7);font-size:var(--글자-13);pointer-events:none;animation:st-late var(--시간-느림) var(--시간-느림) both}   /* 잠깐이면 안 보이고 늦어질 때만 */
 .cv-l[hidden]{display:none}
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
-const FRESH = "hada-fresh", RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
+const FRESH = "hada-fresh", RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 수정합니다";
 const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "일정명"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], FAR = 3;
 const dot = (d) => d.replace(/-/g, ".");
 

@@ -6,9 +6,9 @@
 //           parts { name, view, of 열(고른 것과 같은 것), ord 차례 열, label 보일 열, to 적을 칸 } = 고른 것에 딸린 줄(교재의 단원)을 골라 그 이름을 to 칸에 — to 칸을 직접 적었으면 그대로 }
 //   학생을 먼저 고르지 않는다 — 교재를 고르면 그 교재를 쓰는 학생이 모두 골라져 나오고 뺄 학생만 뺀다(mates.js와 같은 규칙 · 출발점만 주인 줄)
 // 정한 것: 서버 저장소 docs/결정/화면/수업에서-학습기록-적기.md
-import { condOf } from "../core/cond.mjs?v=b80e95f3";
-import { dayOf, step } from "../core/span.mjs?v=b80e95f3";
-import { cellText, idsOf } from "../server/rows.mjs?v=b80e95f3";
+import { condOf } from "../core/cond.mjs?v=9ceedcc8";
+import { dayOf, step } from "../core/span.mjs?v=9ceedcc8";
+import { cellText, idsOf } from "../server/rows.mjs?v=9ceedcc8";
 
 const at = (x, k) => cellText(x.cells[k]), CREW = "crew", PARTS = "parts", TOGETHER = "together", on = (x) => x === true || x === "true";
 export async function crewOf(C, o) {
@@ -33,7 +33,7 @@ export async function crewOf(C, o) {
   return {
     /* 묶어서 적기(대표 261229 "수업에서든 출결에서든 동일한 구조"): 켜면 고른 사람 모두를 한 기록으로 · 끄면 사람마다 따로. 주인 줄에서 열면 켜져 있고 모두 체크, 한 사람 줄(o.me)에서 열면 꺼져 있고 그 사람 하나만 적음 — 켜면 사람 목록이 나오고 그 사람만 체크돼 있음. 두 칸은 추가 창 맨 아래(last) */
     fields: partField,
-    last: [{ key: TOGETHER, name: C.ask || "묶어서 적기", input: "체크", ...(o.me ? {} : { start: { is: true } }) }, { key: CREW, when: (get) => on(get(TOGETHER)) /* 사람 목록은 묶어서 적을 때만 */, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, check: true, unit: C.unit, tail: Z ? tail : null, group: C.group ? (row) => { const x = near.find((q) => q.row === row), n = x ? at(x, C.group) : ""; return n ? { g: n, head: { v: n, t: n } } : {}; } : null /* 목록 위에 묶음 머리(클래스 이름 · 고른 수/모두) */, rows: (get) => list(get(O.field), freeOf(get)), first: o.me ? (L) => L.filter((x) => x.row === o.me).map((x) => x.row).join(", ") : null /* 한 사람 줄에서 열면 그 사람만 체크(목록은 모두 — 대표 261229 "입구에 따라 체크만 다르게") */, none: (get) => { const p = get(O.field); return !p ? "" : near.some((x) => ownOf(x, p)) ? "이 수업의 " + C.name + "은 모두 이미 적었습니다 — 아래 목록의 그 줄에서 고칩니다" : "선택한 것을 쓰는 " + C.name + "이 없습니다"; } }], after: O.field, under: T ? T.to : null /* 딸린 줄(단원)을 고르는 칸은 그 값이 적히는 칸(범위) 아래에 — 대표 261229 "범위 → 단원" */, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
+    last: [{ key: TOGETHER, name: C.ask || "묶어서 적기", input: "체크", ...(o.me ? {} : { start: { is: true } }) }, { key: CREW, when: (get) => on(get(TOGETHER)) /* 사람 목록은 묶어서 적을 때만 */, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, check: true, unit: C.unit, tail: Z ? tail : null, group: C.group ? (row) => { const x = near.find((q) => q.row === row), n = x ? at(x, C.group) : ""; return n ? { g: n, head: { v: n, t: n } } : {}; } : null /* 목록 위에 묶음 머리(클래스 이름 · 고른 수/모두) */, rows: (get) => list(get(O.field), freeOf(get)), first: o.me ? (L) => L.filter((x) => x.row === o.me).map((x) => x.row).join(", ") : null /* 한 사람 줄에서 열면 그 사람만 체크(목록은 모두 — 대표 261229 "입구에 따라 체크만 다르게") */, none: (get) => { const p = get(O.field); return !p ? "" : near.some((x) => ownOf(x, p)) ? "이 수업의 " + C.name + "은 모두 이미 적었습니다 — 아래 목록의 그 줄에서 수정합니다" : "선택한 것을 쓰는 " + C.name + "이 없습니다"; } }], after: O.field, under: T ? T.to : null /* 딸린 줄(단원)을 고르는 칸은 그 값이 적히는 칸(범위) 아래에 — 대표 261229 "범위 → 단원" */, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
     rows: (v) => (on(v[TOGETHER]) ? rows(v) : o.me ? [o.me] : list(v[O.field], freeOf((k) => v[k])).map((x) => x.row)),   /* 묶지 않으면: 한 사람 줄에서 열었으면 그 사람 하나 · 주인 줄에서 열었으면 모두에게 저마다 따로 */
     all: (v) => { const L = list(v[O.field], freeOf((k) => v[k])); return L.length > 0 && (on(v[TOGETHER]) ? rows(v) : o.me ? [o.me] : L).length >= L.length; },   /* 고를 수 있는 사람을 모두 골랐나 */
     apart: (v) => !on(v[TOGETHER]) && rows(v).length > 1,   /* 따로 = 사람마다 한 건씩 저장(서버는 한 번에 온 같은 기록만 한 묶음으로 묶음) */

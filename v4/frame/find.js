@@ -52,7 +52,7 @@ export function finder(o) {
     if (el) return; style(boxCss);
     const back = document.activeElement; let G = [], q = "", msg = "", at = 0, turn = 0, timer = 0, busy = false, fast = false;
     el = document.createElement("dialog"); el.className = "fi"; el.setAttribute("aria-label", "전체 검색");
-    el.innerHTML = '<div class="fi-i"></div><div class="fi-l" role="listbox" aria-label="찾은 것"></div><div class="fi-k"><span>↑↓ 고르기</span><span>Enter 열기</span><span>Esc 닫기</span></div>'; document.body.appendChild(el); el.showModal();
+    el.innerHTML = '<div class="fi-i"></div><div class="fi-l" role="listbox" aria-label="찾은 것"></div><div class="fi-k"><span>↑↓ 선택</span><span>Enter 열기</span><span>Esc 닫기</span></div>'; document.body.appendChild(el); el.showModal();
     const list = el.children[1]; let out = false;
     const items = () => G.flatMap((g) => g.rows.concat(g.kind && g.total > g.rows.length && g.rows.length < MORE ? [{ more: g }] : []));
     const word = (t) => marks(t, q).map(([x, on]) => (on ? "<mark>" + esc(x) + "</mark>" : esc(x))).join("");

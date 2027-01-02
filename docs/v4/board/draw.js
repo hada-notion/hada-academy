@@ -7,25 +7,25 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=b80e95f3";
-import { css, esc, put, style } from "../core/dom.js?v=b80e95f3";
-import { docCss, docHtml } from "../report/doc.js?v=b80e95f3";
-import "../inputs/doc/card.js?v=b80e95f3";
-import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=b80e95f3";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=b80e95f3";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=9ceedcc8";
+import { css, esc, put, style } from "../core/dom.js?v=9ceedcc8";
+import { docCss, docHtml } from "../report/doc.js?v=9ceedcc8";
+import "../inputs/doc/card.js?v=9ceedcc8";
+import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=9ceedcc8";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=9ceedcc8";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=b80e95f3";
-import { segCss, segHtml } from "./seg.js?v=b80e95f3";
-import { icon } from "../icons/icon.js?v=b80e95f3";
-import { people } from "../icons/avatar.js?v=b80e95f3";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=b80e95f3";
-import { pickCell } from "../inputs/pick-board/draw.js?v=b80e95f3";
-import { unitOf } from "../inputs/text/logic.mjs?v=b80e95f3";
-import { checkCell } from "../inputs/check/draw.js?v=b80e95f3";
-import { kanbanDrag } from "../kanban/draw.js?v=b80e95f3";
-import * as T from "../table/logic.mjs?v=b80e95f3";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=b80e95f3";
+import { linkAt, linkWords } from "../core/links.js?v=9ceedcc8";
+import { segCss, segHtml } from "./seg.js?v=9ceedcc8";
+import { icon } from "../icons/icon.js?v=9ceedcc8";
+import { people } from "../icons/avatar.js?v=9ceedcc8";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=9ceedcc8";
+import { pickCell } from "../inputs/pick-board/draw.js?v=9ceedcc8";
+import { unitOf } from "../inputs/text/logic.mjs?v=9ceedcc8";
+import { checkCell } from "../inputs/check/draw.js?v=9ceedcc8";
+import { kanbanDrag } from "../kanban/draw.js?v=9ceedcc8";
+import * as T from "../table/logic.mjs?v=9ceedcc8";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=9ceedcc8";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -208,7 +208,7 @@ export function board(box, o) {
   /* 이어 적는 목록(구성의 next — 학생별 점수): 아직 비어 있는 뒷칸은 읽기 모드에서도 그 자리에서 적음(읽기 모드의 예외 「새 값 추가」) · 적고 Enter = 다음 줄의 같은 칸 · 줄을 고르고 숫자를 치면 바로 적힘 */
   const blankAt = (row, k) => { const v = o.value(row, k); return !!o.hint.next && (v == null || v === ""); }, typesAt = (row, k) => (!!o.editing && o.editing()) || blankAt(row, k);
   /* 줄의 일(구성의 at — 수업 줄의 전송): 목록 줄 끝에 제 칸으로 · 읽기 모드에서도 눌림(예외 「줄의 단추」) */
-  const jobs = (row, k) => (o.acts ? o.acts(row) : []).filter((x) => x.k === k).map((x) => '<span class="bd-v"><button type="button" class="bd-ab" tabindex="-1" data-bk="act" data-c="' + esc(x.k) + '">' + esc(x.label) + "</button></span>").join("");
+  const jobs = (row, k) => (o.acts ? o.acts(row) : []).filter((x) => x.k === k && x.label /* 그림뿐인 입력 단추는 목록에 두지 않음 */).map((x) => '<span class="bd-v"><button type="button" class="bd-ab" tabindex="-1" data-bk="act" data-c="' + esc(x.k) + '">' + esc(x.label) + "</button></span>").join("");
   let top = {};   /* 막대의 기준 = 보이는 줄 가운데 가장 큰 값 */
   function back(row, k, first) {
     if (!k) return ""; if (C[k].act) return jobs(row, C[k].act);   /* 줄 단추 속성 — 뒷 칸에 둔 것만 그림 */

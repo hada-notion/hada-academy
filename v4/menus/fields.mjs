@@ -14,7 +14,7 @@ import { seen } from "../server/menu-spec.mjs";
 import { REL_OPS, ROW_OPS, SHAPES } from "./row-ops.mjs";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
-const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
+const THERE = "그 관으로 들어가서 수정합니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
 const LATER = "아직 화면에서 수정할 수 없습니다", ABOVE = "이어진 자료의 값이라 여기서는 보기만 합니다 · 이름을 누르면 그 자료가 열립니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
 const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */

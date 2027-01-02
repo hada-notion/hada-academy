@@ -46,7 +46,7 @@ export function optionList(m, { call, branch = () => (window.hadaMe.branches[BRA
     const done = () => { told(k); rest(); }; let E = edit(k, done, to), names = E && E.name, P = null, C = null, Q = null;
     host.innerHTML = (up ? '<div class="op-u"><span>' + esc(up.name) + '</span><div data-part="위 목록"></div></div>' : "") + '<div class="op-h"></div><div class="op-p" data-part="값 판"></div><div></div><div class="op-r" data-part="사용 중지한 값"></div>'; const [head, body, extra, off] = [...host.children].slice(up ? 1 : 0);
     function rest() {
-      const L = stopped(k, to); put(head, "값 " + valuesOf(k, to).length + "개 · " + (names ? "끌면 순서, 누르면 이름" + (k === COLOR ? "을" : "과 색을") + " 바꿉니다" : E ? "정해진 값이라 색과 순서만 바꿉니다" : "보기만 합니다"));
+      const L = stopped(k, to); put(head, "값 " + valuesOf(k, to).length + "개 · " + (names ? "끌면 순서, 누르면 이름" + (k === COLOR ? "을" : "과 색을") + " 수정합니다" : E ? "정해진 값이라 색과 순서만 수정합니다" : "보기만 합니다"));
       put(off, L.length ? '<div class="sl-h">사용 중지한 값</div>' + L.map((x) => '<div class="sl-r"><span class="sl-m">' + esc(x.t) + "</span>" + (names ? '<button type="button" class="op-o" data-v="' + esc(x.v) + '">다시 쓰기</button><button type="button" class="op-o" data-del="' + esc(x.v) + '">삭제</button>' : "") + "</div>").join("") : "");
     }
     const show = () => { if (P) P.destroy(); P = pickInput(body, { flat: true, multi: true, opts: () => valuesOf(k, to), edit: E && Object.assign({}, E, names && { add: k === COLOR ? null : (t) => E.add(t).then((r) => { done(); return r; }) }), label: META[k].label, find: !!names }, (f) => { if (f.t === "notice") o.notice(f.text); }); };

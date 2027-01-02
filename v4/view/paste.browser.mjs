@@ -79,6 +79,7 @@ const bb = (k) => page.locator('.bb [data-bb="' + k + '"]');
 const mode = () => page.evaluate(() => (F.MODE.on() ? 'edit' : 'read'));   /* 지금 모드 */
 const held = () => page.evaluate(() => F.MODE.count());   /* 모아 둔 값 수 */
 const editOn = async () => { if ((await mode()) === 'read') { await bb('edit').click(); await wait(); } eq([await mode(), await bb('edit').count(), await bb('save').count()], ['edit', 0, 1], '편집 모드'); };
+const saveStay = async () => { await bb('save').click(); await wait(300); eq([await page.evaluate(() => F.MODE.on()), await held()], [true, 0], '고친 값은 저장되고 이름 없는 새 줄 때문에 편집에 머묾'); };
 const save = async () => { await bb('save').click(); await page.waitForFunction(() => !F.MODE.on()); await wait(); eq(await bb('edit').count(), 1, '저장 뒤 읽기 모드'); };   /* 「저장」(모아 둔 값이 없으면 「완료」) */
 const cancel = async () => { await bb('cancel').click(); await wait(); eq([await mode(), await bb('edit').count()], ['read', 1], '취소 뒤 읽기 모드'); };   /* 「취소」는 모아 둔 값이 있을 때만 있음 */
 const DB = (id, k) => page.evaluate(([id, k]) => F.DB[id][k] || '', [id, k]), idOf = (name) => page.evaluate((n) => Object.keys(F.DB).find((id) => F.DB[id].name === n), name);
@@ -114,7 +115,7 @@ await t('넘친 줄: 겹친 줄은 고치고 넘친 줄은 물은 뒤 맨 아래
   await editOn(); await clear(); await pick(1, '주소'); await drop([['가 주소'], ['나 주소']]); eq(await asks(), '1명 새로 추가할까요?'); await press('추가'); eq(await made(), [], '이름이 없으면 보내지 않음'); eq((await names()).length, 3); eq(await tip(), ['1칸 수정', '수정할 칸 1개']);
   eq([await shown(1, '주소'), await DB('s2', 'address'), await held(), (await sent('edits')).length], ['가 주소', '', 1, 0], '겹친 칸은 모아 둠 — 저장 전에는 안 감');
   await undo(); eq((await names()).length, 2); eq([await shown(1, '주소'), await held()], ['', 0], '되돌리면 모아 둔 값도 빠짐'); await key('Control+y'); await wait(300); eq([(await names()).length, await held()], [3, 1]);
-  await save(); eq([await DB('s2', 'address'), (await sent('edits')).length, (await names()).length], ['가 주소', 1, 3], '저장하면 감');
+  await saveStay(); eq([await DB('s2', 'address'), (await sent('edits')).length, (await names()).length], ['가 주소', 1, 3], '저장하면 감');
 });
 await t('이름이 바뀌는 자리: [새로 추가] · [이 자리에 덮어쓰기] · 취소', async () => {
   const L = [['예시 셋'], ['예시 넷'], ['예시 다섯']], go = async () => { await pick(0); await drop(L); eq(await asks(), '2명의 학생 이름이 바뀝니다'); }; await editOn(); await go(); await shot('3-clash'); await press('취소'); eq(await names(), ['예시 하나', '예시 둘']);
@@ -219,7 +220,7 @@ await t('다른 창에서 지운 줄 · 넣은 줄: 이 창으로 돌아오면 �
   const back = async () => { await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await wait(200); }, later = () => page.evaluate(() => { const n = Date.now; Date.now = () => n() + 60000 * ++F.min; }); await page.evaluate(() => { F.min = 0; });
   await page.locator(M + '[aria-label="학생 추가"]').first().click(); await (await cell(0, '이름')).click(); await wait(); await page.evaluate(() => { F.OUT.add('s1'); F.DB.s9 = { name: '예시 아홉' }; }); await back(); eq(await names(), ['예시 하나', '예시 둘', ''], '방금 읽음');
   await later(); await pick(1, '주소'); await page.keyboard.type('적는 중'); await key('Enter'); await wait(); eq(await DB('s2', 'address'), '', '읽기 모드: 안 바뀜'); await key('Escape');
-  await editOn(); await pick(1, '주소'); await page.keyboard.type('적는 중'); await back(); eq((await names()).length, 3); await key('Enter'); await wait(); eq([await DB('s2', 'address'), await held()], ['', 1], '저장 전에는 안 감'); await save(); await back(); eq(await names(), ['예시 둘', '예시 아홉', '']); eq(await DB('s2', 'address'), '적는 중'); eq(await page.locator(M + '.as').count(), 0, '지워진 줄의 보조창');
+  await editOn(); await pick(1, '주소'); await page.keyboard.type('적는 중'); await back(); eq((await names()).length, 3); await key('Enter'); await wait(); eq([await DB('s2', 'address'), await held()], ['', 1], '저장 전에는 안 감'); await saveStay(); await back(); eq(await names(), ['예시 둘', '예시 아홉', '']); eq(await DB('s2', 'address'), '적는 중'); eq(await page.locator(M + '.as').count(), 0, '지워진 줄의 보조창');
 });
 await t('지우기 답이 끊겼지만 서버에서는 지워짐: 목록에서 확인하고 지운 것으로', async () => {
   await page.evaluate(() => { const S = F.SRV, was = S.call; S.call = (q) => was(q).then((r) => { if (q.op === 'trash') throw new Error('net'); return r; }); }); await pick(0); await key('Escape'); await key('Delete'); await wait(200); await press('삭제'); eq(await names(), ['예시 둘']); yes((await note()).startsWith('1명 · 휴지통'), await note());

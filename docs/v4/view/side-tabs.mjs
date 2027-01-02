@@ -1,8 +1,8 @@
 // 보조창의 탭(정보 다음) — sideTabs(명세) → [{ t 탭 선언, own 부품 하나를 그리는 탭인가 }] 보이는 차례대로. 본문은 정보 바로 다음(대표 261228)
 // 있던 줄의 보조창(view/set.js)과 새로 추가하는 창(view/cal-form.js)이 같은 탭을 보이게 하는 한 곳(대표 270103)
-import { tabSeat } from "../core/seat.mjs?v=b80e95f3";
-import { josa } from "../core/josa.mjs?v=b80e95f3";
-import { groupsOf } from "../info/logic.mjs?v=b80e95f3";
+import { tabSeat } from "../core/seat.mjs?v=9ceedcc8";
+import { josa } from "../core/josa.mjs?v=9ceedcc8";
+import { groupsOf } from "../info/logic.mjs?v=9ceedcc8";
 export function sideTabs(x) {
   const of = (own) => (t) => ({ key: t.key || t.label, label: t.label, after: t.after, t, own });
   const L = tabSeat((x.panels || (x.item || {}).tabs || []).filter((t) => !t.alone && (t.spec || t.wait || t.list || t.board)).map(of(false)), (x.side || []).map(of(true)));

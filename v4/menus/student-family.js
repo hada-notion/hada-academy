@@ -15,7 +15,7 @@ const CON = [   /* 보호자 이름은 안 물음(대표 261224) · 맨 앞에 �
 /* 보호자는 셋(대표 261229 — 알림톡 받는 사람과 같게): 어머니 · 아버지 · 기타 보호자, 한 집에 하나씩이라 셋까지. 기타 보호자에만 번호 아래 「학생과의 관계」 글 칸 */
 const REL = ["어머니", "아버지", "기타 보호자"], OTHER = REL[2], NOTE = { key: "relation_note", label: "학생과의 관계", input: "글", when: OTHER /* 관계가 기타 보호자일 때만 보임 */ };
 const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }];
-const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: key === "grade" ? "고르기" : "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
+const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: key === "grade" ? "고르기" : "글", ro: "이 학생의 페이지에서 수정합니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
 const KO = { school: "학교", grade: "학년", status: "상태" };
 let made = 0;   /* 새 연락처의 임시 열쇠 */
 export function familySubs({ call, STU, ask, rel, mine, grades }) {

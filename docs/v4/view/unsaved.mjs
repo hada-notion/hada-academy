@@ -8,7 +8,7 @@
 //     again(줄, 보이는 줄들) → 다시 보낼 줄들(끊겨서 남은 줄이면 그런 줄 모두 · 이미 있다고 나온 줄은 알고도 넣는 것) · same(줄, 서버 줄) → 적은 값이 모두 같은가 · adopt(줄, 서버 줄) = 들어가 있던 줄로 봄 · rest(줄) = 적은 채 보내지 않고 둠 · stop()
 //     state(줄) → "" 적는 중 | "go" 보내는 중 | "no" 못 넣음 | "unsure" 들어갔는지 모름 · left([줄]) → 적었는데 저장 안 된 줄 · 칸 수(빈 새 줄은 세지 않음)
 //   답을 못 받은 줄은 두 번 들어갈 수 있어 저절로 다시 보내지 않는다. 끊기면 아직 안 보낸 줄도 보내지 않고 남긴다.
-import { empty } from "../paste/logic.mjs?v=b80e95f3";
+import { empty } from "../paste/logic.mjs?v=9ceedcc8";
 
 const EACH = 10, REST = "아직 저장하지 못했습니다", UNSURE = "들어갔는지 확인이 필요합니다";
 export const isWrong = (x) => !!x && x.bad === true;
@@ -23,6 +23,7 @@ export function unsaved(o) {
   const must = (row, k) => need.includes(k) && !(o.make.free && o.make.free(k, (c) => N.get(row).v[c]));   /* free(열, 이 줄의 값) = 이 줄에는 해당하지 않는 칸이라 비워도 됨(정규 클래스의 시즌) */
   const full = (row) => need.every((k) => !must(row, k) || !empty(N.get(row).v[k]));
   const some = (row) => { const n = N.get(row); return Object.keys(n.v).some((k) => !empty(n.v[k]) && n.v[k] !== n.pre[k]) || B.has(row); };   /* 미리 넣어 준 값은 적은 것으로 치지 않음 */
+  const lack = (row) => (isNew(row) && N.get(row).st === "" ? need.filter((k) => must(row, k) && empty(N.get(row).v[k])) : []);   /* 아직 비어 있는 꼭 적을 칸 */
   const ready = (row) => isNew(row) && N.get(row).st === "" && full(row);
   function bad(row, col) {
     row = now(row); const b = wrongs(row)[col], n = N.get(row); if (b) return { t: b.t, err: b.err };
@@ -81,9 +82,10 @@ export function unsaved(o) {
   }
 
   return {
-    now, isNew, get, value, bad, put, ready, send,
+    now, isNew, get, value, bad, put, ready, lack, send,
     add(v, pre = {}) { const row = "new:" + (++seq); N.set(row, { pre, v: Object.assign({}, pre, v), st: "", why: "", sure: false, hit: false }); return row; },
     state: (row) => (isNew(row) ? N.get(row).st : ""),
+    why: (row) => (isNew(row) && N.get(row).st === "no" && N.get(row).why !== REST ? N.get(row).why : ""),   /* 서버가 받지 않은 까닭(연결이 끊겨 못 보낸 것은 빼고) */
     hit: (row) => isNew(row) && N.get(row).hit,
     rest: (row) => { if (ready(row)) Object.assign(N.get(row), { st: "no", why: REST }); },
     again(row, rows) { const L = N.get(row).why === REST ? rows.filter((k) => isNew(k) && N.get(k).why === REST) : [row]; L.forEach((k) => { const x = N.get(k); Object.assign(x, { st: "", why: "", sure: x.sure || x.hit }); }); return L; },

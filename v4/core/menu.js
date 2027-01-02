@@ -29,7 +29,7 @@ export function popMenu(o) {
   const a = o.from && o.from.getBoundingClientRect(), gap = parseFloat(getComputedStyle(el).paddingTop), at = (n, size, max) => Math.max(gap, Math.min(n, max - size - gap)) + "px";
   el.style.setProperty("--pop-x", at(a ? (o.left ? a.left : a.right - el.offsetWidth) : o.x, el.offsetWidth, window.innerWidth)); el.style.setProperty("--pop-y", at(a ? a.bottom : o.y, el.offsetHeight, window.innerHeight));
   const stop = new AbortController(), out = (e) => { if (e.type === "blur" || !(e.target instanceof Node) || !(el.contains(e.target) || (o.from && o.from.contains(e.target)))) close(); };
-  ["pointerdown", "wheel", "resize", "blur"].forEach((n) => window.addEventListener(n, out, { capture: n !== "blur", passive: true, signal: stop.signal }));
+  ["pointerdown", "wheel", "resize", "blur", "popstate", "hashchange" /* 뒤로 가기로 쪽이 바뀌어도 남지 않게(270103) */].forEach((n) => window.addEventListener(n, out, { capture: n !== "blur", passive: true, signal: stop.signal }));
   function close(back) { if (!cur || cur.el !== el) return; cur = null; stop.abort(); el.remove(); if (back && was) was.focus({ preventScroll: true }); if (!took && o.over) o.over(); }   /* back = 열기 전 자리로 포커스 */
   cur = { el, from: o.from, close };
   el.addEventListener("contextmenu", (e) => e.preventDefault());

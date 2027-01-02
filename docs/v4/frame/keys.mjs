@@ -15,6 +15,7 @@ export const KEYS = {
   정보: [["↑↓", "항목 이동"], ["Enter", "입력"], UNDO, FREE],
   입력: [["Enter", "확인"], ["Tab", "다음 칸"], ["Esc", "취소"]],
   추가: [["Enter", "확인"], ["Tab", "다음 칸"], ["Ctrl+S", "추가"], ["Esc", "취소"]],   /* 추가 창 — Enter 는 그 칸만, 다 적고 Ctrl+S */
+  시간표: [["누르기", "블록 선택", 1], ["빈 칸 끌기", "새 시간 추가"], ["새 시간 누르기", "시각 조정"]],   /* 편집 중인 시간표(menus/block-win.js) — 본문 위에 적던 안내를 여기로(대표 270103). 1 = 휴대폰에서도 보임 */
   기록: EDIT.concat([["Ctrl+Enter", "저장"]]),
   피드: EDIT.concat([["Ctrl+Enter", "게시"]]),
 };
@@ -29,6 +30,7 @@ export function whereOf(doc) {
   if (typing) { const w = info && up(".sw,.as"); return w && find(w, '[data-sw="done"]') ? "추가" : info || cell ? "입력" : "일반"; }
   if (info && (a.readOnly || info.classList.contains("on"))) return "정보";
   const grid = up(".tbx"); if (grid) return find(grid, '.tb-row[aria-selected="true"]') ? "줄" : find(grid, ".tb-c.sel") ? "표" : "일반";
+  if (find(doc, ".bp")) return "시간표";
   const list = up(".bd"), row = list && find(list, ".bd-r.on"); if (row) return row.querySelector(".bd-sg") ? "체크" : "목록";
   const own = up(".pn"); if (own) return find(own, ".on[data-id]") ? "블록" : "일반";
   if (a !== doc.body && up(".as,.fr-side,.sw,.ak")) return "일반";

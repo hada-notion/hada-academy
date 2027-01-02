@@ -208,7 +208,7 @@ export function board(box, o) {
   /* 이어 적는 목록(구성의 next — 학생별 점수): 아직 비어 있는 뒷칸은 읽기 모드에서도 그 자리에서 적음(읽기 모드의 예외 「새 값 추가」) · 적고 Enter = 다음 줄의 같은 칸 · 줄을 고르고 숫자를 치면 바로 적힘 */
   const blankAt = (row, k) => { const v = o.value(row, k); return !!o.hint.next && (v == null || v === ""); }, typesAt = (row, k) => (!!o.editing && o.editing()) || blankAt(row, k);
   /* 줄의 일(구성의 at — 수업 줄의 전송): 목록 줄 끝에 제 칸으로 · 읽기 모드에서도 눌림(예외 「줄의 단추」) */
-  const jobs = (row, k) => (o.acts ? o.acts(row) : []).filter((x) => x.k === k).map((x) => '<span class="bd-v"><button type="button" class="bd-ab" tabindex="-1" data-bk="act" data-c="' + esc(x.k) + '">' + esc(x.label) + "</button></span>").join("");
+  const jobs = (row, k) => (o.acts ? o.acts(row) : []).filter((x) => x.k === k && x.label /* 그림뿐인 입력 단추는 목록에 두지 않음 */).map((x) => '<span class="bd-v"><button type="button" class="bd-ab" tabindex="-1" data-bk="act" data-c="' + esc(x.k) + '">' + esc(x.label) + "</button></span>").join("");
   let top = {};   /* 막대의 기준 = 보이는 줄 가운데 가장 큰 값 */
   function back(row, k, first) {
     if (!k) return ""; if (C[k].act) return jobs(row, C[k].act);   /* 줄 단추 속성 — 뒷 칸에 둔 것만 그림 */

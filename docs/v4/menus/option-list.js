@@ -3,17 +3,17 @@
 //   따로 표를 가진 목록(구성의 lists — 영역 · 과목 · 청구 항목 · 휴가 종류)도 한 줄: 칸이 이름 · 색 · 순서뿐이면 같은 값 판(server/row-values.mjs, up 이 있으면 위 목록을 먼저 고름), 더 있으면 딸린 목록(part-list.js)
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · add)와 구성이 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
-import { css, esc, put, style } from "../core/dom.js?v=b80e95f3";
-import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=b80e95f3";
-import { colorInput, hint } from "../inputs/color/draw.js?v=b80e95f3";
-import { BRANCH } from "../server/branch.js?v=b80e95f3";
-import { optionLists, shut } from "../server/options.mjs?v=b80e95f3";
-import { rowValues } from "../server/row-values.mjs?v=b80e95f3";
-import { say } from "../server/rows.mjs?v=b80e95f3";
-import { listCss, subList } from "../view/sub-list.js?v=b80e95f3";
-import { N } from "../values/values.js?v=b80e95f3";
-import { cuts } from "./fields.mjs?v=b80e95f3";
-import { partList } from "./part-list.js?v=b80e95f3";
+import { css, esc, put, style } from "../core/dom.js?v=9ceedcc8";
+import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=9ceedcc8";
+import { colorInput, hint } from "../inputs/color/draw.js?v=9ceedcc8";
+import { BRANCH } from "../server/branch.js?v=9ceedcc8";
+import { optionLists, shut } from "../server/options.mjs?v=9ceedcc8";
+import { rowValues } from "../server/row-values.mjs?v=9ceedcc8";
+import { say } from "../server/rows.mjs?v=9ceedcc8";
+import { listCss, subList } from "../view/sub-list.js?v=9ceedcc8";
+import { N } from "../values/values.js?v=9ceedcc8";
+import { cuts } from "./fields.mjs?v=9ceedcc8";
+import { partList } from "./part-list.js?v=9ceedcc8";
 
 const optCss = css`
 .op-c{display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
@@ -46,7 +46,7 @@ export function optionList(m, { call, branch = () => (window.hadaMe.branches[BRA
     const done = () => { told(k); rest(); }; let E = edit(k, done, to), names = E && E.name, P = null, C = null, Q = null;
     host.innerHTML = (up ? '<div class="op-u"><span>' + esc(up.name) + '</span><div data-part="위 목록"></div></div>' : "") + '<div class="op-h"></div><div class="op-p" data-part="값 판"></div><div></div><div class="op-r" data-part="사용 중지한 값"></div>'; const [head, body, extra, off] = [...host.children].slice(up ? 1 : 0);
     function rest() {
-      const L = stopped(k, to); put(head, "값 " + valuesOf(k, to).length + "개 · " + (names ? "끌면 순서, 누르면 이름" + (k === COLOR ? "을" : "과 색을") + " 바꿉니다" : E ? "정해진 값이라 색과 순서만 바꿉니다" : "보기만 합니다"));
+      const L = stopped(k, to); put(head, "값 " + valuesOf(k, to).length + "개 · " + (names ? "끌면 순서, 누르면 이름" + (k === COLOR ? "을" : "과 색을") + " 수정합니다" : E ? "정해진 값이라 색과 순서만 수정합니다" : "보기만 합니다"));
       put(off, L.length ? '<div class="sl-h">사용 중지한 값</div>' + L.map((x) => '<div class="sl-r"><span class="sl-m">' + esc(x.t) + "</span>" + (names ? '<button type="button" class="op-o" data-v="' + esc(x.v) + '">다시 쓰기</button><button type="button" class="op-o" data-del="' + esc(x.v) + '">삭제</button>' : "") + "</div>").join("") : "");
     }
     const show = () => { if (P) P.destroy(); P = pickInput(body, { flat: true, multi: true, opts: () => valuesOf(k, to), edit: E && Object.assign({}, E, names && { add: k === COLOR ? null : (t) => E.add(t).then((r) => { done(); return r; }) }), label: META[k].label, find: !!names }, (f) => { if (f.t === "notice") o.notice(f.text); }); };
