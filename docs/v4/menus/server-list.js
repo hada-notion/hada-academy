@@ -2,59 +2,59 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { imageLine } from "../server/image-line.mjs?v=8e4f408a";
-import { SLOW } from "../server/reads.mjs?v=8e4f408a";
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=8e4f408a";
-import { holiday } from "../cal/holidays.mjs?v=8e4f408a";
-import { josa } from "../core/josa.mjs?v=8e4f408a";
-import { once } from "../core/once.mjs?v=8e4f408a";
-import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=8e4f408a";
-import { STUDENT, hues, needsOf, ownerOf } from "./hues.mjs?v=8e4f408a";
-import { dayList } from "./day-list.js?v=8e4f408a";
-import { openLink } from "./open-link.js?v=8e4f408a";
-import { daysOn, linked, weekly } from "./weekly.mjs?v=8e4f408a";
-import { FACE, GRIDS, LINK, PICKS } from "./grids.js?v=8e4f408a";
-import { cashList } from "./cash-list.js?v=8e4f408a";
-import { isCash, paperOf } from "./papers.js?v=8e4f408a";
-import { BRANCH } from "../server/branch.js?v=8e4f408a";
-import { issuer } from "./issue.js?v=8e4f408a";
-import { FOUND, finder } from "./found.js?v=8e4f408a";
-import { mapEdit } from "./map-edit.js?v=8e4f408a";
-import { optionLists, shut } from "../server/options.mjs?v=8e4f408a";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=8e4f408a";
-import { trendBand } from "../dash/trend.js?v=8e4f408a";
-import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=8e4f408a";
-import { withUnit } from "../inputs/text/logic.mjs?v=8e4f408a";
-import { photos } from "../server/photos.js?v=8e4f408a";
-import { FACES } from "../icons/faces.js?v=8e4f408a";
-import { linkMark } from "../icons/rowicon.js?v=8e4f408a";
-import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=8e4f408a";
-import { iconPop } from "../inputs/icon-board/draw.js?v=8e4f408a";
-import { photoPop } from "../view/photo-pop.js?v=8e4f408a";
-import { SRV } from "../server/server.js?v=8e4f408a";
-import { withExtra } from "./extra-cols.mjs?v=8e4f408a";
-import { threads } from "../server/thread.mjs?v=8e4f408a";
-import { talk } from "../talk/draw.js?v=8e4f408a";
-import { actJobs } from "./acts.js?v=8e4f408a";
-import { cellParts } from "./cell-parts.js?v=8e4f408a";
-import { tabSeat } from "../core/seat.mjs?v=8e4f408a";
-import { noticeParts } from "./notice-part.js?v=8e4f408a";
-import { askForm, startOf } from "./form.js?v=8e4f408a";
-import { ask } from "../core/ask.js?v=8e4f408a";
-import { manyNew, manyParts } from "./many-pick.js?v=8e4f408a";
-import { STUDENTS, twins, said } from "./twins.mjs?v=8e4f408a";
-import { partList } from "./part-list.js?v=8e4f408a";
-import { noticeLook, noticeVars } from "./notice-look.js?v=8e4f408a";
-import { feeStatement } from "./fee-statement.js?v=8e4f408a";
-import { ACA } from "../entry/gate.js?v=8e4f408a";
-import { bulkSend, noticeJob, sendJob } from "./bulk-send.js?v=8e4f408a";
-import { inlineRows, withFolds } from "./folds.mjs?v=8e4f408a";
-import { counts } from "./counts.mjs?v=8e4f408a";
-import { condOf } from "../core/cond.mjs?v=8e4f408a";
-import { frame, lookOf, turn } from "../cal/look.mjs?v=8e4f408a";
-import { editor } from "../cal/source.mjs?v=8e4f408a";
-import { rowLooks } from "../server/row-looks.mjs?v=8e4f408a";
-import { columns, cuts, every, frozen, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=8e4f408a";
+import { imageLine } from "../server/image-line.mjs?v=84a95104";
+import { SLOW } from "../server/reads.mjs?v=84a95104";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=84a95104";
+import { holiday } from "../cal/holidays.mjs?v=84a95104";
+import { josa } from "../core/josa.mjs?v=84a95104";
+import { once } from "../core/once.mjs?v=84a95104";
+import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=84a95104";
+import { STUDENT, hues, needsOf, ownerOf } from "./hues.mjs?v=84a95104";
+import { dayList } from "./day-list.js?v=84a95104";
+import { openLink } from "./open-link.js?v=84a95104";
+import { daysOn, linked, weekly } from "./weekly.mjs?v=84a95104";
+import { FACE, GRIDS, LINK, PICKS } from "./grids.js?v=84a95104";
+import { cashList } from "./cash-list.js?v=84a95104";
+import { isCash, paperOf } from "./papers.js?v=84a95104";
+import { BRANCH } from "../server/branch.js?v=84a95104";
+import { issuer } from "./issue.js?v=84a95104";
+import { FOUND, finder } from "./found.js?v=84a95104";
+import { mapEdit } from "./map-edit.js?v=84a95104";
+import { optionLists, shut } from "../server/options.mjs?v=84a95104";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=84a95104";
+import { trendBand } from "../dash/trend.js?v=84a95104";
+import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=84a95104";
+import { withUnit } from "../inputs/text/logic.mjs?v=84a95104";
+import { photos } from "../server/photos.js?v=84a95104";
+import { FACES } from "../icons/faces.js?v=84a95104";
+import { linkMark } from "../icons/rowicon.js?v=84a95104";
+import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=84a95104";
+import { iconPop } from "../inputs/icon-board/draw.js?v=84a95104";
+import { photoPop } from "../view/photo-pop.js?v=84a95104";
+import { SRV } from "../server/server.js?v=84a95104";
+import { withExtra } from "./extra-cols.mjs?v=84a95104";
+import { threads } from "../server/thread.mjs?v=84a95104";
+import { talk } from "../talk/draw.js?v=84a95104";
+import { actJobs } from "./acts.js?v=84a95104";
+import { cellParts } from "./cell-parts.js?v=84a95104";
+import { tabSeat } from "../core/seat.mjs?v=84a95104";
+import { noticeParts } from "./notice-part.js?v=84a95104";
+import { askForm, startOf } from "./form.js?v=84a95104";
+import { ask } from "../core/ask.js?v=84a95104";
+import { manyNew, manyParts } from "./many-pick.js?v=84a95104";
+import { STUDENTS, twins, said } from "./twins.mjs?v=84a95104";
+import { partList } from "./part-list.js?v=84a95104";
+import { noticeLook, noticeVars } from "./notice-look.js?v=84a95104";
+import { feeStatement } from "./fee-statement.js?v=84a95104";
+import { ACA } from "../entry/gate.js?v=84a95104";
+import { bulkSend, noticeJob, sendJob } from "./bulk-send.js?v=84a95104";
+import { inlineRows, withFolds } from "./folds.mjs?v=84a95104";
+import { counts } from "./counts.mjs?v=84a95104";
+import { condOf } from "../core/cond.mjs?v=84a95104";
+import { frame, lookOf, turn } from "../cal/look.mjs?v=84a95104";
+import { editor } from "../cal/source.mjs?v=84a95104";
+import { rowLooks } from "../server/row-looks.mjs?v=84a95104";
+import { columns, cuts, every, frozen, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=84a95104";
 
 const SCH = "학교목록", BR = ["관목록", "전체관"];   /* 한 줄이 관 하나인 보기 = 표지가 그 관의 로고 */
 const LOCK = () => ((window.hadaMe || {}).open ? { ro: "아직 화면에서 수정할 수 없습니다" } : { ro: "권한이 없습니다", roKind: "권한" }) /* 서버가 고칠 자리를 주지 않은 칸 — 권한 구분이 없는 학원이면 권한 탓이 아님 */, TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -405,7 +405,7 @@ export function serverList(m, own, SPEC, whose) {
     heads: () => Object.keys(COLS).map((k) => Object.assign({ key: k }, COLS[k])) /* 읽기 전에 아는 열 — 불러오는 중의 화면(view/wait.js) */, load, text: (row, k) => { if (joinOf(k)) return words(row, k); const v = val(row, k), fu = UNIT_AT[k], u = fu && v !== "" && /\d$/.test(String(v)) ? String(val(row, fu) || "") : ""; return u ? withUnit(v, u) : v; } /* 단위가 붙는 칸(범위)은 보일 때만 단위를 붙임 — 숫자로 끝나는 값에만 */, value: val, fixed: (row, k) => !(STU.cell(row, k) || {}).src || SAME.some((f) => f.key === k && idsOf(cellOf(row, f.same.at)).length > 1) /* 여러 자료가 붙은 줄은 어느 것의 색인지 알 수 없음 */ /* 이 줄의 이 칸은 고칠 주소가 없음 — 여러 자료를 이어 붙인 목록의 남의 줄(과제 · 테스트) */, save: X.save || (Object.keys(SURE).length ? sureSave : HEAD ? subSave : SAME.length ? saveRows : STU.save), show: STU.show, unshow: STU.unshow, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)].concat(BR.includes(m.view) ? [LOGOS.watch(() => f([]))] : m.view === SCH ? [SCHOOLS.watch(() => f([]))] : []); return () => A.forEach((x) => x()); }, photo: SHOT, newOf, narrow, inside: m.inside || GATHER || VIA ? inside : whole || false, peek, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     over: m.chart ? (rows) => trendBand(rows, m.chart, STU.cell && ((row, k) => cellText(STU.cell(row, k))), ((o) => (typeof o === "function" ? o() : o))((COLS[m.chart.by] || {}).opts)) : null,
     callOf,
-    make: adds && !m.self && !block ? Object.assign({ need, free: (k, get) => { const f = m.fields.find((x) => x.key === k); return !!f && !!f.when && !condOf(f.when, now())(pull(get)); }, unit: m.unit, fills, add: (L) => STU.add(L.map(noHead)), sync: STU.sync, why: blocked, fit, sure: (m.acts || []).flatMap((a) => Object.keys(a.set || {})).filter((k) => MK.start && (MK.start[k] || {}).is) /* 줄 단추로만 옮기는 상태(공지 중 ↔ 이전 공지)는 어느 탭에서 써도 정해진 처음 값 */, follow, twin, ask: MK.ask, direct: MK.direct, many: MK.many, days: DAYS_IN, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: (whose && whose.adder) /* 탭이 주인에게서 빌린 추가 창은 그 메뉴가 「추가 없음」이어도 엶(수업의 학습기록 탭 — 모아 보는 메뉴 자체에는 추가가 없음) */ || (m.add === false ? null : issue || (block && SPEC.at(m.key) ? block : null) || adder || newOne), chips, sort: m.sort, todo: m.todo, get bare() { return !BRANCH.list().length; }, empty: m.self && wide() ? "관을 하나 선택해 주세요" : m.empty, help: m.help,
+    make: adds && !m.self && !block ? Object.assign({ need, free: (k, get) => { const f = m.fields.find((x) => x.key === k); return !!f && !!f.when && !condOf(f.when, now())(pull(get)); }, unit: m.unit, fills, add: (L) => STU.add(L.map(noHead)), sync: STU.sync, why: blocked, fit, sure: (m.acts || []).flatMap((a) => Object.keys(a.set || {})).filter((k) => MK.start && (MK.start[k] || {}).is) /* 줄 단추로만 옮기는 상태(공지 중 ↔ 이전 공지)는 어느 탭에서 써도 정해진 처음 값 */, follow, twin, ask: MK.ask, direct: MK.direct, one: !!(whose && whose.by && MK.one && m.fields.some((f) => MK.one.includes(f.key) && (f.at || f.key) === whose.by)) /* 이 주인의 탭에서는 한 번에 하나(학생의 수강) — 새 줄의 보조창이 바로 열림(대표 270102) */, owned: whose && whose.by ? m.fields.filter((f) => (f.at || f.key) === whose.by).map((f) => f.key) : [] /* 주인이 정해 주는 칸(학생의 상담 탭 › 학생) — 새 줄에서 묻지 않음 */, many: MK.many, days: DAYS_IN, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: (whose && whose.adder) /* 탭이 주인에게서 빌린 추가 창은 그 메뉴가 「추가 없음」이어도 엶(수업의 학습기록 탭 — 모아 보는 메뉴 자체에는 추가가 없음) */ || (m.add === false ? null : issue || (block && SPEC.at(m.key) ? block : null) || adder || newOne), chips, sort: m.sort, todo: m.todo, get bare() { return !BRANCH.list().length; }, empty: m.self && wide() ? "관을 하나 선택해 주세요" : m.empty, help: m.help,
     /* 요일만 있는 줄(시간표): 달력에서는 보는 기간의 그 요일마다, 색 = 클래스(여럿이면 회색) */
     fills, pull, free: FREE, paint, tintOf: (row, k) => paint(row, k) || (k === "구분" ? HUE.learn(m.view, (c) => cellOf(row, c)) : "") /* 뒷칸 칩의 색 — 고르기 값의 색, 학습기록의 구분은 구분 색 */, ...(m.weekly && { daysOn: (row, w) => (whose && Object.entries(m.weekly.past || {}).some(([k, V]) => V.includes(words(row, k))) ? [] : daysOn(m.weekly, words, row, w)), about: (row) => { const V = words(row, m.title).split(", ").filter(Boolean); const lab = labelOf(row) || (V.length > 1 && NM.many); /* 클래스가 여럿이면 「세션」, 클래스명은 둘째 줄(대표 261224) */ return { title: lab || nameOf(row), more: [lab && nameOf(row), ...["강사", "강의실"].map((k) => COLS[k] && words(row, k))].filter(Boolean).join(" · ") }; } }),
     /* 그 주부터 시간 수정(서버 splitTimetable): 그 주보다 먼저 시작한 줄이면 서버가 줄을 가르고 한 줄기로 묶음 — need(줄) 갈라야 하는가 · go(줄, { 열: 값 }) · undo(새 줄 id) */

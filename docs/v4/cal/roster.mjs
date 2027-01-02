@@ -2,9 +2,9 @@
 //   CREW = 이 표의 줄이 사는 메뉴의 표 · STAFF = 같이 읽을 보기(기간 없이) · PLAN = 기간으로 읽을 보기(예정 근무 — 언제 나오고 빠지는지는 서버가 정함, 서버 저장소 _shared/roster.mjs)
 //   rosterOf({ staff · plans(두 보기의 줄들) }) → { names [줄 이름 — 이름 차례], say { 이름: 흐린 글 }, plans [정해 둔 근무 일정] }
 // 정한 것: 서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md · 캘린더-주간-타임라인과-표.md
-import { dayOf } from "../core/span.mjs?v=8e4f408a";
-import { plainText } from "../server/rows.mjs?v=8e4f408a";
-import { minutes } from "./logic.mjs?v=8e4f408a";
+import { dayOf } from "../core/span.mjs?v=84a95104";
+import { plainText } from "../server/rows.mjs?v=84a95104";
+import { minutes } from "./logic.mjs?v=84a95104";
 
 export const CREW = "work_logs", STAFF = ["직원목록"], PLAN = "예정근무";
 const at = (x, k) => plainText(x.cells[k]);

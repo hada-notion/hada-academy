@@ -2,18 +2,18 @@
 //   cardBoard(놓을 자리, 보기 이름, o) → { redraw(), destroy() } · o = { L 그 메뉴의 명세, cols 읽은 열, rows 보일 줄, day() 보는 날, title 첫 글로 쓸 열, show 같이 보일 열, wide 칸 수, look 캘린더의 자리(그 메뉴의 것 대신), open(줄) 그 줄을 엶 }
 //   person(명세, 줄, 첫 글 열) → 사람 이름(얼굴을 그릴 줄)이면 그 이름, 아니면 "" — 갤러리 · 피드에서만 씀. 목록 · 카드에는 얼굴도 아이콘도 없음(대표 261231)
 // 규칙: 서버 저장소 docs/결정/화면/현황-카드-보기.md
-import { board } from "../board/draw.js?v=8e4f408a";
-import { calPart } from "./cal-part.js?v=8e4f408a";
-import { cellAlign, cellHtml, cellWidth } from "./cell.js?v=8e4f408a";
-import { table } from "../table/draw.js?v=8e4f408a";
-import { inputOf } from "./inputs.js?v=8e4f408a";
-import { blockTone, pickCell } from "../inputs/pick-board/draw.js?v=8e4f408a";
-import { clock, minutes } from "../cal/logic.mjs?v=8e4f408a";
-import { dayOf, ymd } from "../core/span.mjs?v=8e4f408a";
-import { esc } from "../core/dom.js?v=8e4f408a";
-import { KINDS, canPlace, slotsOf } from "../board/logic.mjs?v=8e4f408a";
-import { arrange } from "../table/logic.mjs?v=8e4f408a";
-import { sortInfo } from "./col-rules.mjs?v=8e4f408a";
+import { board } from "../board/draw.js?v=84a95104";
+import { calPart } from "./cal-part.js?v=84a95104";
+import { cellAlign, cellHtml, cellWidth } from "./cell.js?v=84a95104";
+import { table } from "../table/draw.js?v=84a95104";
+import { inputOf } from "./inputs.js?v=84a95104";
+import { blockTone, pickCell } from "../inputs/pick-board/draw.js?v=84a95104";
+import { clock, minutes } from "../cal/logic.mjs?v=84a95104";
+import { dayOf, ymd } from "../core/span.mjs?v=84a95104";
+import { esc } from "../core/dom.js?v=84a95104";
+import { KINDS, canPlace, slotsOf } from "../board/logic.mjs?v=84a95104";
+import { arrange } from "../table/logic.mjs?v=84a95104";
+import { sortInfo } from "./col-rules.mjs?v=84a95104";
 
 const val = (x) => (typeof x === "function" ? x() : x), none = () => {}, FEW = [0, 3, 4, 5, 7];   /* 표 = 카드 폭(1 ~ 4칸)마다 보일 열 수 */
 export const sayIn = (L, col, row) => { const say = inputOf(col).say; return say ? say(col, L.value(row, col.key)) : L.text(row, col.key); };   /* 표의 글과 같게(금액의 쉼표 · 원) */

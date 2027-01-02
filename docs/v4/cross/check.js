@@ -2,11 +2,11 @@
 //   checkBoard(host, D, o) — 칸 격자(cells/draw.js cellBoard)와 같은 이음새: D = { live(주인 줄) → { m, off() }, lock } · o = { row, run, notice }
 //     m = { state(), load(), watch(fn), ways, none(), grid() → { label 표 이름, corner, ys [{ k, t, s 작은 글, lock 적을 수 없는 까닭 }], xs [{ k, t }], all 머리 단추의 글, end 끝 열의 이름 }, cells() [{ k: 줄 + "|" + 열, state, name }](없는 칸 = 그 줄에는 없는 열), set([{ k, was, v }], run) }
 //   누름 · Space · Enter = 켜고 끔 · 화살표 = 옆 칸 · 머리의 단추 = 그 열을 적을 수 있는 줄 모두 켬(모두 켜져 있으면 모두 끔)
-import { stay } from "../core/stay.mjs?v=8e4f408a";
-import { css, esc, put, style } from "../core/dom.js?v=8e4f408a";
-import { icon } from "../icons/icon.js?v=8e4f408a";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=8e4f408a";
-import { crossCss, crossHtml, framed } from "./draw.js?v=8e4f408a";
+import { stay } from "../core/stay.mjs?v=84a95104";
+import { css, esc, put, style } from "../core/dom.js?v=84a95104";
+import { icon } from "../icons/icon.js?v=84a95104";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=84a95104";
+import { crossCss, crossHtml, framed } from "./draw.js?v=84a95104";
 
 const checkCss = css`
 .ck-b.ck-b{max-width:none}   /* 개별 페이지의 정보 줄 너비에 갇히지 않게 — 루틴이 많으면 끝 열까지 보임 */
