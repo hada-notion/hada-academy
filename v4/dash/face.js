@@ -148,7 +148,7 @@ function plot(X, S, { dot, mon, whole, hot, piles }) {   /* piles = 막대 하�
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] 또는 달이 아닌 차례 [{ t 아래 글, tip }](시험마다 — dash/trend.js) · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
   if (!L.some((x) => x.n.some((n) => n))) return none; const S = L.map((x, i) => ({ n: x.n, c: pale(x.c || ORDER[i]) })), last = months.length - 1;
-  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last] ?? x.n.findLast((n) => n != null))) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => (typeof m === "object" ? { t: m.t, mark: "", tip: [m.tip].concat(L.filter((x) => x.n[i] != null).map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") } : { t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
+  return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last] ?? x.n.findLast((n) => n != null))) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => (typeof m === "object" ? { t: m.t, mark: m.on ? ' data-mo="' + i + '"' : "", tip: [m.tip].concat(L.filter((x) => x.n[i] != null).map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") } : { t: Number(m.slice(5)) + "월", mark: ' data-mo="' + i + '"', tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 /* 쌓은 막대 — 자리마다 L 의 수를 아래부터 쌓음: X = [{ t 아래 글, tip }] · L = [{ name, n [자리마다], c 색, say }]. 색의 뜻은 위 한 줄에 */
 export function stacks(X, L) {

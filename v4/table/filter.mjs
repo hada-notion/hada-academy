@@ -81,9 +81,10 @@ function pass(kind, op, want, v, now) {
   const [a, b] = op === 'week' ? week(now) : op === 'mid' ? want.map((w) => (w === '' ? null : of(w))) : [op === 'le' ? null : of(want), op === 'ge' ? null : of(want)];
   return (a === null || x >= a) && (b === null || x <= b);
 }
-export function filterTest(f, kind, value, now) {
+/* all(열) = 참이면 그 열이 빈 줄은 모두에 해당함(학년이 빈 학사일정 = 전교 일정) — 어느 값을 골라도 함께 나옴 */
+export function filterTest(f, kind, value, now, all) {
   const R = f.rules.filter(live); if (!R.length) return null;
-  const ok = (row) => (r) => pass(kind(r[0]), r[1], r[2], value(row, r[0]), now);
+  const ok = (row) => (r) => (all && r[1] === 'is' && all(r[0]) && str(value(row, r[0])) === '') || pass(kind(r[0]), r[1], r[2], value(row, r[0]), now);
   return (row) => (f.any ? R.some(ok(row)) : R.every(ok(row)));
 }
 export function sayRule(r, kind, name) {

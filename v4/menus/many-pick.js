@@ -1,14 +1,15 @@
 // 많이 선택 부품 — 구성의 many { 부품 이름: P } 를 읽어 딸린 목록 선언으로(그리기 = cells/draw.js, 계산 = many.mjs). 어느 메뉴인지 모른다.
-//   manyParts(many, X) → { 부품 이름: 선언 } 있는 줄의 것 — 누르면 바로 저장 · 되돌리기
+//   manyParts(many, X) → { 부품 이름: 선언 } 있는 줄의 것 — 이어진 것의 목록(view/sub-list.js) · 빼기와 추가는 바로 저장 · 되돌리기
 //   manyNew(P, X, 처음부터 고를 묶음 id(없어도 됨)) → { part 아직 없는 줄의 것(추가 창에 끼움), picked() → [id], save(줄의 칸 값) → 서버 답 }
 //     X = { call 창구, id(줄, 열) 서버가 준 값, sync(줄), branch(), lists(보기) → 읽어 둔 줄, face(보기, 줄) → { c, mark } }
-//     P(many.mjs 에 더해) = { on { view, by 이 줄의 id 로 거르는 열, id, from, to 이어진 기간(없어도 됨) }, day 이 줄이 시작하는 날의 열, branch 이 줄의 관 열, first 먼저 놓을 묶음 id 들의 열, save { op, by 이 줄의 id, ids 고른 것 모두, day 이날부터, make 새 줄의 칸 값 }, blank 하나도 없어도 됨, none · empty · need · keep(다 뺄 때 덧붙임) · lock 안내 글 }
+//     P(many.mjs 에 더해) = { on { view, by 이 줄의 id 로 거르는 열, id, from, to 이어진 기간(없어도 됨), group 묶음 이름의 열 }, go 줄을 누르면 갈 메뉴, day 이 줄이 시작하는 날의 열, branch 이 줄의 관 열, first 먼저 놓을 묶음 id 들의 열, save { op, by 이 줄의 id, ids 고른 것 모두, day 이날부터, make 새 줄의 칸 값 }, blank 하나도 없어도 됨, none · empty · need · keep(다 뺄 때 덧붙임) · lock 안내 글 }
 //     저장은 고른 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈)
 import { cellBoard } from "../cells/draw.js";
 import { dayOf, ymd } from "../core/span.mjs";
 import { cellText, idsOf } from "../server/rows.mjs";
 import { shared, sideRows } from "../server/side-rows.mjs";
-import { boardPart, sender } from "./cell-parts.js";
+import { sender } from "./cell-parts.js";
+import { askForm } from "./form.js";
 import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs";
 
 const at = (x, k) => cellText(x.cells[k]), today = () => ymd(new Date());
@@ -28,16 +29,36 @@ export function manyNew(P, X, first) {
   return { part: { key: "새 줄의 " + P.name, title: P.name, live: shared(make), draw(host, o) { return cellBoard(host, this, o); } }, picked: () => picked(D),
     save: (values) => (picked(D).length || P.blank ? send({ op: P.save.op, [P.save.make]: values, [P.save.ids]: picked(D) }) : Promise.resolve({ ok: false, why: P.need })) };
 }
+/* 이어진 것의 목록(대표 270102 「체크 목록 대신 추가 → 선택 창」): 줄 = 이름 · 둘째 줄 묶음 이름과 이어진 기간, 누르면 바로 건너편(go), 줄 끝 × = 빼기, 「추가」 = 선택 창 */
+const dot = (d) => d.replace(/-/g, ".");
 const one = (key, P, X) => {
-  const send = sender(X.call), read = reader(P, X, send), T = texts(P), S = P.save, O = P.on;
-  return boardPart(X, key, P.name, Object.assign({}, T, {
-    word: ["넣음", "뺌"], unit: P.unit, cells, adds: (R, D) => adds(P, R, D), took, regrow,
-    async read(row, was) {
+  const send = sender(X.call), read = reader(P, X, send), S = P.save, O = P.on;
+  const make = (row) => {
+    let R = null, D = [];
+    const span = (x) => (x.from || x.to ? dot(x.from) + " ~" + (x.to ? " " + dot(x.to) : "") : ""), till = (x) => x.to || "";
+    const side = sideRows({ async fetch() {
       const day = [today(), P.day ? dayOf(X.id(row, P.day)) : ""].sort().pop(), [a, b] = await Promise.all([read(day, (P.branch && X.id(row, P.branch)) || X.branch()), send({ op: "slice", name: O.view, eq: { [O.by]: row.slice(4) } })]); if (!a || !b.ok) return null;   /* 아직 시작하지 않은 줄은 시작하는 날의 것 */
-      const till = (x) => (O.to ? dayOf(at(x, O.to)) : ""), on = b.rows.filter((x) => !till(x) || till(x) >= day), has = new Set(on.map((x) => at(x, O.id)));
-      return Object.assign(a, { day, on: has, first: was ? was.first : has, seen: new Set(was ? was.first : has) /* 뺀 것은 닫을 때까지 빈 칸으로 남아 다시 켤 수 있음 */, own: was ? was.own : new Set(P.first ? idsOf(X.id(row, P.first)) : []) /* 고르는 동안 묶음의 자리가 움직이지 않게 처음 것 그대로 */, lock: P.lock && on.some((x) => till(x) || (O.from && dayOf(at(x, O.from)) > day)) ? P.lock : "" });
-    },
-    put(E, row, R) { const on = new Set(R.on); E.forEach((x) => (x.v ? on.add(x.k) : on.delete(x.k))); return on.size || P.blank ? send(Object.assign({ op: S.op, [S.by]: row.slice(4), [S.ids]: [...on] }, S.day && { [S.day]: R.day })) : Promise.resolve({ ok: false, why: [P.need, P.keep].filter(Boolean).join(" · ") }); },
-  }));
+      const L = b.rows.map((x) => ({ k: at(x, O.id), name: at(x, P.from.name), g: O.group ? at(x, O.group) : "", from: O.from ? dayOf(at(x, O.from)) : "", to: O.to ? dayOf(at(x, O.to)) : "" })).filter((x) => !till(x) || till(x) >= day).sort((x, y) => x.g.localeCompare(y.g, "ko", { numeric: true }) || x.name.localeCompare(y.name, "ko", { numeric: true }));
+      return Object.assign(a, { day, links: L, lock: P.lock && L.some((x) => till(x) || x.from > day) ? P.lock : "" });
+    }, take(r) { R = r; }, reset() { D = R.links; } });
+    const put = async (ks) => { if (!ks.length && !P.blank) return { ok: false, why: [P.need, P.keep].filter(Boolean).join(" · ") }; const r = await send(Object.assign({ op: S.op, [S.by]: row.slice(4), [S.ids]: ks }, S.day && { [S.day]: R.day })); await side.read(); if (r.ok) X.sync(row); return r; };
+    /* 저장은 이어진 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈) → 못 넣었으면 그 까닭 */
+    const turn = (next, done, run) => { let why = ""; const was = D.map((x) => x.k), ks = next.map((x) => x.k); D = next; return side.commit(run, { done, turn: true, run: async () => { const r = await put(ks); if (!r.ok) why = r.why; return r.ok ? { ok: true, items: [{ k: key }], n: 1 } : r; }, back: (items, rows, undo) => put(undo ? was : ks).then((r) => { side.again(); return r; }) }).then(() => why); };
+    const of = (k) => D.find((x) => x.k === k) || {};
+    return Object.assign(side, { direct: true, rows: () => D.map((x) => x.k), now: (k) => k, value: () => "", opts: () => null, none: P.name + "이 없습니다",
+      line: (k) => ({ t: of(k).name, s: [of(k).g, span(of(k))].filter(Boolean).join(" · ") }), go: P.go ? (k) => ({ label: P.name + " 열기", to: { key: P.go, row: "srv:" + k, tab: "" } }) : null, leave: () => "", change: () => false,
+      out: { tip: "빼기", run(k, run, notice) { if (R.lock) return notice(R.lock); turn(D.filter((x) => x.k !== k), of(k).name + " 뺌", run); } },
+      start(b, run, notice, pane, over) {
+        if (R.lock) return notice(R.lock); const on = new Set(D.map((x) => x.k)), C = adds(P, R, [...on].map((k) => ({ k, state: ON }))); if (!C.length) return notice(P.empty || "선택할 것이 없습니다");
+        const row1 = (x) => ({ row: x.v, cells: { 이름: { v: x.t + (x.meta ? " · " + x.meta : "") } }, x }), H = { face: (v, q) => ({ c: q.x.c, mark: q.x.mark }), list: () => [] };
+        const field = { key: "who", name: P.name, input: "고르기", pick: P.from.view, many: true, need: true, loose: true, fixed: true, rows: () => C.map(row1) };
+        const go = (w) => askForm(H, Object.assign({ fields: [field], title: P.name + " 추가", note: P.none || "", label: "추가", of: () => "", home: b.closest(".as-body") || document.body, at: b, notice, async run(v) {
+          const ks = new Set(idsOf(String(v.v.who || "")).flatMap((z) => R.list.filter((x) => x.k === z || (x.g && x.g === z)).map((x) => x.k)).filter((k) => !on.has(k))), L = R.list.filter((x) => ks.has(x.k)).map((x) => ({ k: x.k, name: x.name, g: x.g ? R.groups.get(x.g).t : "", from: R.day, to: "" }));
+          const why = await turn(D.concat(L), (L.length === 1 ? L[0].name : L.length + P.unit) + " 추가", run); return why ? { ok: false, why } : { ok: true };
+        } }, w));
+        return pane ? pane({ title: P.name + " 추가" }, go) : go({});
+      } });
+  };
+  return { key, title: "", noun: P.name, cols: [], edits: true, live: shared(make) };
 };
 export const manyParts = (many, X) => Object.fromEntries(Object.entries(many || {}).map(([k, P]) => [k, one(k, P, X)]));

@@ -93,5 +93,5 @@ export function familySubs({ call, STU, ask, rel, mine, grades }) {
     return { contacts, siblings, stop() { off(); } };
   }
   const live = shared(make), face = (k) => (row) => { const x = live(row); return { m: x.m[k], off: x.off }; };
-  return [{ key: "보호자", title: "보호자", noun: "보호자", cols: COLS, live: face("contacts") }, { key: "형제", title: "형제 / 자매", noun: "형제 / 자매", cols: SIB, live: face("siblings") }];
+  return [{ key: "보호자", title: "보호자", noun: "보호자", cols: COLS, live: face("contacts") }, { key: "형제", title: "형제/자매", noun: "형제/자매", cols: SIB, live: face("siblings") }];
 }

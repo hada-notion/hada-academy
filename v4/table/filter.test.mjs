@@ -49,7 +49,8 @@ test('필터 칩: 더하고 뺌 · 값만 비움 · 값을 들고 옴', () => {
   assert.deepEqual(f.rules.map((r) => isChip(r, K)), [true, false, false]); assert.deepEqual(chipOn(f, 'who').rules.at(-1), ['who', 'is', []]); assert.deepEqual(chipOff(f, 'cls').rules.map((r) => r[1]), ['has', 'not']);
   assert.deepEqual(bare(f, K), { any: false, rules: [['cls', 'is', []]] }); assert.deepEqual(chipVals(f, K), { cls: ['가'] });
   assert.deepEqual(withVals(f, K, { cls: [], who: ['예시'], gone: ['x'] }).rules, [['cls', 'is', []], ['name', 'has', '하'], ['cls', 'not', ['나']], ['who', 'is', ['예시']]]);
-  assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('가 · 나'), true); assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('나라'), false);
+  assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('가 · 나'), true);
+  for (const [v, all, ok] of [['', true, true], ['', false, false], ['가', true, false], ['나', true, true]]) assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224', () => all)(v), ok, '빈 값 = 모두: ' + v); assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('나라'), false);
 });
 test('칩 글', () => {
   assert.deepEqual([[['cls', 'is', ['기초반', '정규반']], 'sel'], [['cls', 'not', ['기초반']], 'sel'], [['fee', 'mid', ['1', '200000']], 'num'], [['fee', 'ge', '5000'], 'num'], [['day', 'mid', ['', '2026.12.01']], 'date'], [['name', 'has', '하'], 'text'], [['day', 'week', ''], 'date']].map(([r, k]) => sayRule(r, k, '열')), ['열 기초반 · 정규반', '열 기초반 아님', '열 1 ~ 200,000', '열 5,000 이상', '열  ~ 2026.12.01', '열 하 포함', '열 이번 주']);

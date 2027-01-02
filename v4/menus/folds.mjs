@@ -8,7 +8,7 @@ export function withFolds(m, at) {
   const above = (m.path || []).map((p) => p.menu && at(p.menu)).filter(Boolean).flatMap((x) => Object.values(x.subs || {})), subs = Object.assign({}, m.subs);
   F.forEach((f) => { const d = f.fold, own = Object.values(d.set).find((c) => /id$/.test(c)) /* 주인 id 열(서버가 준 차례는 믿지 않음) */, twin = above.find((P) => P.table === d.table && P.view);
     subs[f.key] = twin ? Object.assign({}, twin, { own }) : { name: f.name, noun: d.noun, unit: "개", table: d.table, own, inline: { rows: d.rows, eq: own, fields: d.fields }, cols: d.fields.map((x) => x.name), add: { set: d.set, fields: d.fields.map((x) => (x.c ? Object.assign({}, x, { key: x.c }) : x)) }, edit: true, drop: true, empty: f.name + "이 없습니다" }; if (m.shut && (m.shut.cols || []).includes(f.key)) subs[f.key].shut = m.shut; /* 그 칸이 잠긴 줄(확정한 달)에서는 추가를 누를 때 바로 까닭을 알림 */ });
-  const keys = (s) => F.filter((f) => f.section === s.key).map((f) => f.key);
+  const placed = new Set((m.sections || []).flatMap((s) => s.part || [])), keys = (s) => F.filter((f) => f.section === s.key && !placed.has(f.key) /* 메뉴 구성이 제 섹션을 준 목록(수강료 조정 · 청구금액 조정, 대표 270102) */).map((f) => f.key);
   return Object.assign({}, m, { subs, fields: m.fields.map((f) => (f.fold ? Object.assign({}, f, { sub: f.key }) : f)), sections: (m.sections || []).map((s) => (keys(s).length ? Object.assign({}, s, { part: (s.part || []).concat(keys(s)) }) : s)) });
 }
 /* 줄에 실려 온 목록 → 딸린 목록이 읽는 꼴(줄마다 { row, cells }). 이름으로 보이는 칸(text)은 보기만, 나머지는 그 표의 제 칸 */

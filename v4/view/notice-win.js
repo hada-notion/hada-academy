@@ -79,7 +79,7 @@ export function noticeWin(home, o) {
     box = host;
     box.innerHTML = '<div class="nw" data-part="알림톡 창"><div class="nw-top"></div><div class="nw-tabs"></div>' +
       '<div class="nw-p" data-nw-p="in">' + (edit.length ? edit.map((k) => '<div class="nw-e" data-nw-e="' + esc(k) + '"><small>' + esc(k) + (P.length > 1 ? " · 모두에게 같은 글" : "") + '</small><div class="nw-i"></div></div>').join("") : '<div class="nw-none">이 안내는 여기서 적는 칸이 없습니다. 글은 그 줄 · 본문에서 온 값입니다.</div>') + '</div><div class="nw-p" data-nw-p="to"></div></div>';
-    for (const h of box.querySelectorAll("[data-nw-e]")) { const k = h.dataset.nwE, T = longText(h.lastChild, { v: "", ph: "비우면 - 로 나갑니다", label: k, frame: true, max: 500, size: "기본" }, (f) => { if (f.t === "save") { typed[k] = f.v; right(); paintTo(); } });
+    for (const h of box.querySelectorAll("[data-nw-e]")) { const k = h.dataset.nwE, T = longText(h.lastChild, { v: "", ph: k === "전달사항" ? "비우면 「없음」으로 나갑니다" : "비우면 - 로 나갑니다", label: k, frame: true, max: 500, size: "기본" }, (f) => { if (f.t === "save") { typed[k] = f.v; right(); paintTo(); } });
       ins.push(T); h.lastChild.addEventListener("click", (e) => { if (!e.target.closest("textarea,button")) T.send({ type: "open" }); }); }   /* 칸을 누르면 바로 적기 */
     box.addEventListener("input", (e) => { const t = e.target.closest("[data-nw-e]"); if (t) { typed[t.dataset.nwE] = e.target.value; right(); } });
     box.addEventListener("click", (e) => { const t = e.target.closest(".nw-tabs [data-i]"); if (t) { tab = TABS[Number(t.dataset.i)]; return show(); }

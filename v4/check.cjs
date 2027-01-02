@@ -19,7 +19,7 @@ const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "as-w", "pop-x", "pop-
 // 보기 이름("…목록" · "전체…")을 견주거나 메뉴 길("묶음/메뉴")을 글로 적은 곳 — 파일마다 지금 수. 늘면 걸린다
 const NAME_RE = /(?:[=!]==?\s*|includes\(|case\s+)"(?:[가-힣]+목록|전체[가-힣]+)"|"[가-힣][가-힣 ]*\/[가-힣][가-힣 ]*"/g;
 const SHADOWED = { "menus/server-list.js": ["say"], "view/cal.js": ["on"], "view/page.js": ["put", "isDay"] };   /* 규칙을 넣을 때 이미 있던 것(작은 함수 안에서만 가림) — 늘리지 않고, 손댈 때 이름을 바꿔 줄여 감 */
-const NAMED = {"menus/student-school.js": 1 /* 학교 구분 이름(메뉴 아님) */, "server/hada-preview.js": 1 /* 학교 구분 이름(메뉴 아님) */};
+const NAMED = {"menus/student-school.js": 1 /* 학교 구분 이름(메뉴 아님) */, "menus/student-family.js": 2 /* 「형제/자매」라는 말(메뉴 아님) */, "server/hada-preview.js": 1 /* 학교 구분 이름(메뉴 아님) */};
 const RULES = [
   ["날 색 0", "색은 값 이름으로만 — #hex · rgb() · hsl() 을 원본에 직접 적지 않는다(값 한 장 v4/values/ 와 그림 파일만 예외)",
     () => hits(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Za-z_-])|\b(?:rgba?|hsla?)\(/g)],

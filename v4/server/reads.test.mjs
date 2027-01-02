@@ -54,6 +54,6 @@ test('읽기만 하는 물음(그림 주소 · 댓글 · 찾기)은 저장이 �
 });
 test('저장으로 세는 일: 읽기 · 저절로 나가는 것을 뺀 모두(새 일도)', () => {
   const R = reads(async () => ({ ok: true })), L = (A) => A.map((op) => R.saves({ op }));
-  assert.deepEqual(L(['cartPay', 'cartUnpay', 'cartFill', 'cashAdd', 'contactSave', 'roleSave', 'edit', 'threadPost']), Array(8).fill(true));
+  assert.deepEqual(L(['cartPay', 'cartUnpay', 'cartFill', 'bookPay', 'bookUnpay', 'bookPayFix', 'cashAdd', 'contactSave', 'roleSave', 'edit', 'threadPost']), Array(11).fill(true));
   assert.deepEqual(L(['slice', 'feeMonth', 'unpaidList', 'receiptBook', 'sendPreview', 'setViewPref', 'threadRead', 'linkCard']), Array(8).fill(false));
 });
