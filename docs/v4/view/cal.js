@@ -6,52 +6,52 @@
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
 // 자기 일정 = 끌어 옮기기 · 끝을 끌어 늘리기 · 우클릭 메뉴 · Ctrl+Z(cal-do.js). 빈 곳을 끌거나 두 번 누르면 그 자리가 채워진 추가 창
-import { css, on, put, style } from "../core/dom.js?v=51344734";
-import { place, unplace } from "../core/pop.js?v=51344734";
-import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=51344734";
-import { once, pieces, span, step, ymd } from "../core/span.mjs?v=51344734";
-import { HOUR, bundle, clock, gather, onDay, peek, weekOf } from "../cal/logic.mjs?v=51344734";
-import { CREW, STAFF, rosterOf } from "../cal/roster.mjs?v=51344734";
-import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=51344734";
-import { HALLS, card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=51344734";
-import { tipOn } from "../cal/tip.js?v=51344734";
-import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, reach, tops, withClasses } from "../cal/source.mjs?v=51344734";
-import { weekTable } from "../cal/week-table.js?v=51344734";
-import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=51344734";
-import { findInput } from "../inputs/find/draw.js?v=51344734";
-import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=51344734";
-import { infoRows } from "../info/rows.js?v=51344734";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=51344734";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove, asidePut } from "../page/aside.js?v=51344734";
-import { spanCss, spanNav } from "../page/span.js?v=51344734";
-import { toolsCss, toolBtns, toolRow, foldTools } from "../page/tools.js?v=51344734";
-import { optPop, viewPopCss, LAY } from "../page/viewpop.js?v=51344734";
-import { popMenu } from "../core/menu.js?v=51344734";
-import { tabsCss } from "../page/tabs.js?v=51344734";
-import { stateBox } from "../page/state.js?v=51344734";
-import { waitBox, waitDays } from "./wait.js?v=51344734";
-import { N } from "../values/values.js?v=51344734";
-import { BRANCH } from "../server/branch.js?v=51344734";
-import { optionLists } from "../server/options.mjs?v=51344734";
-import { say } from "../server/rows.mjs?v=51344734";
-import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=51344734";
-import { SRV } from "../server/server.js?v=51344734";
-import { addWin } from "./cal-form.js?v=51344734";
-import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=51344734";
-import { dragOn } from "../cal/drag.js?v=51344734";
-import { calDo } from "./cal-do.js?v=51344734";
-import { typing as inked, word } from "./look-steps.mjs?v=51344734";
-import { dayClick } from "./day-click.js?v=51344734";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=51344734";
-import { calTools } from "./cal-tools.js?v=51344734";
-import { carried, named } from "../menus/weekly.mjs?v=51344734";
-import { inputOf } from "./inputs.js?v=51344734";
-import { viewPageCss } from "./page.js?v=51344734";
-import { printOut } from "./print.js?v=51344734";
-import { spanPick } from "./span-pick.js?v=51344734";
-import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=51344734";
-import { boxOf, viewSet, viewSetCss } from "./set.js?v=51344734";
-import { MODE } from "../info/mode.mjs?v=51344734";
+import { css, on, put, style } from "../core/dom.js?v=4a5f2ed3";
+import { place, unplace } from "../core/pop.js?v=4a5f2ed3";
+import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=4a5f2ed3";
+import { once, pieces, span, step, ymd } from "../core/span.mjs?v=4a5f2ed3";
+import { HOUR, bundle, clock, gather, onDay, peek, weekOf } from "../cal/logic.mjs?v=4a5f2ed3";
+import { CREW, PLAN, STAFF, rosterOf } from "../cal/roster.mjs?v=4a5f2ed3";
+import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=4a5f2ed3";
+import { HALLS, card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=4a5f2ed3";
+import { tipOn } from "../cal/tip.js?v=4a5f2ed3";
+import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, reach, tops, withClasses } from "../cal/source.mjs?v=4a5f2ed3";
+import { weekTable } from "../cal/week-table.js?v=4a5f2ed3";
+import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=4a5f2ed3";
+import { findInput } from "../inputs/find/draw.js?v=4a5f2ed3";
+import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=4a5f2ed3";
+import { infoRows } from "../info/rows.js?v=4a5f2ed3";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=4a5f2ed3";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove, asidePut } from "../page/aside.js?v=4a5f2ed3";
+import { spanCss, spanNav } from "../page/span.js?v=4a5f2ed3";
+import { toolsCss, toolBtns, toolRow, foldTools } from "../page/tools.js?v=4a5f2ed3";
+import { optPop, viewPopCss, LAY } from "../page/viewpop.js?v=4a5f2ed3";
+import { popMenu } from "../core/menu.js?v=4a5f2ed3";
+import { tabsCss } from "../page/tabs.js?v=4a5f2ed3";
+import { stateBox } from "../page/state.js?v=4a5f2ed3";
+import { waitBox, waitDays } from "./wait.js?v=4a5f2ed3";
+import { N } from "../values/values.js?v=4a5f2ed3";
+import { BRANCH } from "../server/branch.js?v=4a5f2ed3";
+import { optionLists } from "../server/options.mjs?v=4a5f2ed3";
+import { plainText, say } from "../server/rows.mjs?v=4a5f2ed3";
+import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=4a5f2ed3";
+import { SRV } from "../server/server.js?v=4a5f2ed3";
+import { addWin } from "./cal-form.js?v=4a5f2ed3";
+import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=4a5f2ed3";
+import { dragOn } from "../cal/drag.js?v=4a5f2ed3";
+import { calDo } from "./cal-do.js?v=4a5f2ed3";
+import { typing as inked, word } from "./look-steps.mjs?v=4a5f2ed3";
+import { dayClick } from "./day-click.js?v=4a5f2ed3";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=4a5f2ed3";
+import { calTools } from "./cal-tools.js?v=4a5f2ed3";
+import { carried, named } from "../menus/weekly.mjs?v=4a5f2ed3";
+import { inputOf } from "./inputs.js?v=4a5f2ed3";
+import { viewPageCss } from "./page.js?v=4a5f2ed3";
+import { printOut } from "./print.js?v=4a5f2ed3";
+import { spanPick } from "./span-pick.js?v=4a5f2ed3";
+import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=4a5f2ed3";
+import { boxOf, viewSet, viewSetCss } from "./set.js?v=4a5f2ed3";
+import { MODE } from "../info/mode.mjs?v=4a5f2ed3";
 
 export const calViewCss = css`
 .cv-l{position:absolute;z-index:var(--층-고정-위);top:50%;left:50%;transform:translateX(-50%);padding:var(--간격-6) var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-7);font-size:var(--글자-13);pointer-events:none;animation:st-late var(--시간-느림) var(--시간-느림) both}   /* 잠깐이면 안 보이고 늦어질 때만 */
@@ -82,7 +82,7 @@ export function calView(host, spec, env) {
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const crew = () => m.table === CREW && isTable(look()) && look().row === "담당", WHO = ((m.fields || []).find((f) => f.key === "담당") || { name: "직원" }).name;   /* 직원별 근무 = 적힌 것이 없는 직원 · 날도 보임 */
   /* 읽을 보기 = 보이는 분류의 것만(이미 더 넓게 읽었으면 그대로 — 분류를 끌 때 다시 읽지 않게) */
-  let wide = [], wideAt = ""; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return wideAt === JSON.stringify(range()) && N.every((v) => wide.includes(v)) ? wide : N; };   /* 넓게 읽은 것은 그 기간에서만 — 기간을 옮기면 보이는 분류의 것만 */
+  let wide = [], wideAt = ""; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF.concat(PLAN) : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return wideAt === JSON.stringify(range()) && N.every((v) => wide.includes(v)) ? wide : N; };   /* 넓게 읽은 것은 그 기간에서만 — 기간을 옮기면 보이는 분류의 것만 */
   const need = () => JSON.stringify([range(), crew(), wants()]);   /* 이미 읽은 것과 다르면 다시 읽음 */
   let have = ""; const waits = () => need() !== have;   /* have = 답이 온 것. 다르면 아직 불러오는 중 — 빈 달력을 「일정 없음」으로 읽지 않게 */
   /* 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
@@ -146,7 +146,7 @@ export function calView(host, spec, env) {
   function sideTo(x) { const el = box.querySelector(".cx"); if (!el) return; el.at = sideKey(); if (el.scrollWidth <= el.clientWidth) return; const d = el.querySelector('.cx-n.now,[data-day="' + now.day + '"]'); el.scrollLeft = x != null ? x : d ? d.getBoundingClientRect().right - el.getBoundingClientRect().right + el.clientWidth / 2 : 0; }
   /* 주간의 「표」 — 담당 · 강의실처럼 여럿이면 줄마다 하나씩 */
   const table1 = (o) => {
-    const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), paint = painter(ITEMS, E), R = crew() ? rosterOf(Object.assign({ days, E }, Object.fromEntries(["staff", "hours", "leaves"].map((n, i) => [n, (got[STAFF[i]] || {}).rows || []])))) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: blockTone(...paint(e, look())) })) : []);
+    const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), paint = painter(ITEMS, E), R = crew() ? rosterOf({ staff: (got[STAFF[0]] || {}).rows || [], plans: ((got[PLAN] || {}).rows || []).filter((x) => days.includes(plainText(x.cells["날짜"]).slice(0, 10))) }) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: blockTone(...paint(e, look())) })) : []);
     const whole = R && !q.trim() && !now.sub.length && !now.filter.rules.some(live), names = [...new Set(all.flatMap(of).concat(whole ? R.names : []))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
     return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, today: o.today, more: true, join }) || (waits() ? "" : stateBox({ icon: "info", title: term().label + " 일정이 없습니다" }));
   };
@@ -304,7 +304,7 @@ export function calView(host, spec, env) {
     fold: () => { fold = !fold; head(); }, span: (el) => move(+el.dataset.d), spanpick: (el) => { const again = FC && FC.i < 0; chipOff(); if (!again) FC = spanPick(flEl, term().unit, now.day, (box) => over(box, el), (day) => { chipOff(); if (day) move(day); }); }, seg: (el) => popMenu({ label: "보기", from: el, left: true, items: V.map(([k, n]) => ({ k, icon: LAY[k] || "cal", label: n, on: k === look().cal })), pick: mode }), fchip: (el) => chipOn(+el.dataset.i, el), again: load, popx: popOff,
     ev: (el) => open(el.dataset.id), day: (el) => dayGo(el.dataset.day), more: (el) => popOn(el, dayName(el.dataset.day), onDay(gather(shown), el.dataset.day)),
     bundle: (el) => { const s = drawn.concat(gather(shown)).find((e) => e.span && e.id === el.dataset.id), from = pop && pop.contains(el) ? pop.from : el; if (s) { if (from !== el) popOff(); return popOn(from, ...peek(s)); } const L = el.dataset.id.split(",").map((id) => shown.find((e) => e.id === id)); popOn(el, dayName(L[0].from), L); },
-    tab: (el) => { if (!el.closest(".as-head")) return; const p = ((BX && BX.v && BX.v.panel) || [])[+el.dataset.i - 1]; side = p ? p.key : ""; aside(); }, asidex: asideOff, asideback: asideBack, asidemore: (el) => BX.v.more(el), asidesend: () => BX.v.send(), asidetalk: () => { const H = BX && BX.v && BX.v.head(); if (H && H.room && env.chat) env.chat({ key: H.room.key, mount: H.room.mount, name: H.title, path: H.path, icon: H.icon || m.icon }); }, owner: (el) => linkIn(Object.assign({ branch: here().branch }, BX.v.head().sub[+el.dataset.i].go)), addto: (el) => { const f = ghost || undefined; ghost = null; addAt(el.dataset.k, slot ? flEl.querySelector(".pv-pin") : headEl.querySelector('[data-k="add"]'), f); },
+    tab: (el) => { if (!el.closest(".as-head")) return; const p = ((BX && BX.v && BX.v.panel) || [])[+el.dataset.i - 1]; side = p ? p.key : ""; aside(); }, asidex: asideOff, asideback: asideBack, asidemore: (el) => BX.v.more(el), asidetalk: () => { const H = BX && BX.v && BX.v.head(); if (H && H.room && env.chat) env.chat({ key: H.room.key, mount: H.room.mount, name: H.title, path: H.path, icon: H.icon || m.icon }); }, owner: (el) => linkIn(Object.assign({ branch: here().branch }, BX.v.head().sub[+el.dataset.i].go)), addto: (el) => { const f = ghost || undefined; ghost = null; addAt(el.dataset.k, slot ? flEl.querySelector(".pv-pin") : headEl.querySelector('[data-k="add"]'), f); },
     tool: (el) => ({ search: () => findSet(!finding || !!q), settings: () => { tools = !tools; if (TOOLS.at()) TOOLS.open(null); else head(); }, print: printNow, add: () => addNow(el), aside: asideToggle })[el.dataset.k](),
     view: (el) => { const k = el.dataset.k, own = { save, reset }[k]; if (own) own(); else TOOLS.open(TOOLS.at() === k ? null : k); }, chipx: (el) => TOOLS.clear(el.dataset.k, +el.dataset.i),
     expand: () => { const { from, why, ...to } = here(); env.go(Object.assign(to, { tab: side })); },   /* 개별 페이지 · 고치는 곳 */

@@ -3,8 +3,8 @@
 //   보고서: newest · classes(list → 반마다 받은 종류) · feed(그 반의 소식 차례) · near(앞 · 뒤 줄) · rate(분모 0 이면 null) · delta(앞 보고서와의 차이) · byDate(기간 기록을 날짜로 묶음)
 //   교재: books(진도 줄 + 수료 보고서) · logs(일간 보고서에서 그 교재의 줄) · units(단원마다 2 마침 · 1 배우는 중 · 0) · trendOf(달별 6칸)
 // 서버 값 꼴: 서버 저장소 docs/화면-창구-연결.md 5-22. 옛 보고서에는 없는 키가 있다 — 없으면 그 자리를 비운다(지어내지 않음)
-import { withUnit } from "../inputs/text/logic.mjs?v=51344734";
-import { fromTo, span, step, weekday } from "../core/span.mjs?v=51344734";
+import { withUnit } from "../inputs/text/logic.mjs?v=4a5f2ed3";
+import { fromTo, span, step, weekday } from "../core/span.mjs?v=4a5f2ed3";
 export const KIND = { 일일: "일간", 주간: "주간", 월간: "월간", 수료: "수료" };
 export const num = (v) => (v == null || v === "" || isNaN(+v) ? null : +v);
 const WD = "일월화수목금토", dots = (d) => d.replace(/-/g, "."), wd = (d) => "(" + WD[weekday(d)] + ")", r1 = (v) => Math.round(v * 10) / 10;
@@ -14,8 +14,8 @@ export const monthName = (m) => span("month", m.slice(0, 7) + "-01").label;
 export const period = (r) => (r.cycle === "월간" ? monthName(r.from) : range(r.from, r.to));
 /* 범위 = 숫자에 교재의 단위를 붙인 글(P.120~123 · DAY 5) — 직원 화면과 같은 규칙 */
 export const rangeOf = (x) => { const v = String(x.range || ""); return v && x.unit && /\d$/.test(v) ? withUnit(v, x.unit) : v; };
-/* 마감이 아직 안 지난 미제출 = 확인 전(미제출은 마감일이 지난 뒤, 대표 261229) */
-export const waiting = (x, today) => x.state === "미제출" && !!x.due && x.due >= today;
+/* 마감이 아직 안 지난 미제출 = 확인 전(대표 261229) — 서버가 wait 로 알려 줌 */
+export const waiting = (x) => !!x.wait;
 export function sentAt(t) { const d = new Date(t || ""); if (isNaN(d)) return ""; const k = new Date(d.getTime() + 9 * 36e5).toISOString(); return day(k) + " " + k.slice(11, 16); }
 export const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 

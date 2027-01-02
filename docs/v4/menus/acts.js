@@ -2,16 +2,16 @@
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
 //     하는 일은 하나: set 칸 값(되돌리기 됨) · turn 후보 가운데 다음 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · blocks 수강의 시간표 블록을 캘린더 창에서 고름 · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=51344734";
-import { ymd } from "../core/span.mjs?v=51344734";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=51344734";
-import { askForm } from "./form.js?v=51344734";
-import { askText } from "./ask-text.mjs?v=51344734";
-import { blockWin } from "./block-win.js?v=51344734";
+import { condOf } from "../core/cond.mjs?v=4a5f2ed3";
+import { ymd } from "../core/span.mjs?v=4a5f2ed3";
+import { cellText, idsOf, say, touched } from "../server/rows.mjs?v=4a5f2ed3";
+import { askForm } from "./form.js?v=4a5f2ed3";
+import { askText } from "./ask-text.mjs?v=4a5f2ed3";
+import { blockWin } from "./block-win.js?v=4a5f2ed3";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
-  const bad = (r) => ({ ok: false, why: say(r.why), net: r.why === "net" }), put = async (op, items) => { const r = await send({ op, items }); return r.ok ? { ok: true } : bad(r); };
+  const bad = (r) => ({ ok: false, why: say(r.why), net: r.why === "net" }), put = async (op, items) => { const r = await send({ op, items }); if (r.ok) tell(items); return r.ok ? { ok: true } : bad(r); }, tell = (L) => [...new Set(L.map((x) => x.t))].forEach(touched);   /* 그 표를 보는 다른 목록(정보의 딸린 목록)도 다시 읽음 */
   /* 줄마다 한 번씩. 연결이 끊기면 멈추고, 거절된 줄은 까닭을 모음 */
   async function each(rows, one) {
     const items = [], why = []; let n = 0;
@@ -41,7 +41,7 @@ export function actJobs(L, X) {
         const r = await each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: a.col ? text(row)(a.col) : id /* col = 줄의 id 가 아니라 그 열의 값을 보냄(수강료 줄의 청구id) */ }, a.own && X.owner ? { [a.own]: X.owner } : {} /* own = 주인 줄의 id 를 보낼 이름 */, a.branch ? { branch: X.branch() } : {} /* branch = 지금 관을 같이 보냄(학부모 링크 재발급) */, a.args, v, x.own && x.own(row)), [row])); if (fresh && !r.ok) await put("trash", fresh); return r.ok && a.next ? Object.assign(r, { say: [r.say, a.next].filter(Boolean).join(" · ") }) : r; /* next = 이어서 할 일(클래스 이동 → 새 수강의 시간표) */   /* 한 줄도 못 하면 새로 만든 것을 거둠 */
       } }),
     add: (a) => ({ icon: "plus", more: true,
-      run: (rows, x) => each(rows, async (row) => { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.add.table, values: Object.assign({ [a.add.by]: row.slice(4) }, x.v) }] }); return r.ok ? { ok: true, items: r.made.map((m) => ({ t: a.add.table, id: m.id })) } : r; }),
+      run: (rows, x) => each(rows, async (row) => { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.add.table, values: Object.assign({ [a.add.by]: row.slice(4) }, a.add.with /* 늘 같은 값(구분 할일) */, a.add.halls && { [a.add.halls]: "{" + X.branch() + "}" } /* 관을 여럿 둘 수 있는 표 = 지금 관 하나 */, x.v, a.add.list && Object.fromEntries(a.add.list.filter((k) => (x.v || {})[k]).map((k) => [k, "{" + x.v[k] + "}"])) /* 여럿을 담는 칸에 하나를 고름(담당자) */) }] }); if (r.ok) tell(r.made); return r.ok ? { ok: true, items: r.made.map((m) => ({ t: a.add.table, id: m.id })) } : r; }),
       back: (items, rows, undo) => put(undo ? "trash" : "restore", items) }),
     drop: (a) => ({ icon: "undo", more: true,
       run: (rows) => each(rows, async (row) => { const items = idsOf(text(row)(a.drop.id)).map((id) => ({ t: a.drop.table, id })), r = await put("trash", items); return r.ok ? { ok: true, items } : r; }),

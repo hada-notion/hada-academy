@@ -2,9 +2,9 @@
 //   눌림 이름(data-act): chat(펴기 · 접기) · chatclaude(목록 맨 위 Claude 방 — list.pin { icon, name, body }) · chatlist(채팅 목록으로) · chatroom(목록의 줄 → 그 방, data-i) · chattab(목록 탭, data-i)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
 // 첫 배포에 두지 않는 것(원본에는 있음): 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 — 일이 생길 때 놓는다(대표 261230)
-import { css, esc } from "../core/dom.js?v=51344734";
-import { icon } from "../icons/icon.js?v=51344734";
-import { gripHtml } from "../page/aside.js?v=51344734";
+import { css, esc } from "../core/dom.js?v=4a5f2ed3";
+import { icon } from "../icons/icon.js?v=4a5f2ed3";
+import { gripHtml } from "../page/aside.js?v=4a5f2ed3";
 export const chatCss = css`
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
 .ch-rail,.ch-open{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-테두리)}

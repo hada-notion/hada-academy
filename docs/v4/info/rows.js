@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=51344734";
-import { EST } from "../paste/own.mjs?v=51344734";
-import { css, esc, style } from "../core/dom.js?v=51344734";
-import { linkAt } from "../core/links.js?v=51344734";
-import { popMenu } from "../core/menu.js?v=51344734";
-import { icon } from "../icons/icon.js?v=51344734";
-import { avatar } from "../icons/avatar.js?v=51344734";
-import { linkMark } from "../icons/rowicon.js?v=51344734";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=51344734";
-import { OPENS, openOf } from "./open.mjs?v=51344734";
-import * as L from "./logic.mjs?v=51344734";
+import { SOON } from "../page/state.js?v=4a5f2ed3";
+import { EST } from "../paste/own.mjs?v=4a5f2ed3";
+import { css, esc, style } from "../core/dom.js?v=4a5f2ed3";
+import { linkAt } from "../core/links.js?v=4a5f2ed3";
+import { popMenu } from "../core/menu.js?v=4a5f2ed3";
+import { icon } from "../icons/icon.js?v=4a5f2ed3";
+import { avatar } from "../icons/avatar.js?v=4a5f2ed3";
+import { linkMark } from "../icons/rowicon.js?v=4a5f2ed3";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=4a5f2ed3";
+import { OPENS, openOf } from "./open.mjs?v=4a5f2ed3";
+import * as L from "./logic.mjs?v=4a5f2ed3";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -37,6 +37,9 @@ export const infoCss = css`
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-n{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);font-size:var(--글자꼴-본문-크기)}
 .if-v.mk .if-n,.if-v:has(.pk .lk-m) .if-n /* 고르기 칸 안의 아이콘(이어진 학생 · 클래스)도 그만큼 밀어 덧글이 이름과 겹치지 않게 */{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
+.if-v .pk-vals>.lk[data-nt]{max-width:100%}
+.if-v .pk-vals>.lk[data-nt] .pk-link{flex:none;max-width:100%}
+.if-v .pk-vals>.lk[data-nt]::after /* 여러 명이면 덧글이 저마다의 이름 뒤에 */{content:attr(data-nt);flex:0 1 auto;min-width:0;color:var(--회색-7);margin-left:var(--간격-6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .if-n i{flex:none;font-style:normal;visibility:hidden}
 .if-n b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
@@ -59,6 +62,8 @@ export const infoCss = css`
 .if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .if-a:hover:enabled,.if-a:focus-visible{background:var(--회색-2);color:var(--회색-9)}
 .if-a.word{width:auto;padding:0 var(--간격-칸여백);box-shadow:var(--고리-안쪽);color:var(--회색-9);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
+.if-r.btn .if-v{display:none}
+.if-r.btn>.if-a.word{right:auto;left:calc(var(--정보-이름-폭) + var(--간격-칸여백))}   /* 단추뿐인 속성(전송) = 값 자리에 단추 */
 .if-a[hidden]{display:none}
 .if-a:disabled{color:var(--회색-3);cursor:default}
 .if.nar .if-r,.if.nar .if-sub{max-width:none}
@@ -84,9 +89,9 @@ export function infoRows(box, o) {
   const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
-    g.rows.map((r) => '<div class="if-r' + (r.ro ? (r.via || r.sub || r.tab ? " via" : "") : " can" + (r.input === "글" || r.input === "긴글" ? " tx" : "")) + '" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + (r.must ? " · 꼭 적어야 합니다" : "") + '">' + esc(r.label) + (r.must ? '<i class="if-m" aria-hidden="true">*</i>' : "") + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
+    g.rows.map((r) => '<div class="if-r' + (r.ro ? (r.via || r.sub || r.tab ? " via" : "") : " can" + (r.input === "글" || r.input === "긴글" ? " tx" : "")) + (r.btn ? " btn" : "") + '" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + (r.must ? " · 꼭 적어야 합니다" : "") + '">' + esc(r.label) + (r.must ? '<i class="if-m" aria-hidden="true">*</i>' : "") + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
-  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m,:scope>.if-n").forEach((e) => e.remove()); const N = r.link && o.notes ? Object.values(o.notes(r.key) || {}) : []; if (N.length) host.insertAdjacentHTML("beforeend", '<span class="if-n" aria-hidden="true"><i>' + esc(String(o.value(r.key) ?? "")) + "</i><b>" + esc(N.join(", ")) + "</b></span>"); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
+  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m,:scope>.if-n").forEach((e) => e.remove()); const B = (r.link && o.notes && o.notes(r.key)) || {}, N = Object.values(B), L = [...host.querySelectorAll(".pk-vals>.lk")]; L.forEach((e) => { const t = L.length > 1 && B[e.textContent.trim()]; if (t) e.dataset.nt = t; else delete e.dataset.nt; }); if (N.length && L.length < 2) host.insertAdjacentHTML("beforeend", '<span class="if-n" aria-hidden="true"><i>' + esc(String(o.value(r.key) ?? "")) + "</i><b>" + esc(N.join(", ")) + "</b></span>"); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
@@ -103,7 +108,7 @@ export function infoRows(box, o) {
     R.forEach((x) => { if (x.r.link && !x.r.who) x.host.classList.toggle("ln", linksOf(x.r).length > 0); });
     R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
-    R.forEach((x) => { x.clr.hidden = !clears(x); const W = x.act && own(x.r) && own(x.r).list; if (W) { const j = o.actNow(x.r.key); x.act.hidden = !j; if (j && x.act.textContent !== j.label) x.act.textContent = j.label; } else if (x.act) { x.act.disabled = modeOf(x) !== "edit" && idle(x); if (!own(x.r)) x.act.hidden = idle(x); } });
+    R.forEach((x) => { x.clr.hidden = !clears(x); const W = x.act && own(x.r) && own(x.r).list; if (W) { const j = o.actNow(x.r.key); x.act.hidden = !j; const say = j && ((x.r.btn && j.cell) || j.label); if (say && x.act.textContent !== say) x.act.textContent = say; } else if (x.act) { x.act.disabled = modeOf(x) !== "edit" && idle(x); if (!own(x.r)) x.act.hidden = idle(x); } });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
@@ -144,7 +149,7 @@ export function infoRows(box, o) {
     x.el.insertAdjacentHTML("beforeend", a.list ? '<button type="button" class="if-a word" tabindex="-1"></button>' : '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");
     const b = x.el.lastElementChild, row = x.r.key;
     /* 초점을 가져와 입력 중이던 줄을 먼저 저장시킴(날짜 칸은 한 박자 뒤에 저장) */
-    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && !idle(x) && ![...R.values()].some((q) => modeOf(q) === "edit")) { if (own(x.r)) o.act(row, b); else openGo(x); } }, 0); });
+    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && ((own(x.r) && own(x.r).list) || !idle(x)) && ![...R.values()].some((q) => modeOf(q) === "edit")) { if (own(x.r)) o.act(row, b); else openGo(x); } }, 0); });
     b.addEventListener("keydown", (e) => {
       const to = e.key === "Escape" || (e.key === "Tab" && e.shiftKey) ? "" : e.key === "Tab" ? "ArrowDown" : /^Arrow(Up|Down)$/.test(e.key) ? e.key : null; if (to == null) return;
       e.preventDefault(); e.stopPropagation(); if (to) send({ type: "key", row, key: to }); else apply([{ t: "focus", row }]);

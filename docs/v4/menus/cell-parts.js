@@ -2,13 +2,13 @@
 //   cellParts({ call 창구, id(줄, 열) 서버가 준 값, sync(줄) 주인 줄을 다시 읽음 }) → { 부품 이름: 딸린 목록 선언 }
 //   루틴교차 = 그 수업의 학생 × 루틴 교차표(같은 창구 일, 한 번에 여러 학생) · 진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=51344734";
-import { checkBoard } from "../cross/check.js?v=51344734";
-import { runs } from "../cells/logic.mjs?v=51344734";
-import { say } from "../server/rows.mjs?v=51344734";
-import { withUnit } from "../inputs/text/logic.mjs?v=51344734";
-import { shared, sideRows } from "../server/side-rows.mjs?v=51344734";
-import { ON, apply, edits } from "./many.mjs?v=51344734";
+import { cellBoard } from "../cells/draw.js?v=4a5f2ed3";
+import { checkBoard } from "../cross/check.js?v=4a5f2ed3";
+import { runs } from "../cells/logic.mjs?v=4a5f2ed3";
+import { say } from "../server/rows.mjs?v=4a5f2ed3";
+import { withUnit } from "../inputs/text/logic.mjs?v=4a5f2ed3";
+import { shared, sideRows } from "../server/side-rows.mjs?v=4a5f2ed3";
+import { ON, apply, edits } from "./many.mjs?v=4a5f2ed3";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
@@ -48,7 +48,7 @@ export function cellParts({ call, id, sync }) {
     "루틴교차": part("루틴교차", "루틴", {
       ways: [ON], unit: "칸", word: ["완료", "풀기"], read: (row) => send({ op: "lessonRoutines", lesson: row.slice(4) }).then((r) => (r.ok ? r : null)),
       cells: (R) => R.rows.flatMap((s) => s.routines.map((x) => ({ k: s.attendance + "|" + x.id, name: s.name + " · " + x.name, state: x.done ? ON : "" }))),
-      grid(R) { const X = new Map(); R.rows.forEach((s) => s.routines.forEach((x) => X.set(x.id, x.name))); return { label: "학생 × 루틴", corner: "학생", all: "모두 완료", end: "완료", xs: [...X].map(([k, t]) => ({ k, t })), ys: R.rows.map((s) => Object.assign({ k: s.attendance, t: s.name }, !s.result ? { s: "출결 전", lock: "출결을 먼저 적어 주세요" } : s.result === "결석" ? { s: "결석", lock: "결석한 학생입니다" } : {})) }; },
+      grid(R) { const X = new Map(); R.rows.forEach((s) => s.routines.forEach((x) => X.set(x.id, x.name))); return { label: "학생 × 루틴", corner: "학생", all: "모두 완료", end: "완료", xs: [...X].map(([k, t]) => ({ k, t })), ys: R.rows.map((s) => Object.assign({ k: s.attendance, t: s.name }, s.lock ? { s: s.result || "출결 전", lock: s.lock } : {})) }; },
       say: () => "", none: (R) => (R && !R.rows.length ? "이 수업에 학생이 없습니다" : "이 클래스에 루틴이 없습니다 · 클래스의 「루틴」 탭에서 추가해 주세요"),
       put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), who = new Set(E.map((x) => x.k.split("|")[0])), marks = Object.fromEntries(R.rows.filter((s) => who.has(s.attendance)).map((s) => [s.attendance, s.routines.filter((x) => { const k = s.attendance + "|" + x.id; return V.has(k) ? V.get(k) : x.done; }).map((x) => x.id)])); return send({ op: "saveRoutineChecks", lesson: row.slice(4), marks }); },
     }),
