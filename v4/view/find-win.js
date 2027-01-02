@@ -32,5 +32,5 @@ export function findWin(home, o) {
     list.addEventListener("click", (e) => { const b = e.target.closest(".fw-r"), r = b && rows[b.dataset.n]; if (!r) return; if (r.no) return o.notice(r.no); on = true; w.close(); o.pick(r); });
     return { editing: () => false, refresh() {}, focus: inp.focus, destroy() { turn++; clearTimeout(timer); } };
   };
-  w = subWin(home, { title: o.title, body, flat: o.flat, over() { if (!on && o.over) o.over(); }, notice: o.notice, done: { label: "직접 적기", run() { const q = typed(); w.close(); o.own(q); } } }); return w;
+  w = subWin(home, { title: o.title, body, flat: o.flat, over() { if (!on && o.over) o.over(); }, notice: o.notice, done: { label: "직접 적기", own: true /* 추가를 끝내는 단추가 아니라 다른 길 — 하단 바의 「완료」로 대신하지 않음 */, run() { const q = typed(); w.close(); o.own(q); } } }); return w;
 }

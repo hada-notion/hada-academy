@@ -208,7 +208,7 @@ await t('추가 세 번 = 빈 줄 셋(빨강 아님 · 보내지 않음) · 바�
 await t('열린 보조창: 붙여 넣은 새 줄 · 추가한 빈 줄로 따라감 · 방향키로 옮기면 그대로', async () => {
   const head = () => page.locator(M + '.as [data-pslot="ahead"]').innerText();
   await (await cell(0, '이름')).click(); await wait(); yes((await head()).includes('예시 하나'), '앞 학생'); await drop([['이름', '주소'], ['예시 셋', '가 주소']]); await press('추가'); yes((await head()).includes('예시 셋'), await head());
-  await key('ArrowUp'); await wait(); yes((await head()).includes('예시 셋'), '방향키 ' + await head()); await page.locator(M + '[aria-label="학생 추가"]').first().click(); await wait(); yes((await head()).includes('새 학생'), await head());
+  await key('ArrowUp'); await wait(); yes((await head()).includes('예시 셋'), '방향키 ' + await head()); await page.locator(M + '[aria-label="학생 추가"]').first().click(); await wait(); yes((await head()).includes('학생 추가'), await head());
 });
 await t('되돌린 붙여넣기의 결과 글은 다시 나오지 않음 — 앞에서 남은 빨간 칸은 고칠 칸만', async () => {
   await editOn(); await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); eq(await tip(), ['1명 추가', '수정할 칸 1개']);

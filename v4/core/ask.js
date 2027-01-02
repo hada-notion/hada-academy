@@ -26,7 +26,9 @@ export function ask(o) {
   const B = [...el.querySelectorAll(".ak-b")], no = B[0], ok = B[B.length - 1]; document.body.appendChild(el); el.setAttribute("popover", "manual"); el.showPopover(); ok.focus();   /* 띄운 판(core/pop.js)들과 같은 맨 위 층 — 판에서 물어도 그 위에 */
   if (o.wait) o.wait.then((r) => { const w = el.querySelector('[role="status"]'); if (r.ok) return w.outerHTML = list(r.lines); w.textContent = r.why; ok.disabled = true; if (el.isConnected) no.focus(); });
   return new Promise((done) => {
-    const end = (v) => { el.remove(); if (was && was.isConnected) was.focus({ preventScroll: true }); done(v); };
+    /* 묻는 동안에는 뒤에서 열린 창(막 추가한 줄의 보조창)이 커서를 가져가지 못함 — Enter · Esc 가 늘 이 물음에 닿게 */
+    const keep = (e) => { if (!el.isConnected) return document.removeEventListener("focusin", keep); if (!e.target.closest(".ak")) (ok.disabled ? no : ok).focus({ preventScroll: true }); }; document.addEventListener("focusin", keep);
+    const end = (v) => { document.removeEventListener("focusin", keep); el.remove(); if (was && was.isConnected) was.focus({ preventScroll: true }); done(v); };
     no.onclick = () => end(false); ok.onclick = () => end(true); if (o.alt) B[1].onclick = () => end("alt"); el.onclick = (e) => { if (e.target === el) end(false); };
     el.addEventListener("keydown", (e) => {
       e.stopPropagation();

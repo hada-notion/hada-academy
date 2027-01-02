@@ -34,6 +34,7 @@ import { chat, chatCss, railFit } from "./frame/chat.js";
 import { widthGrip } from "./page/aside.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
 import { MODE } from "./info/mode.mjs";
+import { finishAdd } from "./view/sub-win.js";
 import { BAR } from "./info/bar.mjs";
 import { keysAt, watch } from "./frame/keys.mjs";
 import { toast } from "./frame/toast.js";
@@ -117,7 +118,7 @@ const modeOff = () => { const now = pathNow(); if (now !== pathWas) { pathWas = 
 document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
 /* 열려 있는 날짜 판의 값을 먼저 넣음 — 틀린 글이면 false(그 칸에 붙잡고 저장하지 않음) */
 const shutDate = () => { const a = document.activeElement; return !(a && a.finish) || a.finish(); };
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; if (b.dataset.bb === "save" && !shutDate()) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "act") BAR.run(+b.dataset.n); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; if (b.dataset.bb === "save" && !shutDate()) return; const at = document.activeElement, typing = !!at && at.matches("input,textarea,select,[contenteditable]") && !at.readOnly && !at.classList.contains("idle"); if (typing) at.blur();   /* 적던 칸만 닫음 — 표의 고른 칸은 초점을 그대로 둠 */ setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "act") BAR.run(+b.dataset.n); else if (k === "cancel") MODE.cancel(); else if (!finishAdd()) MODE.save(); }, 0); });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴

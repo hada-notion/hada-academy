@@ -3,6 +3,7 @@
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처 · 새 형제는 창의 「추가」를 눌러야 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
+import { glyph } from "../icons/glyphs.mjs";
 import { cellText, say } from "../server/rows.mjs";
 import { shared, sideRows } from "../server/side-rows.mjs";
 
@@ -78,7 +79,7 @@ export function familySubs({ call, STU, ask, rel, mine, grades }) {
         commit(() => { const o = S.rows.find((y) => y.id === real(k)); return o && save({ id: o.id, set: { [c]: c === PRI ? "true" : v || null }, expect: { [c]: c === PRI ? String(o[PRI]) : o[c] || null } }); }, "", run, c === "phone" ? { end: same(run) } : null);
       },
       put(k, run) { const x = draft; if (!x || x.id !== k) return ""; if (!x.relation) return "관계를 선택해 주세요"; if (!num(x.phone)) return "번호를 적어 주세요"; return create(run).then((ok) => (ok ? "" : false)); },   /* false = 서버가 거절(까닭은 이미 알림) — 창을 닫지 않음 */
-      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation || num(x.phone) ? "「추가」를 누르지 않아 추가하지 않았습니다" : ""; },
+      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation || num(x.phone) ? "「완료」를 누르지 않아 추가하지 않았습니다" : ""; },
       drop(k, run) { const g = con(k).id; D = D.filter((x) => x.id !== g); if (D.length && !D.some((x) => x[PRI])) first(sorted(D)[0].id); commit(() => S.rows.some((x) => x.id === real(k)) && save({ id: real(k), trash: true }), "연락처를 휴지통으로 보냈습니다", run); },
     });
     let pick = "";   /* 형제 추가 창에서 고른 학생 */
@@ -93,5 +94,5 @@ export function familySubs({ call, STU, ask, rel, mine, grades }) {
     return { contacts, siblings, stop() { off(); } };
   }
   const live = shared(make), face = (k) => (row) => { const x = live(row); return { m: x.m[k], off: x.off }; };
-  return [{ key: "보호자", title: "보호자", noun: "보호자", cols: COLS, live: face("contacts") }, { key: "형제", title: "형제/자매", noun: "형제/자매", cols: SIB, live: face("siblings") }];
+  return [{ key: "보호자", icon: glyph("phone"), title: "보호자", noun: "보호자", cols: COLS, live: face("contacts") }, { key: "형제", icon: glyph("users"), title: "형제/자매", noun: "형제/자매", cols: SIB, live: face("siblings") }];
 }

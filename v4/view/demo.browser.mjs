@@ -658,7 +658,7 @@ await t('추가: 누른 만큼 늘어남 · 다른 칸 먼저 적으면 이름 �
   for (let n = 202; n >= 200; n--) { await key('Control+z'); await wait(); eq(await rowN(), n); }
 });
 await t('추가: 보조창에서 빈 행을 열어 보통 줄처럼 적음 · 확대 단추 없음 · 이름을 적으면 그 줄 그대로 저장', async () => {
-  await tool('add').click(); await wait(); await page.locator(M + '.tb-row[data-ri="200"] [data-ci="0"]').click(); await wait(); yes((await aside()).startsWith('새 학생'), await aside()); eq(await page.locator(M + '.as [data-pg="expand"]').count(), 0); await line(M + '.as ', '메모').click(); await key('F2'); await page.keyboard.type('가 메모'); await key('Enter'); await wait(); eq(await redN(), 1);
+  await tool('add').click(); await wait(); await page.locator(M + '.tb-row[data-ri="200"] [data-ci="0"]').click(); await wait(); yes((await aside()).startsWith('학생 추가'), await aside()); eq(await page.locator(M + '.as [data-pg="expand"]').count(), 0); await line(M + '.as ', '메모').click(); await key('F2'); await page.keyboard.type('가 메모'); await key('Enter'); await wait(); eq(await redN(), 1);
   await line(M + '.as ', '이름').click(); await wait(); await key('F2'); await page.keyboard.type('예시 둘'); await key('Enter'); await wait(); eq(await redN(), 0); yes((await aside()).startsWith('예시 둘'), await aside()); eq(await page.locator(M + '.as [data-pg="expand"]').count(), 1); eq(await rowN(), 201);
 });
 await t('추가: 마지막 줄 Shift+Enter = 새 줄 · 정렬 · 2단계 그룹화 중이면 맨 아래에 있다가 다른 줄로 옮기면 제자리로', async () => {

@@ -3,6 +3,7 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교나 학교구분을 고르는 순간 저장 — 학교를 모르면 학교구분만(대표 261223). 학교를 고르면 학교구분은 그 학교의 것. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
+import { glyph } from "../icons/glyphs.mjs";
 import { cellText, say } from "../server/rows.mjs";
 import { shared, sideRows } from "../server/side-rows.mjs";
 import "../server/hada-preview.js";
@@ -74,5 +75,5 @@ export function schoolSub({ call, STU, schools, toSchool }) {
     m.stop = () => { off(); ON.delete(row); };
     return m;
   }
-  return { D: { key: "학적", noun: "학적", cols: COLS, live: shared(make) }, school: (row, name) => { const f = ON.get(row); if (f) f(name); } };
+  return { D: { key: "학적", icon: glyph("cap"), noun: "학적", cols: COLS, live: shared(make) }, school: (row, name) => { const f = ON.get(row); if (f) f(name); } };
 }
