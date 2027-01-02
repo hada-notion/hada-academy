@@ -8,7 +8,7 @@ import { cellAlign, cellHtml, cellWidth } from "./cell.js";
 import { table } from "../table/draw.js";
 import { inputOf } from "./inputs.js";
 import { blockTone, pickCell } from "../inputs/pick-board/draw.js";
-import { clock, minutes } from "../cal/logic.mjs";
+import { minutes } from "../cal/logic.mjs";
 import { dayOf, ymd } from "../core/span.mjs";
 import { esc } from "../core/dom.js";
 import { KINDS, canPlace, slotsOf } from "../board/logic.mjs";

@@ -69,10 +69,9 @@ const talkCss = css`
 .tk-box textarea{min-height:var(--크기-44);padding:var(--간격-10) var(--간격-칸여백) var(--간격-기본);line-height:var(--줄-21)}
 .tk-bar{display:flex;align-items:center;gap:var(--간격-2);padding:0 var(--간격-기본) var(--간격-기본) var(--간격-3)}
 .tk-bar i{flex:1}
-.tk .tk-ib,.tk .tk-pt,.tk .tk-up{flex:none;display:flex;align-items:center;justify-content:center;height:var(--크기-36)}
+.tk .tk-ib,.tk .tk-up{flex:none;display:flex;align-items:center;justify-content:center;height:var(--크기-36)}
 .tk .tk-ib{width:var(--크기-36);color:var(--회색-8)}
 .tk .tk-ib:hover{background:var(--회색-2)}
-.tk .tk-pt{gap:var(--간격-6);padding:0 var(--간격-10);border-radius:var(--모서리-둥근);background:var(--강조-연한바탕);font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--강조);white-space:nowrap}
 .tk .tk-up{width:var(--크기-40);height:var(--크기-40);padding:0;border-radius:var(--모서리-둥근)}
 .tk .tk-up:disabled{background:var(--틀-고리);color:var(--채팅-발송-꺼짐)}
 `;

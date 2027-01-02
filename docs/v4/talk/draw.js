@@ -2,15 +2,15 @@
 //   talk(host, { at { m 방, off() }(server/thread.mjs), count 읽기 전에 보일 수, me 내 이름, notice, full 모두 보임, dock 채팅 칸 꼴(쓰는 칸이 아래에 붙음 · 원본 Full.dc.html 채팅 입력창) }) → { editing(), destroy() }
 //   키: Enter 보내기 · Shift+Enter 줄바꿈 · Esc 답글 풀기 → 쓰는 칸 닫기
 // 모양 원본: 서버 저장소 docs/기준/화면/시안/보기-시안-41판.html 피드(cm2 · cmBox) · 규칙: 보기-어긋남-261219.md 19장
-import { ask } from "../core/ask.js?v=c4bd0948";
-import { css, esc, put, style } from "../core/dom.js?v=c4bd0948";
-import { avatar } from "../icons/avatar.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { RX, tree } from "../server/thread.mjs?v=c4bd0948";
-import { atPop, rich } from "./at.js?v=c4bd0948";
-import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=c4bd0948";
-import { HOOK } from "./hooks.mjs?v=c4bd0948";
-import { planCard, planCss, planDo } from "./plan.js?v=c4bd0948";
+import { ask } from "../core/ask.js?v=b80e95f3";
+import { css, esc, put, style } from "../core/dom.js?v=b80e95f3";
+import { avatar } from "../icons/avatar.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { RX, tree } from "../server/thread.mjs?v=b80e95f3";
+import { atPop, rich } from "./at.js?v=b80e95f3";
+import { MAX, filesCss, filesHtml, fill, pendHtml, split, tokens } from "./files.js?v=b80e95f3";
+import { HOOK } from "./hooks.mjs?v=b80e95f3";
+import { planCard, planCss, planDo } from "./plan.js?v=b80e95f3";
 const MARK = "[Claude] ", AI = "Claude";   /* 방에서 부른 Claude 의 답 = 부른 사람의 답글 · 글머리 MARK(서버 design.claude.mark) — Claude 의 글로 그림 */
 const talkCss = css`
 .tk{display:flex;flex-direction:column;gap:var(--간격-칸여백);cursor:default;font-size:var(--글자-14);color:var(--회색-9)}
@@ -69,10 +69,9 @@ const talkCss = css`
 .tk-box textarea{min-height:var(--크기-44);padding:var(--간격-10) var(--간격-칸여백) var(--간격-기본);line-height:var(--줄-21)}
 .tk-bar{display:flex;align-items:center;gap:var(--간격-2);padding:0 var(--간격-기본) var(--간격-기본) var(--간격-3)}
 .tk-bar i{flex:1}
-.tk .tk-ib,.tk .tk-pt,.tk .tk-up{flex:none;display:flex;align-items:center;justify-content:center;height:var(--크기-36)}
+.tk .tk-ib,.tk .tk-up{flex:none;display:flex;align-items:center;justify-content:center;height:var(--크기-36)}
 .tk .tk-ib{width:var(--크기-36);color:var(--회색-8)}
 .tk .tk-ib:hover{background:var(--회색-2)}
-.tk .tk-pt{gap:var(--간격-6);padding:0 var(--간격-10);border-radius:var(--모서리-둥근);background:var(--강조-연한바탕);font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--강조);white-space:nowrap}
 .tk .tk-up{width:var(--크기-40);height:var(--크기-40);padding:0;border-radius:var(--모서리-둥근)}
 .tk .tk-up:disabled{background:var(--틀-고리);color:var(--채팅-발송-꺼짐)}
 `;

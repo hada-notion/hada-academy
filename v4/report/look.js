@@ -116,6 +116,8 @@ button.rp-c{cursor:pointer}
 .rp-c.out{color:var(--회색-3)!important}
 .rp-c>b{width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-4);background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:inherit}
 .rp-c.has>b{font-weight:var(--굵기-700);color:var(--ink)}
+.rp-c>b:has(small){flex-direction:column;line-height:1.1}
+.rp-c small{font-size:var(--글자-11)}
 .rp-c.now>b{box-shadow:inset 0 0 0 var(--선-1-5) var(--강조)}
 .rp-c[aria-pressed="true"]>b{background:var(--강조);color:var(--회색-1)}
 .rp-wk{padding:var(--간격-붙임) 0 var(--간격-기본);border-bottom:var(--선-구분)}

@@ -1,9 +1,9 @@
 // 머리의 그림을 눌러 여는 작은 창 — 정보 줄의 사진 칸과 같은 입력기(올리기 · 위치 조정 · 지우기)를 누른 그림 옆에 띄운다. 누구의 그림인지 모른다.
 //   photoPop(누른 요소, { label, square|round, url() 지금 그림 주소(받는 중 = 빈 글), has 그림이 있는가, watch(fn) → 그만, up(파일) → Promise{ ok, file | why }, off() 지우기, notice(글) })
 //     바깥을 누르거나 Esc = 닫힘. 자르기 창이 떠 있는 동안은 닫지 않음
-import { css, style } from "../core/dom.js?v=c4bd0948";
-import { place } from "../core/pop.js?v=c4bd0948";
-import { INPUTS } from "./inputs.js?v=c4bd0948";
+import { css, style } from "../core/dom.js?v=b80e95f3";
+import { place } from "../core/pop.js?v=b80e95f3";
+import { INPUTS } from "./inputs.js?v=b80e95f3";
 const popCss = css`
 .pp{box-sizing:border-box;width:var(--크기-320);padding:var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);font-family:var(--글꼴-기본)}
 .pp.all .in-f-pic img{object-fit:contain}   /* 틀이 없는 그림(교재 표지)은 잘리지 않게 */

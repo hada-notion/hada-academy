@@ -17,7 +17,7 @@ export function start(o) {
   const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || j.student || ""; return j; });
   const fee = (m) => once(fees, m || "", m ? { op: "feeView", month: m } : { op: "feeView" }).then((j) => { S.student = S.student || j.student || ""; return j; }), receipt = (id) => once(new Map(), id, { op: "receiptView", receipt: id });   /* 납부 확인서는 기억하지 않음 — 도장 그림 주소가 5분짜리 */
   let lost = false;
-  async function some(ids) { const L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { lost = true; return null; }))))); return out.filter(Boolean); }
+  async function some(ids) { const my = seq, L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { if (my === seq) lost = true; return null; }))))); return out.filter(Boolean); }
   const C = { get, some, letter, fee, receipt, list: () => S.list, student: () => S.student, day: o.day || today(), pick: (k, first) => S.pick[k] ?? first, on: (k) => !!S.on[k], word: () => bookWord(kinds.get(S.cls) || []), at: (cls) => { S.cls = cls; } };
 
   /* 비교과 클래스(기록이 모두 프로그램)만 소식이 먼저 — 교과는 보고서 한 장(대표 261224) */

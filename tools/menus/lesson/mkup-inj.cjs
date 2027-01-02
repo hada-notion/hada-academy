@@ -1,4 +1,0 @@
-// 수업 > 보강 표 덧붙임: 보강 표가 쓰는 날짜 글 함수 mvFmt · 빈 보강 시드 mkSeed (옛 출결 화면 Attendance.dc.html 에서 떼어 와 이 파일 것으로 고정 — 이제 그 화면을 읽지 않음, 261212)
-// 보강 필요 줄 mkNeeds는 menus/lesson/mkup-vals.js 가 출결 표 저장에서 직접 만듦 · attDay는 att-rows.js 것
-const TXT = "  mvFmt() {\n    const DK = ['일', '월', '화', '수', '목', '금', '토'], D = (off) => new Date(2026, 11, 9 + off);\n    const hm = (h) => { const H = Math.floor(h + 1e-6), M = Math.round((h - H) * 60); return H + ':' + String(M).padStart(2, '0'); };\n    const dLab = (off) => { const d = D(off); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DK[d.getDay()] + ')'; };\n    const dS = (off) => DK[D(off).getDay()];\n    const lenL = (h) => { const m = Math.round(h * 60); if (m <= 0) return '0분'; const H = Math.floor(m / 60), N = m % 60; return ((H ? H + '시간' : '') + (N ? ' ' + N + '분' : '')).trim(); };\n    return { hm, dLab, dS, lenL };\n  }\n  mkSeed() {\n    return [];\n  }";
-module.exports = () => TXT;

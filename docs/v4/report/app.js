@@ -2,13 +2,13 @@
 //   차례: 대문(가정통신문 · 클래스 · 수강료 → 달마다 청구 · 납부 내역 → 납부 확인서) → 클래스를 누르면 그 클래스의 보고서(비교과는 소식 → 보고서 한 장) · 캘린더 · 교재 · 학습계획(대표 261224)
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'class-<이름>' · 'letter-YYYY-MM' · 'fee-YYYY-MM' · 없으면 대문), day 오늘 })
 // 서버: academy-guardian 의 reportLive · letterView · feeView · receiptView(서버 저장소 docs/화면-창구-연결.md 5-15 · 5-22). 보고서 = 지금 값(reportLive, 대표 261227 — 보내지 않아도 그날의 출결 · 학습기록이 보임 · id = 그날의 출결 id 또는 보낸 보고서 id). 연 동안에는 한 번 읽으면 다시 부르지 않음(새로 열면 지금 값) · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { loadingBox, stateBox } from "../page/state.js?v=c4bd0948";
-import { N } from "../values/values.js?v=c4bd0948";
-import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=c4bd0948";
-import { fontCss, reportCss } from "./look.js?v=c4bd0948";
-import { PAGES } from "./pages.js?v=c4bd0948";
+import { esc, on, put, style } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { loadingBox, stateBox } from "../page/state.js?v=b80e95f3";
+import { N } from "../values/values.js?v=b80e95f3";
+import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=b80e95f3";
+import { fontCss, reportCss } from "./look.js?v=b80e95f3";
+import { PAGES } from "./pages.js?v=b80e95f3";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, OUT = { home: "", letter: "가정통신문", fee: "수강료", receipt: "수강료" }, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(), fees = new Map(), kinds = new Map(); let R = null, draw = null, seq = 0;
@@ -17,7 +17,7 @@ export function start(o) {
   const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || j.student || ""; return j; });
   const fee = (m) => once(fees, m || "", m ? { op: "feeView", month: m } : { op: "feeView" }).then((j) => { S.student = S.student || j.student || ""; return j; }), receipt = (id) => once(new Map(), id, { op: "receiptView", receipt: id });   /* 납부 확인서는 기억하지 않음 — 도장 그림 주소가 5분짜리 */
   let lost = false;
-  async function some(ids) { const L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { lost = true; return null; }))))); return out.filter(Boolean); }
+  async function some(ids) { const my = seq, L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { if (my === seq) lost = true; return null; }))))); return out.filter(Boolean); }
   const C = { get, some, letter, fee, receipt, list: () => S.list, student: () => S.student, day: o.day || today(), pick: (k, first) => S.pick[k] ?? first, on: (k) => !!S.on[k], word: () => bookWord(kinds.get(S.cls) || []), at: (cls) => { S.cls = cls; } };
 
   /* 비교과 클래스(기록이 모두 프로그램)만 소식이 먼저 — 교과는 보고서 한 장(대표 261224) */

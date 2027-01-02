@@ -4,13 +4,13 @@
 //     X = { call 창구, id(줄, 열) 서버가 준 값, sync(줄), branch(), lists(보기) → 읽어 둔 줄, face(보기, 줄) → { c, mark } }
 //     P(many.mjs 에 더해) = { on { view, by 이 줄의 id 로 거르는 열, id, from, to 이어진 기간(없어도 됨), group 묶음 이름의 열 }, go 줄을 누르면 갈 메뉴, day 이 줄이 시작하는 날의 열, branch 이 줄의 관 열, first 먼저 놓을 묶음 id 들의 열, save { op, by 이 줄의 id, ids 고른 것 모두, day 이날부터, make 새 줄의 칸 값 }, blank 하나도 없어도 됨, none · empty · need · keep(다 뺄 때 덧붙임) · lock 안내 글 }
 //     저장은 고른 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈)
-import { cellBoard } from "../cells/draw.js?v=c4bd0948";
-import { dayOf, ymd } from "../core/span.mjs?v=c4bd0948";
-import { cellText, idsOf } from "../server/rows.mjs?v=c4bd0948";
-import { shared, sideRows } from "../server/side-rows.mjs?v=c4bd0948";
-import { sender } from "./cell-parts.js?v=c4bd0948";
-import { askForm } from "./form.js?v=c4bd0948";
-import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=c4bd0948";
+import { cellBoard } from "../cells/draw.js?v=b80e95f3";
+import { dayOf, ymd } from "../core/span.mjs?v=b80e95f3";
+import { cellText, idsOf } from "../server/rows.mjs?v=b80e95f3";
+import { shared, sideRows } from "../server/side-rows.mjs?v=b80e95f3";
+import { sender } from "./cell-parts.js?v=b80e95f3";
+import { askForm } from "./form.js?v=b80e95f3";
+import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=b80e95f3";
 
 const at = (x, k) => cellText(x.cells[k]), today = () => ymd(new Date());
 /* 고를 것 모두 → { list, groups } 또는 null */
@@ -43,7 +43,7 @@ const one = (key, P, X) => {
     }, take(r) { R = r; }, reset() { D = R.links; } });
     const put = async (ks) => { if (!ks.length && !P.blank) return { ok: false, why: [P.need, P.keep].filter(Boolean).join(" · ") }; const r = await send(Object.assign({ op: S.op, [S.by]: row.slice(4), [S.ids]: ks }, S.day && { [S.day]: R.day })); await side.read(); if (r.ok) X.sync(row); return r; };
     /* 저장은 이어진 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈) → 못 넣었으면 그 까닭 */
-    const turn = (next, done, run) => { let why = ""; const was = D.map((x) => x.k), ks = next.map((x) => x.k); D = next; return side.commit(run, { done, turn: true, run: async () => { const r = await put(ks); if (!r.ok) why = r.why; return r.ok ? { ok: true, items: [{ k: key }], n: 1 } : r; }, back: (items, rows, undo) => put(undo ? was : ks).then((r) => { side.again(); return r; }) }).then(() => why); };
+    const turn = (next, done, run) => { let why = ""; const was = D.map((x) => x.k), ks = next.map((x) => x.k), plus = ks.filter((k) => !was.includes(k)), minus = was.filter((k) => !ks.includes(k)), on = (a, b) => [...new Set(R.links.map((x) => x.k).filter((k) => !b.includes(k)).concat(a))] /* 보내는 때의 서버 값에서 내가 바꾼 것만 더하고 뺌 — 그 사이 다른 사람이 더한 것 · 앞에서 거절된 것을 덮지 않음 */; D = next; return side.commit(run, { done, turn: true, run: async () => { const r = await put(on(plus, minus)); if (!r.ok) why = r.why; return r.ok ? { ok: true, items: [{ k: key }], n: 1 } : r; }, back: (items, rows, undo) => side.read().then(() => put(undo ? on(minus, plus) : on(plus, minus))).then((r) => { side.again(); return r; }) }).then(() => why); };
     const of = (k) => D.find((x) => x.k === k) || {};
     return Object.assign(side, { direct: true, rows: () => D.map((x) => x.k), now: (k) => k, value: () => "", opts: () => null, none: P.name + "이 없습니다",
       line: (k) => ({ t: of(k).name, s: [of(k).g, span(of(k))].filter(Boolean).join(" · ") }), go: P.go ? (k) => ({ label: P.name + " 열기", to: { key: P.go, row: "srv:" + k, tab: "" } }) : null, leave: () => "", change: () => false,

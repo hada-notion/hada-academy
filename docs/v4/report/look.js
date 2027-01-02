@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), post({ av, title, sub, big 크게 보일 글, body 이어지는 글, facts [작은 줄], id }) 소식의 게시물 하나 · 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md
-import { css, esc } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { segCss } from "../page/seg.js?v=c4bd0948";
-import { tabsCss } from "../page/tabs.js?v=c4bd0948";
-import { stateCss } from "../page/state.js?v=c4bd0948";
-import { docCss } from "./doc.js?v=c4bd0948";
-import { chartCss } from "./chart.js?v=c4bd0948";
+import { css, esc } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { segCss } from "../page/seg.js?v=b80e95f3";
+import { tabsCss } from "../page/tabs.js?v=b80e95f3";
+import { stateCss } from "../page/state.js?v=b80e95f3";
+import { docCss } from "./doc.js?v=b80e95f3";
+import { chartCss } from "./chart.js?v=b80e95f3";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -116,6 +116,8 @@ button.rp-c{cursor:pointer}
 .rp-c.out{color:var(--회색-3)!important}
 .rp-c>b{width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-4);background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:inherit}
 .rp-c.has>b{font-weight:var(--굵기-700);color:var(--ink)}
+.rp-c>b:has(small){flex-direction:column;line-height:1.1}
+.rp-c small{font-size:var(--글자-11)}
 .rp-c.now>b{box-shadow:inset 0 0 0 var(--선-1-5) var(--강조)}
 .rp-c[aria-pressed="true"]>b{background:var(--강조);color:var(--회색-1)}
 .rp-wk{padding:var(--간격-붙임) 0 var(--간격-기본);border-bottom:var(--선-구분)}

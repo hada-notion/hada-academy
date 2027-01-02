@@ -4,6 +4,7 @@
 // 쓰는 법: import { SRV } from "./server.js" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
 import { SERVER } from "./address.mjs";
 import { reads } from "./reads.mjs";
+import { asking } from "./asks.mjs";
 import { BAR } from "../info/bar.mjs";
 export const SRV = (function () {
   var BASE = SERVER.url, REGION = SERVER.region, KEY = SERVER.key;
@@ -95,6 +96,7 @@ export const SRV = (function () {
       return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j).then(function (x) { if (x && x.ok && x.seq != null) wrote(); return x; });
     }, function () { return { ok: false, why: 'net' }; });
   }
+  var write = asking(function (op) { var p = post(op); return READS.saves(op) ? BAR.save(p) : p; }, function () { return API.ask; });   /* 정원을 넘는 수강은 저장 전에 물음 — API.ask = 앱이 꽂는 확인 창 */
   var READS = reads(post, function () { window.dispatchEvent(new Event('hada-fresh')); });   /* 뒤에서 다시 읽은 목록이 달라짐 → 보고 있는 화면이 다시 그림 */
 
   var API = {
@@ -110,7 +112,7 @@ export const SRV = (function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
-    call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); var p = post(op).finally(function () { READS.stir(op); }); return READS.saves(op) ? BAR.save(p) : p; },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
+    call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); return write(op).finally(function () { READS.stir(op); }); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
     // 로그인 서버에 바로 묻기(Claude 앱 연결 승인 · 끊기) → 답 | null(안 됨)
     auth: function (path, method, body) { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { var s = r.data.session; if (!s) return null;
       return fetch(BASE + '/auth/v1/' + path, { method: method || 'GET', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (x) { return x.ok ? x.json().catch(function () { return {}; }) : null; }); }).catch(function () { return null; }); },

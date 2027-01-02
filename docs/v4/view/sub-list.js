@@ -8,14 +8,14 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=c4bd0948";
-import { READ } from "../info/modes.js?v=c4bd0948";
-import { stepIn } from "./sub-win.js?v=c4bd0948";
-import { MODE } from "../info/mode.mjs?v=c4bd0948";
-import { css, esc, put, style } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { pickCell } from "../inputs/pick-board/draw.js?v=c4bd0948";
-import { LATE, subWin } from "./sub-win.js?v=c4bd0948";
+import { stay } from "../core/stay.mjs?v=b80e95f3";
+import { READ } from "../info/modes.js?v=b80e95f3";
+import { stepIn } from "./sub-win.js?v=b80e95f3";
+import { MODE } from "../info/mode.mjs?v=b80e95f3";
+import { css, esc, put, style } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { pickCell } from "../inputs/pick-board/draw.js?v=b80e95f3";
+import { LATE, subWin } from "./sub-win.js?v=b80e95f3";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -47,7 +47,7 @@ export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "")
 const said = (v) => String(v == null ? "" : v), SENT_MS = 8000;   /* 보낸 값은 새로 읽은 값이 올 때까지(길어도 이만큼) 그대로 보임 — 저장 직후 옛 금액이 잠깐 보이던 것. 거절되면 바로 거둠 */
 const HELD = new Map(), heldN = () => [...HELD.values()].reduce((a, h) => a + Object.values(h.vals).reduce((b, r) => b + Object.keys(r).length, 0), 0), heldRe = () => [...HELD.values()].forEach((h) => h.re.forEach((f) => f()));
 MODE.join({ count: heldN,
-  async save() { const L = [...HELD.values()].map((h) => ({ h, vals: h.vals })); L.forEach((x) => { x.h.vals = {}; }); for (const { h, vals } of L) for (const k of Object.keys(vals)) for (const c of Object.keys(vals[k])) { const k1 = h.m.now ? h.m.now(k) : k; ((h.sent = h.sent || {})[k1] = h.sent[k1] || {})[c] = { v: vals[k][c], was: said(h.m.value(k1, c)), t: Date.now() }; h.m.change(k1, c, vals[k][c], (...a) => Promise.resolve(h.run(...a)).then((x) => { if (!x) { h.sent = {}; heldRe(); } return x; })); } heldRe(); },
+  async save() { const L = [...HELD.values()].map((h) => ({ h, vals: h.vals })); L.forEach((x) => { x.h.vals = {}; }); for (const { h, vals } of L) for (const k of Object.keys(vals)) for (const c of Object.keys(vals[k])) { const k1 = h.m.now ? h.m.now(k) : k; ((h.sent = h.sent || {})[k1] = h.sent[k1] || {})[c] = { v: vals[k][c], was: said(h.m.value(k1, c)), t: Date.now() }; let net = false; h.m.change(k1, c, vals[k][c], (job, ...a) => Promise.resolve(h.run(Object.assign({}, job, { run: (...z) => Promise.resolve(job.run(...z)).then((r) => { net = !!(r && r.net); return r; }) }), ...a)).then((x) => { if (!x) { h.sent = {}; if (net) { (h.vals[k1] = h.vals[k1] || {})[c] = vals[k][c]; MODE.keep(); } /* 연결이 끊겨 못 보낸 값은 다시 모아 둠 */ heldRe(); } return x; })); } heldRe(); },
   drop() { HELD.forEach((h) => { h.vals = {}; }); heldRe(); } });
 /* 보기만 하는 목록(D.lock = 까닭): 추가 · 삭제 · 빼기 없음, 줄을 열면 값만 */
 const can = (m) => !!(m.add || m.start) && !(m.full && m.full());   /* full() = 더 못 넣음(보호자 셋) — 추가 단추가 없음 */

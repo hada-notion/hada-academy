@@ -5,21 +5,21 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "더 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { N } from "../values/values.js?v=c4bd0948";
-import { boardCss } from "../board/draw.js?v=c4bd0948";
-import { segCss } from "../board/seg.js?v=c4bd0948";
-import { place as slotPut, slotsOf } from "../board/logic.mjs?v=c4bd0948";
-import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=c4bd0948";
-import { filterPop } from "../view/filter-pop.js?v=c4bd0948";
-import * as T from "../table/logic.mjs?v=c4bd0948";
-import { numCss } from "./num.js?v=c4bd0948";
-import { faceCss, faces, pieceOf } from "./face.js?v=c4bd0948";
-import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=c4bd0948";
-import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=c4bd0948";
-import { fit } from "./fit.js?v=c4bd0948";
-import { MODE } from "../info/mode.mjs?v=c4bd0948";
+import { css, style } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { N } from "../values/values.js?v=b80e95f3";
+import { boardCss } from "../board/draw.js?v=b80e95f3";
+import { segCss } from "../board/seg.js?v=b80e95f3";
+import { place as slotPut, slotsOf } from "../board/logic.mjs?v=b80e95f3";
+import { groupPop, hidePop, slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=b80e95f3";
+import { filterPop } from "../view/filter-pop.js?v=b80e95f3";
+import * as T from "../table/logic.mjs?v=b80e95f3";
+import { numCss } from "./num.js?v=b80e95f3";
+import { faceCss, faces, pieceOf } from "./face.js?v=b80e95f3";
+import { band, clean, isBoard, isSplit, firstCards, fits, gridOf, HEIGHTS, hop, isCal, isChart, isRows, RATIO, SEC, TYPES, YEAR } from "./logic.mjs?v=b80e95f3";
+import { addBtn, card as popCard, cardPop, foot, numAt, popCss, secHead, seg, setBtn, sizes, undoKeys } from "./pop.js?v=b80e95f3";
+import { fit } from "./fit.js?v=b80e95f3";
+import { MODE } from "../info/mode.mjs?v=b80e95f3";
 
 const dashCss = faceCss + css`
 `;
@@ -36,7 +36,7 @@ export function dash(box, o) {
   const cards = () => clean(s.slots && s.slots.cards, D);
   const gridN = () => gridOf(s.slots && s.slots.grid), save = (L, g = gridN()) => send({ type: "slots", value: Object.assign({}, s.slots, { cards: L, grid: g === 3 ? 3 : undefined }) }),   /* 날짜 전환 숨김 같은 다른 모양 값은 그대로 */ patch = (i, x) => save(cards().map((c, n) => (n === i ? (c.t === SEC ? Object.assign({}, c, x) : fits(Object.assign({}, c, x))) : c)));
   const canBy = (c) => ["표", "목록", "카드", "갤러리"].includes(c.t), byOf = (c) => (canBy(c) && c.group && C[c.group] ? c.group : "");
-  const sifted = (c) => (c.filter || (c.sort && c.sort.length) || byOf(c) ? o.sift(s.rows, c.filter, c.sort, byOf(c), c.rank) : { rows: s.rows, heads: null }), rowsOf = (c) => sifted(c).rows;
+  const sifted = (c) => (c.filter || (c.sort && c.sort.length) || byOf(c) ? o.sift(s.rows, c.filter, c.sort, byOf(c), c.rank) : { rows: s.rows, heads: null });
   const { nameOf, under, number, chart, none } = faces(o, D, () => s.rows);
 
   // ── 그리기: 카드마다 바뀐 것만 ──

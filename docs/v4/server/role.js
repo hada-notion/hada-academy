@@ -2,7 +2,7 @@
  * 서버 답 me 의 sets = { 관 id: { name 직책, boss 원장인가, vals { lines { 큰 메뉴: 0 숨김 · 1 보기 · 2 수정 }, infos { 정보: 보임 } }, menus { '큰 메뉴/메뉴' 또는 '큰 메뉴': 라인과 다른 단계 }, sends { 보고안내 · 재무: 학부모에게 보낼 수 있나 } } } (서버 저장소 _shared/access-roles.mjs roleSay)
  * sets 가 없으면(권한 꺼짐 · 로그인 전) 모두 수정. 막는 것은 늘 서버.
  */
-import { BRANCH } from './branch.js?v=c4bd0948';
+import { BRANCH } from './branch.js?v=b80e95f3';
 var ROLES = ['원장', '실장', '강사', '조교'];
 function me() { try { var m = window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
 function role() { var r = me(); return ROLES.indexOf(r) >= 0 ? r : '원장'; }

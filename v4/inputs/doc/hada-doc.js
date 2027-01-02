@@ -17,7 +17,7 @@ import { clean } from './clean.js';
 import './table.js';
 import { HANDS } from './hands.mjs';
 import { fromNotion, NOTION } from './notion.mjs';
-import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs';
+import { ICONS, iconOk, isCard, onlyUrl, solid, TAG, COLORS, HELP, esc, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`

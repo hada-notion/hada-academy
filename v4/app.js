@@ -82,7 +82,7 @@ let later = 0, sure = false; ["hada-srv-wrote", "hada-fresh"].forEach((n) => add
 /* 지금 접속한 사람 */
 const peers = () => { if (view && view.peers) view.peers(); }, SPOTS = spots(SRV.room, peers, (by) => ONLINE.list().some((p) => p.key === by && !p.me));   /* 같은 표를 보는 직원이 있는 칸 */
 /* 미리 읽기 — 메뉴에 손을 올리면(잠깐 머물거나 누르는 순간) 그 메뉴가 지난번에 읽은 목록을 먼저 물어 둠 */
-const AHEAD = ahead({ call: SRV.call, store: localStorage }); SRV.seen = AHEAD.note;
+const AHEAD = ahead({ call: SRV.call, store: localStorage }); SRV.seen = AHEAD.note; SRV.ask = ask;
 const ONLINE = online(SRV.room, () => { peers(); if (S.on && ONLINE.list().length < 2) S.on = false; paint(); }, () => peerRead());
 /* 직원끼리는 바로 공유(대표 270101): 저장하면 같은 관에 알리고, 들은 쪽은 다시 읽음. 적는 중이거나 창이 가려져 있으면 끝난 뒤에 */
 const inkNow = () => { const a = document.activeElement; return !!a && (a.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.classList.contains("idle") /* 표가 글쇠를 받으려고 둔 빈 칸 */)); }, peerRead = paced(3000, () => (document.hidden || inkNow() ? peerRead() : SRV.again()));

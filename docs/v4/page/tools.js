@@ -7,9 +7,9 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { N } from "../values/values.js?v=c4bd0948";
-import { css, esc } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
+import { N } from "../values/values.js?v=b80e95f3";
+import { css, esc } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
 export const toolsCss = css`
 .pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -22,6 +22,8 @@ export const toolsCss = css`
 .pl-find{flex:0 99 auto;width:var(--크기-200);min-width:var(--크기-120);height:var(--크기-36)}
 .pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-240);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:var(--선-구분);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-9);white-space:nowrap;cursor:pointer}
 .pl-cn{flex:none;color:var(--회색-6)}
+.pl-c.pick{flex:none}
+.pg-row>.pl-c.pick{margin-bottom:var(--간격-6)}   /* 기간 넘기기 옆 — 「오늘」과 같은 줄 */
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
 [data-vw="phone"] .pl{flex-wrap:wrap;justify-content:flex-end;gap:var(--간격-2)}
 [data-vw="phone"] .pl-c+:not(.pl-c){margin-left:auto}   /* 칩은 왼쪽 시작선 · 단추는 오른쪽 끝 */
@@ -80,10 +82,14 @@ const many = (o) => (o.chips || []).length >= MANY;
 /* 도구 줄이 모자라면(단추가 기간을 덮음 · 오른쪽 밖으로 나감 · 칩 값이 잘림) 다음 줄로 넘김 — 목록 · 달력 · 현황이 같이 씀(대표 270102) */
 export function foldTools(headEl) {
   headEl.classList.remove("tall"); const b = headEl.querySelector(".pg-row>.pl"), d = headEl.querySelector(".pg-row>.pd"); if (!b || !b.parentNode.clientWidth || document.documentElement.dataset.vw === "phone") return;
-  const at = (x) => x.getBoundingClientRect(), over = !!d && [...b.children].some((x) => x.clientWidth && at(x).left < at(d).right - 1);
-  headEl.classList.toggle("tall", over || !b.classList.contains("many") && (at(b).right > at(b.parentNode).right + 1 || b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pl-c")].some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth < N["크기-200"])));
+  /* 자리 = 배치된 자리(offset) — 채팅 · 메뉴를 여닫을 때 미끄러지는 움직임(core/move.js) 중간의 자리를 재면 넘치지 않는데도 넘친 것으로 보임(대표 270102) */
+  const left = (x) => { let n = 0; for (let e = x; e; e = e.offsetParent) n += e.offsetLeft; return n; }, right = (x) => left(x) + x.offsetWidth, over = !!d && [...b.children].some((x) => x.clientWidth && left(x) < right(d) - 1);
+  headEl.classList.toggle("tall", over || !b.classList.contains("many") && (right(b) > right(b.parentNode) + 1 || b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pl-c")].some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth < N["크기-200"])));
 }
-export const toolBtns = (o) => '<div class="pl' + (many(o) ? " many" : "") + '" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + (many(o) ? '<span class="pl-k">' : "") + (foldable(o) ? foldBtn(o) : "") + o.keys.filter((k) => !(foldable(o) && o.fold) || KEPT.includes(k)).map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
+const chipBtn = (name, face, at, more = "", end = icon("down", 12, 2.4)) => '<button type="button" class="pl-c' + at + '><span class="pl-cn">' + esc(name) + '</span><span class="pl-cv">' + face + "</span>" + more + end + "</button>";
+/* 하나만 고르는 칩(캘린더의 「보기 학습」) — 필터 칩과 같은 모양(대표 270103 "세그먼트탭은 다른 곳에는 없는 규칙") */
+export const pickChip = (name, value, pg) => chipBtn(name, esc(value), ' pick" data-pg="' + pg + '" aria-haspopup="menu" title="' + esc(name + " · " + value) + '"');
+export const toolBtns = (o) => '<div class="pl' + (many(o) ? " many" : "") + '" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => chipBtn(c.name, c.face, (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"', c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "", c.cut ? (c.on ? icon("x", 12, 2.4) : "") : undefined)).join("") + (many(o) ? '<span class="pl-k">' : "") + (foldable(o) ? foldBtn(o) : "") + o.keys.filter((k) => !(foldable(o) && o.fold) || KEPT.includes(k)).map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
   return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + (many(o) ? "</span>" : "") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { filter: true, sort: true, group: true, hide: true, layout: true };   /* 누르면 판이 뜨는 도구 */

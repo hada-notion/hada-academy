@@ -7,5 +7,6 @@ test("켜고 끔을 알림 · 모아 둔 값 수 · 저장은 모두 저장하�
   MODE.set(true); MODE.set(true); assert.equal(MODE.on(), true); assert.equal(n, 1); assert.equal(MODE.count(), 2);
   await MODE.save(); assert.equal(saved, 1); assert.equal(MODE.on(), false); assert.equal(MODE.count(), 0);
   MODE.set(true); left = 3; MODE.cancel(); assert.equal(dropped, 1); assert.equal(MODE.on(), false);
+  MODE.set(true); left = 1; const stuck = MODE.join({ count: () => 1, save: async () => MODE.keep(), drop: () => {} }); await MODE.save(); assert.equal(MODE.on(), true, '못 보낸 값이 남으면 편집 모드 그대로'); stuck(); MODE.cancel();
   out(); off(); assert.equal(MODE.count(), 0);
 });

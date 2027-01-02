@@ -7,25 +7,25 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { plain as docPlain } from "../inputs/doc/logic.mjs?v=c4bd0948";
-import { css, esc, put, style } from "../core/dom.js?v=c4bd0948";
-import { docCss, docHtml } from "../report/doc.js?v=c4bd0948";
-import "../inputs/doc/card.js?v=c4bd0948";
-import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=c4bd0948";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=c4bd0948";
+import { plain as docPlain } from "../inputs/doc/logic.mjs?v=b80e95f3";
+import { css, esc, put, style } from "../core/dom.js?v=b80e95f3";
+import { docCss, docHtml } from "../report/doc.js?v=b80e95f3";
+import "../inputs/doc/card.js?v=b80e95f3";
+import { docInput, docNext, docState } from "../inputs/doc/draw.js?v=b80e95f3";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=b80e95f3";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=c4bd0948";
-import { segCss, segHtml } from "./seg.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { people } from "../icons/avatar.js?v=c4bd0948";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=c4bd0948";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=c4bd0948";
-import { unitOf } from "../inputs/text/logic.mjs?v=c4bd0948";
-import { checkCell } from "../inputs/check/draw.js?v=c4bd0948";
-import { kanbanDrag } from "../kanban/draw.js?v=c4bd0948";
-import * as T from "../table/logic.mjs?v=c4bd0948";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=c4bd0948";
+import { linkAt, linkWords } from "../core/links.js?v=b80e95f3";
+import { segCss, segHtml } from "./seg.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { people } from "../icons/avatar.js?v=b80e95f3";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=b80e95f3";
+import { pickCell } from "../inputs/pick-board/draw.js?v=b80e95f3";
+import { unitOf } from "../inputs/text/logic.mjs?v=b80e95f3";
+import { checkCell } from "../inputs/check/draw.js?v=b80e95f3";
+import { kanbanDrag } from "../kanban/draw.js?v=b80e95f3";
+import * as T from "../table/logic.mjs?v=b80e95f3";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when, rateTone } from "./logic.mjs?v=b80e95f3";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -349,7 +349,7 @@ export function board(box, o) {
     click(e) {
       if (e.target.closest(".bw,.tk,.bd-oe")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to, row);
-      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body,.bd-bl")) { pick(row); return o.fx({ t: "aside", row, col: e.target.closest(".bd-bl,.bd-ob") ? foldKey() : o.hint.body }); }   /* 본문 글을 누르면 바로 본문 탭(피드의 본문 · 목록의 본문 첫 줄) */ { const LK = (o.hint.look || {})["목록"] || {}; if ((o.hint.tap === "fold" || o.hint.tap === "open") && o.kind === "목록" && !o.tight && LK.body && C[LK.body]) { pick(row); return ACT.fold(null, row); } }   /* 구성의 tap "fold" = 줄을 누르면 여는 대신 그 자리에서 펼침(학습계획의 주차 — 대표 261228 "목록 클릭하면 펼쳐져서") */ return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
+      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body")) { pick(row); return o.fx({ t: "aside", row, col: e.target.closest(".bd-ob") ? foldKey() : o.hint.body }); }   /* 본문 글을 누르면 바로 본문 탭(피드의 본문 · 목록의 본문 첫 줄) */ { const LK = (o.hint.look || {})["목록"] || {}; if ((o.hint.tap === "fold" || o.hint.tap === "open") && o.kind === "목록" && !o.tight && LK.body && C[LK.body]) { pick(row); return ACT.fold(null, row); } }   /* 구성의 tap "fold" = 줄을 누르면 여는 대신 그 자리에서 펼침(학습계획의 주차 — 대표 261228 "목록 클릭하면 펼쳐져서") */ return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk,.bw")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {

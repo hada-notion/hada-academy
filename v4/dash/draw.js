@@ -36,7 +36,7 @@ export function dash(box, o) {
   const cards = () => clean(s.slots && s.slots.cards, D);
   const gridN = () => gridOf(s.slots && s.slots.grid), save = (L, g = gridN()) => send({ type: "slots", value: Object.assign({}, s.slots, { cards: L, grid: g === 3 ? 3 : undefined }) }),   /* 날짜 전환 숨김 같은 다른 모양 값은 그대로 */ patch = (i, x) => save(cards().map((c, n) => (n === i ? (c.t === SEC ? Object.assign({}, c, x) : fits(Object.assign({}, c, x))) : c)));
   const canBy = (c) => ["표", "목록", "카드", "갤러리"].includes(c.t), byOf = (c) => (canBy(c) && c.group && C[c.group] ? c.group : "");
-  const sifted = (c) => (c.filter || (c.sort && c.sort.length) || byOf(c) ? o.sift(s.rows, c.filter, c.sort, byOf(c), c.rank) : { rows: s.rows, heads: null }), rowsOf = (c) => sifted(c).rows;
+  const sifted = (c) => (c.filter || (c.sort && c.sort.length) || byOf(c) ? o.sift(s.rows, c.filter, c.sort, byOf(c), c.rank) : { rows: s.rows, heads: null });
   const { nameOf, under, number, chart, none } = faces(o, D, () => s.rows);
 
   // ── 그리기: 카드마다 바뀐 것만 ──

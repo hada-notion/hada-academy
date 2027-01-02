@@ -20,7 +20,7 @@ import { segCss, segHtml } from "./seg.js";
 import { icon } from "../icons/icon.js";
 import { people } from "../icons/avatar.js";
 import { rowIcon, rowIconCss } from "../icons/rowicon.js";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
+import { pickCell } from "../inputs/pick-board/draw.js";
 import { unitOf } from "../inputs/text/logic.mjs";
 import { checkCell } from "../inputs/check/draw.js";
 import { kanbanDrag } from "../kanban/draw.js";
@@ -349,7 +349,7 @@ export function board(box, o) {
     click(e) {
       if (e.target.closest(".bw,.tk,.bd-oe")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to, row);
-      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body,.bd-bl")) { pick(row); return o.fx({ t: "aside", row, col: e.target.closest(".bd-bl,.bd-ob") ? foldKey() : o.hint.body }); }   /* 본문 글을 누르면 바로 본문 탭(피드의 본문 · 목록의 본문 첫 줄) */ { const LK = (o.hint.look || {})["목록"] || {}; if ((o.hint.tap === "fold" || o.hint.tap === "open") && o.kind === "목록" && !o.tight && LK.body && C[LK.body]) { pick(row); return ACT.fold(null, row); } }   /* 구성의 tap "fold" = 줄을 누르면 여는 대신 그 자리에서 펼침(학습계획의 주차 — 대표 261228 "목록 클릭하면 펼쳐져서") */ return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
+      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body")) { pick(row); return o.fx({ t: "aside", row, col: e.target.closest(".bd-ob") ? foldKey() : o.hint.body }); }   /* 본문 글을 누르면 바로 본문 탭(피드의 본문 · 목록의 본문 첫 줄) */ { const LK = (o.hint.look || {})["목록"] || {}; if ((o.hint.tap === "fold" || o.hint.tap === "open") && o.kind === "목록" && !o.tight && LK.body && C[LK.body]) { pick(row); return ACT.fold(null, row); } }   /* 구성의 tap "fold" = 줄을 누르면 여는 대신 그 자리에서 펼침(학습계획의 주차 — 대표 261228 "목록 클릭하면 펼쳐져서") */ return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk,.bw")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {

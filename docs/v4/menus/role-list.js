@@ -2,16 +2,16 @@
 //   roleList(m 메뉴 구성, { call 창구 }) → 명세. 줄 열쇠 = 'role:이름' · 맨 위 'switch' = 권한 사용(켜고 끄기, 대표원장)
 //   저장하면 그 직책의 직원 모두에게 바로 적용된다. 막는 것은 서버이고 화면은 보여 주기만 함. 원장은 고정, 나머지는 추가 · 수정 · 삭제. 관마다 따로
 // 정한 것: 서버 저장소 docs/결정/권한/직책은-권한을-담는-틀.md · 권한-라인은-큰-메뉴-열.md(대표 261231)
-import { ask, askCss } from "../core/ask.js?v=c4bd0948";
-import { css, on, style } from "../core/dom.js?v=c4bd0948";
-import { josa } from "../core/josa.mjs?v=c4bd0948";
-import { popMenu } from "../core/menu.js?v=c4bd0948";
-import { infoModes } from "../info/modes.js?v=c4bd0948";
-import { BRANCH } from "../server/branch.js?v=c4bd0948";
-import { ROLE } from "../server/role.js?v=c4bd0948";
-import { say } from "../server/rows.mjs?v=c4bd0948";
-import { inputOf } from "../view/inputs.js?v=c4bd0948";
-import { askForm } from "./form.js?v=c4bd0948";
+import { ask, askCss } from "../core/ask.js?v=b80e95f3";
+import { css, on, style } from "../core/dom.js?v=b80e95f3";
+import { josa } from "../core/josa.mjs?v=b80e95f3";
+import { popMenu } from "../core/menu.js?v=b80e95f3";
+import { infoModes } from "../info/modes.js?v=b80e95f3";
+import { BRANCH } from "../server/branch.js?v=b80e95f3";
+import { ROLE } from "../server/role.js?v=b80e95f3";
+import { say } from "../server/rows.mjs?v=b80e95f3";
+import { inputOf } from "../view/inputs.js?v=b80e95f3";
+import { askForm } from "./form.js?v=b80e95f3";
 
 const roleCss = css`
 .rl-f{display:flex;flex-wrap:wrap;gap:var(--간격-기본);padding:var(--간격-묶음) 0}

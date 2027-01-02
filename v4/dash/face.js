@@ -9,7 +9,7 @@ import { line, ring } from "../icons/icon.js";
 import { span, ymd } from "../core/span.mjs";
 import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
 import { numBody } from "./num.js";
-import { calc, isBoard, isChart, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs";
+import { calc, isBoard, isSplit, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

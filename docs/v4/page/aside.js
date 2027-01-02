@@ -3,14 +3,14 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc, put } from "../core/dom.js?v=c4bd0948";
-import { popMenu } from "../core/menu.js?v=c4bd0948";
-import { slideIn, slideOut, still } from "../core/move.js?v=c4bd0948";
-import { avatar } from "../icons/avatar.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { picOf } from "../icons/rowicon.js?v=c4bd0948";
-import { tabs } from "./tabs.js?v=c4bd0948";
-import { penBadge, faceOf } from "./frame.js?v=c4bd0948";
+import { css, esc, put } from "../core/dom.js?v=b80e95f3";
+import { popMenu } from "../core/menu.js?v=b80e95f3";
+import { slideIn, slideOut, still } from "../core/move.js?v=b80e95f3";
+import { avatar } from "../icons/avatar.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { picOf } from "../icons/rowicon.js?v=b80e95f3";
+import { tabs } from "./tabs.js?v=b80e95f3";
+import { penBadge, faceOf } from "./frame.js?v=b80e95f3";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -67,10 +67,20 @@ const foldAside = (slot) => { slot.classList.remove("one"); const a = slot.query
 const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((L) => { for (const x of L) foldAside(x.target.querySelector('[data-pslot="ahead"]')); });
 export function asidePut(host, html) {
   const slot = host.querySelector('[data-pslot="ahead"]'); put(slot, html); foldAside(slot); if (sizes) sizes.observe(slot.parentNode);
-  slot.onclick = (e) => {   /* 접힌 탭을 누름 = 나머지 탭 목록. 고르면 그 탭을 누른 것과 같음 */
-    const b = slot.classList.contains("one") && e.target.closest('.pt-b[aria-selected="true"]'); if (!b) return; e.stopPropagation(); const L = [...b.parentNode.children], at = (i) => slot.querySelector('.pt-b[data-i="' + i + '"]');
-    popMenu({ label: "보기 탭", from: b, left: true, items: L.map((x) => ({ k: x.dataset.i, label: x.firstChild.textContent, on: x === b })), pick: (i) => { const x = at(i); if (x && x.getAttribute("aria-selected") !== "true") x.click(); } });
-  };
+  slot.onclick = (e) => foldMenu(slot, e);
+}
+/* 접힌 탭을 누름 = 나머지 탭 목록. 고르면 그 탭을 누른 것과 같음 → 펼쳤나 */
+function foldMenu(slot, e) {
+  const b = slot.classList.contains("one") && e.target.closest('.pt-b[aria-selected="true"]'); if (!b) return false; e.stopPropagation(); const L = [...b.parentNode.children], at = (i) => slot.querySelector('.pt-b[data-i="' + i + '"]');
+  popMenu({ label: "보기 탭", from: b, left: true, items: L.map((x) => ({ k: x.dataset.i, label: x.firstChild.textContent, on: x === b })), pick: (i) => { const x = at(i); if (x && x.getAttribute("aria-selected") !== "true") x.click(); } }); return true;
+}
+/* 이미 그려진 머리에 탭을 놓음(추가 창 — 그 자료의 탭 그대로, 대표 270103). tabsInto(그 안의 요소, [이름], pick(번호) → 그 탭으로 갔나) → { off() 치움 } · 머리가 없으면 null */
+export function tabsInto(from, labels, pick) {
+  const step = from.closest(".sl-step"), as = from.closest(".as"), slot = step ? step.querySelector(".sl-sh") : as && as.querySelector('[data-pslot="ahead"]'), head = slot && slot.querySelector(".as-head"); if (!head) return null;
+  const old = head.querySelector(".as-tabs"); if (old) old.remove(); const el = Object.assign(document.createElement("div"), { className: "as-tabs" }), draw = (cur) => { el.innerHTML = tabs({ tabs: labels.map((label) => ({ label })), cur }); foldAside(slot); };
+  head.append(el); draw(0); const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => foldAside(slot)); if (ro) ro.observe(slot.parentNode);
+  el.addEventListener("click", (e) => { const b = e.target.closest(".pt-b"); if (!b) return; e.stopPropagation(); if (!foldMenu(slot, e) && pick(+b.dataset.i)) draw(+b.dataset.i); });
+  return { off() { if (ro) ro.disconnect(); el.remove(); slot.classList.remove("one"); } };
 }
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {

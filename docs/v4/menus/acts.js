@@ -2,12 +2,12 @@
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
 //     하는 일은 하나: set 칸 값(되돌리기 됨) · turn 후보 가운데 다음 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · blocks 수강의 시간표 블록을 캘린더 창에서 고름 · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=c4bd0948";
-import { ymd } from "../core/span.mjs?v=c4bd0948";
-import { cellText, idsOf, say, touched } from "../server/rows.mjs?v=c4bd0948";
-import { askForm } from "./form.js?v=c4bd0948";
-import { askText } from "./ask-text.mjs?v=c4bd0948";
-import { blockWin } from "./block-win.js?v=c4bd0948";
+import { condOf } from "../core/cond.mjs?v=b80e95f3";
+import { ymd } from "../core/span.mjs?v=b80e95f3";
+import { cellText, idsOf, say, touched } from "../server/rows.mjs?v=b80e95f3";
+import { askForm } from "./form.js?v=b80e95f3";
+import { askText } from "./ask-text.mjs?v=b80e95f3";
+import { blockPlan } from "./block-win.js?v=b80e95f3";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
@@ -46,8 +46,8 @@ export function actJobs(L, X) {
     drop: (a) => ({ icon: "undo", more: true,
       run: (rows) => each(rows, async (row) => { const items = idsOf(text(row)(a.drop.id)).map((id) => ({ t: a.drop.table, id })), r = await put("trash", items); return r.ok ? { ok: true, items } : r; }),
       back: (items, rows, undo) => put(undo ? "restore" : "trash", items) }),
-    /* blocks { op, by, list, mine, eq, cls, name, who, from } — 그 수강이 들어갈 시간표 블록을 가운데 창의 주간 캘린더에서 고르고 한 번에 저장(block-win.js). 저장은 창이 하고, 여기서는 목록을 다시 읽게만 함 */
-    blocks: () => ({ icon: "check", numbers: false, more: true, run: async (rows, x) => { if (!(x && x.saved)) return { ok: false, why: "" }; STU.touch(); await Promise.resolve(STU.sync(rows)).catch(() => {}); return { ok: true, items: [], n: rows.length }; } /* 저장은 창이 했으니 그 줄을 새로 읽음(요일이 옛 값으로 남던 것) */ }),
+    /* blocks { op, by, list, mine, eq, cls, name, who, from } — 그 수강이 들어갈 시간표 블록. 단추 없이 그 일의 tab(「시간표」 탭)에서 「편집」을 누르면 그 자리에서 정함(대표 270103, block-win.js) */
+    blocks: () => ({ icon: "check", numbers: false, run: async () => ({ ok: false, why: "" }) }),
     copy: (a) => ({ icon: "plus", more: true,
       async run(rows, x) { const items = []; for (let n = 0; n < rows.length; n += 9) { const r = await STU.add(rows.slice(n, n + 9).map((row) => Object.assign(Object.fromEntries(a.copy.map((k) => [k, STU.val(row, k)]).filter(([, v]) => v !== "")), x.t))); if (!r.ok) return items.length ? { ok: true, items, n: items.length, say: "못 한 것 " + (rows.length - items.length) + " · " + r.why } : r; items.push(...r.rows.map((q) => q.row)); } return { ok: true, items, n: items.length }; },
       back: (items, rows, undo) => (undo ? STU.trash(items, true) : STU.restore(items)) }),
@@ -58,6 +58,22 @@ export function actJobs(L, X) {
     const J = KIND[kind](a), Q = a.ask, ask = Q && !(Q.fields || []).length, hit = (row) => condOf(a.when, ymd(new Date()))(text(row));
     const job = (x) => Object.assign({}, J, { key: a.key, at: a.at || "", cell: a.cell /* 표의 칸에 단추로 보일 때의 글(결제 입력 — 단추 속성) */, sets: a.set, label: a.name, done: a.name, many: !!a.many, adds: !!(a.add || a.copy), danger: a.tone === "danger", fits: hit, icon: a.tone === "danger" ? "x" : J.icon,
       run: (rows, sure) => (ask && !sure ? Promise.resolve({ ask: { title: Q.title, sub: [target(rows), askText(Q, X.say, rows, text)].filter(Boolean).join(" · "), ok: a.name } }) : J.run(rows, x || { v: {}, t: {} })) });
-    return Object.assign(job(), a.blocks ? { group: (row) => text(row)(a.blocks.cls) /* 한꺼번에 추가한 것이 모두 이 값이 같으면 한 창에서 */, first: true /* 새 줄이 저장되면 바로 엶(view/page.js send) */, open: async (rows, o) => { for (let n = 0; n < 4 && rows.some((r) => !(text(r)(a.blocks.cls) && text(r)(a.blocks.who))) && STU.sync; n++) { if (n) await new Promise((ok) => setTimeout(ok, 500)); await Promise.resolve(STU.sync(rows)).catch(() => {}); }   /* 막 만든 줄은 서버 값이 아직 없음 — 읽힐 때까지 */ return blockWin(X, { home: o.home, at: o.at, pane: o.pane, notice: o.notice || (() => {}), id: rows[0].slice(4), more: rows.slice(1).map((r) => ({ id: r.slice(4), of: text(r) })), of: text(rows[0]), cfg: a.blocks, done: () => o.run(job({ saved: true, v: {}, t: {} })) }); } } : Q && !ask ? { open: (rows, o) => { const many = rows.length > 1, EACH = many ? Q.fields.filter((f) => f.each) : [], first = (f, r) => [].concat(f.from).map((c) => text(r)(c)).find((v) => v) || "", num = (f, r) => Number(String(first(f, r)).replace(/[^\d.-]/g, "")) || 0; return askForm(X.H, Object.assign({ at0: Object.fromEntries(Q.fields.filter((f) => f.from).map((f) => [f.key, f.over ? /^-/.test(String(first(f, rows[0]))) ? String(first(f, rows[0])).slice(1) : "" : first(f, rows[0])])) /* from = 처음 값을 줄의 그 열에서(결제 금액 = 남은 금액) · over = 그 값이 −일 때만 부호를 떼고(환불 금액 = 더 받은 금액) */, fields: Q.fields.filter((f) => !EACH.includes(f)), title: Q.title || a.name, note: [!o.named && target(rows) /* 줄 메뉴에서 열면 옆 보조창은 다른 줄일 수 있음 */, EACH.length ? [rows.length + (X.unit || "줄")].concat(EACH.map((f) => f.name + " 합계 " + rows.reduce((n, r) => n + num(f, r), 0).toLocaleString("ko-KR") + (f.kind === "금액" ? "원" : ""))).join(" · ")   : Q.note].filter(Boolean).join(" · ") /* each = 여러 줄이면 묻지 않고 줄마다 제 값(결제 금액 = 그 줄의 남은 금액) */, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(EACH.length ? Object.assign({}, v, { own: (r) => Object.fromEntries(EACH.map((f) => [f.key, J.numbers ? num(f, r) : first(f, r)])) }) : v)) })); } } : {});
+    return Object.assign(job(), a.blocks ? { plan: planOf(a, X, text) } : Q && !ask ? { open: (rows, o) => { const many = rows.length > 1, EACH = many ? Q.fields.filter((f) => f.each) : [], first = (f, r) => [].concat(f.from).map((c) => text(r)(c)).find((v) => v) || "", num = (f, r) => Number(String(first(f, r)).replace(/[^\d.-]/g, "")) || 0; return askForm(X.H, Object.assign({ at0: Object.fromEntries(Q.fields.filter((f) => f.from).map((f) => [f.key, f.over ? /^-/.test(String(first(f, rows[0]))) ? String(first(f, rows[0])).slice(1) : "" : first(f, rows[0])])) /* from = 처음 값을 줄의 그 열에서(결제 금액 = 남은 금액) · over = 그 값이 −일 때만 부호를 떼고(환불 금액 = 더 받은 금액) */, fields: Q.fields.filter((f) => !EACH.includes(f)), title: Q.title || a.name, note: [!o.named && target(rows) /* 줄 메뉴에서 열면 옆 보조창은 다른 줄일 수 있음 */, EACH.length ? [rows.length + (X.unit || "줄")].concat(EACH.map((f) => f.name + " 합계 " + rows.reduce((n, r) => n + num(f, r), 0).toLocaleString("ko-KR") + (f.kind === "금액" ? "원" : ""))).join(" · ")   : Q.note].filter(Boolean).join(" · ") /* each = 여러 줄이면 묻지 않고 줄마다 제 값(결제 금액 = 그 줄의 남은 금액) */, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(EACH.length ? Object.assign({}, v, { own: (r) => Object.fromEntries(EACH.map((f) => [f.key, J.numbers ? num(f, r) : first(f, r)])) }) : v)) })); } } : {});
   }).filter(Boolean);
+}
+/* 탭에서 바로 정하는 일 → { tab 그 탭 이름, born(줄, 줄들) 막 추가한 줄(같은 클래스끼리 한꺼번에), open(줄, 놓을 자리, { notice, done }) → { destroy() }, hook 저장된 뒤 목록이 할 일 } */
+const BORN = new Map();   /* 명세마다가 아니라 한 곳 — 추가한 자리(학생의 수강 탭)와 여는 자리(그 수강의 보조창)의 명세가 다름 */
+function planOf(a, X, text) {
+  const C = a.blocks, STU = X.STU;
+  const P = { tab: a.tab, hook: null,
+    born(row, rows) { const g = text(row)(C.cls); BORN.set(row, rows.filter((r) => r !== row && text(r)(C.cls) === g)); },
+    open(row, el, o) {
+      let w = null, dead = false; const G = BORN.get(row), rows = [row].concat(G || []);
+      (async () => {
+        for (let n = 0; n < 4 && rows.some((r) => !(text(r)(C.cls) && text(r)(C.who))) && STU.sync; n++) { if (n) await new Promise((ok) => setTimeout(ok, 500)); await Promise.resolve(STU.sync(rows)).catch(() => {}); }   /* 막 만든 줄은 서버 값이 아직 없음 — 읽힐 때까지 */
+        if (!dead) w = blockPlan(el, X, { notice: o.notice, id: row.slice(4), born: !!G, more: rows.slice(1).map((r) => ({ id: r.slice(4), of: text(r) })), of: text(row), cfg: C, over: () => BORN.delete(row), done: async () => { STU.touch(); await Promise.resolve(STU.sync(rows)).catch(() => {}); o.done(); if (P.hook) P.hook(rows, !!G); } });
+      })();
+      return { destroy() { dead = true; if (w) w.destroy(); } };
+    } };
+  return P;
 }

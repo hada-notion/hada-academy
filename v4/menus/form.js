@@ -15,6 +15,7 @@ import { dayOf, step, ymd } from "../core/span.mjs";
 import { cellText, codec } from "../server/rows.mjs";
 import { cellBoard } from "../cells/draw.js";
 import { subWin } from "../view/sub-win.js";
+import { allCols, newGroups } from "../view/side-tabs.mjs";
 import { columns } from "./fields.mjs";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
@@ -60,7 +61,7 @@ export async function askForm(H, o) {
   let busy = false; const none = F.find((f) => f.pick && !f.rows && f.need && !picked[f.key].length && shows(cols.find((c) => c.key === f.key) || {}));   /* 처음에 보이는 칸만 — 할증일 때만 묻는 청구 항목은 할인을 넣는 데 상관없음 */
   /* top = 주인 줄에서 온 읽기 줄 묶음(기본: 클래스 · 수업일 · 수업시간) + 적는 칸 묶음의 제목 — 정보 탭과 같은 모양(대표 261229) */
   const TOP = o.top && o.top.rows.length ? o.top.rows.map((r, i) => ({ key: "~" + i, label: r.label, input: "글", ro: true, t: r.t })) : null, main = CK ? cols.filter((c) => c !== ckCol) : cols;
-  const w = subWin(o.home, { title: o.title, note: [o.note, none && "선택할 수 있는 " + none.name + josa(none.name, "이", "가") + " 없습니다"].filter(Boolean).join(" · "), stay: true, flat: o.flat, subs: o.subs, side: ckSide || undefined, rows: main, groups: TOP ? [{ title: o.top.title, rows: TOP }, { title: o.top.name, rows: main }] : null, shows, value: (k) => (k[0] === "~" ? TOP[+k.slice(1)].t : V[k] == null ? "" : V[k]), save, notice: o.notice, over: o.over || (() => {}), done: { label: o.label, async run() {
+  const w = subWin(o.home, { title: o.title, note: [o.note, none && "선택할 수 있는 " + none.name + josa(none.name, "이", "가") + " 없습니다"].filter(Boolean).join(" · "), stay: true, flat: o.flat, tabs: o.tabs, subs: o.subs, side: ckSide || undefined, rows: main, groups: o.flat && o.panel ? newGroups(allCols(o.panel.cols, main), o.panel.groups, o.panel.hide, []) /* 그 자료의 보조창과 같은 묶음(대표 270103) */ : TOP ? [{ title: o.top.title, rows: TOP }, { title: o.top.name, rows: main }] : null, shows, value: (k) => (k[0] === "~" ? TOP[+k.slice(1)].t : V[k] == null ? "" : V[k]), save, notice: o.notice, over: o.over || (() => {}), done: { label: o.label, async run() {
     if (busy) return; const must = (f) => f.need === true || (!!f.need && condOf(f.need)(get)), miss = seen().filter((c) => must(field(c.key)) && empty(c.key)), none1 = miss.map((c) => (field(c.key).none ? field(c.key).none(get) : "")).find(Boolean); if (none1) return o.notice(none1); /* 고를 것이 없어서 빈 칸은 그 까닭을("학생을 선택해 주세요"만으로는 왜인지 모름) */ if (miss.length) return o.notice(miss.map((c) => c.label).join(" · ") + josa(miss[miss.length - 1].label, "을", "를") + (miss.every((c) => ["고르기", "날짜"].includes(c.input)) ? " 선택해 주세요" : " 적어 주세요"));
     const over = seen().map((c) => [c, typeof field(c.key).max === "string" && from(field(c.key).max)]).find(([c, m]) => m && m.t !== "" && Number(V[c.key]) > Number(m.t)); if (over) return o.notice(over[1].name + "의 신고 금액 " + Number(over[1].t).toLocaleString("ko-KR") + "원까지 적을 수 있습니다");
     const x = out(); if (x.why) return o.notice(x.why); busy = true; const r = await o.run(x); busy = false; if (r && r.ok) w.close(); else if (r && r.why) o.notice(r.why);

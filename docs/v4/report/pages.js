@@ -1,16 +1,17 @@
 // 학부모 보고서의 화면 — PAGES[이름](C, 길) → Promise(글을 돌려주는 함수). 읽기는 C 로만, 그리기는 look.js 로만.
 //   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , fee(달) 수강료 , receipt(id) 납부 확인서 , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 }
 //   길 = home · feed { cls } 비교과만 · report { id · 받은 것이 없으면 cls } · cal { cls, m } · book { cls } · record { cls, title } · plan { cls } · letter { m } · fee { m } · receipt { id }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서 · 비교과는 소식) · fee(수강료) · receipt(납부 확인서) · rep(앞뒤) · pick · tog · month · book · letter · print
-import { esc } from "../core/dom.js?v=c4bd0948";
-import { icon } from "../icons/icon.js?v=c4bd0948";
-import { step, weekday } from "../core/span.mjs?v=c4bd0948";
-import { seg } from "../page/seg.js?v=c4bd0948";
-import { lanes, monthWeeks } from "../cal/logic.mjs?v=c4bd0948";
-import { docHtml } from "./doc.js?v=c4bd0948";
-import { chart } from "./chart.js?v=c4bd0948";
-import * as D from "./data.mjs?v=c4bd0948";
-import { comma, withUnit } from "../inputs/text/logic.mjs?v=c4bd0948";
-import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=c4bd0948";
+import { esc } from "../core/dom.js?v=b80e95f3";
+import { icon } from "../icons/icon.js?v=b80e95f3";
+import { step, weekday } from "../core/span.mjs?v=b80e95f3";
+import { seg } from "../page/seg.js?v=b80e95f3";
+import { RATE as RATE_COLORS, rateTone } from "../core/rate.mjs?v=b80e95f3";
+import { lanes, monthWeeks } from "../cal/logic.mjs?v=b80e95f3";
+import { docHtml } from "./doc.js?v=b80e95f3";
+import { chart } from "./chart.js?v=b80e95f3";
+import * as D from "./data.mjs?v=b80e95f3";
+import { comma, withUnit } from "../inputs/text/logic.mjs?v=b80e95f3";
+import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=b80e95f3";
 const printBtn = '<button type="button" class="rp-bt" data-a="print">' + icon("print", 18, 1.8) + "인쇄 · PDF 저장</button>";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
@@ -90,14 +91,26 @@ async function home(C) {
 }
 
 const WEEK = "월화수목금토일", dayCls = (d) => (weekday(d) === 0 ? " sun" : weekday(d) === 6 ? " sat" : ""), weekHead = '<div class="rp-c7 h">' + [...WEEK].map((w, i) => "<span" + (i === 6 ? ' class="sun"' : i === 5 ? ' class="sat"' : "") + ">" + w + "</span>").join("") + "</div>";
-const legend = (L) => '<div class="rp-lg">' + L.map(([t, c]) => '<span><i style="--c:var(--' + c + ')"></i>' + t + "</span>").join("") + "</div>", CALS = { 출석: ["good", "초록-5"], 지각: ["late", "주황-5"], 결석: ["bad", "빨강-5"], 보강: ["violet", "고르기-보라-점"], 제출: ["good", "초록-5"], "못 냄": ["bad", "빨강-5"] };
+const legend = (L) => '<div class="rp-lg">' + L.map(([t, c]) => '<span><i style="--c:var(--' + c + ')"></i>' + t + "</span>").join("") + "</div>", CALS = { 출석: ["good", "초록-5"], 지각: ["late", "주황-5"], 결석: ["bad", "빨강-5"], 보강: ["violet", "고르기-보라-점"] };
+/* 과제 이행률 · 테스트 점수의 색 = 앱의 비율 색 규칙(core/rate.mjs) 그대로(대표 270103 "색깔로 점수 표기") */
+const RATES = { 파랑: ["blue", "파랑-5"], 초록: ["good", "초록-5"], 노랑: ["some", "노랑-5"], 주황: ["late", "주황-5"], 빨강: ["bad", "빨강-5"] }, rateLegend = (u) => RATE_COLORS.map(([n, c], i) => [n ? n + u + (i ? "대" : " 이상") : RATE_COLORS[i - 1][0] + u + " 아래", RATES[c][1]]);
+const avgOf = (L) => (L.length ? Math.round((L.reduce((a, b) => a + b, 0) / L.length) * 10) / 10 : null), NOUN = { 과제: "%", 테스트: "점" };
+/* 그날 보고서 하나 → { v 말로 읽을 값, n 숫자, k 색 이름 } — 출결은 결과, 과제는 낸 것 / 검사한 것(확인 전은 안 셈), 테스트는 점수(여럿이면 평균) */
+function dayMark(tab, x, r) {
+  const s = (r && r.summary) || {}; if (tab === "출결") { const v = D.state(x.결과 || s.결과); return { v, k: v && CALS[v][0] }; }
+  const hw = r && !D.hides(r, "학습") ? D.homework(s).filter((z) => !D.waiting(z)) : [], T = r && !D.hides(r, "평가") ? (s.학습결과 || []).map((z) => D.num(z.score)).filter((n) => n != null) : [], n = tab === "과제" ? (hw.length ? Math.round((hw.filter((z) => z.state === "제출").length / hw.length) * 100) : null) : avgOf(T);
+  return { n, hw, T, v: n == null ? "" : n + NOUN[tab], k: n == null ? "" : RATES[rateTone(n)][0] };
+}
+const calNums = (tab, got) => { if (tab === "출결") return Object.keys(CALS).map((k) => ({ label: k, text: got.filter((x) => x.v === k).length, unit: "일" }));
+  if (tab === "과제") { const H = got.flatMap((x) => x.hw), ok = H.filter((z) => z.state === "제출").length; return [{ label: "과제 이행률", text: H.length ? Math.round((ok / H.length) * 100) : null, unit: "%" }, { label: "검사한 과제", text: H.length, unit: "건" }, { label: "낸 과제", text: ok, unit: "건" }]; }
+  const T = got.flatMap((x) => x.T); return [{ label: "평균 점수", text: avgOf(T), unit: "점" }, { label: "본 테스트", text: T.length, unit: "건" }, { label: "가장 높은 점수", text: T.length ? Math.max(...T) : null, unit: "점" }]; };
 async function cal(C, R) {
-  const all = D.rows(C.list(), "일일", R.cls), m = R.m || (all.length ? all.at(-1).from : C.day).slice(0, 7), mine = all.filter((x) => x.from.startsWith(m)), tab = C.pick("달력", "출결"), full = tab === "과제" || mine.some((x) => x.결과 == null) ? await C.some(mine.map((x) => x.id)) : [];
-  const got = mine.map((x) => { const f = full.find((g) => g.id === x.id), s = (f && f.summary) || {}, hw = D.homework(s), v = tab === "출결" ? D.state(x.결과 || s.결과) : hw.length ? (hw.every((z) => z.state === "제출") ? "제출" : "못 냄") : ""; return { id: x.id, day: x.from, v }; }), keys = tab === "출결" ? ["출석", "지각", "결석", "보강"] : ["제출", "못 냄"], prev = all.some((x) => x.from < m) ? step("month", m + "-01", -1).slice(0, 7) : "", next = all.some((x) => x.from.slice(0, 7) > m) ? step("month", m + "-01", 1).slice(0, 7) : "";
+  const all = D.rows(C.list(), "일일", R.cls), m = R.m || (all.length ? all.at(-1).from : C.day).slice(0, 7), mine = all.filter((x) => x.from.startsWith(m)), tab = C.pick("달력", "출결"), full = tab !== "출결" || mine.some((x) => x.결과 == null) ? await C.some(mine.map((x) => x.id)) : [];
+  const got = mine.map((x) => ({ id: x.id, day: x.from, ...dayMark(tab, x, full.find((g) => g.id === x.id)) })), prev = all.some((x) => x.from < m) ? step("month", m + "-01", -1).slice(0, 7) : "", next = all.some((x) => x.from.slice(0, 7) > m) ? step("month", m + "-01", 1).slice(0, 7) : "";
   return () => { const day = C.pick("날", ""), hit = got.filter((x) => x.day === day);
-    return head("캘린더", "날짜를 누르면 그날 보고서를 볼 수 있어요") + pickTabs("달력", ["출결", "과제"].map((k) => ({ k, label: k })), tab) + pager(D.monthName(m), prev, next, "month") + nums(keys.map((k) => ({ label: k, text: got.filter((x) => x.v === k).length, unit: "일" }))) + legend(keys.map((k) => [k, CALS[k][1]])) + weekHead + '<div class="rp-c7">' + monthWeeks(m + "-01").flat().map((d) => {
-      const x = got.find((g) => g.day === d), out = !d.startsWith(m), c = "rp-c" + dayCls(d) + (out ? " out" : "") + (x && x.v ? " has" : "") + (d === C.day ? " now" : ""), n = "<b>" + Number(d.slice(8)) + "</b>"; return x ? '<button type="button" class="' + c + '" data-a="pick" data-k="날" data-v="' + (d === day ? "" : d) + '" aria-pressed="' + (d === day) + '" aria-label="' + D.day(d) + " " + x.v + '"' + (x.v ? tone(CALS[x.v][0]) : "") + ">" + n + "</button>" : '<span class="' + c + '">' + n + "</span>";
-    }).join("") + "</div>" + (!mine.length ? blank("이달에 받은 일간 보고서가 없어요", "보고서를 받은 날에 색이 채워져요") : hit.length ? sec(D.day(day), "", hit.map((x) => li({ icon: "doc", tone: "blue", title: "일간 보고서 보기", sub: R.cls, right: x.v ? mark(CALS[x.v][0], "", x.v) : "", act: "open", v: x.id })).join("")) : ""); };
+    return head("캘린더", "날짜를 누르면 그날 보고서를 볼 수 있어요") + pickTabs("달력", ["출결", "과제", "테스트"].map((k) => ({ k, label: k })), tab) + pager(D.monthName(m), prev, next, "month") + nums(calNums(tab, got)) + legend(tab === "출결" ? Object.entries(CALS).map(([k, c]) => [k, c[1]]) : rateLegend(NOUN[tab])) + weekHead + '<div class="rp-c7">' + monthWeeks(m + "-01").flat().map((d) => {
+      const x = got.find((g) => g.day === d && g.v) || got.find((g) => g.day === d), out = !d.startsWith(m), c = "rp-c" + dayCls(d) + (out ? " out" : "") + (x && x.v ? " has" : "") + (d === C.day ? " now" : ""), n = "<b>" + Number(d.slice(8)) + (x && x.n != null ? "<small>" + Math.round(x.n) + "</small>" : "") + "</b>"; return x ? '<button type="button" class="' + c + '" data-a="pick" data-k="날" data-v="' + (d === day ? "" : d) + '" aria-pressed="' + (d === day) + '" aria-label="' + D.day(d) + " " + x.v + '"' + (x.v ? tone(x.k) : "") + ">" + n + "</button>" : '<span class="' + c + '">' + n + "</span>";
+    }).join("") + "</div>" + (!mine.length ? blank("이달에 받은 일간 보고서가 없어요", "보고서를 받은 날에 색이 채워져요") : hit.length ? sec(D.day(day), "", hit.map((x) => li({ icon: "doc", tone: "blue", title: "일간 보고서 보기", sub: R.cls, right: x.v ? mark(x.k, "", x.v) : "", act: "open", v: x.id })).join("")) : ""); };
 }
 
 const TONES = ["파랑-5", "주황-5", "초록-5", "고르기-보라-점", "고르기-분홍-점"];
