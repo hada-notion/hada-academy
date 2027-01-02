@@ -111,6 +111,9 @@ export const SRV = (function () {
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
     call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); var p = post(op).finally(function () { READS.stir(op); }); return READS.saves(op) ? BAR.save(p) : p; },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
+    // 로그인 서버에 바로 묻기(Claude 앱 연결 승인 · 끊기) → 답 | null(안 됨)
+    auth: function (path, method, body) { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { var s = r.data.session; if (!s) return null;
+      return fetch(BASE + '/auth/v1/' + path, { method: method || 'GET', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (x) { return x.ok ? x.json().catch(function () { return {}; }) : null; }); }).catch(function () { return null; }); },
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
     check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },

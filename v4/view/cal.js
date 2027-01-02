@@ -11,7 +11,7 @@ import { place, unplace } from "../core/pop.js";
 import { calViews, homeOf, originOf } from "../menus/fields.mjs";
 import { once, pieces, span, step, ymd } from "../core/span.mjs";
 import { HOUR, bundle, clock, gather, onDay, peek, weekOf } from "../cal/logic.mjs";
-import { CREW, STAFF, rosterOf } from "../cal/roster.mjs";
+import { CREW, PLAN, STAFF, rosterOf } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs";
 import { HALLS, card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs";
 import { tipOn } from "../cal/tip.js";
@@ -33,7 +33,7 @@ import { waitBox, waitDays } from "./wait.js";
 import { N } from "../values/values.js";
 import { BRANCH } from "../server/branch.js";
 import { optionLists } from "../server/options.mjs";
-import { say } from "../server/rows.mjs";
+import { plainText, say } from "../server/rows.mjs";
 import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs";
 import { SRV } from "../server/server.js";
 import { addWin } from "./cal-form.js";
@@ -82,7 +82,7 @@ export function calView(host, spec, env) {
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const crew = () => m.table === CREW && isTable(look()) && look().row === "담당", WHO = ((m.fields || []).find((f) => f.key === "담당") || { name: "직원" }).name;   /* 직원별 근무 = 적힌 것이 없는 직원 · 날도 보임 */
   /* 읽을 보기 = 보이는 분류의 것만(이미 더 넓게 읽었으면 그대로 — 분류를 끌 때 다시 읽지 않게) */
-  let wide = [], wideAt = ""; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return wideAt === JSON.stringify(range()) && N.every((v) => wide.includes(v)) ? wide : N; };   /* 넓게 읽은 것은 그 기간에서만 — 기간을 옮기면 보이는 분류의 것만 */
+  let wide = [], wideAt = ""; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF.concat(PLAN) : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return wideAt === JSON.stringify(range()) && N.every((v) => wide.includes(v)) ? wide : N; };   /* 넓게 읽은 것은 그 기간에서만 — 기간을 옮기면 보이는 분류의 것만 */
   const need = () => JSON.stringify([range(), crew(), wants()]);   /* 이미 읽은 것과 다르면 다시 읽음 */
   let have = ""; const waits = () => need() !== have;   /* have = 답이 온 것. 다르면 아직 불러오는 중 — 빈 달력을 「일정 없음」으로 읽지 않게 */
   /* 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
@@ -146,7 +146,7 @@ export function calView(host, spec, env) {
   function sideTo(x) { const el = box.querySelector(".cx"); if (!el) return; el.at = sideKey(); if (el.scrollWidth <= el.clientWidth) return; const d = el.querySelector('.cx-n.now,[data-day="' + now.day + '"]'); el.scrollLeft = x != null ? x : d ? d.getBoundingClientRect().right - el.getBoundingClientRect().right + el.clientWidth / 2 : 0; }
   /* 주간의 「표」 — 담당 · 강의실처럼 여럿이면 줄마다 하나씩 */
   const table1 = (o) => {
-    const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), paint = painter(ITEMS, E), R = crew() ? rosterOf(Object.assign({ days, E }, Object.fromEntries(["staff", "hours", "leaves"].map((n, i) => [n, (got[STAFF[i]] || {}).rows || []])))) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: blockTone(...paint(e, look())) })) : []);
+    const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), paint = painter(ITEMS, E), R = crew() ? rosterOf({ staff: (got[STAFF[0]] || {}).rows || [], plans: ((got[PLAN] || {}).rows || []).filter((x) => days.includes(plainText(x.cells["날짜"]).slice(0, 10))) }) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: blockTone(...paint(e, look())) })) : []);
     const whole = R && !q.trim() && !now.sub.length && !now.filter.rules.some(live), names = [...new Set(all.flatMap(of).concat(whole ? R.names : []))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
     return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, today: o.today, more: true, join }) || (waits() ? "" : stateBox({ icon: "info", title: term().label + " 일정이 없습니다" }));
   };
@@ -304,7 +304,7 @@ export function calView(host, spec, env) {
     fold: () => { fold = !fold; head(); }, span: (el) => move(+el.dataset.d), spanpick: (el) => { const again = FC && FC.i < 0; chipOff(); if (!again) FC = spanPick(flEl, term().unit, now.day, (box) => over(box, el), (day) => { chipOff(); if (day) move(day); }); }, seg: (el) => popMenu({ label: "보기", from: el, left: true, items: V.map(([k, n]) => ({ k, icon: LAY[k] || "cal", label: n, on: k === look().cal })), pick: mode }), fchip: (el) => chipOn(+el.dataset.i, el), again: load, popx: popOff,
     ev: (el) => open(el.dataset.id), day: (el) => dayGo(el.dataset.day), more: (el) => popOn(el, dayName(el.dataset.day), onDay(gather(shown), el.dataset.day)),
     bundle: (el) => { const s = drawn.concat(gather(shown)).find((e) => e.span && e.id === el.dataset.id), from = pop && pop.contains(el) ? pop.from : el; if (s) { if (from !== el) popOff(); return popOn(from, ...peek(s)); } const L = el.dataset.id.split(",").map((id) => shown.find((e) => e.id === id)); popOn(el, dayName(L[0].from), L); },
-    tab: (el) => { if (!el.closest(".as-head")) return; const p = ((BX && BX.v && BX.v.panel) || [])[+el.dataset.i - 1]; side = p ? p.key : ""; aside(); }, asidex: asideOff, asideback: asideBack, asidemore: (el) => BX.v.more(el), asidesend: () => BX.v.send(), asidetalk: () => { const H = BX && BX.v && BX.v.head(); if (H && H.room && env.chat) env.chat({ key: H.room.key, mount: H.room.mount, name: H.title, path: H.path, icon: H.icon || m.icon }); }, owner: (el) => linkIn(Object.assign({ branch: here().branch }, BX.v.head().sub[+el.dataset.i].go)), addto: (el) => { const f = ghost || undefined; ghost = null; addAt(el.dataset.k, slot ? flEl.querySelector(".pv-pin") : headEl.querySelector('[data-k="add"]'), f); },
+    tab: (el) => { if (!el.closest(".as-head")) return; const p = ((BX && BX.v && BX.v.panel) || [])[+el.dataset.i - 1]; side = p ? p.key : ""; aside(); }, asidex: asideOff, asideback: asideBack, asidemore: (el) => BX.v.more(el), asidetalk: () => { const H = BX && BX.v && BX.v.head(); if (H && H.room && env.chat) env.chat({ key: H.room.key, mount: H.room.mount, name: H.title, path: H.path, icon: H.icon || m.icon }); }, owner: (el) => linkIn(Object.assign({ branch: here().branch }, BX.v.head().sub[+el.dataset.i].go)), addto: (el) => { const f = ghost || undefined; ghost = null; addAt(el.dataset.k, slot ? flEl.querySelector(".pv-pin") : headEl.querySelector('[data-k="add"]'), f); },
     tool: (el) => ({ search: () => findSet(!finding || !!q), settings: () => { tools = !tools; if (TOOLS.at()) TOOLS.open(null); else head(); }, print: printNow, add: () => addNow(el), aside: asideToggle })[el.dataset.k](),
     view: (el) => { const k = el.dataset.k, own = { save, reset }[k]; if (own) own(); else TOOLS.open(TOOLS.at() === k ? null : k); }, chipx: (el) => TOOLS.clear(el.dataset.k, +el.dataset.i),
     expand: () => { const { from, why, ...to } = here(); env.go(Object.assign(to, { tab: side })); },   /* 개별 페이지 · 고치는 곳 */

@@ -22,6 +22,7 @@ export const OPS = {
 const BARE = ['empty', 'some', 'today', 'week', 'month', 'on', 'off'];   /* 값 없이 되는 조건 */
 export const shape = (kind, op) => (BARE.includes(op) ? '' : op === 'mid' ? 'two' : kind === 'sel' ? 'many' : 'one');
 export function kindOf(c) {
+  if (c.btn) return "";   /* 단추뿐인 속성(전송) — 거를 값이 없음 */
   const I = c.input || '글';
   if (I === '고르기' || (I === '글' && (c.opts || c.sift))) return 'sel';
   if (I === '긴글') return 'text';

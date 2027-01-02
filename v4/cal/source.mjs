@@ -17,18 +17,19 @@ import { HALLS, propName } from "./props.mjs";
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", LESSONS = "수업목록", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
 const FIRST = [];   /* 통합일정은 처음에 분류 전체(대표 261225) */
-const FROM = { students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
+const FROM = { todos: "업무", notes: "업무" /* 기록장의 일정 날짜(대표 270102) */, students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
 /* 날짜 꼬리표 이름 → 메뉴 구성의 칩 이름(다른 것만) */
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
 /* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 · info = 필터 · 정렬 · 미리보기의 속성 이름 → 칸 */
 const LIST = {
   "일정목록": { crew: true /* 담당 = 직원 번호들 → 이름 */, sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 담당: "담당자", [HALLS]: "관연결", 장소: "장소", 메모: "기록" } },
+  "할일목록": { crew: true, top: "업무", sub: () => "할일", sum: ["기록"], info: { 담당: "담당자", [HALLS]: "관연결", 메모: "기록" } },
   "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"], info: { 학교: "학교", 메모: "메모" } },
   "수업목록": { top: "수업", made: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") && at("보강시간") !== "true" ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 영역: "영역", 수업종류: "시간표구분", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 · 보강 체크한 시간표의 수업 */
   "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"], info: { 담당: "직원", 메모: "메모" } },
 };
 /* 같이 읽어 맞추는 메뉴 목록 → 그 메뉴 표와 같은 구분 · 시각 · 요약(못 읽으면 통합캘린더 줄 그대로). 그 자료가 사는 메뉴는 부르는 쪽이 줌(home(보기) — server/menu-spec.mjs homeOf) */
-const TWIN = { "일정목록": { table: "events", title: "제목" }, "학사일정목록": { table: "school_events", title: "이름" }, "수업목록": { table: "lessons", title: "이름" }, "근무목록": { table: "work_logs", title: "직원" } };
+const TWIN = { "일정목록": { table: "events", title: "제목" }, "할일목록": { table: "todos", title: "제목" }, "학사일정목록": { table: "school_events", title: "이름" }, "수업목록": { table: "lessons", title: "이름" }, "근무목록": { table: "work_logs", title: "직원" } };
 /* 옵션 목록에 없는 세부의 차례 — 색을 여기 차례대로 정해, 그 달에 무슨 일정이 있든 · 어느 캘린더든 같은 색 */
 const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": [NONE], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
 export const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind", "발송": "send_kind", "수업": CLASS, "재무": "bill_event_kind", "근무": "staff_event_kind" };   /* 분류 → 세부가 담긴 옵션 목록. 서버에 아직 없는 목록(event_top · 뒤 셋)은 비어 있어 여기 차례 · 색을 씀 */
@@ -52,7 +53,7 @@ export const reach = (name, r) => (name === "학사일정목록" ? { from: step(
 const PACKS = ["방학", "시험"];   /* 이름이 같으면 여러 학교를 한 줄로 묶는 학사일정(대표 261231) */
 const LESSON = [SLOTS, LESSONS];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */
 /* 분류마다만 쓰는 보기 — 그 분류가 보일 때만 읽음(분류를 다 풀었으면 모두). own = 이 메뉴의 목록은 늘 읽음 */
-const ONLY = { "일정목록": ["학원", "업무"], "학사일정목록": ["학사"], "근무목록": ["근무"] }, NAMED = ["학생", "재무"];   /* NAMED = 제목이 학생 이름인 분류 */
+const ONLY = { "일정목록": ["학원", "업무"], "할일목록": ["업무"], "학사일정목록": ["학사"], "근무목록": ["근무"] }, NAMED = ["학생", "재무"];   /* NAMED = 제목이 학생 이름인 분류 */
 const whole = (tops) => !tops || !tops.length;
 export const lessonIn = (tops) => whole(tops) || tops.includes("수업"), namedIn = (tops) => whole(tops) || NAMED.some((t) => tops.includes(t));
 export const needs = (tops, own) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => v === own || ((lessonIn(tops) || !LESSON.includes(v)) && (whole(tops) || !ONLY[v] || ONLY[v].some((t) => tops.includes(t)))));

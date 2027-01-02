@@ -48,7 +48,7 @@ export function cellParts({ call, id, sync }) {
     "루틴교차": part("루틴교차", "루틴", {
       ways: [ON], unit: "칸", word: ["완료", "풀기"], read: (row) => send({ op: "lessonRoutines", lesson: row.slice(4) }).then((r) => (r.ok ? r : null)),
       cells: (R) => R.rows.flatMap((s) => s.routines.map((x) => ({ k: s.attendance + "|" + x.id, name: s.name + " · " + x.name, state: x.done ? ON : "" }))),
-      grid(R) { const X = new Map(); R.rows.forEach((s) => s.routines.forEach((x) => X.set(x.id, x.name))); return { label: "학생 × 루틴", corner: "학생", all: "모두 완료", end: "완료", xs: [...X].map(([k, t]) => ({ k, t })), ys: R.rows.map((s) => Object.assign({ k: s.attendance, t: s.name }, !s.result ? { s: "출결 전", lock: "출결을 먼저 적어 주세요" } : s.result === "결석" ? { s: "결석", lock: "결석한 학생입니다" } : {})) }; },
+      grid(R) { const X = new Map(); R.rows.forEach((s) => s.routines.forEach((x) => X.set(x.id, x.name))); return { label: "학생 × 루틴", corner: "학생", all: "모두 완료", end: "완료", xs: [...X].map(([k, t]) => ({ k, t })), ys: R.rows.map((s) => Object.assign({ k: s.attendance, t: s.name }, s.lock ? { s: s.result || "출결 전", lock: s.lock } : {})) }; },
       say: () => "", none: (R) => (R && !R.rows.length ? "이 수업에 학생이 없습니다" : "이 클래스에 루틴이 없습니다 · 클래스의 「루틴」 탭에서 추가해 주세요"),
       put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), who = new Set(E.map((x) => x.k.split("|")[0])), marks = Object.fromEntries(R.rows.filter((s) => who.has(s.attendance)).map((s) => [s.attendance, s.routines.filter((x) => { const k = s.attendance + "|" + x.id; return V.has(k) ? V.get(k) : x.done; }).map((x) => x.id)])); return send({ op: "saveRoutineChecks", lesson: row.slice(4), marks }); },
     }),

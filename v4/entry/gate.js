@@ -9,6 +9,7 @@ import { ROLE } from "../server/role.js";
 import { GP, gateCss } from "./gate-parts.js";
 import { profileBtn, profileMenu, profileCss } from "../frame/profile.js";
 import { toast } from "../frame/toast.js";
+import { askLink, catchLink } from "./consent.js";
 import { academyInfo } from "../frame/academy-info.js";
 import { LOGOS } from "../icons/logos.js";
 import { FACES } from "../icons/faces.js";
@@ -91,7 +92,7 @@ export const switchBr = enterBr;
 export const reBranch = () => SRV.call({ op: 'me' }).then((m) => { if (!m || !m.ok || !window.hadaMe) return; const id = (window.hadaMe.branches[G.br] || {}).id; bring(m.branch_names || []); if (id) { G.br = G.lastBr = G.lastOne = window.hadaMe.branches.findIndex((b) => b.id === id); save(); if (!BRANCH.isAll()) BRANCH.set(G.br);   /* 전체 관에서 고쳤으면(관 순서 · 숨김 관리) 전체 관에 그대로 */ } BRANCH.fire(); }, () => {});
 // 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot() {
-  G.user = null; S.busy = true; S.boot = true; paint();
+  catchLink(); G.user = null; S.busy = true; S.boot = true; paint();
   SRV.setupNeeded().then((n) => { S.need = n; if (!G.user) paint(); }, () => {});
   SRV.session().then(({ s, err }) => {
     if (err) { S.busy = false; S.boot = false; S.err = MEERR[err] || err; paint(); return; }
@@ -108,7 +109,7 @@ function srvBoot() {
       // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 선택 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
       if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
-      paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false);
+      paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false); askLink(SRV, toast);
       if (m.joined) toast('환영합니다 — ' + (m.role || '직원') + '으로 들어왔습니다.');
     });
   });

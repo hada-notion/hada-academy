@@ -34,12 +34,12 @@ const graph = (C, title, sub, x, S) => (S.some((s) => s.n.filter((n) => n != nul
 const testGraph = (C, T) => graph(C, "테스트 점수", "월별 평균 · 최근 6개월", T.map((x) => x.label), [{ name: "내 점수", tone: "파랑-5", n: T.map((x) => x.me) }].concat(T.some((x) => x.all != null) ? [{ name: "반 평균", tone: "회색-4", n: T.map((x) => x.all) }] : []));
 
 function daily(C, r, trend) {
-  const s = r.summary || {}, all = D.homework(s), done = all.filter((x) => !D.waiting(x, C.day)), ok = done.filter((x) => x.state === "제출").length, next = D.homework(s, true), rt = D.routines(s), res = s.학습결과 || [], study = s.학습기록 || [], att = D.state(s.결과), L = !D.hides(r, "학습"), T = !D.hides(r, "평가"); let h = "";
+  const s = r.summary || {}, all = D.homework(s), done = all.filter((x) => !D.waiting(x)), ok = done.filter((x) => x.state === "제출").length, next = D.homework(s, true), rt = D.routines(s), res = s.학습결과 || [], study = s.학습기록 || [], att = D.state(s.결과), L = !D.hides(r, "학습"), T = !D.hides(r, "평가"); let h = "";
   h += nums([!D.hides(r, "출결") && { label: "출결", text: stateWord(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
   h += wordsSec(C, Object.assign({}, r, { memo: r.memo || s.한마디 }));
   if (L) {
     h += sec("오늘 배운 것", "", study.map(studyRow(C, r)).join("") || blank("이날 학습 기록이 없어요"));
-    if (all.length) h += sec("과제 검사", done.length ? ok + " / " + done.length + "건 제출" : "", all.map((x) => li({ ...kin("과제"), title: x.title || x.name, sub: join([D.rangeOf(x), x.brief]), right: hwMark(D.waiting(x, C.day) ? "확인 전" : x.state) })).join(""));
+    if (all.length) h += sec("과제 검사", done.length ? ok + " / " + done.length + "건 제출" : "", all.map((x) => li({ ...kin("과제"), title: x.title || x.name, sub: join([D.rangeOf(x), x.brief]), right: hwMark(D.waiting(x) ? "확인 전" : x.state) })).join(""));
     if (rt.length) h += sec("루틴", rt.filter((x) => x.done).length + " / " + rt.length + "개 했어요", rt.map((x) => li({ title: x.name, right: x.done ? mark("good", "check", "했어요") : mark("plain", "", "안 했어요") })).join(""));
     if (next.length) h += sec("다음 과제", next.length + "건", next.map((x) => li({ ...kin("과제"), title: x.title || x.name, sub: join([D.rangeOf(x), x.brief, x.due ? D.day(x.due) + "까지" : "마감일은 아직 없어요"]), right: x.due ? mark("late", "", D.dday(r.to || r.from, x.due)) : "" })).join(""));
   }

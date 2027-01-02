@@ -45,7 +45,7 @@ const opt = (r, how) => { const O = optionLists(how || (async () => ({ ok: true 
 const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: null, title: kind, extra: {}, src: { t, id, c: "c" } }, o);
 test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 아직 줄이 없는 회차", () => {
   const m = { key: "홈/통합일정", whole: true, view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] }; assert.deepEqual(homes(m), []);
-  assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "시간표목록", "클래스목록", "영역목록", "시즌목록", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
+  assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "시간표목록", "클래스목록", "영역목록", "시즌목록", "일정목록", "할일목록", "학사일정목록", "수업목록", "근무목록"]);
   assert.deepEqual([needs(["학원", "업무", "학사"]), needs(["수업"]), needs([])].map((L) => ["시간표목록", "수업목록"].filter((v) => L.includes(v)).length), [0, 2, 2]);
   /* 분류마다만 쓰는 목록은 그 분류가 보일 때만 · 이 메뉴의 목록은 늘 */
   const only = (tops, own) => ["일정목록", "학사일정목록", "근무목록"].filter((v) => needs(tops, own).includes(v)); assert.deepEqual([only(["수업"]), only(["업무"]), only(["학사", "근무"]), only(["수업"], "근무목록"), only([]).length], [[], ["일정목록"], ["학사일정목록", "근무목록"], ["근무목록"], 3]);
